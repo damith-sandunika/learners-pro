@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StorePaymentRequest;
+use App\Services\PaymentService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Payment Controller
+ * 
+ * Handles all payment-related HTTP requests.
+ * Uses PaymentService for business logic.
+ * All operations are automatically scoped to user's branch via Global Scope.
+ * 
+ * @package App\Http\Controllers
+ */
+class PaymentController extends Controller
+{
+    /**
+     * Payment Service instance.
+     * 
+     * @var PaymentService
+     */
+    protected PaymentService $paymentService;
+
+    /**
+     * Constructor.
+     * 
+     * @param PaymentService $paymentService
+     */
+    public function __construct(PaymentService $paymentService)
+    {
+        $this->paymentService = $paymentService;
+    }
+
+    /**
+     * Display a listing of payments.
+     * 
+     * @param Request $request
+     * @return Response
+     */
+    public function index(Request $request): Response
+    {
+        $filters = [
+            'student_id' => $request->get('student_id'),
+            'date_from' => $request->get('date_from'),
+            'date_to' => $request->get('date_to'),
+        ];
+
+        $payments = $this->paymentService->getAllPayments($filters, 15);
+
+        return Inertia::render('Payments/Index', [
+            'payments' => $payments,
+            'filters' => $filters,
+        ]);
+    }
+
+    /**
+     * Store a newly created payment.
+     * 
+     * Creates payment and updates student balance.
+     * Uses database transaction to ensure data integrity.
+     * 
+     * @param StorePaymentRequest $request
+     * @return RedirectResponse
+     */
+    public function store(StorePaymentRequest $request): RedirectResponse
+    {
+        try {
+            $payment = $this->paymentService->processPayment($request->validated());
+
+            return redirect()
+                ->back()
+                ->with('success', 'Payment recorded successfully.')
+                ->with('payment', [
+                    'id' => $payment->id,
+                    'amount' => $payment->amount,
+                    'payment_date' => $payment->payment_date,
+                    'payment_method' => $payment->payment_method ?? 'Cash',
+                    'remarks' => $payment->remarks,
+                ]);
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Failed to record payment: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Remove the specified payment.
+     * 
+     * Uses database transaction to ensure balance is recalculated correctly.
+     * 
+     * @param int $id
+     * @return RedirectResponse
+     */
+    public function destroy(int $id): RedirectResponse
+    {
+        try {
+            return \DB::transaction(function () use ($id) {
+                // Get payment before deletion to update student balance
+                $payment = $this->paymentService->getPaymentById($id);
+                $student = $payment->student;
+
+                // Delete payment
+                $this->paymentService->deletePayment($id);
+
+                // Recalculate student balance
+                // Reload student to get fresh payment data
+                $student->refresh();
+                $totalPaid = $student->payments()->sum('amount');
+                $student->paid_amount = $totalPaid;
+                $student->balance = $student->package_price - $totalPaid;
+                $student->save();
+
+                return redirect()
+                    ->back()
+                    ->with('success', 'Payment deleted successfully.');
+            });
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->with('error', 'Failed to delete payment: ' . $e->getMessage());
+        }
+    }
+}

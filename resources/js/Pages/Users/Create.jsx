@@ -1,0 +1,228 @@
+/**
+ * User Create Page (Staff Management)
+ * 
+ * Form for creating a new staff member.
+ * 
+ * @package Resources\JS\Pages\Users
+ */
+
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { Head, useForm, Link } from '@inertiajs/react';
+import { UserPlus, ArrowLeft, Building2 } from 'lucide-react';
+
+export default function Create({ branches }) {
+    const { data, setData, post, processing, errors } = useForm({
+        name: '',
+        email: '',
+        password: '',
+        password_confirmation: '',
+        branch_id: '',
+        role: 'instructor',
+    });
+
+    /**
+     * Handle form submission
+     */
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        post(route('users.store'), {
+            preserveScroll: true,
+        });
+    };
+
+    /**
+     * Available roles - Must match backend validation exactly
+     */
+    const roles = [
+        { value: 'super_admin', label: 'Super Admin' },
+        { value: 'branch_manager', label: 'Branch Manager' },
+        { value: 'instructor', label: 'Instructor' },
+        { value: 'receptionist', label: 'Receptionist' },
+    ];
+
+    return (
+        <AuthenticatedLayout
+            header={
+                <div className="flex items-center justify-between">
+                    <h2 className="text-xl font-semibold leading-tight text-slate-900">
+                        Add New Staff Member
+                    </h2>
+                    <Link
+                        href={route('users.index')}
+                        className="inline-flex items-center space-x-2 px-4 py-2 bg-white/60 hover:bg-white/70 text-slate-900 rounded-lg font-medium transition-all duration-200 border border-white/40"
+                    >
+                        <ArrowLeft className="w-4 h-4" />
+                        <span>Back to Staff</span>
+                    </Link>
+                </div>
+            }
+        >
+            <Head title="Add New Staff" />
+
+            <div className="space-y-6">
+                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                    <div className="flex items-center space-x-4 mb-6">
+                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
+                            <UserPlus className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                            <h3 className="text-xl font-bold text-slate-900">Staff Information</h3>
+                            <p className="text-sm text-slate-700">Add a new staff member to the system</p>
+                        </div>
+                    </div>
+
+                    <form onSubmit={handleSubmit} className="space-y-6">
+                        {/* Personal Information */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Name */}
+                            <div>
+                                <label htmlFor="name" className="block text-sm font-bold text-slate-900 mb-2">
+                                    Full Name <span className="text-red-600">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    id="name"
+                                    value={data.name}
+                                    onChange={(e) => setData('name', e.target.value)}
+                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
+                                    placeholder="Enter full name"
+                                    required
+                                />
+                                {errors.name && (
+                                    <p className="mt-1 text-sm text-red-600">{errors.name}</p>
+                                )}
+                            </div>
+
+                            {/* Email */}
+                            <div>
+                                <label htmlFor="email" className="block text-sm font-bold text-slate-900 mb-2">
+                                    Email Address <span className="text-red-600">*</span>
+                                </label>
+                                <input
+                                    type="email"
+                                    id="email"
+                                    value={data.email}
+                                    onChange={(e) => setData('email', e.target.value)}
+                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
+                                    placeholder="user@example.com"
+                                    required
+                                />
+                                {errors.email && (
+                                    <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+                                )}
+                            </div>
+
+                            {/* Password */}
+                            <div>
+                                <label htmlFor="password" className="block text-sm font-bold text-slate-900 mb-2">
+                                    Password <span className="text-red-600">*</span>
+                                </label>
+                                <input
+                                    type="password"
+                                    id="password"
+                                    value={data.password}
+                                    onChange={(e) => setData('password', e.target.value)}
+                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
+                                    placeholder="Minimum 8 characters"
+                                    required
+                                />
+                                {errors.password && (
+                                    <p className="mt-1 text-sm text-red-600">{errors.password}</p>
+                                )}
+                            </div>
+
+                            {/* Password Confirmation */}
+                            <div>
+                                <label htmlFor="password_confirmation" className="block text-sm font-bold text-slate-900 mb-2">
+                                    Confirm Password <span className="text-red-600">*</span>
+                                </label>
+                                <input
+                                    type="password"
+                                    id="password_confirmation"
+                                    value={data.password_confirmation}
+                                    onChange={(e) => setData('password_confirmation', e.target.value)}
+                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
+                                    placeholder="Confirm password"
+                                    required
+                                />
+                                {errors.password_confirmation && (
+                                    <p className="mt-1 text-sm text-red-600">{errors.password_confirmation}</p>
+                                )}
+                            </div>
+
+                            {/* Role */}
+                            <div>
+                                <label htmlFor="role" className="block text-sm font-bold text-slate-900 mb-2">
+                                    Role <span className="text-red-600">*</span>
+                                </label>
+                                <select
+                                    id="role"
+                                    value={data.role}
+                                    onChange={(e) => setData('role', e.target.value)}
+                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
+                                    required
+                                >
+                                    {roles.map((role) => (
+                                        <option key={role.value} value={role.value} className="bg-white text-slate-900">
+                                            {role.label}
+                                        </option>
+                                    ))}
+                                </select>
+                                {errors.role && (
+                                    <p className="mt-1 text-sm text-red-600">{errors.role}</p>
+                                )}
+                            </div>
+
+                            {/* Branch */}
+                            {branches && branches.length > 0 && (
+                                <div>
+                                    <label htmlFor="branch_id" className="block text-sm font-bold text-slate-900 mb-2">
+                                        <Building2 className="w-4 h-4 inline mr-2" />
+                                        Branch
+                                    </label>
+                                    <select
+                                        id="branch_id"
+                                        value={data.branch_id}
+                                        onChange={(e) => setData('branch_id', e.target.value)}
+                                        className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
+                                    >
+                                        <option value="" className="bg-white text-slate-900">Select Branch (Optional)</option>
+                                        {branches.map((branch) => (
+                                            <option key={branch.id} value={branch.id} className="bg-white text-slate-900">
+                                                {branch.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    {errors.branch_id && (
+                                        <p className="mt-1 text-sm text-red-600">{errors.branch_id}</p>
+                                    )}
+                                    <p className="mt-1 text-xs text-slate-600">
+                                        Leave empty for Super Admin or select a branch for staff members.
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Form Actions */}
+                        <div className="flex items-center justify-end space-x-4 pt-6 border-t border-slate-200">
+                            <Link
+                                href={route('users.index')}
+                                className="px-6 py-2 bg-white/60 hover:bg-white/70 text-slate-900 rounded-lg font-medium transition-all duration-200 border border-white/40"
+                            >
+                                Cancel
+                            </Link>
+                            <button
+                                type="submit"
+                                disabled={processing}
+                                className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                {processing ? 'Creating...' : 'Create Staff Member'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </AuthenticatedLayout>
+    );
+}
+
