@@ -365,23 +365,21 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
                     ) : (
                         <div className="text-center py-8">
                             <Bell className="w-12 h-12 text-slate-400 mx-auto mb-3" />
-                            <p className="text-slate-700 font-medium">No recent activity</p>
+                            <p className="text-slate-900 font-semibold">No recent activity</p>
                         </div>
                     )}
                 </div>
-
-                </div>
-
-                {/* View Notification Modal */}
-                <ViewNotificationModal
-                    isOpen={showNotificationModal}
-                    onClose={() => {
-                        setShowNotificationModal(false);
-                        setSelectedNotification(null);
-                    }}
-                    notification={selectedNotification}
-                />
             </div>
+
+            {/* View Notification Modal */}
+            <ViewNotificationModal
+                isOpen={showNotificationModal}
+                onClose={() => {
+                    setShowNotificationModal(false);
+                    setSelectedNotification(null);
+                }}
+                notification={selectedNotification}
+            />
         </AuthenticatedLayout>
     );
 }

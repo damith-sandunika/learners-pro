@@ -2,19 +2,20 @@
 
 namespace App\Services;
 
-use App\Mail\WelcomeStudentMail;
 use App\Models\Student;
-use App\Services\PaymentService;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
+use App\Models\User;
+use App\UserRole;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use App\Mail\WelcomeStudentMail;
 
 /**
  * Student Service
  * 
- * Handles all business logic related to students.
- * Implements branch-level data isolation.
+ * Handles all business logic related to student management.
+ * Implements branch-level data isolation via Global Scope.
+ * Uses database transactions for data integrity.
  * 
  * @package App\Services
  */
@@ -23,73 +24,46 @@ class StudentService extends BaseService
     /**
      * Get all students for the current user's branch.
      * 
-     * The Global Scope automatically filters by branch_id, so we don't need
-     * to manually scope here. Super admins will see all students.
+     * The Global Scope automatically filters by branch_id.
      * 
      * @param array $filters
      * @param int $perPage
-     * @return LengthAwarePaginator
+     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator|\Illuminate\Database\Eloquent\Collection
      */
-    public function getAllStudents(array $filters = [], int $perPage = 15): LengthAwarePaginator
+    public function getAllStudents(array $filters = [], int $perPage = 15)
     {
         $query = Student::query();
 
-        // Exclude archived students by default (unless explicitly requested)
-        if (!isset($filters['include_archived']) || !$filters['include_archived']) {
-            $query->where('is_archived', false);
-        }
-
         // Apply filters
-        if (isset($filters['status']) && $filters['status'] !== '') {
+        if (isset($filters['status'])) {
             $query->where('status', $filters['status']);
         }
-        
-        // Filter by archived status if explicitly requested
-        if (isset($filters['is_archived'])) {
-            $query->where('is_archived', $filters['is_archived']);
-        }
 
-        // Branch filter (for super admins)
-        if (isset($filters['branch_id']) && $filters['branch_id'] !== '') {
-            $user = $this->getUser();
-            if ($user && $user->isSuperAdmin()) {
-                $query->where('branch_id', $filters['branch_id']);
-            }
-        }
-
-        // License category filter
-        if (isset($filters['license_category']) && $filters['license_category'] !== '') {
+        if (isset($filters['license_category'])) {
             $query->where('license_category', $filters['license_category']);
         }
 
-        if (isset($filters['search']) && $filters['search'] !== '') {
+        if (isset($filters['search'])) {
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
                 $q->where('full_name', 'like', "%{$search}%")
-                    ->orWhere('nic', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%");
+                  ->orWhere('nic', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%");
             });
         }
 
-        // Apply sorting
-        $sortBy = $filters['sort_by'] ?? 'created_at';
-        $sortOrder = $filters['sort_order'] ?? 'desc';
-        
-        // Validate sort column to prevent SQL injection
-        $allowedSortColumns = ['created_at', 'full_name', 'admission_date', 'package_price', 'balance', 'status', 'license_category'];
-        if (!in_array($sortBy, $allowedSortColumns)) {
-            $sortBy = 'created_at';
-        }
-        
-        $sortOrder = in_array(strtolower($sortOrder), ['asc', 'desc']) ? strtolower($sortOrder) : 'desc';
+        $query->orderBy('created_at', 'desc');
 
-        return $query->with('branch')
-            ->orderBy($sortBy, $sortOrder)
-            ->paginate($perPage);
+        if ($perPage > 0) {
+            return $query->paginate($perPage);
+        }
+
+        return $query->get();
     }
 
     /**
-     * Get a student by ID with all related data.
+     * Get a student by ID.
      * 
      * The Global Scope automatically ensures the student belongs to the
      * user's branch. If not, findOrFail will throw ModelNotFoundException.
@@ -101,29 +75,20 @@ class StudentService extends BaseService
     public function getStudentById(int $id): Student
     {
         // Global Scope automatically filters by branch_id
-        return Student::with([
-            'branch',
-            'payments' => function ($query) {
-                $query->orderBy('payment_date', 'desc')
-                    ->orderBy('created_at', 'desc');
-            },
-            'practicalSessions' => function ($query) {
-                $query->with(['vehicle', 'instructor'])
-                    ->orderBy('session_date', 'desc')
-                    ->orderBy('start_time', 'desc');
-            }
-        ])->findOrFail($id);
+        return Student::findOrFail($id);
     }
 
     /**
-     * Create a new student with optional initial payment.
+     * Create a new student with a linked user account.
      * 
+     * CRITICAL: Creates User FIRST, then Student.
+     * This ensures the password is correctly hashed and stored in the users table.
+     * 
+     * Global Scope ensures user can only create students for their branch.
      * Uses database transaction to ensure data integrity.
-     * If student creation fails, payment is not created (and vice versa).
-     * Automatically sets branch_id for non-super-admin users.
      * 
-     * @param array $data Student data
-     * @param array|null $initialPayment Optional initial payment data
+     * @param array $data
+     * @param array|null $initialPayment
      * @return Student
      * @throws \Exception
      */
@@ -131,12 +96,9 @@ class StudentService extends BaseService
     {
         $user = $this->getUser();
 
-        // SECURITY: Set branch_id server-side - never trust frontend
+        // Ensure branch_id is set
         if (!isset($data['branch_id']) || $data['branch_id'] === null) {
-            if ($user->isSuperAdmin()) {
-                // Super admins must provide branch_id or use their branch_id if available
-                $data['branch_id'] = $user->getBranchId();
-                
+            if ($user && $user->isSuperAdmin()) {
                 // If super admin has no branch_id and none provided, throw error - they must select a branch
                 if (!$data['branch_id']) {
                     throw new \Exception('Branch ID is required. Please select a branch for this student.');
@@ -163,97 +125,143 @@ class StudentService extends BaseService
 
         // Use database transaction to ensure atomicity
         return DB::transaction(function () use ($data, $initialPayment, $user) {
-            // Password is now required, but keep backward compatibility
+            // STEP 1: Prepare student data (but don't create yet)
             // Generate username from NIC or email if not provided
+            // Ensure username is unique by checking existing students
             if (empty($data['username'])) {
+                $baseUsername = null;
+                
                 if (!empty($data['nic'])) {
-                    $data['username'] = 'STU' . str_replace([' ', '-'], '', $data['nic']);
+                    $baseUsername = 'STU' . str_replace([' ', '-'], '', $data['nic']);
                 } elseif (!empty($data['email'])) {
-                    $data['username'] = explode('@', $data['email'])[0];
+                    $baseUsername = explode('@', $data['email'])[0];
                 }
+                
+                // If base username exists, make it unique by appending a suffix
+                if ($baseUsername) {
+                    $username = $baseUsername;
+                    $counter = 1;
+                    
+                    // Check if username already exists (including soft-deleted students)
+                    // Use withoutGlobalScopes() to check across all branches and soft-deleted records
+                    while (Student::withoutGlobalScopes()->where('username', $username)->withTrashed()->exists()) {
+                        $username = $baseUsername . '-' . $counter;
+                        $counter++;
+                        
+                        // Safety check to prevent infinite loop
+                        if ($counter > 1000) {
+                            // Fallback: Use timestamp to ensure uniqueness
+                            $username = $baseUsername . '-' . time();
+                            break;
+                        }
+                    }
+                    
+                    $data['username'] = $username;
+                }
+            } else {
+                // Username was provided - check if it's unique
+                $providedUsername = $data['username'];
+                $counter = 1;
+                
+                // Use withoutGlobalScopes() to check across all branches and soft-deleted records
+                while (Student::withoutGlobalScopes()->where('username', $providedUsername)->withTrashed()->exists()) {
+                    $providedUsername = $data['username'] . '-' . $counter;
+                    $counter++;
+                    
+                    // Safety check to prevent infinite loop
+                    if ($counter > 1000) {
+                        // Fallback: Use timestamp to ensure uniqueness
+                        $providedUsername = $data['username'] . '-' . time();
+                        break;
+                    }
+                }
+                
+                $data['username'] = $providedUsername;
             }
             
-            // Password is required, so it should always be present
-            // Use provided password (now mandatory)
+            // Get password from request - REQUIRED for student login
             $plainPassword = $data['password'] ?? null;
             
-            if (!$plainPassword) {
-                // Fallback: generate random 8-character password if somehow not provided
-                // This shouldn't happen with validation, but keep for safety
-                $plainPassword = strtoupper(bin2hex(random_bytes(4)));
+            if (!$plainPassword || empty($plainPassword)) {
+                throw new \Exception('Password is required for student registration. Cannot create user account without password.');
             }
             
-            // Hash password and store plain version for admin viewing (and encrypted version for backup)
-            $data['password'] = \Hash::make($plainPassword);
-            $data['raw_password'] = encrypt($plainPassword); // Keep encrypted version for backup
-            $data['plain_password'] = $plainPassword; // Store plain text for admin reference
+            // Prepare email - use provided email or generate one
+            $loginEmail = $data['email'] ?? null;
+            if (empty($loginEmail) || !filter_var($loginEmail, FILTER_VALIDATE_EMAIL)) {
+                // Generate email from username if no email provided
+                $username = $data['username'] ?? 'STU' . str_pad(mt_rand(1, 999999), 6, '0', STR_PAD_LEFT);
+                $loginEmail = strtolower($username) . '@student.local';
+                $data['email'] = $loginEmail; // Update student data with generated email
+            }
+            
+            // STEP 2: CREATE USER FIRST (for authentication)
+            // This ensures the password is correctly stored in the users table
+            $userAccount = null;
+            
+            try {
+                // Check if user already exists (by email)
+                $existingUser = User::where('email', $loginEmail)->first();
+                
+                if (!$existingUser) {
+                    // Create new user account
+                    $userAccount = User::create([
+                        'name' => $data['full_name'],
+                        'email' => $loginEmail,
+                        'password' => Hash::make($plainPassword), // Hash password once
+                        'role' => UserRole::STUDENT->value,
+                        'branch_id' => $data['branch_id'],
+                    ]);
+                } else {
+                    // Link existing user to student and update credentials
+                    $existingUser->name = $data['full_name'];
+                    $existingUser->password = Hash::make($plainPassword); // Hash password once
+                    $existingUser->role = UserRole::STUDENT->value;
+                    $existingUser->branch_id = $data['branch_id'];
+                    $existingUser->save();
+                    $userAccount = $existingUser;
+                }
+            } catch (\Exception $e) {
+                // Log error and rethrow to fail the transaction
+                \Log::error('Failed to create user account for student: ' . $e->getMessage(), [
+                    'email' => $loginEmail,
+                    'error' => $e->getMessage(),
+                ]);
+                throw new \Exception('Failed to create user account: ' . $e->getMessage());
+            }
+            
+            // STEP 3: Create student record and link to user_id
+            // Store password info for admin viewing (encrypted/plain for admin reference)
+            $data['password'] = Hash::make($plainPassword); // For student table (if needed)
+            $data['raw_password'] = encrypt($plainPassword); // Encrypted backup
+            $data['plain_password'] = $plainPassword; // Plain text for admin reference
             $data['credentials_generated_at'] = now();
-            $plainPasswordForUser = $plainPassword;
+            $data['user_id'] = $userAccount->id; // Link to user account
             
             // Create the student
             $student = Student::create($data);
             
             // If username wasn't set (no NIC or email), use student ID
             if (empty($student->username)) {
-                $student->username = 'STU' . str_pad($student->id, 6, '0', STR_PAD_LEFT);
+                $baseUsername = 'STU' . str_pad($student->id, 6, '0', STR_PAD_LEFT);
+                $username = $baseUsername;
+                $counter = 1;
+                
+                // Ensure uniqueness (though ID-based should be unique)
+                // Use withoutGlobalScopes() to check across all branches
+                while (Student::withoutGlobalScopes()->where('username', $username)->withTrashed()->where('id', '!=', $student->id)->exists()) {
+                    $username = $baseUsername . '-' . $counter;
+                    $counter++;
+                    
+                    // Safety check
+                    if ($counter > 100) {
+                        $username = $baseUsername . '-' . time();
+                        break;
+                    }
+                }
+                
+                $student->username = $username;
                 $student->save();
-            }
-            
-            // Always create User account for student login (required for student portal access)
-            // Since password is now required, this should always execute
-            if (!$plainPasswordForUser) {
-                // If password is missing, throw exception since it's now required
-                throw new \Exception('Password is required for student registration. User account could not be created.');
-            }
-            
-            try {
-                // Generate email from username (NIC) if no email provided (for Laravel auth requirement)
-                $loginEmail = $student->email;
-                if (empty($loginEmail) || !filter_var($loginEmail, FILTER_VALIDATE_EMAIL)) {
-                    // Use username-based email format: {username}@student.local
-                    // Username is already generated from NIC (e.g., STU200303712789)
-                    $loginEmail = strtolower($student->username) . '@student.local';
-                    
-                    // Also update student email field for consistency
-                    $student->email = $loginEmail;
-                    $student->save();
-                }
-                
-                // Check if user already exists (by email)
-                $existingUser = \App\Models\User::where('email', $loginEmail)->first();
-                
-                if (!$existingUser) {
-                    // Create new user account with username (NIC) as identifier
-                    // Note: Laravel uses 'email' field for authentication, so we set it to the generated email
-                    // The actual username (NIC) is stored in students.username
-                    $userAccount = \App\Models\User::create([
-                        'name' => $student->full_name,
-                        'email' => $loginEmail, // Use generated email for Laravel auth
-                        'password' => \Hash::make($plainPasswordForUser),
-                        'role' => \App\UserRole::STUDENT->value,
-                        'branch_id' => $student->branch_id,
-                    ]);
-                    
-                    // Link user_id to student record
-                    $student->user_id = $userAccount->id;
-                    $student->save();
-                } else {
-                    // Link existing user to student and update password
-                    $existingUser->password = \Hash::make($plainPasswordForUser);
-                    $existingUser->role = \App\UserRole::STUDENT->value;
-                    $existingUser->branch_id = $student->branch_id;
-                    $existingUser->save();
-                    
-                    $student->user_id = $existingUser->id;
-                    $student->save();
-                }
-            } catch (\Exception $e) {
-                // Log error and rethrow to fail the transaction
-                \Log::error('Failed to create user account for student: ' . $e->getMessage(), [
-                    'student_id' => $student->id ?? 'unknown',
-                    'error' => $e->getMessage(),
-                ]);
-                throw $e; // Fail the transaction if user creation fails
             }
 
             // If initial payment is provided, create it within the same transaction
@@ -263,7 +271,7 @@ class StudentService extends BaseService
                 // Prepare payment data
                 $paymentData = [
                     'student_id' => $student->id,
-                    'branch_id' => $student->branch_id, // Use student's branch_id
+                    'branch_id' => $student->branch_id,
                     'amount' => $initialPayment['amount'],
                     'payment_date' => $initialPayment['payment_date'] ?? now(),
                     'remarks' => $initialPayment['remarks'] ?? 'Initial payment',
@@ -277,9 +285,17 @@ class StudentService extends BaseService
             }
 
             // Send welcome email to student (queued for background processing)
-            // Only send if student has an email address
+            // Only send if student has a valid email address
             if (!empty($student->email) && filter_var($student->email, FILTER_VALIDATE_EMAIL)) {
-                Mail::to($student->email)->send(new WelcomeStudentMail($student));
+                try {
+                    Mail::to($student->email)->send(new WelcomeStudentMail($student));
+                } catch (\Exception $e) {
+                    // Don't fail the transaction if email fails
+                    \Log::warning('Failed to send welcome email to student: ' . $e->getMessage(), [
+                        'student_id' => $student->id,
+                        'email' => $student->email,
+                    ]);
+                }
             }
 
             return $student;
@@ -332,7 +348,7 @@ class StudentService extends BaseService
         
         // Delete associated user account if exists
         if ($student->user_id) {
-            $user = \App\Models\User::find($student->user_id);
+            $user = User::find($student->user_id);
             if ($user) {
                 $user->delete();
             }
@@ -342,4 +358,3 @@ class StudentService extends BaseService
         return $student->delete();
     }
 }
-

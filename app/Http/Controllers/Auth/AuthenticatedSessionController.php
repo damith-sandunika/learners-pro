@@ -38,17 +38,14 @@ class AuthenticatedSessionController extends Controller
         $dashboardRoute = 'dashboard'; // Default
 
         if ($user) {
-            switch ($user->role) {
-                case \App\UserRole::STUDENT:
-                    $dashboardRoute = 'student.dashboard'; // Student dashboard
-                    break;
-                case \App\UserRole::INSTRUCTOR:
-                case \App\UserRole::BRANCH_MANAGER:
-                case \App\UserRole::SUPER_ADMIN:
-                    $dashboardRoute = 'dashboard'; // Admin/Staff dashboard
-                    break;
-                default:
-                    $dashboardRoute = 'dashboard';
+            // Use role value for comparison (enum to string)
+            $roleValue = $user->role?->value ?? $user->getRawRoleValue();
+            
+            if ($roleValue === 'student' || $user->isStudent()) {
+                $dashboardRoute = 'student.dashboard'; // Student dashboard
+            } else {
+                // All other roles (instructor, branch_manager, super_admin) go to main dashboard
+                $dashboardRoute = 'dashboard'; // Admin/Staff dashboard
             }
         }
 

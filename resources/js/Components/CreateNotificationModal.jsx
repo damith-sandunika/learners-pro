@@ -2,12 +2,14 @@
  * Create Notification Modal
  * 
  * Modal for Super Admin to create global notifications.
+ * Uses React Portal to ensure proper positioning and prevent parent container interference.
  * Perfectly centered with glassmorphism design.
  * 
  * @package Resources\JS\Components
  */
 
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useForm, router } from '@inertiajs/react';
 import { X, Bell, Send } from 'lucide-react';
 
@@ -28,9 +30,12 @@ export default function CreateNotificationModal({ isOpen, onClose }) {
         { value: 'Students', label: 'Students' },
     ];
 
-    // Handle ESC key to close
+    // Handle ESC key to close and prevent body scroll
     useEffect(() => {
-        if (!isOpen) return;
+        if (!isOpen) {
+            document.body.style.overflow = 'unset';
+            return;
+        }
 
         const handleEscape = (e) => {
             if (e.key === 'Escape') {
@@ -39,7 +44,6 @@ export default function CreateNotificationModal({ isOpen, onClose }) {
         };
 
         document.addEventListener('keydown', handleEscape);
-        // Prevent body scroll when modal is open
         document.body.style.overflow = 'hidden';
 
         return () => {
@@ -93,22 +97,23 @@ export default function CreateNotificationModal({ isOpen, onClose }) {
         onClose();
     };
 
-    return (
+    // Use React Portal to render modal at document body level
+    // This prevents parent container CSS (transform, overflow, etc.) from affecting positioning
+    const modalContent = (
         <>
-            {/* Backdrop Overlay */}
+            {/* Fixed Centered Overlay - Backdrop */}
             <div 
-                className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[9998] transition-opacity"
+                className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-md p-4"
                 onClick={handleClose}
-            />
-
-            {/* Modal Container - Perfectly Centered */}
-            <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 overflow-y-auto">
-                {/* Glassmorphism Card */}
+                style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
+            >
+                {/* Inner Glass Container - All Content Inside */}
                 <div 
-                    className="relative bg-white/70 backdrop-blur-3xl border border-white/40 rounded-[2rem] shadow-2xl w-full max-w-md p-8 animate-in fade-in zoom-in duration-200"
+                    className="relative bg-white/70 backdrop-blur-2xl rounded-[2rem] shadow-2xl w-full max-w-md border border-white/40 p-8 animate-in fade-in zoom-in duration-200 max-h-[90vh] overflow-y-auto flex flex-col"
                     onClick={(e) => e.stopPropagation()}
+                    style={{ position: 'relative', zIndex: 10000 }}
                 >
-                    {/* Close Button */}
+                    {/* Close Button - Inside Container */}
                     <button
                         type="button"
                         onClick={handleClose}
@@ -119,19 +124,19 @@ export default function CreateNotificationModal({ isOpen, onClose }) {
                         <X className="w-5 h-5 text-slate-900" />
                     </button>
 
-                    {/* Header */}
-                    <div className="flex items-center space-x-3 mb-6">
-                        <div className="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center">
+                    {/* Header - Inside Container */}
+                    <div className="flex items-center space-x-3 mb-6 pr-8">
+                        <div className="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
                             <Bell className="w-6 h-6 text-indigo-600" />
                         </div>
                         <h2 className="text-2xl font-bold text-slate-900">Create Notification</h2>
                     </div>
 
-                    {/* Form */}
-                    <form onSubmit={handleSubmit} className="space-y-6">
+                    {/* Form - Inside Container */}
+                    <form onSubmit={handleSubmit} className="space-y-6 flex-1 flex flex-col">
                         {/* Title Input */}
                         <div>
-                            <label htmlFor="title" className="text-slate-900 font-semibold mb-2 block">
+                            <label htmlFor="title" className="block text-slate-900 font-semibold mb-2">
                                 Title
                             </label>
                             <input
@@ -139,7 +144,7 @@ export default function CreateNotificationModal({ isOpen, onClose }) {
                                 id="title"
                                 value={data.title}
                                 onChange={(e) => setData('title', e.target.value)}
-                                className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none transition-all"
+                                className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none transition-all placeholder-slate-500"
                                 placeholder="Enter notification title"
                                 required
                                 disabled={processing}
@@ -151,7 +156,7 @@ export default function CreateNotificationModal({ isOpen, onClose }) {
 
                         {/* Message Textarea */}
                         <div>
-                            <label htmlFor="message" className="text-slate-900 font-semibold mb-2 block">
+                            <label htmlFor="message" className="block text-slate-900 font-semibold mb-2">
                                 Message
                             </label>
                             <textarea
@@ -159,7 +164,7 @@ export default function CreateNotificationModal({ isOpen, onClose }) {
                                 value={data.message}
                                 onChange={(e) => setData('message', e.target.value)}
                                 rows="5"
-                                className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none transition-all resize-none"
+                                className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none transition-all resize-none placeholder-slate-500"
                                 placeholder="Enter notification message"
                                 required
                                 disabled={processing}
@@ -171,7 +176,7 @@ export default function CreateNotificationModal({ isOpen, onClose }) {
 
                         {/* Target Roles - Multi-Select with Checkboxes */}
                         <div>
-                            <label className="text-slate-900 font-semibold mb-3 block">
+                            <label className="block text-slate-900 font-semibold mb-3">
                                 Target Audience (Select Multiple)
                             </label>
                             <div className="space-y-2 p-4 bg-white/40 border border-slate-300 rounded-xl">
@@ -199,8 +204,8 @@ export default function CreateNotificationModal({ isOpen, onClose }) {
                             )}
                         </div>
 
-                        {/* Action Buttons */}
-                        <div className="flex items-center justify-end space-x-4 pt-4 border-t border-slate-300">
+                        {/* Action Buttons - Inside Container - Sticky at Bottom */}
+                        <div className="flex items-center justify-end space-x-4 pt-4 border-t border-slate-300 mt-auto sticky bottom-0 bg-white/70 backdrop-blur-sm pb-2">
                             <button
                                 type="button"
                                 onClick={handleClose}
@@ -223,4 +228,8 @@ export default function CreateNotificationModal({ isOpen, onClose }) {
             </div>
         </>
     );
+
+    // Render modal using React Portal to document.body
+    // This ensures it's not affected by parent container CSS
+    return createPortal(modalContent, document.body);
 }

@@ -20,7 +20,7 @@ export default function GuestLayout({ children }) {
                     </div>
                     <div className="text-left">
                         <h1 className="text-2xl font-bold text-slate-900">Sisira Driving Training School</h1>
-                        <p className="text-sm text-slate-700">Professional Driver Education</p>
+                        <p className="text-sm text-slate-900 font-semibold">Professional Driver Education</p>
                     </div>
                 </Link>
             </div>

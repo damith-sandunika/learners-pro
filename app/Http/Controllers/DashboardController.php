@@ -178,7 +178,20 @@ class DashboardController extends Controller
             ->with(['student', 'vehicle'])
             ->orderBy('start_time')
             ->get()
+            ->filter(function ($session) {
+                // Filter out sessions where student is null (soft-deleted or orphaned)
+                return $session->student !== null;
+            })
+            ->filter(function ($session) {
+                // Filter out sessions where student is null (soft-deleted or orphaned)
+                return $session->student !== null;
+            })
             ->map(function ($session) {
+                // Safety check: ensure student exists (should be filtered, but double-check)
+                if (!$session->student) {
+                    return null;
+                }
+                
                 // Get license category and its tasks
                 $licenseCategory = $session->student->getLicenseCategoryModel();
                 $categoryTasks = $licenseCategory ? $licenseCategory->load('tasks')->tasks : collect([]);
@@ -252,7 +265,8 @@ class DashboardController extends Controller
                     ] : null,
                     'category_tasks' => $tasks,
                 ];
-            });
+            })
+            ->filter(); // Remove any null entries that might have been created
 
         // Get upcoming sessions (next 7 days)
         $upcomingSessions = \App\Models\PracticalSession::where('instructor_id', $user->id)
@@ -325,14 +339,22 @@ class DashboardController extends Controller
                 $query->orderBy('payment_date', 'desc')->limit(10);
             },
             'logbooks' => function ($query) {
-                $query->with('instructor')->orderBy('date', 'desc')->limit(10);
+                // Load ALL logbook entries with instructor information
+                // This ensures attendance and feedback sync across all views
+                $query->with('instructor:id,name,role')->orderBy('date', 'desc')->limit(10);
             },
             'practicalSessions' => function ($query) {
-                $query->whereDate('session_date', '>=', today())
-                    ->with('vehicle')
-                    ->orderBy('session_date')
-                    ->orderBy('start_time')
-                    ->limit(5);
+                // Load practical sessions with instructor and vehicle
+                // This ensures attendance and session data sync across all views
+                // NOTE: Removed date filter to show ALL sessions for complete sync
+                $query->with([
+                    'vehicle:id,vehicle_number,model',
+                    'instructor:id,name,role',
+                    'markedBy:id,name,role' // Include who marked attendance
+                ])
+                    ->orderBy('session_date', 'desc')
+                    ->orderBy('start_time', 'desc')
+                    ->limit(20); // Show more sessions for complete history
             },
             'quizResults' => function ($query) {
                 $query->with('quiz')->orderBy('completed_at', 'desc');
@@ -414,8 +436,12 @@ class DashboardController extends Controller
         // Get latest notifications for Students with read status
         $latestNotifications = (new \App\Http\Controllers\NotificationController())->getLatest($request);
 
-        return Inertia::render('Students/Dashboard', [
+        return Inertia::render('Dashboards/Student', [
+            'userRole' => 'student',
             'student' => $student,
+            'categoryTasks' => $categoryTasks->toArray(), // Ensure it's an array
+            'bestQuizScore' => $bestQuizScore,
+            'availableQuizzes' => $availableQuizzes,
             'upcomingExam' => $upcomingExam,
             'upcomingTrial' => $upcomingTrial,
             'recentActivity' => $recentActivity,

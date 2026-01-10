@@ -161,7 +161,8 @@ function NotificationDropdown({ notifications = [], user, onReload }) {
                                                                 </span>
                                                             )}
                                                         </div>
-                                                        {isAdmin && (
+                                                        {/* Only Super Admin can delete notifications */}
+                                                        {user?.is_super_admin && (
                                                             <button
                                                                 onClick={(e) => handleDeleteNotification(e, notification.id)}
                                                                 className="p-1 rounded hover:bg-red-100 transition-all flex-shrink-0 ml-2"
@@ -171,7 +172,7 @@ function NotificationDropdown({ notifications = [], user, onReload }) {
                                                             </button>
                                                         )}
                                                     </div>
-                                                    <p className="text-xs text-slate-700 line-clamp-2 mb-2">
+                                                    <p className="text-xs text-slate-900 font-semibold line-clamp-2 mb-2">
                                                         {notification.message}
                                                     </p>
                                                     <p className="text-xs font-bold text-slate-900">
@@ -195,7 +196,7 @@ function NotificationDropdown({ notifications = [], user, onReload }) {
                             ) : (
                                 <div className="py-8 text-center">
                                     <Bell className="w-12 h-12 text-slate-400 mx-auto mb-2" />
-                                    <p className="text-sm font-medium text-slate-600">No notifications</p>
+                                    <p className="text-sm font-semibold text-slate-900">No notifications</p>
                                 </div>
                             )}
                         </div>
@@ -275,7 +276,7 @@ function UserProfileDropdown({ user }) {
                     <p className="text-xs md:text-sm font-bold text-slate-900 truncate">
                         {user?.name || 'User'}
                     </p>
-                    <p className="text-[10px] md:text-xs text-slate-600 truncate">
+                    <p className="text-[10px] md:text-xs text-slate-900 font-semibold truncate">
                         {user?.email || ''}
                     </p>
                 </div>
@@ -290,7 +291,7 @@ function UserProfileDropdown({ user }) {
                             <p className="text-sm font-bold text-slate-900 truncate">
                                 {user?.name || 'User'}
                             </p>
-                            <p className="text-xs text-slate-600 truncate mt-1">
+                            <p className="text-xs text-slate-900 font-semibold truncate mt-1">
                                 {user?.email || ''}
                             </p>
                         </div>
@@ -504,7 +505,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                 <h1 className="text-[10px] sm:text-xs md:text-sm font-bold text-slate-900 leading-tight break-words">
                                     Sisira Driving Training School
                                 </h1>
-                                <p className="text-[9px] sm:text-xs text-slate-700 font-medium hidden sm:block mt-0.5">
+                                <p className="text-[9px] sm:text-xs text-slate-900 font-semibold hidden sm:block mt-0.5">
                                     {user?.is_super_admin ? 'Super Admin' : 
                                      user?.is_branch_manager ? 'Branch Manager' :
                                      user?.is_instructor ? 'Instructor' :
@@ -546,21 +547,18 @@ export default function AuthenticatedLayout({ header, children }) {
                         })}
                     </nav>
 
-                    {/* User Info Footer */}
+                    {/* Logout Button Footer */}
                     <div className="p-4 border-t border-white/40 bg-white/60 backdrop-blur-xl">
-                        <div className="flex items-center space-x-3 px-4 py-3 rounded-lg bg-white/40 backdrop-blur-sm border border-white/40">
-                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center flex-shrink-0">
-                                <UserIcon className="w-5 h-5 text-white" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-slate-900 truncate">
-                                    {user?.name || 'User'}
-                                </p>
-                                <p className="text-xs text-slate-700 truncate">
-                                    {user?.email || ''}
-                                </p>
-                            </div>
-                        </div>
+                        <button
+                            onClick={(e) => {
+                                e.preventDefault();
+                                router.post(route('logout'));
+                            }}
+                            className="w-full flex items-center justify-center space-x-3 px-4 py-3 rounded-lg bg-white/60 backdrop-blur-xl border-2 border-red-300 hover:bg-red-50 hover:border-red-400 transition-all duration-200 shadow-sm hover:shadow-md"
+                        >
+                            <LogOut className="w-5 h-5 text-slate-900 flex-shrink-0" />
+                            <span className="font-bold text-slate-900">Log Out</span>
+                        </button>
                     </div>
                 </div>
             </aside>
@@ -570,15 +568,18 @@ export default function AuthenticatedLayout({ header, children }) {
                 {/* Top Navigation Bar */}
                 <header className="sticky top-0 z-30 bg-white/60 backdrop-blur-xl border-b border-white/40 shadow-lg">
                     <div className="flex items-center justify-between px-6 py-4">
-                        {/* Mobile Menu Button */}
-                        <button
-                            onClick={() => setSidebarOpen(true)}
-                            className="lg:hidden text-slate-700 hover:text-slate-900"
-                        >
-                            <Menu className="w-6 h-6" />
-                        </button>
+                        {/* Left Side: Mobile Menu Only */}
+                        <div className="flex items-center min-w-0 flex-shrink-0">
+                            {/* Mobile Menu Button */}
+                            <button
+                                onClick={() => setSidebarOpen(true)}
+                                className="lg:hidden text-slate-700 hover:text-slate-900"
+                            >
+                                <Menu className="w-6 h-6" />
+                            </button>
+                        </div>
 
-                        {/* Global Search - Only show for admins and branch managers */}
+                        {/* Center: Global Search - Only show for admins and branch managers */}
                         {(user?.is_super_admin || user?.is_branch_manager) && (
                             <form onSubmit={handleSearch} className="flex-1 max-w-2xl mx-4">
                                 <div className="relative">
@@ -594,8 +595,8 @@ export default function AuthenticatedLayout({ header, children }) {
                             </form>
                         )}
 
-                        {/* Notifications & User Profile - Top Right */}
-                        <div className="flex items-center space-x-3">
+                        {/* Right Side: Notifications & User Profile - Far Top Right */}
+                        <div className="flex items-center space-x-4 justify-end flex-shrink-0">
                             <NotificationDropdown 
                                 notifications={latestNotifications} 
                                 user={user}

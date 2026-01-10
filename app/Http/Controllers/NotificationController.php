@@ -54,8 +54,9 @@ class NotificationController extends Controller
     {
         $user = auth()->user();
         
-        if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager())) {
-            abort(403, 'Only Super Admins and Branch Managers can delete notifications.');
+        // Only Super Admin can delete notifications
+        if (!$user || !$user->isSuperAdmin()) {
+            abort(403, 'Only Super Admins can delete notifications.');
         }
 
         $notification = Notification::findOrFail($id);

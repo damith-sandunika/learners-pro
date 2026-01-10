@@ -147,14 +147,49 @@ class SessionController extends Controller
             ]);
 
             try {
+                // Get session and student
+                $session = \App\Models\PracticalSession::findOrFail($id);
+                $student = $session->student;
+                $user = auth()->user();
+
                 // Use service to update attendance (handles marked_by and attendance_marked_at)
                 $this->sessionService->updateSession($id, [
                     'is_present' => $request->is_present,
                 ]);
 
+                // If marking as Present, create/update a logbook entry
+                // This ensures attendance appears in "Practical Session Logs" across all views
+                if ($request->boolean('is_present')) {
+                    // Check if logbook entry already exists for this session date
+                    // Match by student, session date, and if instructor matches (or create new)
+                    $existingLogbook = \App\Models\StudentLogbook::where('student_id', $student->id)
+                        ->whereDate('date', $session->session_date)
+                        ->first();
+
+                    if (!$existingLogbook) {
+                        // Create logbook entry for attendance
+                        // Use the session's instructor_id if available, otherwise use the user marking attendance
+                        \App\Models\StudentLogbook::create([
+                            'student_id' => $student->id,
+                            'instructor_id' => $session->instructor_id ?? $user->id,
+                            'skills_covered' => [],
+                            'rating' => 5,
+                            'instructor_comments' => 'Session attended. Attendance marked as Present by ' . ($user->name ?? 'Admin') . '.',
+                            'date' => $session->session_date,
+                        ]);
+                    } else {
+                        // Update existing logbook entry to reflect attendance
+                        // Preserve original instructor_id if entry was created by instructor
+                        $existingLogbook->instructor_comments = ($existingLogbook->instructor_comments ? $existingLogbook->instructor_comments . "\n\n" : '') . 
+                            now()->format('Y-m-d H:i') . ': Session attended. Attendance marked as Present by ' . ($user->name ?? 'Admin') . '.';
+                        $existingLogbook->save();
+                    }
+                }
+
                 return redirect()
                     ->back()
-                    ->with('success', 'Attendance marked successfully.');
+                    ->with('success', 'Attendance marked successfully.')
+                    ->with('attendance_updated', true); // Flag to trigger frontend refresh
             } catch (\Exception $e) {
                 return redirect()
                     ->back()

@@ -1184,6 +1184,71 @@ export default function Show({ student }) {
                                 )}
                             </div>
                             
+                            {/* Quiz Results (MCQ Scores) - For Admins and Branch Managers */}
+                            {isAdmin && student.quiz_results && student.quiz_results.length > 0 && (
+                                <div className="mt-6 pt-6 border-t border-slate-300">
+                                    <h4 className="text-lg font-bold text-slate-900 mb-4">📝 Quiz Results (MCQ Scores)</h4>
+                                    <div className="overflow-x-auto">
+                                        <table className="min-w-full divide-y divide-slate-200">
+                                            <thead className="bg-slate-200/50 backdrop-blur-sm">
+                                                <tr>
+                                                    <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Quiz Title</th>
+                                                    <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Score</th>
+                                                    <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Status</th>
+                                                    <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Date & Time</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="bg-white/40 divide-y divide-slate-200">
+                                                {student.quiz_results.map((result) => {
+                                                    const score = result.correct_answers || 0;
+                                                    const total = result.quiz?.total_questions || 0;
+                                                    const isPass = score >= 35;
+                                                    return (
+                                                        <tr key={result.id} className="hover:bg-white/60 transition-colors">
+                                                            <td className="px-3 py-2 md:px-6 md:py-4 text-sm font-bold text-slate-900">
+                                                                {result.quiz?.title || 'N/A'}
+                                                            </td>
+                                                            <td className="px-3 py-2 md:px-6 md:py-4 text-sm font-bold text-slate-900">
+                                                                {score}/{total}
+                                                            </td>
+                                                            <td className="px-3 py-2 md:px-6 md:py-4">
+                                                                {isPass ? (
+                                                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-green-100 text-green-800 border border-green-300">
+                                                                        Pass ✅
+                                                                    </span>
+                                                                ) : (
+                                                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-red-100 text-red-800 border border-red-300">
+                                                                        Fail ❌
+                                                                    </span>
+                                                                )}
+                                                            </td>
+                                                            <td className="px-3 py-2 md:px-6 md:py-4 text-sm font-bold text-slate-900">
+                                                                {result.completed_at ? (
+                                                                    <>
+                                                                        {formatDate(result.completed_at)}
+                                                                        <br />
+                                                                        <span className="text-xs text-slate-700">
+                                                                            {new Date(result.completed_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                                                                        </span>
+                                                                    </>
+                                                                ) : 'N/A'}
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
+                            
+                            {isAdmin && student.quiz_results && student.quiz_results.length === 0 && (
+                                <div className="mt-6 pt-6 border-t border-slate-300">
+                                    <h4 className="text-lg font-bold text-slate-900 mb-4">📝 Quiz Results (MCQ Scores)</h4>
+                                    <p className="text-sm font-semibold text-slate-700">No quiz attempts recorded yet.</p>
+                                </div>
+                            )}
+                            
                             {/* Best Quiz Score */}
                             <div className="p-4 bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-300 rounded-lg">
                                 <label className="block text-sm font-bold text-slate-900 mb-2">🏆 Best Quiz Score</label>
@@ -1267,67 +1332,6 @@ export default function Show({ student }) {
                                 </div>
                             )}
                         </div>
-                        
-                        {/* Quiz Results - Moved Below Exam Information */}
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
-                            <h3 className="text-xl font-bold text-slate-900 mb-6">📝 Quiz Results (MCQ Scores)</h3>
-                            {student.quizResults && student.quizResults.length > 0 ? (
-                                <div className="overflow-x-auto">
-                                    <table className="min-w-full divide-y divide-slate-200">
-                                        <thead className="bg-slate-200/50 backdrop-blur-sm">
-                                            <tr>
-                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Quiz Paper</th>
-                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Score</th>
-                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Correct Answers</th>
-                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Date Completed</th>
-                                                <th className="px-3 py-2 md:px-6 md:py-3 text-right text-xs font-bold text-slate-900 uppercase">Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="bg-white/40 divide-y divide-slate-200">
-                                            {student.quizResults.map((result) => (
-                                                <tr key={result.id} className="hover:bg-white/60 transition-colors">
-                                                    <td className="px-6 py-4 text-sm font-semibold text-slate-900">
-                                                        {result.quiz?.title || 'N/A'}
-                                                    </td>
-                                                    <td className="px-6 py-4">
-                                                        <span className={`inline-flex px-3 py-1 rounded-full text-sm font-bold ${
-                                                            result.score >= 70
-                                                                ? 'bg-green-100 text-green-800 border border-green-300'
-                                                                : result.score >= 50
-                                                                ? 'bg-yellow-100 text-yellow-800 border border-yellow-300'
-                                                                : 'bg-red-100 text-red-800 border border-red-300'
-                                                        }`}>
-                                                            {result.score}%
-                                                        </span>
-                                                    </td>
-                                                    <td className="px-6 py-4 text-sm text-slate-900">
-                                                        {result.correct_answers} / {result.total_questions}
-                                                    </td>
-                                                    <td className="px-3 py-2 md:px-6 md:py-4 text-xs md:text-sm text-slate-700">
-                                                        {formatDate(result.completed_at)}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-right">
-                                                        <Link
-                                                            href={route('quiz.result', result.id)}
-                                                            className="inline-flex items-center px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium transition-all"
-                                                        >
-                                                            <Eye className="w-3 h-3 mr-1" />
-                                                            View Details
-                                                        </Link>
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            ) : (
-                                <div className="text-center py-12">
-                                    <ClipboardList className="w-16 h-16 text-slate-400 mx-auto mb-4" />
-                                    <p className="text-slate-700 font-medium">No quiz results yet.</p>
-                                    <p className="text-sm text-slate-600 mt-1">Complete quizzes to see your results here.</p>
-                                </div>
-                            )}
-                        </div>
 
                     </div>
                 )}
@@ -1335,190 +1339,7 @@ export default function Show({ student }) {
                 {/* Tab Content - Trial Step */}
                 {activeTab === 'trial' && (
                     <div className="space-y-6">
-                        {/* Practical Training Tasks - Moved to Top */}
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
-                            <div className="flex items-center justify-between mb-6">
-                                <h3 className="text-xl font-bold text-slate-900">✅ Practical Training Tasks</h3>
-                            </div>
-                            
-                            {/* Tasks List - Using Category Tasks */}
-                            {displayTasks && displayTasks.length > 0 ? (
-                                <div className="space-y-3">
-                                    {displayTasks.map((task) => {
-                                        const isInstructor = user?.is_instructor || false;
-                                        const canToggle = isAdmin || isInstructor;
-                                        
-                                        // Check if task was completed by admin (instructors cannot override)
-                                        const completedByAdmin = task.is_completed && task.completed_by && (
-                                            task.completed_by?.is_super_admin || task.completed_by?.is_branch_manager
-                                        );
-                                        const canToggleForInstructor = !isInstructor || !completedByAdmin;
-                                        const showToggleButton = canToggle && (isAdmin || canToggleForInstructor);
-                                        
-                                        return (
-                                            <div
-                                                key={task.id}
-                                                className={`p-3 md:p-4 rounded-lg border-2 transition-all ${
-                                                    task.is_completed
-                                                        ? 'bg-green-50 border-green-500'
-                                                        : 'bg-white/50 border-slate-300'
-                                                }`}
-                                            >
-                                                <div className="flex items-start justify-between">
-                                                    <div className="flex items-start space-x-3 flex-1 min-w-0">
-                                                        <div className={`mt-1 flex-shrink-0 ${task.is_completed ? 'text-green-600' : 'text-slate-400'}`}>
-                                                            {task.is_completed ? (
-                                                                <CheckCircle2 className="w-6 h-6 md:w-7 md:h-7" />
-                                                            ) : (
-                                                                <Clock className="w-6 h-6 md:w-7 md:h-7" />
-                                                            )}
-                                                        </div>
-                                                        <div className="flex-1 min-w-0">
-                                                            <h4 className={`text-base md:text-lg font-bold ${
-                                                                task.is_completed ? 'text-green-900' : 'text-slate-900'
-                                                            }`}>
-                                                                {task.task_name}
-                                                            </h4>
-                                                            {task.description && (
-                                                                <p className="text-xs md:text-sm font-medium text-slate-700 mt-1">{task.description}</p>
-                                                            )}
-                                                            {task.is_completed && task.completed_by && (
-                                                                <div className="mt-2 flex items-center space-x-2">
-                                                                    <p className="text-xs font-bold text-slate-900 bg-green-100 px-2 py-1 rounded">
-                                                                        ✅ Done
-                                                                    </p>
-                                                                    <p className="text-xs font-semibold text-slate-700">
-                                                                        Completed by: <span className="text-slate-900 font-bold">
-                                                                            {task.completed_by?.is_super_admin || task.completed_by?.is_branch_manager 
-                                                                                ? `Admin ${task.completed_by?.name || 'User'}` 
-                                                                                : `Instructor ${task.completed_by?.name || 'User'}`}
-                                                                        </span>
-                                                                    </p>
-                                                                    <p className="text-xs font-semibold text-slate-600">
-                                                                        on {formatDate(task.completed_at)}
-                                                                    </p>
-                                                                </div>
-                                                            )}
-                                                            {task.instructor_notes && (
-                                                                <p className="text-xs md:text-sm text-slate-700 mt-2 italic whitespace-pre-wrap">"{task.instructor_notes}"</p>
-                                                            )}
-                                                            {completedByAdmin && isInstructor && (
-                                                                <p className="text-xs font-semibold text-orange-600 mt-1 bg-orange-50 px-2 py-1 rounded inline-block border border-orange-200">
-                                                                    🔒 Locked - Completed by Administrator
-                                                                </p>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                    <div className="flex items-center space-x-2 ml-2 flex-shrink-0">
-                                                        {showToggleButton ? (
-                                                            <button
-                                                                onClick={() => handleTaskToggle(task, !task.is_completed)}
-                                                                className={`p-2 md:p-3 rounded-lg transition-all ${
-                                                                    task.is_completed
-                                                                        ? 'bg-yellow-100 hover:bg-yellow-200 text-yellow-700'
-                                                                        : 'bg-green-100 hover:bg-green-200 text-green-700'
-                                                                }`}
-                                                                title={task.is_completed ? 'Mark as Pending' : 'Mark as Done'}
-                                                            >
-                                                                {task.is_completed ? <Clock className="w-5 h-5 md:w-6 md:h-6" /> : <CheckCircle2 className="w-5 h-5 md:w-6 md:h-6" />}
-                                                            </button>
-                                                        ) : completedByAdmin && isInstructor && (
-                                                            <div className="p-2 md:p-3 rounded-lg bg-gray-100 text-gray-400 cursor-not-allowed" title="Cannot modify - Task completed by Administrator">
-                                                                <Lock className="w-5 h-5 md:w-6 md:h-6" />
-                                                            </div>
-                                                        )}
-                                                        {/* Only show delete for non-category tasks (legacy tasks) */}
-                                                        {isAdmin && (user?.is_super_admin || user?.is_branch_manager) && !task.is_category_task && (
-                                                            <button
-                                                                onClick={() => {
-                                                                    if (confirm('Delete this task?')) {
-                                                                        router.delete(route('student-tasks.destroy', task.id), {
-                                                                            preserveScroll: true,
-                                                                        });
-                                                                    }
-                                                                }}
-                                                                className="p-2 md:p-3 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
-                                                                title="Delete"
-                                                            >
-                                                                <Trash2 className="w-4 h-4 md:w-5 md:h-5" />
-                                                            </button>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            ) : (
-                                <div className="text-center py-8 md:py-12">
-                                    <ClipboardList className="w-12 h-12 md:w-16 md:h-16 text-slate-400 mx-auto mb-4" />
-                                    <p className="text-sm md:text-base font-bold text-slate-900">No tasks assigned yet.</p>
-                                    {isAdmin && (user?.is_super_admin || user?.is_branch_manager) && (
-                                        <p className="text-xs md:text-sm text-slate-600 mt-1">Tasks are defined in License Categories.</p>
-                                    )}
-                                </div>
-                            )}
-                            
-                            {/* Task Progress Summary */}
-                            {displayTasks && displayTasks.length > 0 && (
-                                <div className="mt-6 pt-6 border-t border-slate-300">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <span className="text-sm font-bold text-slate-900">Progress</span>
-                                        <span className="text-base md:text-lg font-bold text-slate-900">
-                                            {displayTasks.filter(t => t.is_completed).length} / {displayTasks.length} Completed
-                                        </span>
-                                    </div>
-                                    <div className="mt-2 w-full bg-slate-200 rounded-full h-2 md:h-3">
-                                        <div
-                                            className="bg-green-600 h-2 md:h-3 rounded-full transition-all duration-500"
-                                            style={{ width: `${(displayTasks.filter(t => t.is_completed).length / displayTasks.length) * 100}%` }}
-                                        />
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                        
-                        {/* Gated Progression Notice and Button */}
-                        {isAdmin && currentStep === 'trial' && (
-                            <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
-                                {(() => {
-                                    const totalTasks = displayTasks?.length || 0;
-                                    const completedTasks = displayTasks?.filter(t => t.is_completed).length || 0;
-                                    const allTasksCompleted = totalTasks > 0 && completedTasks === totalTasks;
-                                    
-                                    return (
-                                        <>
-                                            {!allTasksCompleted && (
-                                                <div className="mb-4 p-3 bg-yellow-50 border-2 border-yellow-300 rounded-lg">
-                                                    <p className="text-sm font-bold text-yellow-800">
-                                                        ⚠️ You must complete all practical tasks before passing this stage.
-                                                    </p>
-                                                    {totalTasks > 0 && (
-                                                        <p className="text-xs md:text-sm font-bold text-slate-900 mt-2">
-                                                            {totalTasks - completedTasks} task(s) remaining.
-                                                        </p>
-                                                    )}
-                                                </div>
-                                            )}
-                                            <button
-                                                onClick={() => handleStepProgression('license_issued')}
-                                                disabled={!allTasksCompleted}
-                                                className={`w-full inline-flex items-center justify-center space-x-2 px-6 py-3 bg-indigo-600 text-white rounded-lg font-bold transition-all duration-200 shadow-lg hover:shadow-xl ${
-                                                    allTasksCompleted 
-                                                        ? 'hover:bg-indigo-700' 
-                                                        : 'opacity-50 cursor-not-allowed'
-                                                }`}
-                                            >
-                                                <CheckCircle2 className="w-5 h-5" />
-                                                <span>Pass Trial & Proceed to License</span>
-                                            </button>
-                                        </>
-                                    );
-                                })()}
-                            </div>
-                        )}
-                        
-                        {/* Trial Date & Admin Controls */}
+                        {/* Trial Information - Moved to Top */}
                         <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
                             <h3 className="text-xl font-bold text-slate-900 mb-6">🚗 Trial Information</h3>
                             
@@ -1631,129 +1452,223 @@ export default function Show({ student }) {
                                     )}
                                 </div>
                             </div>
-                            
-                        </div>
-                        
-                        {/* Practical Sessions */}
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
-                            <h3 className="text-xl font-bold text-slate-900 mb-6">🚗 Practical Session Logs</h3>
-                            {student.practicalSessions && student.practicalSessions.length > 0 ? (
-                                <div className="overflow-x-auto">
-                                    <table className="min-w-full divide-y divide-slate-200">
-                                        <thead className="bg-slate-200/50 backdrop-blur-sm">
-                                            <tr>
-                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Date</th>
-                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Time</th>
-                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Vehicle</th>
-                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Instructor</th>
-                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Status</th>
-                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Attendance</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="bg-white/40 divide-y divide-slate-200">
-                                            {student.practicalSessions.map((session) => (
-                                                <tr key={session.id} className="hover:bg-white/60 transition-colors">
-                                                    <td className="px-3 py-2 md:px-6 md:py-4 text-xs md:text-sm text-slate-900 font-semibold">
-                                                        {formatDate(session.session_date)}
-                                                    </td>
-                                                    <td className="px-3 py-2 md:px-6 md:py-4 text-xs md:text-sm text-slate-700">
-                                                        {new Date(`2000-01-01 ${session.start_time}`).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} - {new Date(`2000-01-01 ${session.end_time}`).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
-                                                    </td>
-                                                    <td className="px-3 py-2 md:px-6 md:py-4 text-xs md:text-sm text-slate-700">
-                                                        {session.vehicle?.vehicle_number || 'N/A'}
-                                                    </td>
-                                                    <td className="px-3 py-2 md:px-6 md:py-4 text-xs md:text-sm text-slate-700">
-                                                        {session.instructor?.name || 'N/A'}
-                                                    </td>
-                                                    <td className="px-6 py-4">
-                                                        <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                                                            session.status === 'Completed' 
-                                                                ? 'bg-green-100 text-green-800 border border-green-300'
-                                                                : session.status === 'Canceled'
-                                                                ? 'bg-red-100 text-red-800 border border-red-300'
-                                                                : 'bg-blue-100 text-blue-800 border border-blue-300'
-                                                        }`}>
-                                                            {session.status}
-                                                        </span>
-                                                    </td>
-                                                    <td className="px-6 py-4">
-                                                        {session.is_present === true ? (
-                                                            <span className="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 border border-green-300">
-                                                                Present
-                                                            </span>
-                                                        ) : session.is_present === false ? (
-                                                            <span className="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800 border border-red-300">
-                                                                Absent
-                                                            </span>
-                                                        ) : (
-                                                            <span className="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800 border border-gray-300">
-                                                                Not Marked
-                                                            </span>
-                                                        )}
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            ) : (
-                                <div className="text-center py-12">
-                                    <Car className="w-16 h-16 text-slate-400 mx-auto mb-4" />
-                                    <p className="text-slate-700 font-medium">No practical sessions recorded yet.</p>
-                                </div>
-                            )}
                         </div>
 
-                        {/* Instructor Feedback (Logbook) */}
+                        {/* Practical Training Tasks */}
                         <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
-                            <h3 className="text-xl font-bold text-slate-900 mb-6">📝 Instructor Feedback (Logbook)</h3>
-                            {student.logbooks && student.logbooks.length > 0 ? (
-                                <div className="space-y-4">
-                                    {student.logbooks.map((entry) => (
-                                        <div key={entry.id} className="bg-white/50 border border-slate-300 rounded-xl p-6">
-                                            <div className="flex items-start justify-between mb-4">
-                                                <div>
-                                                    <h4 className="text-lg font-bold text-slate-900 mb-1">
-                                                        {formatDate(entry.date)}
-                                                    </h4>
-                                                    <p className="text-sm text-slate-700">
-                                                        Instructor: {entry.instructor?.name || 'Unknown'}
-                                                    </p>
-                                                </div>
-                                                <div className="text-right">
-                                                    {renderStars(entry.rating, false)}
-                                                    <p className="text-xs text-slate-600 mt-1">Rating: {entry.rating}/5</p>
-                                                </div>
-                                            </div>
-                                            {entry.skills_covered && entry.skills_covered.length > 0 && (
-                                                <div className="mb-4">
-                                                    <h5 className="text-sm font-bold text-slate-900 mb-2">Skills Covered:</h5>
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {entry.skills_covered.map((skill, idx) => (
-                                                            <span key={idx} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 border border-indigo-300">
-                                                                {skill}
-                                                            </span>
-                                                        ))}
+                            <div className="flex items-center justify-between mb-6">
+                                <h3 className="text-xl font-bold text-slate-900">✅ Practical Training Tasks</h3>
+                            </div>
+                            
+                            {/* Tasks List - Using Category Tasks */}
+                            {displayTasks && displayTasks.length > 0 ? (
+                                <div className="space-y-3">
+                                    {displayTasks.map((task) => {
+                                        const isInstructor = user?.role === 'instructor' || false;
+                                        const canToggle = isAdmin || isInstructor;
+                                        
+                                        // Determine if task was completed by admin
+                                        // Check both role enum value and computed flags (for backward compatibility)
+                                        const completedByRole = task.completed_by?.role;
+                                        const completedByAdmin = task.is_completed && task.completed_by && (
+                                            task.completed_by?.is_super_admin || 
+                                            task.completed_by?.is_branch_manager ||
+                                            completedByRole === 'super_admin' || 
+                                            completedByRole === 'branch_manager'
+                                        );
+                                        
+                                        // Task locking logic:
+                                        // 1. If task is completed AND completed by an admin -> locked for instructors
+                                        // 2. If task is completed -> locked for instructors (cannot modify any completed task)
+                                        // 3. Admins can always override (can modify any task)
+                                        const isLockedForInstructor = task.is_completed && isInstructor && !isAdmin;
+                                        const isLockedByAdmin = task.is_completed && completedByAdmin && isInstructor;
+                                        
+                                        const canToggleForInstructor = !isInstructor || (!isLockedForInstructor && !isLockedByAdmin);
+                                        const showToggleButton = canToggle && (isAdmin || canToggleForInstructor);
+                                        const isTaskLocked = isLockedForInstructor || isLockedByAdmin;
+                                        
+                                        return (
+                                            <div
+                                                key={task.id}
+                                                className={`p-3 md:p-4 rounded-lg border-2 transition-all ${
+                                                    task.is_completed
+                                                        ? 'bg-green-50 border-green-500'
+                                                        : 'bg-white/50 border-slate-300'
+                                                }`}
+                                            >
+                                                <div className="flex items-start justify-between">
+                                                    <div className="flex items-start space-x-3 flex-1 min-w-0">
+                                                        <div className={`mt-1 flex-shrink-0 ${task.is_completed ? 'text-green-600' : 'text-slate-400'}`}>
+                                                            {task.is_completed ? (
+                                                                <CheckCircle2 className="w-6 h-6 md:w-7 md:h-7" />
+                                                            ) : (
+                                                                <Clock className="w-6 h-6 md:w-7 md:h-7" />
+                                                            )}
+                                                        </div>
+                                                        <div className="flex-1 min-w-0">
+                                                            <h4 className={`text-base md:text-lg font-bold ${
+                                                                task.is_completed ? 'text-green-900' : 'text-slate-900'
+                                                            }`}>
+                                                                {task.task_name}
+                                                            </h4>
+                                                            {task.description && (
+                                                                <p className="text-xs md:text-sm font-medium text-slate-700 mt-1">{task.description}</p>
+                                                            )}
+                                                            {task.is_completed && (
+                                                                <div className="mt-2 space-y-1">
+                                                                    <div className="flex items-center space-x-2">
+                                                                        <span className="text-sm font-bold text-green-700 bg-green-100 px-2 py-1 rounded border border-green-300">
+                                                                            ✅ Done
+                                                                        </span>
+                                                                    </div>
+                                                                    {task.completed_by && (
+                                                                        <p className="text-xs font-semibold text-slate-700 leading-relaxed">
+                                                                            Completed by: <span className="text-slate-900 font-bold">
+                                                                                {task.completed_by?.name || 'User'}
+                                                                            </span>
+                                                                            {task.completed_at && (
+                                                                                <> on <span className="text-slate-900 font-bold">{formatDate(task.completed_at)}</span></>
+                                                                            )}
+                                                                        </p>
+                                                                    )}
+                                                                </div>
+                                                            )}
+                                                            {task.instructor_notes && (
+                                                                <p className="text-xs md:text-sm text-slate-700 mt-2 italic whitespace-pre-wrap">"{task.instructor_notes}"</p>
+                                                            )}
+                                                            {isLockedByAdmin && (
+                                                                <p className="text-xs font-semibold text-orange-700 mt-1 bg-orange-50 px-2 py-1 rounded inline-block border border-orange-300">
+                                                                    🔒 Locked - Completed by Administrator
+                                                                </p>
+                                                            )}
+                                                            {isLockedForInstructor && !isLockedByAdmin && (
+                                                                <p className="text-xs font-semibold text-slate-700 mt-1 bg-slate-50 px-2 py-1 rounded inline-block border border-slate-300">
+                                                                    🔒 Task completed - Cannot be modified
+                                                                </p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center space-x-2 ml-2 flex-shrink-0">
+                                                        {showToggleButton && !isTaskLocked ? (
+                                                            <button
+                                                                onClick={() => handleTaskToggle(task, !task.is_completed)}
+                                                                className={`p-2 md:p-3 rounded-lg transition-all shadow-md hover:shadow-lg ${
+                                                                    task.is_completed
+                                                                        ? 'bg-yellow-100 hover:bg-yellow-200 text-yellow-700'
+                                                                        : 'bg-green-100 hover:bg-green-200 text-green-700'
+                                                                }`}
+                                                                title={task.is_completed ? 'Mark as Pending' : 'Mark as Done'}
+                                                            >
+                                                                {task.is_completed ? <Clock className="w-5 h-5 md:w-6 md:h-6" /> : <CheckCircle2 className="w-5 h-5 md:w-6 md:h-6" />}
+                                                            </button>
+                                                        ) : isTaskLocked && (
+                                                            <div 
+                                                                className="p-2 md:p-3 rounded-lg bg-gray-100 text-gray-500 cursor-not-allowed border border-gray-300" 
+                                                                title={isLockedByAdmin ? "🔒 Locked - Task completed by Administrator and cannot be modified" : "🔒 Locked - Task is completed and cannot be modified"}
+                                                            >
+                                                                <Lock className="w-5 h-5 md:w-6 md:h-6" />
+                                                            </div>
+                                                        )}
+                                                        {showToggleButton && isAdmin && task.is_completed && (
+                                                            <button
+                                                                onClick={() => handleTaskToggle(task, !task.is_completed)}
+                                                                className="p-2 md:p-3 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-700 transition-all shadow-md hover:shadow-lg"
+                                                                title="Admin Override: Mark as Pending"
+                                                            >
+                                                                <Clock className="w-5 h-5 md:w-6 md:h-6" />
+                                                            </button>
+                                                        )}
+                                                        {/* Only show delete for non-category tasks (legacy tasks) */}
+                                                        {isAdmin && (user?.is_super_admin || user?.is_branch_manager) && !task.is_category_task && (
+                                                            <button
+                                                                onClick={() => {
+                                                                    if (confirm('Delete this task?')) {
+                                                                        router.delete(route('student-tasks.destroy', task.id), {
+                                                                            preserveScroll: true,
+                                                                        });
+                                                                    }
+                                                                }}
+                                                                className="p-2 md:p-3 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
+                                                                title="Delete"
+                                                            >
+                                                                <Trash2 className="w-4 h-4 md:w-5 md:h-5" />
+                                                            </button>
+                                                        )}
                                                     </div>
                                                 </div>
-                                            )}
-                                            {entry.instructor_comments && (
-                                                <div>
-                                                    <h5 className="text-sm font-bold text-slate-900 mb-2">Comments:</h5>
-                                                    <p className="text-sm text-slate-700 leading-relaxed">{entry.instructor_comments}</p>
-                                                </div>
-                                            )}
-                                        </div>
-                                    ))}
+                                            </div>
+                                        );
+                                    })}
                                 </div>
                             ) : (
-                                <div className="text-center py-12">
-                                    <BookOpen className="w-16 h-16 text-slate-400 mx-auto mb-4" />
-                                    <p className="text-slate-700 font-medium">No logbook entries yet.</p>
+                                <div className="text-center py-8 md:py-12">
+                                    <ClipboardList className="w-12 h-12 md:w-16 md:h-16 text-slate-400 mx-auto mb-4" />
+                                    <p className="text-sm md:text-base font-bold text-slate-900">No tasks assigned yet.</p>
+                                    {isAdmin && (user?.is_super_admin || user?.is_branch_manager) && (
+                                        <p className="text-xs md:text-sm text-slate-600 mt-1">Tasks are defined in License Categories.</p>
+                                    )}
+                                </div>
+                            )}
+                            
+                            {/* Task Progress Summary */}
+                            {displayTasks && displayTasks.length > 0 && (
+                                <div className="mt-6 pt-6 border-t border-slate-300">
+                                    <div className="flex items-center justify-between mb-2">
+                                        <span className="text-sm font-bold text-slate-900">Progress</span>
+                                        <span className="text-base md:text-lg font-bold text-slate-900">
+                                            {displayTasks.filter(t => t.is_completed).length} / {displayTasks.length} Completed
+                                        </span>
+                                    </div>
+                                    <div className="mt-2 w-full bg-slate-200 rounded-full h-2 md:h-3">
+                                        <div
+                                            className="bg-green-600 h-2 md:h-3 rounded-full transition-all duration-500"
+                                            style={{ width: `${(displayTasks.filter(t => t.is_completed).length / displayTasks.length) * 100}%` }}
+                                        />
+                                    </div>
                                 </div>
                             )}
                         </div>
-
+                        
+                        {/* Gated Progression Notice and Button */}
+                        {isAdmin && currentStep === 'trial' && (
+                            <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
+                                {(() => {
+                                    const totalTasks = displayTasks?.length || 0;
+                                    const completedTasks = displayTasks?.filter(t => t.is_completed).length || 0;
+                                    const allTasksCompleted = totalTasks > 0 && completedTasks === totalTasks;
+                                    
+                                    return (
+                                        <>
+                                            {!allTasksCompleted && (
+                                                <div className="mb-4 p-3 bg-yellow-50 border-2 border-yellow-300 rounded-lg">
+                                                    <p className="text-sm font-bold text-yellow-800">
+                                                        ⚠️ You must complete all practical tasks before passing this stage.
+                                                    </p>
+                                                    {totalTasks > 0 && (
+                                                        <p className="text-xs md:text-sm font-bold text-slate-900 mt-2">
+                                                            {totalTasks - completedTasks} task(s) remaining.
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            )}
+                                            <button
+                                                onClick={() => handleStepProgression('license_issued')}
+                                                disabled={!allTasksCompleted}
+                                                className={`w-full inline-flex items-center justify-center space-x-2 px-6 py-3 bg-indigo-600 text-white rounded-lg font-bold transition-all duration-200 shadow-lg hover:shadow-xl ${
+                                                    allTasksCompleted 
+                                                        ? 'hover:bg-indigo-700' 
+                                                        : 'opacity-50 cursor-not-allowed'
+                                                }`}
+                                            >
+                                                <CheckCircle2 className="w-5 h-5" />
+                                                <span>Pass Trial & Proceed to License</span>
+                                            </button>
+                                        </>
+                                    );
+                                })()}
+                            </div>
+                        )}
 
                     </div>
                 )}
@@ -1762,25 +1677,17 @@ export default function Show({ student }) {
                 {activeTab === 'license_issued' && (
                     <div className="space-y-4 md:space-y-6">
                         <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6 md:p-12 text-center">
-                            <div className="mb-6">
-                                <span className="text-8xl">🎊</span>
-                            </div>
-                            <h2 className="text-2xl md:text-4xl font-bold text-slate-900 mb-3 md:mb-4">License Issued Successfully!</h2>
-                            
                             {/* Conditional Messaging Based on license_pickup_date */}
                             {!student.license_pickup_date ? (
                                 <div className="space-y-4">
                                     <p className="text-xl md:text-2xl font-bold text-slate-900 mb-2">
-                                        🎉 Congratulations! You are done with all the tasks.
-                                    </p>
-                                    <p className="text-lg md:text-xl font-bold text-slate-900">
-                                        🕒 Waiting for the license issue.
+                                        🎉 Congratulations! You have finished your tasks. Waiting for your license issue.
                                     </p>
                                 </div>
                             ) : (
                                 <div className="space-y-4 md:space-y-6">
                                     <p className="text-xl md:text-2xl font-bold text-slate-900 mb-4">
-                                        ✅ Your license is ready! Come and pick your license.
+                                        ✅ Your license is ready! Please come and pick it up on {formatDate(student.license_pickup_date)}.
                                     </p>
                                     
                                     {/* Pick-up Date in Green Glass Box with Countdown */}

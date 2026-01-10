@@ -45,6 +45,9 @@ class StudentTaskController extends Controller
     /**
      * Store a newly created task.
      * 
+     * Admins can create any task.
+     * Instructors can only create task records when marking category tasks as complete.
+     * 
      * @param Request $request
      * @param Student $student
      * @return RedirectResponse
@@ -53,18 +56,52 @@ class StudentTaskController extends Controller
     {
         $user = auth()->user();
         
-        // Only Admin/Owner can create tasks
-        if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager())) {
-            abort(403, 'Only Admins can create tasks.');
+        if (!$user) {
+            abort(403, 'You must be authenticated to perform this action.');
+        }
+
+        // Check if this is a task completion (instructor marking a category task as done)
+        $isCompletingTask = $request->has('is_completed') && $request->boolean('is_completed');
+        
+        // Admins can create any task
+        // Instructors can only create task records when marking tasks as complete
+        // Students cannot create tasks
+        $canCreate = $user->isSuperAdmin() || $user->isBranchManager();
+        $canComplete = $isCompletingTask && ($user->isInstructor() || $user->isSuperAdmin() || $user->isBranchManager());
+        
+        if (!$canCreate && !$canComplete) {
+            abort(403, 'Only Admins can create tasks. Only Instructors and Admins can mark tasks as complete.');
         }
 
         $request->validate([
             'task_name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'order' => ['nullable', 'integer', 'min:0'],
+            'is_completed' => ['sometimes', 'boolean'],
+            'instructor_notes' => ['nullable', 'string'],
         ]);
 
         try {
+            // If marking as complete, use TaskService to ensure proper audit trail
+            if ($isCompletingTask) {
+                $taskInfo = [
+                    'task_name' => $request->task_name,
+                    'description' => $request->description,
+                    'order' => $request->order ?? 0,
+                ];
+                
+                $this->taskService->markTaskComplete(
+                    $student,
+                    $taskInfo,
+                    $request->instructor_notes
+                );
+                
+                return redirect()
+                    ->back()
+                    ->with('success', 'Task marked as complete successfully.');
+            }
+            
+            // For creating new tasks (Admins only)
             $maxOrder = $student->tasks()->max('order') ?? 0;
             
             StudentTask::create([

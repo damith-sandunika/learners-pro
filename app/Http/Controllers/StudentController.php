@@ -172,13 +172,21 @@ class StudentController extends Controller
                 $query->orderBy('uploaded_at', 'desc');
             },
             'logbooks' => function ($query) {
-                $query->with('instructor')->orderBy('date', 'desc')->orderBy('created_at', 'desc');
+                // Load ALL logbook entries with instructor information
+                // This ensures attendance and feedback sync across all views
+                $query->with('instructor:id,name,role')->orderBy('date', 'desc')->orderBy('created_at', 'desc');
             },
             'quizResults' => function ($query) {
                 $query->with('quiz')->orderBy('completed_at', 'desc');
             },
             'practicalSessions' => function ($query) {
-                $query->with(['vehicle', 'instructor'])->orderBy('session_date', 'desc');
+                // Load ALL practical sessions with instructor and vehicle
+                // This ensures attendance and session data sync across all views
+                $query->with([
+                    'vehicle:id,vehicle_number,model',
+                    'instructor:id,name,role',
+                    'markedBy:id,name,role' // Include who marked attendance
+                ])->orderBy('session_date', 'desc');
             },
             'payments' => function ($query) {
                 $query->orderBy('payment_date', 'desc');
@@ -186,6 +194,7 @@ class StudentController extends Controller
             'tasks' => function ($query) {
                 // Load ALL tasks regardless of who completed them
                 // Include completedBy relationship with role to determine admin status
+                // Note: We load full User model to compute is_super_admin and is_branch_manager
                 $query->with('completedBy:id,name,role')->orderBy('order');
             },
             'examAttempts' => function ($query) {
@@ -207,6 +216,18 @@ class StudentController extends Controller
         $licenseCategory = $student->getLicenseCategoryModel();
         $categoryTasks = $licenseCategory ? $licenseCategory->load('tasks')->tasks : collect([]);
 
+        // Transform tasks to include computed flags for completedBy user
+        // This ensures frontend has access to is_super_admin and is_branch_manager flags
+        $student->tasks->transform(function ($task) {
+            if ($task->completedBy) {
+                // Append computed role flags for frontend use
+                $task->completedBy->is_super_admin = $task->completedBy->isSuperAdmin();
+                $task->completedBy->is_branch_manager = $task->completedBy->isBranchManager();
+                $task->completedBy->is_instructor = $task->completedBy->isInstructor();
+            }
+            return $task;
+        });
+
         return Inertia::render('Students/Show', [
             'student' => $student,
             'bestQuizScore' => $bestQuizScore,
@@ -225,8 +246,12 @@ class StudentController extends Controller
     {
         // Student is already resolved via route model binding and Global Scope
 
+        // Get all license categories for the dropdown
+        $licenseCategories = \App\Models\LicenseCategory::orderBy('letter')->get(['id', 'letter', 'name']);
+
         return Inertia::render('Students/Edit', [
             'student' => $student,
+            'licenseCategories' => $licenseCategories,
         ]);
     }
 
@@ -498,6 +523,7 @@ class StudentController extends Controller
                     'package_price' => ['sometimes', 'nullable', 'numeric', 'min:0'],
                     'admission_date' => ['sometimes', 'nullable', 'date'],
                     'status' => ['sometimes', 'nullable', 'string'],
+                    'password' => ['sometimes', 'nullable', 'string', 'min:6'],
                     'medical_date' => ['sometimes', 'nullable', 'date'],
                     'written_exam_date' => ['sometimes', 'nullable', 'date'],
                     'trial_date' => ['sometimes', 'nullable', 'date'],
@@ -513,6 +539,45 @@ class StudentController extends Controller
                 // Recalculate balance if package_price changed
                 if (isset($validatedData['package_price'])) {
                     $student->calculateBalance();
+                }
+                
+                // Sync user account if email, name, or password changed
+                $student->refresh(); // Reload to get updated values
+                if ($student->user_id) {
+                    $user = \App\Models\User::find($student->user_id);
+                    if ($user) {
+                        $needsUpdate = false;
+                        if (isset($validatedData['email']) && $validatedData['email'] !== $user->email) {
+                            $user->email = $validatedData['email'];
+                            $needsUpdate = true;
+                        }
+                        if (isset($validatedData['full_name']) && $validatedData['full_name'] !== $user->name) {
+                            $user->name = $validatedData['full_name'];
+                            $needsUpdate = true;
+                        }
+                        if ($request->has('password') && !empty($request->password)) {
+                            $user->password = \Hash::make($request->password);
+                            $needsUpdate = true;
+                        }
+                        if ($needsUpdate) {
+                            $user->save();
+                        }
+                    }
+                } elseif (isset($validatedData['email']) && !empty($validatedData['email'])) {
+                    // If student doesn't have a user account but has email, create one
+                    $loginEmail = $validatedData['email'];
+                    $plainPassword = $request->password ?? strtoupper(bin2hex(random_bytes(4)));
+                    
+                    $newUser = \App\Models\User::create([
+                        'name' => $validatedData['full_name'] ?? $student->full_name,
+                        'email' => $loginEmail,
+                        'password' => \Hash::make($plainPassword),
+                        'role' => \App\UserRole::STUDENT->value,
+                        'branch_id' => $student->branch_id,
+                    ]);
+                    
+                    $student->user_id = $newUser->id;
+                    $student->save();
                 }
             }
 

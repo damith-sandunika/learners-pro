@@ -2,19 +2,16 @@
  * Student Edit Page
  * 
  * Form for editing student information.
+ * Light Glass Theme with High-Contrast Dark Text.
  * 
  * @package Resources\JS\Pages\Students
  */
 
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, useForm } from '@inertiajs/react';
-import GlassCard from '@/Components/GlassCard';
-import GlassInput from '@/Components/GlassInput';
-import GlassSelect from '@/Components/GlassSelect';
-import GlassTextarea from '@/Components/GlassTextarea';
-import GlassButton from '@/Components/GlassButton';
+import { Head, useForm, Link } from '@inertiajs/react';
+import { ArrowLeft, Save } from 'lucide-react';
 
-export default function Edit({ student }) {
+export default function Edit({ student, licenseCategories = [] }) {
     const { data, setData, put, processing, errors } = useForm({
         full_name: student.full_name || '',
         nic: student.nic || '',
@@ -26,6 +23,7 @@ export default function Edit({ student }) {
         package_price: student.package_price || '',
         admission_date: student.admission_date || '',
         status: student.status || 'active',
+        password: '', // Optional password update
     });
 
     /**
@@ -38,63 +36,56 @@ export default function Edit({ student }) {
         });
     };
 
-    /**
-     * License categories
-     */
-    const licenseCategories = [
-        { value: 'B', label: 'B - Light Motor Vehicle' },
-        { value: 'B1', label: 'B1 - Motor Tricycle' },
-        { value: 'A', label: 'A - Motorcycle' },
-        { value: 'A1', label: 'A1 - Light Motorcycle' },
-        { value: 'C', label: 'C - Heavy Motor Vehicle' },
-        { value: 'C1', label: 'C1 - Medium Motor Vehicle' },
-        { value: 'CE', label: 'CE - Heavy Vehicle with Trailer' },
-        { value: 'D', label: 'D - Heavy Bus' },
-        { value: 'DE', label: 'DE - Heavy Bus with Trailer' },
-        { value: 'G', label: 'G - Tractor' },
-    ];
-
     return (
         <AuthenticatedLayout
             header={
-                <h2 className="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
-                    Edit Student
-                </h2>
+                <div className="flex items-center justify-between">
+                    <h2 className="text-xl font-bold leading-tight text-slate-900">
+                        Edit Student
+                    </h2>
+                    <Link
+                        href={route('students.show', student.id)}
+                        className="inline-flex items-center space-x-2 px-4 py-2 bg-white/60 hover:bg-white/70 text-slate-900 rounded-lg font-semibold transition-all border border-white/40"
+                    >
+                        <ArrowLeft className="w-4 h-4" />
+                        <span>Back to Profile</span>
+                    </Link>
+                </div>
             }
         >
             <Head title={`Edit: ${student.full_name}`} />
 
             <div className="py-6">
-                <div className="mx-auto max-w-3xl sm:px-6 lg:px-8">
-                    <GlassCard>
-                        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+                <div className="mx-auto max-w-4xl sm:px-6 lg:px-8">
+                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6 md:p-8">
+                        <form onSubmit={handleSubmit} className="space-y-8">
                             {/* Personal Information Section */}
                             <div>
-                                <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
+                                <h3 className="text-lg font-bold text-slate-900 mb-6 pb-2 border-b border-slate-300">
                                     Personal Information
                                 </h3>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     {/* Full Name */}
                                     <div>
-                                        <label htmlFor="full_name" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                                            Full Name <span className="text-red-500">*</span>
+                                        <label htmlFor="full_name" className="block text-sm font-bold text-slate-900 mb-2">
+                                            Full Name <span className="text-red-600">*</span>
                                         </label>
                                         <input
                                             type="text"
                                             id="full_name"
                                             value={data.full_name}
                                             onChange={(e) => setData('full_name', e.target.value)}
-                                            className="mt-1 block w-full rounded-lg bg-white/10 dark:bg-gray-700/10 border border-white/20 dark:border-gray-600/20 text-gray-900 dark:text-white focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/50 focus:outline-none backdrop-blur-sm"
+                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm placeholder-slate-500"
                                             required
                                         />
                                         {errors.full_name && (
-                                            <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.full_name}</p>
+                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.full_name}</p>
                                         )}
                                     </div>
 
                                     {/* NIC */}
                                     <div>
-                                        <label htmlFor="nic" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                        <label htmlFor="nic" className="block text-sm font-bold text-slate-900 mb-2">
                                             NIC Number
                                         </label>
                                         <input
@@ -103,16 +94,16 @@ export default function Edit({ student }) {
                                             value={data.nic}
                                             onChange={(e) => setData('nic', e.target.value)}
                                             placeholder="123456789V or 123456789012"
-                                            className="mt-1 block w-full rounded-lg bg-white/10 dark:bg-gray-700/10 border border-white/20 dark:border-gray-600/20 text-gray-900 dark:text-white focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/50 focus:outline-none backdrop-blur-sm"
+                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm placeholder-slate-500"
                                         />
                                         {errors.nic && (
-                                            <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.nic}</p>
+                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.nic}</p>
                                         )}
                                     </div>
 
                                     {/* Phone */}
                                     <div>
-                                        <label htmlFor="phone" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                        <label htmlFor="phone" className="block text-sm font-bold text-slate-900 mb-2">
                                             Phone Number
                                         </label>
                                         <input
@@ -120,16 +111,16 @@ export default function Edit({ student }) {
                                             id="phone"
                                             value={data.phone}
                                             onChange={(e) => setData('phone', e.target.value)}
-                                            className="mt-1 block w-full rounded-lg bg-white/10 dark:bg-gray-700/10 border border-white/20 dark:border-gray-600/20 text-gray-900 dark:text-white focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/50 focus:outline-none backdrop-blur-sm"
+                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm placeholder-slate-500"
                                         />
                                         {errors.phone && (
-                                            <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.phone}</p>
+                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.phone}</p>
                                         )}
                                     </div>
 
                                     {/* Email */}
                                     <div>
-                                        <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                        <label htmlFor="email" className="block text-sm font-bold text-slate-900 mb-2">
                                             Email Address
                                         </label>
                                         <input
@@ -137,17 +128,17 @@ export default function Edit({ student }) {
                                             id="email"
                                             value={data.email || ''}
                                             onChange={(e) => setData('email', e.target.value)}
-                                            className="mt-1 block w-full rounded-lg bg-white/10 dark:bg-gray-700/10 border border-white/20 dark:border-gray-600/20 text-gray-900 dark:text-white focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/50 focus:outline-none backdrop-blur-sm"
+                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm placeholder-slate-500"
                                             placeholder="student@example.com"
                                         />
                                         {errors.email && (
-                                            <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.email}</p>
+                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.email}</p>
                                         )}
                                     </div>
 
                                     {/* Date of Birth */}
                                     <div>
-                                        <label htmlFor="date_of_birth" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                        <label htmlFor="date_of_birth" className="block text-sm font-bold text-slate-900 mb-2">
                                             Date of Birth
                                         </label>
                                         <input
@@ -156,16 +147,35 @@ export default function Edit({ student }) {
                                             value={data.date_of_birth}
                                             onChange={(e) => setData('date_of_birth', e.target.value)}
                                             max={new Date().toISOString().split('T')[0]}
-                                            className="mt-1 block w-full rounded-lg bg-white/10 dark:bg-gray-700/10 border border-white/20 dark:border-gray-600/20 text-gray-900 dark:text-white focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/50 focus:outline-none backdrop-blur-sm"
+                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
                                         />
                                         {errors.date_of_birth && (
-                                            <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.date_of_birth}</p>
+                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.date_of_birth}</p>
                                         )}
+                                    </div>
+
+                                    {/* Password (Optional) */}
+                                    <div>
+                                        <label htmlFor="password" className="block text-sm font-bold text-slate-900 mb-2">
+                                            Password (Leave blank to keep current)
+                                        </label>
+                                        <input
+                                            type="password"
+                                            id="password"
+                                            value={data.password}
+                                            onChange={(e) => setData('password', e.target.value)}
+                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm placeholder-slate-500"
+                                            placeholder="New password (optional)"
+                                        />
+                                        {errors.password && (
+                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.password}</p>
+                                        )}
+                                        <p className="mt-1 text-xs font-semibold text-slate-700">Leave blank to keep current password</p>
                                     </div>
 
                                     {/* Address */}
                                     <div className="md:col-span-2">
-                                        <label htmlFor="address" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                        <label htmlFor="address" className="block text-sm font-bold text-slate-900 mb-2">
                                             Address
                                         </label>
                                         <textarea
@@ -173,10 +183,10 @@ export default function Edit({ student }) {
                                             value={data.address}
                                             onChange={(e) => setData('address', e.target.value)}
                                             rows={3}
-                                            className="mt-1 block w-full rounded-lg bg-white/10 dark:bg-gray-700/10 border border-white/20 dark:border-gray-600/20 text-gray-900 dark:text-white focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/50 focus:outline-none backdrop-blur-sm"
+                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm resize-none placeholder-slate-500"
                                         />
                                         {errors.address && (
-                                            <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.address}</p>
+                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.address}</p>
                                         )}
                                     </div>
                                 </div>
@@ -184,37 +194,37 @@ export default function Edit({ student }) {
 
                             {/* Course Information Section */}
                             <div>
-                                <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
+                                <h3 className="text-lg font-bold text-slate-900 mb-6 pb-2 border-b border-slate-300">
                                     Course Information
                                 </h3>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     {/* License Category */}
                                     <div>
-                                        <label htmlFor="license_category" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                        <label htmlFor="license_category" className="block text-sm font-bold text-slate-900 mb-2">
                                             License Category
                                         </label>
                                         <select
                                             id="license_category"
                                             value={data.license_category}
                                             onChange={(e) => setData('license_category', e.target.value)}
-                                            className="mt-1 block w-full rounded-lg bg-white/10 dark:bg-gray-700/10 border border-white/20 dark:border-gray-600/20 text-gray-900 dark:text-white focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/50 focus:outline-none backdrop-blur-sm"
+                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
                                         >
                                             <option value="">Select Category</option>
                                             {licenseCategories.map((cat) => (
-                                                <option key={cat.value} value={cat.value}>
-                                                    {cat.label}
+                                                <option key={cat.id} value={cat.letter}>
+                                                    {cat.letter} - {cat.name}
                                                 </option>
                                             ))}
                                         </select>
                                         {errors.license_category && (
-                                            <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.license_category}</p>
+                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.license_category}</p>
                                         )}
                                     </div>
 
                                     {/* Package Price */}
                                     <div>
-                                        <label htmlFor="package_price" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                                            Package Price <span className="text-red-500">*</span>
+                                        <label htmlFor="package_price" className="block text-sm font-bold text-slate-900 mb-2">
+                                            Package Price <span className="text-red-600">*</span>
                                         </label>
                                         <input
                                             type="number"
@@ -223,17 +233,17 @@ export default function Edit({ student }) {
                                             onChange={(e) => setData('package_price', e.target.value)}
                                             step="0.01"
                                             min="0"
-                                            className="mt-1 block w-full rounded-lg bg-white/10 dark:bg-gray-700/10 border border-white/20 dark:border-gray-600/20 text-gray-900 dark:text-white focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/50 focus:outline-none backdrop-blur-sm"
+                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
                                             required
                                         />
                                         {errors.package_price && (
-                                            <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.package_price}</p>
+                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.package_price}</p>
                                         )}
                                     </div>
 
                                     {/* Admission Date */}
                                     <div>
-                                        <label htmlFor="admission_date" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                        <label htmlFor="admission_date" className="block text-sm font-bold text-slate-900 mb-2">
                                             Admission Date
                                         </label>
                                         <input
@@ -241,23 +251,23 @@ export default function Edit({ student }) {
                                             id="admission_date"
                                             value={data.admission_date}
                                             onChange={(e) => setData('admission_date', e.target.value)}
-                                            className="mt-1 block w-full rounded-lg bg-white/10 dark:bg-gray-700/10 border border-white/20 dark:border-gray-600/20 text-gray-900 dark:text-white focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/50 focus:outline-none backdrop-blur-sm"
+                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
                                         />
                                         {errors.admission_date && (
-                                            <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.admission_date}</p>
+                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.admission_date}</p>
                                         )}
                                     </div>
 
                                     {/* Status */}
                                     <div>
-                                        <label htmlFor="status" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                        <label htmlFor="status" className="block text-sm font-bold text-slate-900 mb-2">
                                             Status
                                         </label>
                                         <select
                                             id="status"
                                             value={data.status}
                                             onChange={(e) => setData('status', e.target.value)}
-                                            className="mt-1 block w-full rounded-lg bg-white/10 dark:bg-gray-700/10 border border-white/20 dark:border-gray-600/20 text-gray-900 dark:text-white focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/50 focus:outline-none backdrop-blur-sm"
+                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
                                         >
                                             <option value="active">Active</option>
                                             <option value="inactive">Inactive</option>
@@ -265,39 +275,45 @@ export default function Edit({ student }) {
                                             <option value="suspended">Suspended</option>
                                         </select>
                                         {errors.status && (
-                                            <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.status}</p>
+                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.status}</p>
                                         )}
                                     </div>
                                 </div>
                             </div>
 
                             {/* Form Actions */}
-                            <div className="flex items-center justify-end space-x-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-                                <a
+                            <div className="flex items-center justify-end space-x-4 pt-6 border-t border-slate-300">
+                                <Link
                                     href={route('students.show', student.id)}
-                                    className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white/20 hover:bg-white/30 border border-white/30 rounded-lg transition-all"
+                                    className="px-6 py-3 text-sm font-bold text-slate-900 bg-white/60 hover:bg-white/70 border border-slate-300 rounded-xl transition-all shadow-md hover:shadow-lg"
                                 >
                                     Cancel
-                                </a>
+                                </Link>
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+                                    className="px-6 py-3 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 border border-transparent rounded-xl transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
                                 >
-                                    {processing && (
-                                        <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                        </svg>
+                                    {processing ? (
+                                        <>
+                                            <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                            </svg>
+                                            <span>Updating...</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Save className="w-5 h-5" />
+                                            <span>Update Student</span>
+                                        </>
                                     )}
-                                    {processing ? 'Updating...' : 'Update Student'}
                                 </button>
                             </div>
                         </form>
-                    </GlassCard>
+                    </div>
                 </div>
             </div>
         </AuthenticatedLayout>
     );
 }
-
