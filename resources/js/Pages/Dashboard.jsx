@@ -8,11 +8,12 @@
  */
 
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { AreaChart, Area, LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { Building2, GraduationCap, DollarSign, UserPlus, Loader2, AlertTriangle, Car, TrendingUp, TrendingDown } from 'lucide-react';
+import { Building2, GraduationCap, DollarSign, UserPlus, Loader2, AlertTriangle, Car, TrendingUp, TrendingDown, Circle, Eye } from 'lucide-react';
 import { Link } from '@inertiajs/react';
+import VehicleAlertDetailModal from '@/Components/VehicleAlertDetailModal';
 
 export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7Days, recentActivity, monthlyRevenue, studentEnrollments, revenueChartData, enrollmentChartData, revenueTimeRange: initialRevenueTimeRange = 'last_week', enrollmentTimeRange: initialEnrollmentTimeRange = 'last_6_months', expiringVehicles = [] }) {
     // Fallback to studentEnrollments if enrollmentChartData is not provided (for backwards compatibility)
@@ -21,6 +22,11 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
     const [enrollmentTimeRange, setEnrollmentTimeRange] = useState(initialEnrollmentTimeRange);
     const [isLoadingRevenue, setIsLoadingRevenue] = useState(false);
     const [isLoadingEnrollment, setIsLoadingEnrollment] = useState(false);
+    const [selectedAlert, setSelectedAlert] = useState(null);
+    const [showAlertModal, setShowAlertModal] = useState(false);
+    const page = usePage();
+    const user = page?.props?.auth?.user || null;
+    const isAdmin = user?.is_super_admin || user?.is_branch_manager || false;
 
     /**
      * Handle revenue chart time range change
@@ -124,7 +130,83 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
             <Head title="Dashboard" />
 
             <div className="space-y-6">
-                {/* Stat Cards - Top Row */}
+                {/* Maintenance Alerts - TOP ROW (Priority) */}
+                {expiringVehicles && expiringVehicles.length > 0 && (
+                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-4">
+                        <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center space-x-2">
+                                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center shadow-md">
+                                    <AlertTriangle className="w-4 h-4 text-white" />
+                                </div>
+                                <div>
+                                    <h2 className="text-lg font-bold text-slate-900">Maintenance Alerts</h2>
+                                    <p className="text-xs text-slate-700">Expiring within 14 days</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="space-y-2 max-h-64 overflow-y-auto">
+                            {expiringVehicles
+                                .filter(item => item && item.expiry_info && item.expiry_info.length > 0)
+                                .map((item, index) => {
+                                    const expiry = item.expiry_info[0];
+                                    const days = expiry?.days_until_expiry || 0;
+                                    let statusColor, statusIcon;
+                                    
+                                    if (days <= 1) {
+                                        statusColor = 'text-red-600';
+                                        statusIcon = <Circle className="w-2 h-2 fill-red-600" />;
+                                    } else if (days <= 3) {
+                                        statusColor = 'text-orange-600';
+                                        statusIcon = <Circle className="w-2 h-2 fill-orange-600" />;
+                                    } else if (days <= 7) {
+                                        statusColor = 'text-yellow-600';
+                                        statusIcon = <Circle className="w-2 h-2 fill-yellow-600" />;
+                                    } else {
+                                        statusColor = 'text-blue-600';
+                                        statusIcon = <Circle className="w-2 h-2 fill-blue-600" />;
+                                    }
+                                    
+                                    return (
+                                        <div
+                                            key={`${item.vehicle?.id || index}`}
+                                            className="flex items-center justify-between py-2 px-3 rounded-lg bg-white/40 hover:bg-white/60 border border-slate-300 transition-all"
+                                        >
+                                            <div className="flex items-center space-x-2 flex-1 min-w-0">
+                                                <div className={statusColor}>
+                                                    {statusIcon}
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-sm font-bold text-slate-900 truncate">
+                                                        {item.vehicle?.vehicle_number || 'N/A'}
+                                                    </p>
+                                                    <p className="text-xs text-slate-700 truncate">
+                                                        {expiry?.label || 'Unknown'}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div className="ml-2 flex items-center space-x-2">
+                                                <span className={`text-xs font-bold ${statusColor}`}>
+                                                    {days}d
+                                                </span>
+                                                <button
+                                                    onClick={() => {
+                                                        setSelectedAlert(item);
+                                                        setShowAlertModal(true);
+                                                    }}
+                                                    className="p-1 rounded hover:bg-white/60 transition-all"
+                                                    title="View Details"
+                                                >
+                                                    <Eye className="w-4 h-4 text-slate-900" />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                        </div>
+                    </div>
+                )}
+
+                {/* Stat Cards - Second Row */}
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                     {/* Total Branches Card (Super Admin) or Total Students (Regular) */}
                     {isSuperAdmin ? (
@@ -288,89 +370,6 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                 </p>
                                 <p className="text-xs text-slate-600 mt-2">Revenue - Expenses</p>
                             </div>
-                        </div>
-                    </div>
-                )}
-
-                {/* Maintenance Alerts Section */}
-                {expiringVehicles && expiringVehicles.length > 0 && (
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
-                        <div className="flex items-center justify-between mb-4">
-                            <div className="flex items-center space-x-3">
-                                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center shadow-lg">
-                                    <AlertTriangle className="w-5 h-5 text-white" />
-                                </div>
-                                <div>
-                                    <h2 className="text-xl font-bold text-slate-900">Maintenance Alerts</h2>
-                                    <p className="text-sm text-slate-700">Vehicles with documents expiring within 14 days</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="space-y-3">
-                            {expiringVehicles.map((item, index) => (
-                                <div
-                                    key={item.vehicle.id || index}
-                                    className="rounded-lg bg-white/40 backdrop-blur-sm border border-slate-300 p-4 hover:bg-white/60 transition-all"
-                                >
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center space-x-4">
-                                            <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center">
-                                                <Car className="w-6 h-6 text-white" />
-                                            </div>
-                                            <div>
-                                                <h3 className="font-bold text-slate-900">{item.vehicle.vehicle_number}</h3>
-                                                <p className="text-sm text-slate-700">{item.vehicle.model}</p>
-                                                {item.vehicle.branch && (
-                                                    <p className="text-xs text-slate-600">Branch: {item.vehicle.branch.name}</p>
-                                                )}
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center space-x-4">
-                                            <div className="text-right">
-                                                {item.expiry_info.map((expiry, idx) => {
-                                                    const days = expiry.days_until_expiry;
-                                                    let alertClass, alertText, alertBg;
-                                                    
-                                                    if (days <= 1) {
-                                                        // Urgent: Red Alert
-                                                        alertClass = 'bg-red-500/20 text-red-800 border-2 border-red-500';
-                                                        alertBg = 'bg-red-500/10';
-                                                        alertText = `Urgent: ${expiry.label} expires in ${days} day!`;
-                                                    } else if (days <= 3) {
-                                                        // Warning: Orange Alert
-                                                        alertClass = 'bg-orange-500/20 text-orange-800 border-2 border-orange-500';
-                                                        alertBg = 'bg-orange-500/10';
-                                                        alertText = `Warning: ${expiry.label} expires in ${days} days!`;
-                                                    } else if (days <= 7) {
-                                                        // Notice: Yellow/Info Alert
-                                                        alertClass = 'bg-yellow-500/20 text-yellow-800 border-2 border-yellow-500';
-                                                        alertBg = 'bg-yellow-500/10';
-                                                        alertText = `Notice: ${expiry.label} expires in ${days} days.`;
-                                                    } else {
-                                                        alertClass = 'bg-blue-500/20 text-blue-800 border-2 border-blue-500';
-                                                        alertBg = 'bg-blue-500/10';
-                                                        alertText = `${expiry.label} expires in ${days} days.`;
-                                                    }
-                                                    
-                                                    return (
-                                                        <div key={idx} className={`mb-2 last:mb-0 rounded-lg p-3 ${alertBg}`}>
-                                                            <span className={`inline-flex items-center px-4 py-2 rounded-lg text-sm font-bold ${alertClass}`}>
-                                                                {alertText}
-                                                            </span>
-                                                        </div>
-                                                    );
-                                                })}
-                                            </div>
-                                            <Link
-                                                href={route('vehicles.show', item.vehicle.id)}
-                                                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg"
-                                            >
-                                                View Vehicle
-                                            </Link>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
                         </div>
                     </div>
                 )}
@@ -563,6 +562,16 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                         </div>
                     </div>
                 )}
+
+                {/* Vehicle Alert Detail Modal */}
+                <VehicleAlertDetailModal
+                    isOpen={showAlertModal}
+                    onClose={() => {
+                        setShowAlertModal(false);
+                        setSelectedAlert(null);
+                    }}
+                    alert={selectedAlert}
+                />
             </div>
         </AuthenticatedLayout>
     );

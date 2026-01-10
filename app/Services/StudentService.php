@@ -163,28 +163,32 @@ class StudentService extends BaseService
 
         // Use database transaction to ensure atomicity
         return DB::transaction(function () use ($data, $initialPayment, $user) {
-            // Auto-generate credentials if not provided
-            if (empty($data['username']) || empty($data['password'])) {
-                // Generate username from NIC or email
+            // Password is now required, but keep backward compatibility
+            // Generate username from NIC or email if not provided
+            if (empty($data['username'])) {
                 if (!empty($data['nic'])) {
                     $data['username'] = 'STU' . str_replace([' ', '-'], '', $data['nic']);
                 } elseif (!empty($data['email'])) {
                     $data['username'] = explode('@', $data['email'])[0];
-                } else {
-                    // Fallback: use student ID (will be set after creation)
-                    $data['username'] = null; // Will be set after student is created
                 }
-                
-                // Generate random 8-character password
-                $plainPassword = strtoupper(bin2hex(random_bytes(4)));
-                $data['password'] = \Hash::make($plainPassword);
-                $data['credentials_generated_at'] = now();
-                
-                // Store plain password temporarily to create User account
-                $plainPasswordForUser = $plainPassword;
-            } else {
-                $plainPasswordForUser = null;
             }
+            
+            // Password is required, so it should always be present
+            // Use provided password (now mandatory)
+            $plainPassword = $data['password'] ?? null;
+            
+            if (!$plainPassword) {
+                // Fallback: generate random 8-character password if somehow not provided
+                // This shouldn't happen with validation, but keep for safety
+                $plainPassword = strtoupper(bin2hex(random_bytes(4)));
+            }
+            
+            // Hash password and store plain version for admin viewing (and encrypted version for backup)
+            $data['password'] = \Hash::make($plainPassword);
+            $data['raw_password'] = encrypt($plainPassword); // Keep encrypted version for backup
+            $data['plain_password'] = $plainPassword; // Store plain text for admin reference
+            $data['credentials_generated_at'] = now();
+            $plainPasswordForUser = $plainPassword;
             
             // Create the student
             $student = Student::create($data);
@@ -195,23 +199,61 @@ class StudentService extends BaseService
                 $student->save();
             }
             
-            // Create User account for student login if credentials were generated
-            if ($plainPasswordForUser && !empty($student->email)) {
-                try {
-                    $existingUser = \App\Models\User::where('email', $student->email)->first();
-                    if (!$existingUser) {
-                        \App\Models\User::create([
-                            'name' => $student->full_name,
-                            'email' => $student->email,
-                            'password' => \Hash::make($plainPasswordForUser),
-                            'role' => \App\UserRole::STUDENT->value,
-                            'branch_id' => $student->branch_id,
-                        ]);
-                    }
-                } catch (\Exception $e) {
-                    // Log error but don't fail student creation
-                    \Log::warning('Failed to create user account for student: ' . $e->getMessage());
+            // Always create User account for student login (required for student portal access)
+            // Since password is now required, this should always execute
+            if (!$plainPasswordForUser) {
+                // If password is missing, throw exception since it's now required
+                throw new \Exception('Password is required for student registration. User account could not be created.');
+            }
+            
+            try {
+                // Generate email from username (NIC) if no email provided (for Laravel auth requirement)
+                $loginEmail = $student->email;
+                if (empty($loginEmail) || !filter_var($loginEmail, FILTER_VALIDATE_EMAIL)) {
+                    // Use username-based email format: {username}@student.local
+                    // Username is already generated from NIC (e.g., STU200303712789)
+                    $loginEmail = strtolower($student->username) . '@student.local';
+                    
+                    // Also update student email field for consistency
+                    $student->email = $loginEmail;
+                    $student->save();
                 }
+                
+                // Check if user already exists (by email)
+                $existingUser = \App\Models\User::where('email', $loginEmail)->first();
+                
+                if (!$existingUser) {
+                    // Create new user account with username (NIC) as identifier
+                    // Note: Laravel uses 'email' field for authentication, so we set it to the generated email
+                    // The actual username (NIC) is stored in students.username
+                    $userAccount = \App\Models\User::create([
+                        'name' => $student->full_name,
+                        'email' => $loginEmail, // Use generated email for Laravel auth
+                        'password' => \Hash::make($plainPasswordForUser),
+                        'role' => \App\UserRole::STUDENT->value,
+                        'branch_id' => $student->branch_id,
+                    ]);
+                    
+                    // Link user_id to student record
+                    $student->user_id = $userAccount->id;
+                    $student->save();
+                } else {
+                    // Link existing user to student and update password
+                    $existingUser->password = \Hash::make($plainPasswordForUser);
+                    $existingUser->role = \App\UserRole::STUDENT->value;
+                    $existingUser->branch_id = $student->branch_id;
+                    $existingUser->save();
+                    
+                    $student->user_id = $existingUser->id;
+                    $student->save();
+                }
+            } catch (\Exception $e) {
+                // Log error and rethrow to fail the transaction
+                \Log::error('Failed to create user account for student: ' . $e->getMessage(), [
+                    'student_id' => $student->id ?? 'unknown',
+                    'error' => $e->getMessage(),
+                ]);
+                throw $e; // Fail the transaction if user creation fails
             }
 
             // If initial payment is provided, create it within the same transaction
@@ -276,7 +318,7 @@ class StudentService extends BaseService
     }
 
     /**
-     * Delete a student (soft delete).
+     * Delete a student (soft delete) and associated user account.
      * 
      * Global Scope ensures user can only delete students from their branch.
      * 
@@ -287,6 +329,16 @@ class StudentService extends BaseService
     {
         // Global Scope ensures this student belongs to user's branch
         $student = $this->getStudentById($id);
+        
+        // Delete associated user account if exists
+        if ($student->user_id) {
+            $user = \App\Models\User::find($student->user_id);
+            if ($user) {
+                $user->delete();
+            }
+        }
+        
+        // Soft delete the student (and related records via cascade)
         return $student->delete();
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Student;
 use App\Models\StudentTask;
+use App\Services\TaskService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -19,6 +20,12 @@ use Inertia\Response;
  */
 class StudentTaskController extends Controller
 {
+    protected TaskService $taskService;
+
+    public function __construct(TaskService $taskService)
+    {
+        $this->taskService = $taskService;
+    }
     /**
      * Display a listing of tasks for a student.
      * 
@@ -99,11 +106,40 @@ class StudentTaskController extends Controller
         ]);
 
         try {
-            $task->is_completed = $request->boolean('is_completed');
-            $task->completed_at = $request->boolean('is_completed') ? now() : null;
-            $task->completed_by = $request->boolean('is_completed') ? $user->id : null;
-            $task->instructor_notes = $request->instructor_notes;
-            $task->save();
+            $isCompleted = $request->boolean('is_completed');
+            
+            if ($isCompleted) {
+                // Mark as complete using centralized service
+                $taskInfo = [
+                    'task_name' => $task->task_name,
+                    'description' => $task->description,
+                    'order' => $task->order,
+                ];
+                
+                // Admins can override existing completions
+                $forceOverride = $user->isSuperAdmin() || $user->isBranchManager();
+                
+                $this->taskService->markTaskComplete(
+                    $task->student,
+                    $taskInfo,
+                    $request->instructor_notes,
+                    $forceOverride
+                );
+            } else {
+                // Unmark as complete using centralized service
+                $forceOverride = $user->isSuperAdmin() || $user->isBranchManager();
+                $this->taskService->unmarkTaskComplete($task, $forceOverride);
+                
+                // Update notes if provided
+                if ($request->has('instructor_notes')) {
+                    $task->instructor_notes = $request->instructor_notes;
+                    $task->save();
+                }
+            }
+
+            // Reload task with relationships
+            $task->refresh();
+            $task->load('completedBy');
 
             return redirect()
                 ->back()

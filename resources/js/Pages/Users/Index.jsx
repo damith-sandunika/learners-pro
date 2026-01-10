@@ -75,10 +75,11 @@ export default function Index({ users, filters, branches }) {
                     {user?.is_super_admin && (
                         <Link
                             href={route('users.create')}
-                            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                            className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
                         >
-                            <Plus className="w-5 h-5" />
-                            <span>Add New Staff</span>
+                            <Plus className="w-4 h-4 md:w-5 md:h-5" />
+                            <span className="hidden sm:inline">Add New Staff</span>
+                            <span className="sm:hidden">Add Staff</span>
                         </Link>
                     )}
                 </div>
@@ -86,10 +87,10 @@ export default function Index({ users, filters, branches }) {
         >
             <Head title="Staff Management" />
 
-            <div className="space-y-6">
+            <div className="space-y-4 md:space-y-6">
                 {/* Search and Filter Section */}
                 <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
-                    <form onSubmit={handleSearch} className="p-6">
+                    <form onSubmit={handleSearch} className="p-4 md:p-6">
                         <div className={`grid grid-cols-1 gap-4 ${user?.is_super_admin ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
                             {/* Search Input */}
                             <div>
@@ -151,7 +152,7 @@ export default function Index({ users, filters, branches }) {
                             <div className="flex items-end">
                                 <button
                                     type="submit"
-                                    className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                                    className="w-full px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
                                 >
                                     <Search className="w-4 h-4 inline mr-2" />
                                     Search
@@ -167,29 +168,29 @@ export default function Index({ users, filters, branches }) {
                         <table className="min-w-full divide-y divide-slate-200">
                             <thead className="bg-slate-200/50 backdrop-blur-sm">
                                 <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Name</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Email</th>
+                                    <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Name</th>
+                                    <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Email</th>
                                     {user?.is_super_admin && (
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Branch</th>
+                                        <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Branch</th>
                                     )}
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Role</th>
-                                    <th className="px-6 py-3 text-right text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Actions</th>
+                                    <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Role</th>
+                                    <th className="px-3 py-2 md:px-6 md:py-3 text-right text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="bg-white/40 divide-y divide-slate-200">
                                 {users.data && users.data.length > 0 ? (
                                     users.data.map((staffUser) => (
                                         <tr key={staffUser.id} className="hover:bg-white/60 transition-colors">
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                <div className="text-sm font-medium text-slate-900">
+                                            <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap">
+                                                <div className="text-xs md:text-sm font-medium text-slate-900">
                                                     {staffUser.name}
                                                 </div>
                                             </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-700">
+                                            <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm text-slate-700">
                                                 {staffUser.email}
                                             </td>
                                             {user?.is_super_admin && (
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-700">
+                                                <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm text-slate-700">
                                                     {staffUser.branch?.name || '-'}
                                                 </td>
                                             )}
@@ -198,7 +199,7 @@ export default function Index({ users, filters, branches }) {
                                                     {formatRole(staffUser.role)}
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                            <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-right text-xs md:text-sm font-medium">
                                                 <div className="flex items-center justify-end space-x-2">
                                                     <Link
                                                         href={route('users.edit', staffUser.id)}
@@ -220,7 +221,7 @@ export default function Index({ users, filters, branches }) {
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan={user?.is_super_admin ? 5 : 4} className="px-6 py-12 text-center">
+                                        <td colSpan={user?.is_super_admin ? 5 : 4} className="px-3 py-8 md:px-6 md:py-12 text-center">
                                             <div className="flex flex-col items-center justify-center">
                                                 <Users className="w-16 h-16 text-slate-400 mb-4" />
                                                 <p className="text-slate-700 font-medium text-lg mb-1">No staff members found</p>
@@ -235,7 +236,7 @@ export default function Index({ users, filters, branches }) {
 
                     {/* Pagination */}
                     {users.links && users.links.length > 3 && (
-                        <div className="px-6 py-4 border-t border-slate-200">
+                        <div className="px-3 py-3 md:px-6 md:py-4 border-t border-slate-200">
                             <div className="flex items-center justify-between">
                                 <div className="text-sm text-slate-700">
                                     Showing {users.from} to {users.to} of {users.total} results

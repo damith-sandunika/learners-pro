@@ -57,3 +57,9 @@ Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
 });
+
+// Handle GET requests to /logout (e.g., from bookmarks or direct browser access)
+// This prevents MethodNotAllowedHttpException errors
+Route::get('logout', function () {
+    return redirect()->route('login');
+})->middleware('auth')->name('logout.redirect');

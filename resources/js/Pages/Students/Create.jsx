@@ -15,7 +15,7 @@ import GlassSelect from '@/Components/GlassSelect';
 import GlassTextarea from '@/Components/GlassTextarea';
 import GlassButton from '@/Components/GlassButton';
 
-export default function Create({ branches }) {
+export default function Create({ branches, licenseCategories = [] }) {
     const page = usePage();
     const user = page?.props?.auth?.user || null;
     const isSuperAdmin = user?.is_super_admin || false;
@@ -34,36 +34,35 @@ export default function Create({ branches }) {
         package_price: '',
         admission_date: '',
         status: 'active',
+        password: '', // Required password field
         initial_payment: '',
         initial_payment_date: '',
         initial_payment_remarks: '',
     });
+
+    // Safe route helper with fallback
+    const getRoute = (routeName) => {
+        try {
+            if (typeof route === 'function') {
+                return route(routeName);
+            }
+        } catch (e) {
+            console.warn(`Route ${routeName} not found:`, e);
+        }
+        // Fallback to simple path conversion
+        const path = routeName.split('.').join('/');
+        return `/${path}`;
+    };
 
     /**
      * Handle form submission
      */
     const handleSubmit = (e) => {
         e.preventDefault();
-        post(route('students.store'), {
+        post(getRoute('students.store'), {
             preserveScroll: true,
         });
     };
-
-    /**
-     * License categories
-     */
-    const licenseCategories = [
-        { value: 'B', label: 'B - Light Motor Vehicle' },
-        { value: 'B1', label: 'B1 - Motor Tricycle' },
-        { value: 'A', label: 'A - Motorcycle' },
-        { value: 'A1', label: 'A1 - Light Motorcycle' },
-        { value: 'C', label: 'C - Heavy Motor Vehicle' },
-        { value: 'C1', label: 'C1 - Medium Motor Vehicle' },
-        { value: 'CE', label: 'CE - Heavy Vehicle with Trailer' },
-        { value: 'D', label: 'D - Heavy Bus' },
-        { value: 'DE', label: 'DE - Heavy Bus with Trailer' },
-        { value: 'G', label: 'G - Tractor' },
-    ];
 
     return (
         <AuthenticatedLayout
@@ -181,7 +180,10 @@ export default function Create({ branches }) {
                                         onChange={(e) => setData('license_category', e.target.value)}
                                         options={[
                                             { value: '', label: 'Select Category' },
-                                            ...licenseCategories.map((cat) => ({ value: cat.value, label: cat.label }))
+                                            ...(licenseCategories || []).map((category) => ({
+                                                value: category.letter,
+                                                label: `${category.letter} - ${category.name}`
+                                            }))
                                         ]}
                                         error={errors.license_category}
                                     />
@@ -222,6 +224,19 @@ export default function Create({ branches }) {
                                             { value: 'suspended', label: 'Suspended' },
                                         ]}
                                         error={errors.status}
+                                    />
+
+                                    {/* Required Password */}
+                                    <GlassInput
+                                        label="Password"
+                                        name="password"
+                                        type="password"
+                                        value={data.password}
+                                        onChange={(e) => setData('password', e.target.value)}
+                                        placeholder="Enter password (minimum 6 characters)"
+                                        error={errors.password}
+                                        required
+                                        helpText="Required: Minimum 6 characters. Used for student login."
                                     />
                                 </div>
                             </div>
@@ -282,7 +297,7 @@ export default function Create({ branches }) {
                             {/* Form Actions */}
                             <div className="flex items-center justify-end space-x-4 pt-4 border-t border-slate-200">
                                 <a
-                                    href={route('students.index')}
+                                    href={getRoute('students.index')}
                                     className="px-4 py-2 text-sm font-medium text-slate-900 bg-white/60 hover:bg-white/70 border border-white/40 rounded-lg transition-all"
                                 >
                                     Cancel

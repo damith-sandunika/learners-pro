@@ -298,7 +298,7 @@ function DigitalReceipt({ payment, student, onClose }) {
                         {/* Header */}
                         <div className="text-center mb-8 border-b-2 border-slate-300 pb-6">
                             <h1 className="text-3xl font-bold text-slate-900 mb-2">Payment Receipt</h1>
-                            <p className="text-slate-700">Learner Management System</p>
+                            <p className="text-slate-700">Sisira Driving Training School</p>
                         </div>
 
                         {/* Receipt Details */}

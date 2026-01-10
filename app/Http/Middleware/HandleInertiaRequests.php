@@ -35,15 +35,17 @@ class HandleInertiaRequests extends Middleware
      */
     public function handle(Request $request, \Closure $next)
     {
-        // Check if this is a PDF download request (reports routes)
+        // Check if this is a PDF download request (only export routes)
         // If so, bypass Inertia middleware to allow direct file download
-        if ($request->routeIs('reports.*')) {
-            // Skip Inertia handling for PDF downloads
+        if ($request->routeIs('reports.export.*') || 
+            $request->routeIs('reports.monthly-revenue') || 
+            $request->routeIs('reports.student-profile')) {
+            // Skip Inertia handling for PDF downloads only
             // Continue to next middleware without Inertia wrapping
             return $next($request);
         }
 
-        // For all other routes, use standard Inertia handling
+        // For all other routes (including reports.index), use standard Inertia handling
         return parent::handle($request, $next);
     }
 
@@ -58,6 +60,18 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user();
+        
+        // Get latest notifications for authenticated users
+        $latestNotifications = [];
+        if ($user) {
+            try {
+                $notificationController = new \App\Http\Controllers\NotificationController();
+                $latestNotifications = $notificationController->getLatest($request)->toArray();
+            } catch (\Exception $e) {
+                // If notifications fail, just return empty array
+                $latestNotifications = [];
+            }
+        }
         
         return [
             ...parent::share($request),
@@ -75,6 +89,7 @@ class HandleInertiaRequests extends Middleware
                     'is_student' => $user->isStudent(),
                 ] : null,
             ],
+            'latestNotifications' => $latestNotifications,
             'flash' => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),

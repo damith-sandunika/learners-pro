@@ -34,13 +34,39 @@ export default function GlassLayout({ children, header }) {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
 
+    // Safe route helper with fallback
+    const getRoute = (routeName) => {
+        try {
+            if (typeof route === 'function') {
+                return route(routeName);
+            }
+        } catch (e) {
+            console.warn(`Route ${routeName} not found:`, e);
+        }
+        // Fallback to simple path conversion
+        const path = routeName.split('.').join('/');
+        return `/${path}`;
+    };
+
+    // Helper to check if route is current
+    const isCurrentRoute = (pattern) => {
+        try {
+            if (typeof route === 'function' && typeof route().current === 'function') {
+                return route().current(pattern);
+            }
+        } catch (e) {
+            return false;
+        }
+        return false;
+    };
+
     /**
      * Handle global search
      */
     const handleSearch = (e) => {
         e.preventDefault();
         if (searchQuery.trim()) {
-            router.get(route('students.index'), {
+            router.get(getRoute('students.index'), {
                 search: searchQuery,
             });
         }
@@ -50,14 +76,14 @@ export default function GlassLayout({ children, header }) {
      * Navigation items for sidebar
      */
     const navigationItems = [
-        { name: 'Dashboard', href: route('dashboard'), icon: LayoutDashboard, active: route().current('dashboard') },
-        { name: 'Branches', href: route('branches.index'), icon: Building2, active: route().current('branches.*') },
-        { name: 'Staff Management', href: route('users.index'), icon: Users, active: route().current('users.*') },
-        { name: 'Student Central', href: route('students.index'), icon: GraduationCap, active: route().current('students.*') },
-        { name: 'Financials', href: route('payments.index'), icon: DollarSign, active: route().current('payments.*') },
-        { name: 'Fleet', href: route('vehicles.index'), icon: Car, active: route().current('vehicles.*') },
-        { name: 'Sessions', href: route('sessions.index'), icon: Calendar, active: route().current('sessions.*') },
-        { name: 'Reports & Analytics', href: route('reports.monthly-revenue'), icon: BarChart3, active: route().current('reports.*') },
+        { name: 'Dashboard', href: getRoute('dashboard'), icon: LayoutDashboard, active: isCurrentRoute('dashboard') },
+        { name: 'Branches', href: getRoute('branches.index'), icon: Building2, active: isCurrentRoute('branches.*') },
+        { name: 'Staff Management', href: getRoute('users.index'), icon: Users, active: isCurrentRoute('users.*') },
+        { name: 'Student Central', href: getRoute('students.index'), icon: GraduationCap, active: isCurrentRoute('students.*') },
+        { name: 'Financials', href: getRoute('payments.index'), icon: DollarSign, active: isCurrentRoute('payments.*') },
+        { name: 'Vehicles', href: getRoute('vehicles.index'), icon: Car, active: isCurrentRoute('vehicles.*') },
+        { name: 'Sessions', href: getRoute('sessions.index'), icon: Calendar, active: isCurrentRoute('sessions.*') },
+        { name: 'Reports & Analytics', href: getRoute('reports.index'), icon: BarChart3, active: isCurrentRoute('reports.*') },
     ];
 
     return (
@@ -81,10 +107,12 @@ export default function GlassLayout({ children, header }) {
                     <div className="flex items-center justify-between p-6 border-b border-white/20 dark:border-gray-700/20">
                         <div className="flex items-center space-x-3">
                             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
-                                <GraduationCap className="w-6 h-6 text-white" />
+                                <Car className="w-6 h-6 text-white" />
                             </div>
                             <div>
-                                <h1 className="text-lg font-bold text-gray-900 dark:text-white">LMS</h1>
+                                <h1 className="text-sm md:text-base lg:text-lg font-bold text-gray-900 dark:text-white leading-tight truncate">
+                                    Sisira Driving Training School
+                                </h1>
                                 <p className="text-xs text-gray-600 dark:text-gray-400">Super Admin</p>
                             </div>
                         </div>
@@ -181,21 +209,22 @@ export default function GlassLayout({ children, header }) {
                             <div className="absolute right-0 mt-2 w-48 bg-white/90 dark:bg-gray-800/90 backdrop-blur-md border border-white/30 dark:border-gray-700/30 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
                                 <div className="py-2">
                                     <Link
-                                        href={route('profile.edit')}
+                                        href={getRoute('profile.edit')}
                                         className="flex items-center space-x-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-white/50 dark:hover:bg-gray-700/50"
                                     >
                                         <Settings className="w-4 h-4" />
                                         <span>Settings</span>
                                     </Link>
-                                    <form method="POST" action={route('logout')}>
-                                        <button
-                                            type="submit"
-                                            className="w-full flex items-center space-x-2 px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
-                                        >
-                                            <LogOut className="w-4 h-4" />
-                                            <span>Logout</span>
-                                        </button>
-                                    </form>
+                                    <button
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            router.post(getRoute('logout'));
+                                        }}
+                                        className="w-full flex items-center space-x-2 px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
+                                    >
+                                        <LogOut className="w-4 h-4" />
+                                        <span>Logout</span>
+                                    </button>
                                 </div>
                             </div>
                         </div>

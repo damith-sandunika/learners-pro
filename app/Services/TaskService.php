@@ -1,0 +1,182 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\StudentTask;
+use App\Models\CategoryTask;
+use App\Models\Student;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Task Service
+ * 
+ * Centralized service for managing student task completions.
+ * Ensures consistent tracking of who completed tasks and when.
+ * 
+ * @package App\Services
+ */
+class TaskService extends BaseService
+{
+    /**
+     * Mark a task as completed.
+     * 
+     * Creates or updates a student task record and tracks who completed it.
+     * Prevents instructors from overriding admin completions.
+     * 
+     * @param Student $student The student
+     * @param CategoryTask|array $taskData Either a CategoryTask model or array with task_name, description, order
+     * @param string|null $comment Optional comment/notes
+     * @param bool $forceOverride If true, allows overriding existing completions (for admins only)
+     * @return StudentTask
+     * @throws \Exception
+     */
+    public function markTaskComplete(Student $student, $taskData, ?string $comment = null, bool $forceOverride = false): StudentTask
+    {
+        $user = $this->getUser();
+        
+        if (!$user) {
+            throw new \Exception('User must be authenticated to mark tasks as complete.');
+        }
+
+        // Extract task information
+        $taskName = $taskData instanceof CategoryTask ? $taskData->task_name : $taskData['task_name'];
+        $description = $taskData instanceof CategoryTask ? $taskData->description : ($taskData['description'] ?? null);
+        $order = $taskData instanceof CategoryTask ? $taskData->order : ($taskData['order'] ?? 0);
+
+        return DB::transaction(function () use ($student, $taskName, $description, $order, $comment, $forceOverride, $user) {
+            // Find existing task by student_id and task_name
+            $studentTask = StudentTask::where('student_id', $student->id)
+                ->where('task_name', $taskName)
+                ->first();
+
+            if ($studentTask) {
+                // Task already exists
+                
+                // Check if task is already completed
+                if ($studentTask->is_completed && !$forceOverride) {
+                    // Check permissions: Instructors cannot override admin completions
+                    if ($user->isInstructor()) {
+                        $completedBy = $studentTask->completedBy;
+                        if ($completedBy && ($completedBy->isSuperAdmin() || $completedBy->isBranchManager())) {
+                            throw new \Exception('This task was already completed by an administrator and cannot be modified by instructors.');
+                        }
+                    }
+                }
+
+                // Update task
+                if (!$studentTask->is_completed || $forceOverride) {
+                    $studentTask->is_completed = true;
+                    $studentTask->completed_at = now();
+                    $studentTask->completed_by = $user->id;
+                }
+                
+                // Append comment if provided
+                if ($comment) {
+                    $datePrefix = now()->format('Y-m-d H:i') . ': ';
+                    $existingNotes = $studentTask->instructor_notes ? $studentTask->instructor_notes . "\n\n" : '';
+                    $studentTask->instructor_notes = $existingNotes . $datePrefix . $comment;
+                }
+                
+                $studentTask->save();
+            } else {
+                // Create new task
+                $studentTask = StudentTask::create([
+                    'student_id' => $student->id,
+                    'task_name' => $taskName,
+                    'description' => $description,
+                    'is_completed' => true,
+                    'completed_at' => now(),
+                    'completed_by' => $user->id,
+                    'instructor_notes' => $comment ? now()->format('Y-m-d H:i') . ': ' . $comment : null,
+                    'order' => $order,
+                ]);
+            }
+
+            // Reload with relationship
+            return $studentTask->load('completedBy');
+        });
+    }
+
+    /**
+     * Mark multiple tasks as completed.
+     * 
+     * @param Student $student The student
+     * @param array $tasks Array of task data (each should have task_id or task_name)
+     * @param CategoryTask[]|null $categoryTasks Optional map of category tasks for reference
+     * @return array Array of created/updated StudentTask models
+     */
+    public function markTasksComplete(Student $student, array $tasks, ?array $categoryTasks = null): array
+    {
+        $results = [];
+        $categoryTasksMap = null;
+
+        // Build category tasks map if provided
+        if ($categoryTasks) {
+            $categoryTasksMap = [];
+            foreach ($categoryTasks as $ct) {
+                $categoryTasksMap[$ct->id] = $ct;
+            }
+        }
+
+        foreach ($tasks as $taskData) {
+            try {
+                // Get task info from category task if available
+                $taskInfo = null;
+                if (isset($taskData['task_id']) && $categoryTasksMap && isset($categoryTasksMap[$taskData['task_id']])) {
+                    $taskInfo = $categoryTasksMap[$taskData['task_id']];
+                } elseif (isset($taskData['task_name'])) {
+                    $taskInfo = $taskData;
+                } else {
+                    continue; // Skip if no valid task data
+                }
+
+                $comment = $taskData['comment'] ?? null;
+                $result = $this->markTaskComplete($student, $taskInfo, $comment);
+                $results[] = $result;
+            } catch (\Exception $e) {
+                // Log error but continue with other tasks
+                \Log::warning('Failed to mark task as complete: ' . $e->getMessage(), [
+                    'student_id' => $student->id,
+                    'task_data' => $taskData,
+                ]);
+            }
+        }
+
+        return $results;
+    }
+
+    /**
+     * Unmark a task as completed.
+     * 
+     * @param StudentTask $task The task to unmark
+     * @param bool $forceOverride If true, allows overriding existing completions (for admins only)
+     * @return StudentTask
+     * @throws \Exception
+     */
+    public function unmarkTaskComplete(StudentTask $task, bool $forceOverride = false): StudentTask
+    {
+        $user = $this->getUser();
+        
+        if (!$user) {
+            throw new \Exception('User must be authenticated to unmark tasks.');
+        }
+
+        // Check permissions: Instructors cannot unmark admin completions
+        if ($task->is_completed && !$forceOverride) {
+            if ($user->isInstructor()) {
+                $completedBy = $task->completedBy;
+                if ($completedBy && ($completedBy->isSuperAdmin() || $completedBy->isBranchManager())) {
+                    throw new \Exception('This task was completed by an administrator and cannot be modified by instructors.');
+                }
+            }
+        }
+
+        $task->is_completed = false;
+        $task->completed_at = null;
+        $task->completed_by = null;
+        $task->save();
+
+        return $task->load('completedBy');
+    }
+}
+

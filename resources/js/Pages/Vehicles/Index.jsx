@@ -7,14 +7,19 @@
  */
 
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import { Car } from 'lucide-react';
+import { Car, Trash2 } from 'lucide-react';
+import DeleteConfirmationModal from '@/Components/DeleteConfirmationModal';
 
 export default function Index({ vehicles, filters }) {
+    const user = usePage().props.auth.user;
     const [search, setSearch] = useState(filters?.search || '');
     const [typeFilter, setTypeFilter] = useState(filters?.type || '');
     const [activeFilter, setActiveFilter] = useState(filters?.is_active !== undefined ? filters.is_active : '');
+    const [deleteVehicleId, setDeleteVehicleId] = useState(null);
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [deleting, setDeleting] = useState(false);
 
     /**
      * Handle search form submission
@@ -43,12 +48,40 @@ export default function Index({ vehicles, filters }) {
         });
     };
 
+    /**
+     * Handle delete button click
+     */
+    const handleDeleteClick = (vehicleId, vehicleNumber) => {
+        setDeleteVehicleId({ id: vehicleId, number: vehicleNumber });
+        setShowDeleteModal(true);
+    };
+
+    /**
+     * Handle delete confirmation
+     */
+    const handleConfirmDelete = () => {
+        if (!deleteVehicleId) return;
+        
+        setDeleting(true);
+        router.delete(route('vehicles.destroy', deleteVehicleId.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                setShowDeleteModal(false);
+                setDeleteVehicleId(null);
+                setDeleting(false);
+            },
+            onError: () => {
+                setDeleting(false);
+            },
+        });
+    };
+
     return (
         <AuthenticatedLayout
             header={
                 <div className="flex items-center justify-between">
                     <h2 className="text-xl font-semibold leading-tight text-slate-900">
-                        Fleet Management
+                        Vehicle Management
                     </h2>
                     <Link
                         href={route('vehicles.create')}
@@ -161,7 +194,7 @@ export default function Index({ vehicles, filters }) {
                                             <div className="flex flex-col items-center justify-center">
                                                 <Car className="w-16 h-16 text-slate-400 mb-4" />
                                                 <p className="text-slate-700 font-medium text-lg mb-1">No vehicles found</p>
-                                                <p className="text-slate-600 text-sm">Add a vehicle to your fleet to get started.</p>
+                                                <p className="text-slate-600 text-sm">Add a vehicle to get started.</p>
                                             </div>
                                         </td>
                                     </tr>
@@ -192,12 +225,23 @@ export default function Index({ vehicles, filters }) {
                                                 </span>
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                                <Link
-                                                    href={route('vehicles.show', vehicle.id)}
-                                                    className="text-indigo-600 hover:text-indigo-900 font-medium"
-                                                >
-                                                    View
-                                                </Link>
+                                                <div className="flex items-center justify-end space-x-3">
+                                                    <Link
+                                                        href={route('vehicles.show', vehicle.id)}
+                                                        className="text-indigo-600 hover:text-indigo-900 font-medium"
+                                                    >
+                                                        View
+                                                    </Link>
+                                                    {(user?.is_super_admin || user?.is_branch_manager) && (
+                                                        <button
+                                                            onClick={() => handleDeleteClick(vehicle.id, vehicle.vehicle_number)}
+                                                            className="inline-flex items-center space-x-1 px-3 py-1 text-sm font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-lg border border-red-300 transition-all"
+                                                        >
+                                                            <Trash2 className="w-4 h-4" />
+                                                            <span>Delete</span>
+                                                        </button>
+                                                    )}
+                                                </div>
                                             </td>
                                         </tr>
                                     ))
@@ -232,6 +276,20 @@ export default function Index({ vehicles, filters }) {
                     )}
                 </div>
             </div>
+
+            {/* Delete Confirmation Modal */}
+            <DeleteConfirmationModal
+                isOpen={showDeleteModal}
+                onClose={() => {
+                    setShowDeleteModal(false);
+                    setDeleteVehicleId(null);
+                }}
+                onConfirm={handleConfirmDelete}
+                title="Delete Vehicle"
+                message={`Are you sure you want to delete vehicle "${deleteVehicleId?.number}"?`}
+                itemName="vehicle"
+                processing={deleting}
+            />
         </AuthenticatedLayout>
     );
 }

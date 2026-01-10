@@ -21,7 +21,7 @@ export default function Available({ quizzes }) {
                 </h2>
             }
         >
-            <Head title="Available Examinations" />
+            <Head title="Available Examinations - Sisira Driving Training School" />
 
             <div className="space-y-6">
                 {quizzesList.length > 0 ? (

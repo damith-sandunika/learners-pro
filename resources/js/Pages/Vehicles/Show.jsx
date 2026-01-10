@@ -125,7 +125,7 @@ export default function Show({ vehicle, expenses }) {
                             className="inline-flex items-center space-x-2 px-4 py-2 bg-white/60 hover:bg-white/70 text-slate-900 rounded-lg font-medium transition-all duration-200 border border-white/40"
                         >
                             <ArrowLeft className="w-4 h-4" />
-                            <span>Back to Fleet</span>
+                            <span>Back to Vehicles</span>
                         </Link>
                     </div>
                 </div>

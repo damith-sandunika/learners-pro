@@ -250,6 +250,18 @@ class VehicleService extends BaseService
         })->filter(function ($item) {
             // Filter out null items (vehicles with no expiring documents)
             return $item !== null;
+        })->flatMap(function ($item) {
+            // Expand each vehicle into individual alerts (one per expiry_info)
+            return collect($item['expiry_info'])->map(function ($expiry) use ($item) {
+                return [
+                    'vehicle' => $item['vehicle'],
+                    'expiry_info' => [$expiry], // Single expiry per alert
+                    'days_until_expiry' => $expiry['days_until_expiry'], // For sorting
+                ];
+            });
+        })->sortBy(function ($item) {
+            // Sort by days_until_expiry ascending (most urgent first - fewest days at top)
+            return $item['days_until_expiry'];
         })->values(); // Re-index collection
     }
 }

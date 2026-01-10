@@ -41,11 +41,7 @@ class UpdateStudentRequest extends FormRequest
                 'string',
                 'max:50',
                 'regex:/^[0-9]{9}[vVxX]|[0-9]{12}$/',
-                Rule::unique('students', 'nic')
-                    ->where(function ($query) {
-                        return $query->where('branch_id', auth()->user()->branch_id);
-                    })
-                    ->ignore($studentId),
+                // NIC uniqueness removed - allow multiple students with same NIC
             ],
             'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
             'email' => ['nullable', 'email', 'max:255'],
@@ -71,7 +67,6 @@ class UpdateStudentRequest extends FormRequest
     {
         return [
             'full_name.required' => 'Student full name is required.',
-            'nic.unique' => 'A student with this NIC already exists in your branch.',
             'nic.regex' => 'NIC format is invalid.',
             'package_price.required' => 'Package price is required.',
         ];

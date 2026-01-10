@@ -40,16 +40,12 @@ class AuthenticatedSessionController extends Controller
         if ($user) {
             switch ($user->role) {
                 case \App\UserRole::STUDENT:
-                    $dashboardRoute = 'dashboard'; // Student dashboard
+                    $dashboardRoute = 'student.dashboard'; // Student dashboard
                     break;
                 case \App\UserRole::INSTRUCTOR:
-                    $dashboardRoute = 'dashboard'; // Instructor dashboard
-                    break;
                 case \App\UserRole::BRANCH_MANAGER:
-                    $dashboardRoute = 'dashboard'; // Branch Manager dashboard
-                    break;
                 case \App\UserRole::SUPER_ADMIN:
-                    $dashboardRoute = 'dashboard'; // Super Admin dashboard
+                    $dashboardRoute = 'dashboard'; // Admin/Staff dashboard
                     break;
                 default:
                     $dashboardRoute = 'dashboard';

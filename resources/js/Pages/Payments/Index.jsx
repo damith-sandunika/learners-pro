@@ -63,10 +63,10 @@ export default function Index({ payments, filters }) {
         >
             <Head title="Payments" />
 
-            <div className="space-y-6">
+            <div className="space-y-4 md:space-y-6">
                     {/* Filter Section */}
-                    <div className="mb-6 rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
-                        <form onSubmit={handleFilter} className="p-6">
+                    <div className="mb-4 md:mb-6 rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
+                        <form onSubmit={handleFilter} className="p-4 md:p-6">
                             <div className="flex items-center justify-between mb-4">
                                 <h3 className="text-lg font-semibold text-slate-900">Filter Payments</h3>
                                 <a
@@ -75,10 +75,11 @@ export default function Index({ payments, filters }) {
                                         e.preventDefault();
                                         window.location.href = route('reports.monthly-revenue');
                                     }}
-                                    className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                                    className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
                                 >
                                     <Download className="w-4 h-4" />
-                                    <span>Download Monthly Report</span>
+                                    <span className="hidden sm:inline">Download Monthly Report</span>
+                                    <span className="sm:hidden">Download</span>
                                 </a>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -109,7 +110,7 @@ export default function Index({ payments, filters }) {
                                 <div className="flex items-end">
                                     <button
                                         type="submit"
-                                        className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all"
+                                        className="w-full px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-medium transition-all"
                                     >
                                         Filter
                                     </button>
@@ -124,17 +125,17 @@ export default function Index({ payments, filters }) {
                             <table className="min-w-full divide-y divide-slate-200">
                                 <thead className="bg-slate-200/50 backdrop-blur-sm">
                                     <tr>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase font-bold">Date</th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase font-bold">Student</th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase font-bold">Amount</th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase font-bold">Remarks</th>
-                                        <th className="px-6 py-3 text-right text-xs font-medium text-slate-900 uppercase font-bold">Actions</th>
+                                        <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase font-bold">Date</th>
+                                        <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase font-bold">Student</th>
+                                        <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase font-bold">Amount</th>
+                                        <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase font-bold">Remarks</th>
+                                        <th className="px-3 py-2 md:px-6 md:py-3 text-right text-xs font-medium text-slate-900 uppercase font-bold">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="bg-white/40 divide-y divide-slate-200">
                                     {payments.data.length === 0 ? (
                                         <tr>
-                                            <td colSpan="5" className="px-6 py-12 text-center">
+                                            <td colSpan="5" className="px-3 py-8 md:px-6 md:py-12 text-center">
                                                 <div className="flex flex-col items-center justify-center">
                                                     <DollarSign className="w-16 h-16 text-slate-400 mb-4" />
                                                     <p className="text-slate-700 font-medium text-lg mb-1">No payments found</p>
@@ -145,10 +146,10 @@ export default function Index({ payments, filters }) {
                                     ) : (
                                         payments.data.map((payment) => (
                                             <tr key={payment.id} className="hover:bg-white/60 transition-colors">
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900">
+                                                <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm text-slate-900">
                                                     {formatDate(payment.payment_date)}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap">
                                                     <Link
                                                         href={route('students.show', payment.student_id)}
                                                         className="text-sm font-medium text-blue-600 hover:text-blue-700"
@@ -159,7 +160,7 @@ export default function Index({ payments, filters }) {
                                                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">
                                                     {formatCurrency(payment.amount)}
                                                 </td>
-                                                <td className="px-6 py-4 text-sm text-slate-700">
+                                                <td className="px-3 py-2 md:px-6 md:py-4 text-xs md:text-sm text-slate-700">
                                                     {payment.remarks || '-'}
                                                 </td>
                                                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -183,7 +184,7 @@ export default function Index({ payments, filters }) {
 
                         {/* Pagination */}
                         {payments.links && payments.links.length > 3 && (
-                            <div className="px-6 py-4 border-t border-slate-200">
+                            <div className="px-3 py-3 md:px-6 md:py-4 border-t border-slate-200">
                                 <div className="flex items-center justify-between">
                                     <div className="text-sm text-slate-700">
                                         Showing {payments.from} to {payments.to} of {payments.total} results

@@ -19,10 +19,31 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
+Route::get('/student/dashboard', [DashboardController::class, 'studentDashboard'])
+    ->middleware(['auth', 'verified'])
+    ->name('student.dashboard');
+
+Route::middleware(['auth', 'verified'])->prefix('student')->name('student.')->group(function () {
+    Route::get('/progress', [DashboardController::class, 'studentProgress'])->name('progress');
+    Route::get('/payments', [DashboardController::class, 'studentPayments'])->name('payments');
+    Route::get('/quizzes', [DashboardController::class, 'studentQuizzes'])->name('quizzes');
+});
+
+// Instructor routes
+Route::middleware(['auth', 'verified'])->prefix('instructor')->name('instructor.')->group(function () {
+    Route::get('/logbook', [\App\Http\Controllers\InstructorController::class, 'logbook'])->name('logbook');
+    Route::get('/salaries', [\App\Http\Controllers\ExpenseController::class, 'instructorSalaries'])->name('salaries');
+});
+
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Notifications routes
+    Route::post('/notifications', [\App\Http\Controllers\NotificationController::class, 'store'])->name('notifications.store');
+    Route::delete('/notifications/{id}', [\App\Http\Controllers\NotificationController::class, 'destroy'])->name('notifications.destroy');
+    Route::post('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.mark-read');
 
     // Students routes - protected by auth and Global Scope
     // Exclude update from resource and define separately to allow POST for file uploads
@@ -55,6 +76,7 @@ Route::middleware('auth')->group(function () {
 
     // Sessions routes - protected by auth and Global Scope
     Route::resource('sessions', \App\Http\Controllers\SessionController::class);
+    Route::post('/sessions/{id}/update-progress', [\App\Http\Controllers\SessionController::class, 'updateProgress'])->name('sessions.update-progress');
 
     // Examination routes - Super Admin: Paper Management
     Route::prefix('examination')->name('examination.')->middleware('super_admin')->group(function () {
@@ -88,8 +110,13 @@ Route::middleware('auth')->group(function () {
 
     // Reports routes - protected by auth and Global Scope
     Route::prefix('reports')->name('reports.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ReportController::class, 'index'])->name('index');
         Route::get('/monthly-revenue', [\App\Http\Controllers\ReportController::class, 'monthlyRevenue'])->name('monthly-revenue');
         Route::get('/student-profile/{student}', [\App\Http\Controllers\ReportController::class, 'studentProfile'])->name('student-profile');
+        Route::get('/export/financial-summary', [\App\Http\Controllers\ReportController::class, 'exportFinancialSummary'])->name('export.financial-summary');
+        Route::get('/export/student-performance', [\App\Http\Controllers\ReportController::class, 'exportStudentPerformance'])->name('export.student-performance');
+        Route::get('/export/vehicle-costs', [\App\Http\Controllers\ReportController::class, 'exportVehicleCosts'])->name('export.vehicle-costs');
+        Route::get('/export/outstanding-balances', [\App\Http\Controllers\ReportController::class, 'exportOutstandingBalances'])->name('export.outstanding-balances');
     });
 
     // Branch routes - Super admins can manage all branches
@@ -98,6 +125,10 @@ Route::middleware('auth')->group(function () {
 
     // User/Staff routes - Super admins and branch managers can manage staff
     Route::resource('users', \App\Http\Controllers\UserController::class);
+
+    // License Categories routes - Super Admin only
+    Route::resource('license-categories', \App\Http\Controllers\LicenseCategoryController::class)
+        ->middleware('super_admin');
 });
 
 require __DIR__.'/auth.php';

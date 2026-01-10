@@ -38,8 +38,11 @@ class UserService extends BaseService
             $query->where('branch_id', $user->getBranchId());
         }
 
+        // Exclude students from staff list - they are managed separately
+        $query->where('role', '!=', UserRole::STUDENT->value);
+
         // Filter out invalid roles to prevent enum casting errors
-        $validRoles = UserRole::values();
+        $validRoles = array_filter(UserRole::values(), fn($role) => $role !== UserRole::STUDENT->value);
         $query->whereIn('role', $validRoles);
 
         // Apply filters

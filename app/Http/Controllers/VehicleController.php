@@ -183,11 +183,20 @@ class VehicleController extends Controller
     /**
      * Remove the specified vehicle.
      * 
+     * Only super_admin or branch_manager can delete vehicles.
+     * 
      * @param int $id
      * @return RedirectResponse
      */
     public function destroy(int $id): RedirectResponse
     {
+        $user = auth()->user();
+        
+        // Authorization: Only super_admin or branch_manager can delete vehicles
+        if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager())) {
+            abort(403, 'Only Super Admins and Branch Managers can delete vehicles.');
+        }
+
         try {
             $this->vehicleService->deleteVehicle($id);
 

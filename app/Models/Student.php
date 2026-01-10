@@ -33,6 +33,7 @@ class Student extends Model
      */
     protected $fillable = [
         'branch_id',
+        'user_id',
         'full_name',
         'nic',
         'phone',
@@ -68,6 +69,8 @@ class Student extends Model
         'archived_at',
         'username',
         'password',
+        'raw_password',
+        'plain_password',
         'credentials_generated_at',
         'exam_attempt_number',
     ];
@@ -143,6 +146,16 @@ class Student extends Model
     }
 
     /**
+     * Get the user account associated with this student.
+     * 
+     * @return BelongsTo
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
      * Get all payments made by this student.
      * 
      * @return HasMany
@@ -210,6 +223,38 @@ class Student extends Model
     public function examAttempts(): HasMany
     {
         return $this->hasMany(ExamAttempt::class)->orderBy('attempt_number', 'desc');
+    }
+
+    /**
+     * Get the decrypted raw password for admin viewing.
+     * 
+     * @return string|null
+     */
+    public function getRawPassword(): ?string
+    {
+        if (!$this->raw_password) {
+            return null;
+        }
+        
+        try {
+            return decrypt($this->raw_password);
+        } catch (\Exception $e) {
+            return null;
+        }
+    }
+
+    /**
+     * Get license category model if license_category matches a category letter.
+     * 
+     * @return LicenseCategory|null
+     */
+    public function getLicenseCategoryModel(): ?LicenseCategory
+    {
+        if (!$this->license_category) {
+            return null;
+        }
+        
+        return LicenseCategory::where('letter', $this->license_category)->first();
     }
 
     /**

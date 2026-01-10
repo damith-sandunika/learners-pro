@@ -73,6 +73,7 @@ class StoreStudentRequest extends FormRequest
             'package_price' => ['required', 'numeric', 'min:0', 'max:999999.99'],
             'admission_date' => ['nullable', 'date'],
             'status' => ['nullable', 'string', 'in:active,inactive,completed,suspended'],
+            'password' => ['required', 'string', 'min:6', 'max:255'],
             
             // Optional initial payment
             'initial_payment' => ['nullable', 'numeric', 'min:0'],
@@ -85,18 +86,8 @@ class StoreStudentRequest extends FormRequest
             $rules['branch_id'] = ['required', 'exists:branches,id'];
         }
         
-        // NIC uniqueness validation (within branch scope)
-        if ($this->has('nic') && $this->nic) {
-            $branchId = $user->isSuperAdmin() 
-                ? ($this->branch_id ?? $user->branch_id) 
-                : ($user->branch_id ?? null);
-            
-            if ($branchId) {
-                $rules['nic'][] = Rule::unique('students', 'nic')->where(function ($query) use ($branchId) {
-                    return $query->where('branch_id', $branchId);
-                });
-            }
-        }
+        // NIC uniqueness validation removed - allow multiple students with same NIC
+        // (e.g., for different license categories or re-registration)
         
         // Email uniqueness validation (within branch scope)
         if ($this->has('email') && $this->email) {
@@ -132,12 +123,13 @@ class StoreStudentRequest extends FormRequest
             'full_name.required' => 'Student full name is required.',
             'branch_id.required' => 'Branch selection is required.',
             'branch_id.exists' => 'Selected branch does not exist.',
-            'nic.unique' => 'A student with this NIC already exists in the selected branch.',
             'nic.regex' => 'NIC format is invalid. Use format: 123456789V or 123456789012.',
             'email.unique' => 'A student with this email already exists in the selected branch.',
             'package_price.required' => 'Package price is required.',
             'package_price.min' => 'Package price must be at least 0.',
             'license_category.in' => 'Invalid license category selected.',
+            'password.required' => 'Password is required for student login.',
+            'password.min' => 'Password must be at least 6 characters long.',
         ];
     }
 }

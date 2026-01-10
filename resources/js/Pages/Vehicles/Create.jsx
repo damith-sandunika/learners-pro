@@ -1,7 +1,7 @@
 /**
  * Vehicle Create Page
  * 
- * Form for adding a new vehicle to the fleet.
+ * Form for adding a new vehicle.
  * 
  * @package Resources\JS\Pages\Vehicles
  */
@@ -82,7 +82,7 @@ export default function Create({ branches }) {
                         </div>
                         <div>
                             <h3 className="text-xl font-bold text-slate-900">Vehicle Information</h3>
-                            <p className="text-sm text-slate-700">Add a new vehicle to the fleet</p>
+                            <p className="text-sm text-slate-700">Add a new vehicle</p>
                         </div>
                     </div>
 

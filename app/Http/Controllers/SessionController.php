@@ -206,13 +206,122 @@ class SessionController extends Controller
     }
 
     /**
+     * Update session progress (mark tasks as done).
+     * 
+     * Allows instructors to mark practical tasks as completed during a session.
+     * 
+     * @param Request $request
+     * @param int $id
+     * @return RedirectResponse
+     */
+    public function updateProgress(Request $request, int $id): RedirectResponse
+    {
+        $user = auth()->user();
+        
+        // Only instructors can update progress
+        if (!$user || !$user->isInstructor()) {
+            abort(403, 'Only instructors can update session progress.');
+        }
+
+        $request->validate([
+            'completed_tasks' => ['nullable', 'array'],
+            'completed_tasks.*.task_id' => ['required_with:completed_tasks', 'exists:category_tasks,id'],
+            'completed_tasks.*.comment' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'completed_tasks.*.task_id.required_with' => 'Task ID is required when tasks are provided.',
+            'completed_tasks.*.task_id.exists' => 'Selected task does not exist.',
+            'completed_tasks.*.comment.max' => 'Comment cannot exceed 1000 characters.',
+        ]);
+
+        // Get session and verify ownership
+        $session = \App\Models\PracticalSession::findOrFail($id);
+        
+        if ($session->instructor_id !== $user->id) {
+            abort(403, 'You can only update progress for your own sessions.');
+        }
+
+        $student = $session->student;
+        
+        // Get category tasks for reference
+        $licenseCategory = $student->getLicenseCategoryModel();
+        if (!$licenseCategory) {
+            return redirect()
+                ->back()
+                ->with('error', 'Student license category not found.');
+        }
+        
+        $categoryTasks = $licenseCategory->load('tasks')->tasks->keyBy('id');
+
+        try {
+            // Use centralized TaskService for task completion
+            $taskService = new \App\Services\TaskService();
+            
+            // Prepare category tasks for service
+            $categoryTasksArray = $categoryTasks->values()->all();
+            
+            // Process each completed task (if any)
+            $completedTasks = $request->completed_tasks ?? [];
+            if (!empty($completedTasks)) {
+                $taskService->markTasksComplete($student, $completedTasks, $categoryTasksArray);
+            }
+
+            // Update session instructor notes
+            if ($request->has('session_notes')) {
+                $session->instructor_notes = $request->session_notes;
+                $session->save();
+            }
+
+            // Create logbook entry for this session (only if tasks were completed)
+            if (count($completedTasks) > 0) {
+                \App\Models\StudentLogbook::create([
+                    'student_id' => $student->id,
+                    'instructor_id' => $user->id,
+                    'skills_covered' => collect($completedTasks)->map(function($taskData) use ($categoryTasks) {
+                        return $categoryTasks->get($taskData['task_id'])?->task_name ?? '';
+                    })->filter()->toArray(),
+                    'rating' => $request->rating ?? 5,
+                    'instructor_comments' => $request->session_notes ?? 'Progress updated during session.',
+                    'date' => $session->session_date,
+                ]);
+            }
+
+            // Reload session with updated student tasks to ensure data sync
+            $session->refresh();
+            $session->load([
+                'student.tasks' => function ($query) {
+                    $query->with('completedBy:id,name,role')->orderBy('order');
+                },
+                'student',
+            ]);
+
+            return redirect()
+                ->back()
+                ->with('success', 'Session progress updated successfully.')
+                ->with('tasks_updated', true); // Flag to trigger frontend refresh
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->with('error', 'Failed to update session progress: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Remove the specified session.
+     * 
+     * Only super_admin or branch_manager can delete sessions.
      * 
      * @param int $id
      * @return RedirectResponse
      */
     public function destroy(int $id): RedirectResponse
     {
+        $user = auth()->user();
+        
+        // Authorization: Only super_admin or branch_manager can delete sessions
+        if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager())) {
+            abort(403, 'Only Super Admins and Branch Managers can delete sessions.');
+        }
+
         try {
             $this->sessionService->deleteSession($id);
 

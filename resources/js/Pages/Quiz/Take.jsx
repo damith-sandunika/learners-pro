@@ -136,7 +136,7 @@ export default function Take({ quiz, result }) {
 
     return (
         <AuthenticatedLayout>
-            <Head title={`${quiz.title} - Exam`} />
+            <Head title={`${quiz?.title || 'Examination'} - Sisira Driving Training School`} />
 
             <div className="space-y-6">
                 {/* Timer and Progress Bar - Fixed Position */}

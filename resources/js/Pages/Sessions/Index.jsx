@@ -7,14 +7,19 @@
  */
 
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import { Plus, Calendar, Clock, GraduationCap, Car, User, CheckCircle2, XCircle } from 'lucide-react';
+import { Plus, Calendar, Clock, GraduationCap, Car, User, CheckCircle2, XCircle, Trash2 } from 'lucide-react';
+import DeleteConfirmationModal from '@/Components/DeleteConfirmationModal';
 
 export default function Index({ sessions, filters }) {
+    const user = usePage().props.auth.user;
     const [dateFrom, setDateFrom] = useState(filters?.date_from || '');
     const [dateTo, setDateTo] = useState(filters?.date_to || '');
     const [statusFilter, setStatusFilter] = useState(filters?.status || '');
+    const [deleteSessionId, setDeleteSessionId] = useState(null);
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [deleting, setDeleting] = useState(false);
 
     /**
      * Handle filter form submission
@@ -77,6 +82,34 @@ export default function Index({ sessions, filters }) {
                 preserveScroll: true,
             });
         }
+    };
+
+    /**
+     * Handle delete button click
+     */
+    const handleDeleteClick = (sessionId, sessionInfo) => {
+        setDeleteSessionId({ id: sessionId, info: sessionInfo });
+        setShowDeleteModal(true);
+    };
+
+    /**
+     * Handle delete confirmation
+     */
+    const handleConfirmDelete = () => {
+        if (!deleteSessionId) return;
+        
+        setDeleting(true);
+        router.delete(route('sessions.destroy', deleteSessionId.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                setShowDeleteModal(false);
+                setDeleteSessionId(null);
+                setDeleting(false);
+            },
+            onError: () => {
+                setDeleting(false);
+            },
+        });
     };
 
     return (
@@ -252,6 +285,19 @@ export default function Index({ sessions, filters }) {
                                                             Marked
                                                         </span>
                                                     )}
+                                                    {(user?.is_super_admin || user?.is_branch_manager) && (
+                                                        <button
+                                                            onClick={() => handleDeleteClick(session.id, {
+                                                                date: formatDate(session.session_date),
+                                                                student: session.student?.full_name || 'N/A',
+                                                                time: `${formatTime(session.start_time)} - ${formatTime(session.end_time)}`,
+                                                            })}
+                                                            className="inline-flex items-center space-x-1 px-3 py-1 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-lg border border-red-300 transition-all"
+                                                        >
+                                                            <Trash2 className="w-3 h-3" />
+                                                            <span>Delete</span>
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>
@@ -287,6 +333,20 @@ export default function Index({ sessions, filters }) {
                     )}
                 </div>
             </div>
+
+            {/* Delete Confirmation Modal */}
+            <DeleteConfirmationModal
+                isOpen={showDeleteModal}
+                onClose={() => {
+                    setShowDeleteModal(false);
+                    setDeleteSessionId(null);
+                }}
+                onConfirm={handleConfirmDelete}
+                title="Delete Session"
+                message={`Are you sure you want to delete the session on ${deleteSessionId?.info?.date} at ${deleteSessionId?.info?.time} for ${deleteSessionId?.info?.student}?`}
+                itemName="session"
+                processing={deleting}
+            />
         </AuthenticatedLayout>
     );
 }

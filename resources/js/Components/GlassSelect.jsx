@@ -30,14 +30,14 @@ export default function GlassSelect({
                 name={name}
                 value={value}
                 onChange={onChange}
-                className={`mt-1 block w-full rounded-lg bg-white/50 backdrop-blur-sm border border-slate-400 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm ${className}`}
+                className={`mt-1 block w-full rounded-lg bg-white/60 backdrop-blur-xl border border-slate-300 text-slate-900 font-bold focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm px-4 py-2 ${className}`}
                 {...props}
             >
                 {options.map((option) => (
                     <option
                         key={option.value}
                         value={option.value}
-                        className="bg-white text-slate-900"
+                        className="bg-white text-slate-900 font-bold"
                     >
                         {option.label}
                     </option>

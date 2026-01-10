@@ -103,6 +103,33 @@ class ExpenseController extends Controller
     }
 
     /**
+     * Get instructor's salary history.
+     * 
+     * Fetches all salary expenses for the authenticated instructor.
+     * 
+     * @param Request $request
+     * @return Response
+     */
+    public function instructorSalaries(Request $request): Response
+    {
+        $user = auth()->user();
+        
+        if (!$user || !$user->isInstructor()) {
+            abort(403, 'Only instructors can access this page.');
+        }
+
+        // Fetch all salary expenses for this instructor
+        $expenses = \App\Models\Expense::where('category', 'Salary')
+            ->where('staff_id', $user->id)
+            ->orderBy('expense_date', 'desc')
+            ->paginate(15);
+
+        return Inertia::render('Instructor/Salaries', [
+            'expenses' => $expenses,
+        ]);
+    }
+
+    /**
      * Store a newly created expense.
      * 
      * @param StoreExpenseRequest $request

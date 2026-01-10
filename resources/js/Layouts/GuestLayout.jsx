@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { GraduationCap } from 'lucide-react';
+import { Car } from 'lucide-react';
 
 /**
  * Guest Layout
@@ -12,15 +12,15 @@ import { GraduationCap } from 'lucide-react';
 export default function GuestLayout({ children }) {
     return (
         <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 pt-6 sm:pt-0">
-            {/* Company Logo Placeholder */}
+            {/* Company Logo */}
             <div className="mb-8">
                 <Link href="/" className="flex items-center space-x-3">
                     <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
-                        <GraduationCap className="w-8 h-8 text-white" />
+                        <Car className="w-8 h-8 text-white" />
                     </div>
                     <div className="text-left">
-                        <h1 className="text-2xl font-bold text-slate-900">LMS</h1>
-                        <p className="text-sm text-slate-700">Learner Management System</p>
+                        <h1 className="text-2xl font-bold text-slate-900">Sisira Driving Training School</h1>
+                        <p className="text-sm text-slate-700">Professional Driver Education</p>
                     </div>
                 </Link>
             </div>

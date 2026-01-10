@@ -77,4 +77,126 @@ class ReportController extends Controller
         // Force download - the download() method already sets proper headers (Content-Type: application/pdf, Content-Disposition: attachment)
         return $pdf->download($filename);
     }
+
+    /**
+     * Display comprehensive reports and analytics page.
+     * 
+     * @param Request $request
+     * @return \Inertia\Response
+     */
+    public function index(Request $request): \Inertia\Response
+    {
+        $user = auth()->user();
+        
+        // Get filters
+        $dateFrom = $request->get('date_from', now()->startOfMonth()->toDateString());
+        $dateTo = $request->get('date_to', now()->endOfMonth()->toDateString());
+        $branchId = $request->get('branch_id');
+        
+        // Get branches for filter (only for super admin)
+        $branches = null;
+        if ($user && $user->isSuperAdmin()) {
+            $branches = \App\Models\Branch::orderBy('name')->get(['id', 'name']);
+        }
+
+        // Get report data
+        $reportData = $this->reportService->getComprehensiveReport($dateFrom, $dateTo, $branchId);
+
+        return \Inertia\Inertia::render('Analytics/Index', [
+            'financialSummary' => $reportData['financial_summary'],
+            'studentPerformance' => $reportData['student_performance'],
+            'vehicleCosts' => $reportData['vehicle_costs'],
+            'outstandingBalances' => $reportData['outstanding_balances'],
+            'filters' => [
+                'date_from' => $dateFrom,
+                'date_to' => $dateTo,
+                'branch_id' => $branchId,
+            ],
+            'branches' => $branches,
+        ]);
+    }
+
+    /**
+     * Export financial summary PDF.
+     * 
+     * @param Request $request
+     * @return Response
+     */
+    public function exportFinancialSummary(Request $request): Response
+    {
+        $dateFrom = $request->get('date_from', now()->startOfMonth()->toDateString());
+        $dateTo = $request->get('date_to', now()->endOfMonth()->toDateString());
+        $branchId = $request->get('branch_id');
+
+        $data = $this->reportService->getComprehensiveReport($dateFrom, $dateTo, $branchId);
+        $data['report_type'] = 'financial_summary';
+
+        $pdf = Pdf::loadView('reports.financial-summary', $data);
+        $filename = 'financial-summary-' . $dateFrom . '-to-' . $dateTo . '.pdf';
+
+        return $pdf->download($filename);
+    }
+
+    /**
+     * Export student performance PDF.
+     * 
+     * @param Request $request
+     * @return Response
+     */
+    public function exportStudentPerformance(Request $request): Response
+    {
+        $dateFrom = $request->get('date_from', now()->startOfMonth()->toDateString());
+        $dateTo = $request->get('date_to', now()->endOfMonth()->toDateString());
+        $branchId = $request->get('branch_id');
+
+        $data = $this->reportService->getComprehensiveReport($dateFrom, $dateTo, $branchId);
+        $data['report_type'] = 'student_performance';
+
+        $pdf = Pdf::loadView('reports.student-performance', $data);
+        $filename = 'student-performance-' . $dateFrom . '-to-' . $dateTo . '.pdf';
+
+        return $pdf->download($filename);
+    }
+
+    /**
+     * Export vehicle costs PDF.
+     * 
+     * @param Request $request
+     * @return Response
+     */
+    public function exportVehicleCosts(Request $request): Response
+    {
+        $dateFrom = $request->get('date_from', now()->startOfMonth()->toDateString());
+        $dateTo = $request->get('date_to', now()->endOfMonth()->toDateString());
+        $branchId = $request->get('branch_id');
+
+        $data = $this->reportService->getComprehensiveReport($dateFrom, $dateTo, $branchId);
+        $data['report_type'] = 'vehicle_costs';
+
+        $pdf = Pdf::loadView('reports.vehicle-costs', $data);
+        $filename = 'vehicle-costs-' . $dateFrom . '-to-' . $dateTo . '.pdf';
+
+        return $pdf->download($filename);
+    }
+
+    /**
+     * Export outstanding balances PDF.
+     * 
+     * @param Request $request
+     * @return Response
+     */
+    public function exportOutstandingBalances(Request $request): Response
+    {
+        $dateFrom = $request->get('date_from', now()->startOfMonth()->toDateString());
+        $dateTo = $request->get('date_to', now()->endOfMonth()->toDateString());
+        $branchId = $request->get('branch_id');
+
+        $data = $this->reportService->getComprehensiveReport($dateFrom, $dateTo, $branchId);
+        $data['report_type'] = 'outstanding_balances';
+
+        $pdf = Pdf::loadView('reports.outstanding-balances', $data);
+        $filename = 'outstanding-balances-' . $dateFrom . '-to-' . $dateTo . '.pdf';
+
+        return $pdf->download($filename);
+    }
 }

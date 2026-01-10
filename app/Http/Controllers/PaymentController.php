@@ -106,13 +106,40 @@ class PaymentController extends Controller
             return \DB::transaction(function () use ($id) {
                 // Get payment before deletion to update student balance
                 $payment = $this->paymentService->getPaymentById($id);
+                
+                if (!$payment) {
+                    throw new \Exception('Payment not found.');
+                }
+
+                // Load student relationship explicitly
+                $payment->load('student');
                 $student = $payment->student;
+
+                if (!$student) {
+                    // Payment exists but student doesn't - just delete the payment
+                    $this->paymentService->deletePayment($id);
+                    return redirect()
+                        ->back()
+                        ->with('success', 'Payment deleted successfully.');
+                }
+
+                // Store student ID before deletion
+                $studentId = $student->id;
 
                 // Delete payment
                 $this->paymentService->deletePayment($id);
 
+                // Reload student to get fresh data
+                $student = \App\Models\Student::find($studentId);
+                
+                if (!$student) {
+                    // Student was deleted - payment is already deleted
+                    return redirect()
+                        ->back()
+                        ->with('success', 'Payment deleted successfully.');
+                }
+
                 // Recalculate student balance
-                // Reload student to get fresh payment data
                 $student->refresh();
                 $totalPaid = $student->payments()->sum('amount');
                 $student->paid_amount = $totalPaid;

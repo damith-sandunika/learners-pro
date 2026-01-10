@@ -1,5 +1,5 @@
-import { Link, router, usePage } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { Link, router, usePage, useForm } from '@inertiajs/react';
+import { useEffect, useState, useRef } from 'react';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import {
@@ -19,12 +19,309 @@ import {
     User as UserIcon,
     FileText,
     BookOpen,
+    Award,
+    ClipboardList,
+    Bell,
+    Trash2,
+    Circle,
+    Plus,
 } from 'lucide-react';
+import ViewNotificationModal from '@/Components/ViewNotificationModal';
+import CreateNotificationModal from '@/Components/CreateNotificationModal';
+
+/**
+ * Notification Dropdown Component
+ */
+function NotificationDropdown({ notifications = [], user, onReload }) {
+    const [dropdownOpen, setDropdownOpen] = useState(false);
+    const [selectedNotification, setSelectedNotification] = useState(null);
+    const [showNotificationModal, setShowNotificationModal] = useState(false);
+    const [showCreateModal, setShowCreateModal] = useState(false);
+    const dropdownRef = useRef(null);
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                setDropdownOpen(false);
+            }
+        };
+
+        if (dropdownOpen) {
+            document.addEventListener('mousedown', handleClickOutside);
+        }
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [dropdownOpen]);
+
+    // Count unread notifications
+    const unreadCount = notifications.filter(n => !n.is_read).length;
+    const isAdmin = user?.is_super_admin || user?.is_branch_manager || false;
+
+    /**
+     * Handle notification view
+     */
+    const handleViewNotification = (notification) => {
+        setSelectedNotification(notification);
+        setShowNotificationModal(true);
+        setDropdownOpen(false);
+    };
+
+    /**
+     * Handle notification delete
+     */
+    const handleDeleteNotification = (e, notificationId) => {
+        e.stopPropagation();
+        if (confirm('Are you sure you want to delete this notification?')) {
+            router.delete(route('notifications.destroy', notificationId), {
+                preserveScroll: true,
+                onSuccess: () => {
+                    if (onReload) {
+                        router.reload({ only: ['latestNotifications'] });
+                    }
+                },
+            });
+        }
+    };
+
+    return (
+        <>
+            <div className="relative" ref={dropdownRef}>
+                <button
+                    onClick={() => setDropdownOpen(!dropdownOpen)}
+                    className="relative flex items-center justify-center p-2 rounded-lg bg-white/60 backdrop-blur-xl border border-white/40 hover:bg-white/70 transition-all shadow-sm"
+                    title="Notifications"
+                >
+                    <Bell className="w-5 h-5 text-slate-900" />
+                    {unreadCount > 0 && (
+                        <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center">
+                            {unreadCount > 9 ? '9+' : unreadCount}
+                        </span>
+                    )}
+                </button>
+
+                {/* Dropdown Menu */}
+                {dropdownOpen && (
+                    <div className="absolute right-0 mt-2 w-96 bg-white/90 backdrop-blur-xl border border-slate-300 rounded-lg shadow-xl z-50 animate-in fade-in slide-in-from-top-2 duration-200 max-h-[400px] flex flex-col">
+                        {/* Header */}
+                        <div className="flex items-center justify-between p-4 border-b border-slate-300 bg-white/60 backdrop-blur-xl rounded-t-lg">
+                            <div className="flex items-center space-x-2">
+                                <Bell className="w-5 h-5 text-slate-900" />
+                                <h3 className="text-lg font-bold text-slate-900">Notifications</h3>
+                                {unreadCount > 0 && (
+                                    <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-xs font-bold">
+                                        {unreadCount} new
+                                    </span>
+                                )}
+                            </div>
+                            {user?.is_super_admin && (
+                                <button
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setShowCreateModal(true);
+                                        setDropdownOpen(false);
+                                    }}
+                                    className="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-all"
+                                    title="Create Notification"
+                                >
+                                    <Plus className="w-4 h-4" />
+                                </button>
+                            )}
+                        </div>
+
+                        {/* Notifications List - Scrollable */}
+                        <div className="overflow-y-auto custom-scrollbar flex-1 min-h-0 max-h-[320px]">
+                            {notifications && notifications.length > 0 ? (
+                                <div className="divide-y divide-slate-200">
+                                    {notifications.map((notification) => (
+                                        <div
+                                            key={notification.id}
+                                            className={`p-4 transition-all hover:bg-white/70 ${
+                                                !notification.is_read
+                                                    ? 'bg-blue-50/60 border-l-4 border-blue-600'
+                                                    : 'bg-white/40'
+                                            }`}
+                                        >
+                                            <div className="flex items-start space-x-3">
+                                                {/* Unread Indicator */}
+                                                {!notification.is_read && (
+                                                    <div className="w-2 h-2 rounded-full bg-blue-600 mt-2 flex-shrink-0" />
+                                                )}
+                                                <div className="flex-1 min-w-0">
+                                                    <div className="flex items-start justify-between mb-2">
+                                                        <div className="flex-1 min-w-0">
+                                                            <p className="text-sm font-bold text-slate-900 truncate">
+                                                                {notification.title}
+                                                            </p>
+                                                            {!notification.is_read && (
+                                                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-blue-600 text-white mt-1">
+                                                                    New
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        {isAdmin && (
+                                                            <button
+                                                                onClick={(e) => handleDeleteNotification(e, notification.id)}
+                                                                className="p-1 rounded hover:bg-red-100 transition-all flex-shrink-0 ml-2"
+                                                                title="Delete Notification"
+                                                            >
+                                                                <Trash2 className="w-4 h-4 text-red-600" />
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                    <p className="text-xs text-slate-700 line-clamp-2 mb-2">
+                                                        {notification.message}
+                                                    </p>
+                                                    <p className="text-xs font-bold text-slate-900">
+                                                        {notification.creator?.name || 'System'} • {new Date(notification.created_at).toLocaleDateString()} {new Date(notification.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                                                    </p>
+                                                    <button
+                                                        onClick={() => handleViewNotification(notification)}
+                                                        className={`mt-2 px-3 py-1 text-xs font-bold rounded-lg transition-all ${
+                                                            !notification.is_read
+                                                                ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                                                                : 'bg-indigo-600/70 hover:bg-indigo-700/80 text-white/90'
+                                                        }`}
+                                                    >
+                                                        View
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="py-8 text-center">
+                                    <Bell className="w-12 h-12 text-slate-400 mx-auto mb-2" />
+                                    <p className="text-sm font-medium text-slate-600">No notifications</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* View Notification Modal */}
+            <ViewNotificationModal
+                isOpen={showNotificationModal}
+                onClose={() => {
+                    setShowNotificationModal(false);
+                    setSelectedNotification(null);
+                    // Reload notifications after closing modal to update read status
+                    router.reload({ only: ['latestNotifications'] });
+                }}
+                notification={selectedNotification}
+            />
+
+            {/* Create Notification Modal */}
+            {user?.is_super_admin && (
+                <CreateNotificationModal
+                    isOpen={showCreateModal}
+                    onClose={() => {
+                        setShowCreateModal(false);
+                        // Reload notifications after creating
+                        router.reload({ only: ['latestNotifications'] });
+                    }}
+                />
+            )}
+        </>
+    );
+}
+
+/**
+ * User Profile Dropdown Component
+ */
+function UserProfileDropdown({ user }) {
+    const [dropdownOpen, setDropdownOpen] = useState(false);
+    const dropdownRef = useRef(null);
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                setDropdownOpen(false);
+            }
+        };
+
+        if (dropdownOpen) {
+            document.addEventListener('mousedown', handleClickOutside);
+        }
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [dropdownOpen]);
+
+    /**
+     * Handle logout using Inertia router
+     */
+    const handleLogout = (e) => {
+        e.preventDefault();
+        router.post(route('logout'));
+    };
+
+    return (
+        <div className="relative" ref={dropdownRef}>
+            <button
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+                className="flex items-center space-x-2 md:space-x-3 px-3 md:px-4 py-2 rounded-lg bg-white/60 backdrop-blur-xl border border-white/40 hover:bg-white/70 transition-all shadow-sm"
+            >
+                <div className="w-8 h-8 md:w-9 md:h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center flex-shrink-0 shadow-md">
+                    <UserIcon className="w-4 h-4 md:w-5 md:h-5 text-white" />
+                </div>
+                <div className="hidden sm:block text-left min-w-0">
+                    <p className="text-xs md:text-sm font-bold text-slate-900 truncate">
+                        {user?.name || 'User'}
+                    </p>
+                    <p className="text-[10px] md:text-xs text-slate-600 truncate">
+                        {user?.email || ''}
+                    </p>
+                </div>
+            </button>
+
+            {/* Dropdown Menu - Mobile and Desktop */}
+            {dropdownOpen && (
+                <div className="absolute right-0 mt-2 w-56 bg-white/90 backdrop-blur-xl border border-white/40 rounded-lg shadow-xl z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                    <div className="py-2">
+                        {/* User Info Header */}
+                        <div className="px-4 py-3 border-b border-white/40 mb-2">
+                            <p className="text-sm font-bold text-slate-900 truncate">
+                                {user?.name || 'User'}
+                            </p>
+                            <p className="text-xs text-slate-600 truncate mt-1">
+                                {user?.email || ''}
+                            </p>
+                        </div>
+                        
+                        <Link
+                            href={typeof route === 'function' ? route('profile.edit') : '/profile'}
+                            onClick={() => setDropdownOpen(false)}
+                            className="flex items-center space-x-2 px-4 py-2 text-sm font-bold text-slate-900 hover:bg-white/50 transition-colors"
+                        >
+                            <Settings className="w-4 h-4" />
+                            <span>Settings</span>
+                        </Link>
+                        <button
+                            onClick={handleLogout}
+                            className="w-full flex items-center space-x-2 px-4 py-2 text-sm font-bold text-red-600 hover:bg-red-50 transition-colors text-left"
+                        >
+                            <LogOut className="w-4 h-4" />
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
 
 export default function AuthenticatedLayout({ header, children }) {
     const page = usePage();
     const user = page?.props?.auth?.user || null;
     const flash = page?.props?.flash || null;
+    const latestNotifications = page?.props?.latestNotifications || [];
 
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
@@ -95,13 +392,17 @@ export default function AuthenticatedLayout({ header, children }) {
                 if (typeof route === 'function') {
                     return route(routeName);
                 }
-                // Fallback to simple path conversion
-                return `/${routeName.replace('.', '/')}`;
             } catch (e) {
                 console.warn(`Route ${routeName} not found:`, e);
-                // Fallback to simple path conversion
-                return `/${routeName.replace('.', '/')}`;
             }
+            // Fallback to simple path conversion (replace dots with slashes, keep dashes)
+            // Example: 'license-categories.index' -> '/license-categories'
+            const parts = routeName.split('.');
+            if (parts.length > 1 && parts[1] === 'index') {
+                return `/${parts[0]}`;
+            }
+            const path = parts.join('/');
+            return `/${path}`;
         };
 
         // Helper function to safely check if route is current
@@ -123,12 +424,13 @@ export default function AuthenticatedLayout({ header, children }) {
                 { name: 'Branches', href: getRoute('branches.index'), icon: Building2, active: isCurrentRoute('branches.*') },
                 { name: 'Staff Management', href: getRoute('users.index'), icon: Users, active: isCurrentRoute('users.*') },
                 { name: 'Student Central', href: getRoute('students.index'), icon: GraduationCap, active: isCurrentRoute('students.*') },
+                { name: 'License Categories', href: getRoute('license-categories.index'), icon: Award, active: isCurrentRoute('license-categories.*') },
                 { name: 'Financials', href: getRoute('payments.index'), icon: DollarSign, active: isCurrentRoute('payments.*') },
                 { name: 'Expenses', href: getRoute('expenses.index'), icon: FileText, active: isCurrentRoute('expenses.*') },
-                { name: 'Fleet', href: getRoute('vehicles.index'), icon: Car, active: isCurrentRoute('vehicles.*') },
+                { name: 'Vehicles', href: getRoute('vehicles.index'), icon: Car, active: isCurrentRoute('vehicles.*') },
                 { name: 'Sessions', href: getRoute('sessions.index'), icon: Calendar, active: isCurrentRoute('sessions.*') },
                 { name: 'Examination', href: getRoute('examination.index'), icon: BookOpen, active: isCurrentRoute('examination.*') },
-                { name: 'Reports & Analytics', href: getRoute('reports.monthly-revenue'), icon: BarChart3, active: isCurrentRoute('reports.*') },
+                { name: 'Reports & Analytics', href: getRoute('reports.index'), icon: BarChart3, active: isCurrentRoute('reports.*') },
             ];
         }
 
@@ -140,10 +442,10 @@ export default function AuthenticatedLayout({ header, children }) {
                 { name: 'Staff Management', href: getRoute('users.index'), icon: Users, active: isCurrentRoute('users.*') },
                 { name: 'Financials', href: getRoute('payments.index'), icon: DollarSign, active: isCurrentRoute('payments.*') },
                 { name: 'Expenses', href: getRoute('expenses.index'), icon: FileText, active: isCurrentRoute('expenses.*') },
-                { name: 'Fleet', href: getRoute('vehicles.index'), icon: Car, active: isCurrentRoute('vehicles.*') },
+                { name: 'Vehicles', href: getRoute('vehicles.index'), icon: Car, active: isCurrentRoute('vehicles.*') },
                 { name: 'Sessions', href: getRoute('sessions.index'), icon: Calendar, active: isCurrentRoute('sessions.*') },
                 { name: 'Quiz Results', href: getRoute('quiz-results.index'), icon: BookOpen, active: isCurrentRoute('quiz-results.*') },
-                { name: 'Reports & Analytics', href: getRoute('reports.monthly-revenue'), icon: BarChart3, active: isCurrentRoute('reports.*') },
+                { name: 'Reports & Analytics', href: getRoute('reports.index'), icon: BarChart3, active: isCurrentRoute('reports.*') },
             ];
         }
 
@@ -152,15 +454,17 @@ export default function AuthenticatedLayout({ header, children }) {
             return [
                 { name: 'Dashboard', href: getRoute('dashboard'), icon: LayoutDashboard, active: isCurrentRoute('dashboard') },
                 { name: 'My Students', href: getRoute('students.index'), icon: GraduationCap, active: isCurrentRoute('students.*') },
-                { name: 'Logbook', href: getRoute('students.index'), icon: BookOpen, active: isCurrentRoute('logbooks.*') },
+                { name: 'My Salaries', href: getRoute('instructor.salaries'), icon: DollarSign, active: isCurrentRoute('instructor.salaries') },
             ];
         }
 
-        // Student Navigation - Personal portal (minimalist sidebar)
+        // Student Navigation - Personal portal with 4 tabs
         if (user?.is_student || userRole === 'student') {
             return [
-                { name: 'Overview', href: getRoute('dashboard'), icon: LayoutDashboard, active: isCurrentRoute('dashboard') },
-                { name: 'Exams', href: getRoute('quiz.available'), icon: BookOpen, active: isCurrentRoute('quiz.*') },
+                { name: 'Dashboard', href: getRoute('student.dashboard'), icon: LayoutDashboard, active: isCurrentRoute('student.dashboard') },
+                { name: 'My Progress', href: getRoute('student.progress'), icon: Calendar, active: isCurrentRoute('student.progress') },
+                { name: 'Payments', href: getRoute('student.payments'), icon: DollarSign, active: isCurrentRoute('student.payments') },
+                { name: 'Theory Quizzes', href: getRoute('student.quizzes'), icon: BookOpen, active: isCurrentRoute('student.quizzes') },
             ];
         }
 
@@ -190,27 +494,31 @@ export default function AuthenticatedLayout({ header, children }) {
             >
                 <div className="flex flex-col h-full">
                     {/* Logo/Brand */}
-                    <div className="flex items-center justify-between p-6 border-b border-white/40">
-                        <div className="flex items-center space-x-3">
-                            {/* Company Logo Placeholder */}
-                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
-                                <GraduationCap className="w-7 h-7 text-white" />
+                    <div className="relative flex items-center justify-between p-4 md:p-6 border-b border-white/40 bg-white/60 backdrop-blur-xl">
+                        <div className="flex items-center space-x-2 md:space-x-3 min-w-0 flex-1 pr-10 lg:pr-0">
+                            {/* Company Logo */}
+                            <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg flex-shrink-0">
+                                <Car className="w-5 h-5 md:w-6 md:h-6 text-white" />
                             </div>
-                            <div>
-                                <h1 className="text-lg font-bold text-slate-900">LMS</h1>
-                                <p className="text-xs text-slate-700 font-medium">
+                            <div className="min-w-0 flex-1">
+                                <h1 className="text-[10px] sm:text-xs md:text-sm font-bold text-slate-900 leading-tight break-words">
+                                    Sisira Driving Training School
+                                </h1>
+                                <p className="text-[9px] sm:text-xs text-slate-700 font-medium hidden sm:block mt-0.5">
                                     {user?.is_super_admin ? 'Super Admin' : 
                                      user?.is_branch_manager ? 'Branch Manager' :
                                      user?.is_instructor ? 'Instructor' :
-                                     user?.is_student ? 'Student' : 'User'}
+                                     user?.is_student ? 'Student Portal' : 'User'}
                                 </p>
                             </div>
                         </div>
+                        {/* Mobile Close Button - Positioned absolutely inside header */}
                         <button
                             onClick={() => setSidebarOpen(false)}
-                            className="lg:hidden text-slate-700 hover:text-slate-900 transition-colors"
+                            className="lg:hidden absolute top-4 right-4 z-10 p-1.5 rounded-lg bg-white/80 backdrop-blur-sm border border-white/40 text-slate-900 hover:bg-white hover:text-slate-700 transition-all duration-200 shadow-sm"
+                            aria-label="Close sidebar"
                         >
-                            <X className="w-6 h-6" />
+                            <X className="w-5 h-5" />
                         </button>
                     </div>
 
@@ -226,12 +534,12 @@ export default function AuthenticatedLayout({ header, children }) {
                                     href={item.href}
                                     className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                                         isActive
-                                            ? 'bg-indigo-600 text-white shadow-md'
-                                            : 'text-slate-700 hover:bg-white/50 hover:text-slate-900'
+                                            ? 'bg-slate-900 text-white shadow-md border-2 border-slate-700'
+                                            : 'text-slate-900 hover:bg-white/70 hover:border hover:border-slate-300'
                                     }`}
                                     onClick={() => setSidebarOpen(false)}
                                 >
-                                    <Icon className={`w-5 h-5 ${isActive ? 'text-white' : 'text-indigo-500'}`} />
+                                    <Icon className={`w-5 h-5 flex-shrink-0 ${isActive ? 'text-white' : 'text-slate-900'}`} />
                                     <span className={`font-medium ${isActive ? 'text-white' : 'text-slate-900'}`}>{item.name}</span>
                                 </Link>
                             );
@@ -239,9 +547,9 @@ export default function AuthenticatedLayout({ header, children }) {
                     </nav>
 
                     {/* User Info Footer */}
-                    <div className="p-4 border-t border-white/40">
-                        <div className="flex items-center space-x-3 px-4 py-3 rounded-lg bg-white/40 backdrop-blur-sm">
-                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+                    <div className="p-4 border-t border-white/40 bg-white/60 backdrop-blur-xl">
+                        <div className="flex items-center space-x-3 px-4 py-3 rounded-lg bg-white/40 backdrop-blur-sm border border-white/40">
+                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center flex-shrink-0">
                                 <UserIcon className="w-5 h-5 text-white" />
                             </div>
                             <div className="flex-1 min-w-0">
@@ -286,38 +594,14 @@ export default function AuthenticatedLayout({ header, children }) {
                             </form>
                         )}
 
-                        {/* User Profile Dropdown */}
-                        <div className="relative group">
-                            <button className="flex items-center space-x-3 px-4 py-2 rounded-lg bg-white/40 backdrop-blur-sm border border-white/40 hover:bg-white/50 transition-all">
-                                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
-                                    <UserIcon className="w-4 h-4 text-white" />
-                                </div>
-                                <span className="hidden md:block text-sm font-medium text-slate-900">
-                                    {user?.name || 'User'}
-                                </span>
-                            </button>
-
-                            {/* Dropdown Menu */}
-                            <div className="absolute right-0 mt-2 w-48 bg-white/90 backdrop-blur-md border border-white/40 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
-                                <div className="py-2">
-                                    <Link
-                                        href={typeof route === 'function' ? route('profile.edit') : '/profile'}
-                                        className="flex items-center space-x-2 px-4 py-2 text-sm text-slate-700 hover:bg-white/50"
-                                    >
-                                        <Settings className="w-4 h-4" />
-                                        <span>Settings</span>
-                                    </Link>
-                                    <form method="POST" action={typeof route === 'function' ? route('logout') : '/logout'}>
-                                        <button
-                                            type="submit"
-                                            className="w-full flex items-center space-x-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-                                        >
-                                            <LogOut className="w-4 h-4" />
-                                            <span>Logout</span>
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
+                        {/* Notifications & User Profile - Top Right */}
+                        <div className="flex items-center space-x-3">
+                            <NotificationDropdown 
+                                notifications={latestNotifications} 
+                                user={user}
+                                onReload={() => router.reload({ only: ['latestNotifications'] })}
+                            />
+                            <UserProfileDropdown user={user} />
                         </div>
                     </div>
                 </header>

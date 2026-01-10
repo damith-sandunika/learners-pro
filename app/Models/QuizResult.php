@@ -100,4 +100,27 @@ class QuizResult extends Model
             $this->score = 0;
         }
     }
+
+    /**
+     * Check if the quiz result is a pass.
+     * 
+     * Passing rule: Student must score 35 or more correct answers out of 50 questions.
+     * 
+     * @return bool
+     */
+    public function isPassed(): bool
+    {
+        // Passing rule: 35 or more correct answers out of 50
+        return $this->correct_answers >= 35;
+    }
+
+    /**
+     * Get the pass status as a string.
+     * 
+     * @return string 'Pass' or 'Fail'
+     */
+    public function getPassStatus(): string
+    {
+        return $this->isPassed() ? 'Pass' : 'Fail';
+    }
 }

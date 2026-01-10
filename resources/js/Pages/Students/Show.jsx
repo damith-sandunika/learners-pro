@@ -11,7 +11,8 @@ import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState, useEffect } from 'react';
 import PaymentModal from '@/Components/PaymentModal';
 import ProgressStepper from '@/Components/ProgressStepper';
-import { GraduationCap, DollarSign, Calendar, CheckCircle2, Clock, XCircle, FileText, Edit, ArrowLeft, Download, Upload, Eye, EyeOff, Trash2, FolderOpen, BookOpen, Star, User, Award, Car, ClipboardList, Lock, Key, Archive, Plus } from 'lucide-react';
+import DeleteConfirmationModal from '@/Components/DeleteConfirmationModal';
+import { GraduationCap, DollarSign, Calendar, CheckCircle2, Clock, XCircle, FileText, Edit, ArrowLeft, Download, Upload, Eye, EyeOff, Trash2, FolderOpen, BookOpen, Star, User, Award, Car, ClipboardList, Lock, Key, Archive } from 'lucide-react';
 
 export default function Show({ student }) {
     const page = usePage();
@@ -23,17 +24,19 @@ export default function Show({ student }) {
     const [nicCopyFile, setNicCopyFile] = useState(null);
     const [medicalReportFile, setMedicalReportFile] = useState(null);
     const [applicationFormFile, setApplicationFormFile] = useState(null);
-    const [newTaskName, setNewTaskName] = useState('');
-    const [newTaskDescription, setNewTaskDescription] = useState('');
     const [showCredentialsModal, setShowCredentialsModal] = useState(false);
-    const [generatedPassword, setGeneratedPassword] = useState(null);
     const [showPassword, setShowPassword] = useState(false);
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+    
+    // Get plain password from props (for admin viewing)
+    const plainPassword = page?.props?.plainPassword || null;
+    const categoryTasks = page?.props?.categoryTasks || [];
     
     // Get flash messages for generated credentials
     useEffect(() => {
         const flash = page?.props?.flash || {};
         if (flash.generated_password) {
-            setGeneratedPassword(flash.generated_password);
             setShowCredentialsModal(true);
         }
     }, [page?.props?.flash?.generated_password]);
@@ -346,30 +349,60 @@ export default function Show({ student }) {
     };
     
     // Handle task creation
-    const handleCreateTask = (e) => {
-        e.preventDefault();
-        if (!newTaskName.trim()) return;
-        
-        router.post(route('student-tasks.store', student.id), {
-            task_name: newTaskName,
-            description: newTaskDescription,
-        }, {
-            preserveScroll: true,
-            onSuccess: () => {
-                setNewTaskName('');
-                setNewTaskDescription('');
-            },
-        });
+    // Get category tasks and map them to student tasks for display
+    const getDisplayTasks = () => {
+        if (categoryTasks && categoryTasks.length > 0) {
+            // Use category tasks and check if student has completed them
+            return categoryTasks.map(categoryTask => {
+                const studentTask = student.tasks?.find(st => st.task_name === categoryTask.task_name);
+                return {
+                    id: studentTask?.id || `category_${categoryTask.id}`,
+                    task_name: categoryTask.task_name,
+                    description: categoryTask.description,
+                    is_completed: studentTask?.is_completed || false,
+                    completed_by: studentTask?.completed_by,
+                    completed_at: studentTask?.completed_at,
+                    instructor_notes: studentTask?.instructor_notes,
+                    is_category_task: true,
+                    category_task_id: categoryTask.id,
+                };
+            });
+        }
+        // Fallback to student tasks if no category tasks
+        return student.tasks || [];
     };
-    
+
+    const displayTasks = getDisplayTasks();
+
     // Handle task completion toggle
     const handleTaskToggle = (task, completed) => {
-        router.patch(route('student-tasks.update', task.id), {
-            is_completed: completed,
-        }, {
-            preserveScroll: true,
-        });
+        // If it's a category task without a student task record, create one
+        if (task.is_category_task && !task.id?.toString().startsWith('category_')) {
+            // This is already a student task, update it
+            router.patch(route('student-tasks.update', task.id), {
+                is_completed: completed,
+            }, {
+                preserveScroll: true,
+            });
+        } else if (task.is_category_task) {
+            // Create a new student task from category task
+            router.post(route('student-tasks.store', student.id), {
+                task_name: task.task_name,
+                description: task.description,
+                is_completed: completed,
+            }, {
+                preserveScroll: true,
+            });
+        } else {
+            // Update existing student task
+            router.patch(route('student-tasks.update', task.id), {
+                is_completed: completed,
+            }, {
+                preserveScroll: true,
+            });
+        }
     };
+
     
     // Handle credential generation
     const handleGenerateCredentials = () => {
@@ -433,33 +466,50 @@ export default function Show({ student }) {
                             Student Profile
                         </h2>
                     </div>
-                    <div className="flex space-x-2">
-                        <button
-                            onClick={() => setShowPaymentModal(true)}
-                            className="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
-                        >
-                            <DollarSign className="w-4 h-4 mr-2" />
-                            Record Payment
-                        </button>
-                        <a
-                            href={route('reports.student-profile', student.id)}
-                            onClick={(e) => {
-                                e.preventDefault();
-                                window.location.href = route('reports.student-profile', student.id);
-                            }}
-                            className="inline-flex items-center px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
-                        >
-                            <Download className="w-4 h-4 mr-2" />
-                            Download PDF Summary
-                        </a>
-                        <Link
-                            href={route('students.edit', student.id)}
-                            className="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
-                        >
-                            <Edit className="w-4 h-4 mr-2" />
-                            Edit Profile
-                        </Link>
-                    </div>
+                    {/* Hide Edit/Payment buttons for instructors */}
+                    {!user?.is_instructor && (
+                        <div className="flex flex-wrap gap-2">
+                            <button
+                                onClick={() => setShowPaymentModal(true)}
+                                className="inline-flex items-center px-3 py-1.5 md:px-4 md:py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm md:text-base font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                            >
+                                <DollarSign className="w-4 h-4 mr-1 md:mr-2" />
+                                <span className="hidden sm:inline">Record Payment</span>
+                                <span className="sm:hidden">Payment</span>
+                            </button>
+                            <a
+                                href={route('reports.student-profile', student.id)}
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    window.location.href = route('reports.student-profile', student.id);
+                                }}
+                                className="inline-flex items-center px-3 py-1.5 md:px-4 md:py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm md:text-base font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                            >
+                                <Download className="w-4 h-4 mr-1 md:mr-2" />
+                                <span className="hidden sm:inline">Download PDF</span>
+                                <span className="sm:hidden">PDF</span>
+                            </a>
+                            <Link
+                                href={route('students.edit', student.id)}
+                                className="inline-flex items-center px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                            >
+                                <Edit className="w-4 h-4 mr-1 md:mr-2" />
+                                <span className="hidden sm:inline">Edit Profile</span>
+                                <span className="sm:hidden">Edit</span>
+                            </Link>
+                            {/* Delete button - only for super_admin or branch_manager */}
+                            {(user?.is_super_admin || user?.is_branch_manager) && (
+                                <button
+                                    onClick={() => setShowDeleteModal(true)}
+                                    className="inline-flex items-center px-3 py-1.5 md:px-4 md:py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm md:text-base font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                                >
+                                    <Trash2 className="w-4 h-4 mr-1 md:mr-2" />
+                                    <span className="hidden sm:inline">Delete Student</span>
+                                    <span className="sm:hidden">Delete</span>
+                                </button>
+                            )}
+                        </div>
+                    )}
                 </div>
             }
         >
@@ -468,7 +518,7 @@ export default function Show({ student }) {
             <div className="space-y-6">
                 {/* Header Card - Student Info */}
                 <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
-                    <div className="p-8">
+                    <div className="p-4 md:p-8">
                         <div className="flex items-start justify-between">
                             <div className="flex items-center space-x-6">
                                 <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
@@ -507,10 +557,11 @@ export default function Show({ student }) {
                                 {isAdmin && student.username && (
                                     <button
                                         onClick={() => setShowCredentialsModal(true)}
-                                        className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-lg hover:shadow-xl"
+                                        className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-bold transition-all shadow-lg hover:shadow-xl"
                                     >
                                         <Key className="w-4 h-4" />
-                                        <span>View Credentials</span>
+                                        <span className="hidden sm:inline">View Credentials</span>
+                                        <span className="sm:hidden">Credentials</span>
                                     </button>
                                 )}
                             </div>
@@ -570,104 +621,26 @@ export default function Show({ student }) {
 
                 {/* Tab Content - Registration Step */}
                 {activeTab === 'registration' && (
-                    <div className="space-y-6">
+                    <div className="space-y-4 md:space-y-6">
                         {/* Credential Generation (Admin only) */}
                         {isAdmin && !student.username && (
-                            <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                            <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
                                 <h3 className="text-xl font-bold text-slate-900 mb-4">🔑 Generate Student Login Credentials</h3>
                                 <p className="text-sm font-medium text-slate-700 mb-4">
                                     Generate a unique username and password for this student to access their dashboard.
                                 </p>
                                 <button
                                     onClick={handleGenerateCredentials}
-                                    className="inline-flex items-center space-x-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all duration-200 shadow-lg hover:shadow-xl"
+                                    className="inline-flex items-center space-x-1 md:space-x-2 px-4 py-2 md:px-6 md:py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-lg hover:shadow-xl"
                                 >
-                                    <Key className="w-5 h-5" />
+                                    <Key className="w-4 h-4 md:w-5 md:h-5" />
                                     <span>Generate Credentials</span>
                                 </button>
                             </div>
                         )}
                         
-                        {/* Display Credentials */}
-                        {student.username && (
-                            <div className="rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-300 shadow-lg p-6">
-                                <h3 className="text-xl font-bold text-slate-900 mb-4">🔑 Student Login Credentials</h3>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div>
-                                        <label className="block text-sm font-bold text-slate-900 mb-2">Username</label>
-                                        <div className="flex items-center space-x-2">
-                                            <p className="text-lg font-bold text-indigo-700">{student.username}</p>
-                                            <button
-                                                onClick={() => navigator.clipboard.writeText(student.username)}
-                                                className="p-1 hover:bg-indigo-100 rounded transition-all"
-                                                title="Copy Username"
-                                            >
-                                                <FileText className="w-4 h-4 text-indigo-600" />
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label className="block text-sm font-bold text-slate-900 mb-2">Password</label>
-                                        <div className="flex items-center space-x-2">
-                                            {isAdmin ? (
-                                                <>
-                                                    <p className="text-lg font-bold text-indigo-700">
-                                                        {showPassword ? (generatedPassword || 'Password stored securely') : '••••••••'}
-                                                    </p>
-                                                    {/* Show Password button - Only visible when all 3 documents are uploaded */}
-                                                    {student.nic_copy_path && student.medical_report_path && student.application_form_path ? (
-                                                        <>
-                                                            <button
-                                                                onClick={() => setShowPassword(!showPassword)}
-                                                                className="p-1 hover:bg-indigo-100 rounded transition-all"
-                                                                title={showPassword ? 'Hide Password' : 'Show Password'}
-                                                            >
-                                                                {showPassword ? (
-                                                                    <EyeOff className="w-4 h-4 text-indigo-600" />
-                                                                ) : (
-                                                                    <Eye className="w-4 h-4 text-indigo-600" />
-                                                                )}
-                                                            </button>
-                                                            {showPassword && generatedPassword && (
-                                                                <button
-                                                                    onClick={() => navigator.clipboard.writeText(generatedPassword)}
-                                                                    className="p-1 hover:bg-indigo-100 rounded transition-all"
-                                                                    title="Copy Password"
-                                                                >
-                                                                    <FileText className="w-4 h-4 text-indigo-600" />
-                                                                </button>
-                                                            )}
-                                                        </>
-                                                    ) : (
-                                                        <span className="text-xs font-bold text-slate-600 italic">
-                                                            Upload all documents to view password
-                                                        </span>
-                                                    )}
-                                                </>
-                                            ) : (
-                                                <p className="text-lg font-bold text-indigo-700">••••••••</p>
-                                            )}
-                                        </div>
-                                        {isAdmin && showPassword && (
-                                            <p className="text-xs text-red-600 font-bold mt-2">
-                                                ⚠️ Password is shown. Copy it to share with student securely.
-                                            </p>
-                                        )}
-                                        {isAdmin && (!student.nic_copy_path || !student.medical_report_path || !student.application_form_path) && (
-                                            <p className="text-xs text-slate-600 font-bold mt-2">
-                                                📋 Upload NIC Copy, Medical Report, and Application Form to enable password viewing.
-                                            </p>
-                                        )}
-                                    </div>
-                                </div>
-                                <p className="text-xs font-bold text-slate-700 mt-4">
-                                    ⚠️ Save these credentials securely. Password cannot be retrieved later.
-                                </p>
-                            </div>
-                        )}
-                        
                         {/* Registration Information */}
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
                             <h3 className="text-xl font-bold text-slate-900 mb-6">📌 Registration Details</h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
@@ -675,7 +648,7 @@ export default function Show({ student }) {
                                     <p className="text-lg font-bold text-slate-900">{student.nic || 'Not provided'}</p>
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-bold text-slate-900 mb-2">Registration Date</label>
+                                    <label className="block text-sm font-bold text-slate-900 mb-2 whitespace-nowrap">Registration Date</label>
                                     <p className="text-lg font-bold text-slate-900">{formatDate(student.admission_date)}</p>
                                 </div>
                             </div>
@@ -685,11 +658,11 @@ export default function Show({ student }) {
                                 <h4 className="text-lg font-bold text-slate-900 mb-4">📄 NIC Copy</h4>
                                 {student.nic_copy_path ? (
                                     <div className="flex items-center justify-between p-4 bg-white/50 border border-slate-300 rounded-lg">
-                                        <div className="flex items-center space-x-3">
-                                            <FileText className="w-5 h-5 text-indigo-600" />
-                                            <div>
+                                        <div className="flex items-center space-x-3 flex-1 min-w-0">
+                                            <FileText className="w-5 h-5 text-indigo-600 flex-shrink-0" />
+                                            <div className="flex-1 min-w-0">
                                                 <p className="font-bold text-slate-900">NIC Copy Uploaded</p>
-                                                <p className="text-xs text-slate-600">{student.nic_copy_path}</p>
+                                                <p className="text-xs text-slate-600 truncate max-w-[200px] md:max-w-none" title={student.nic_copy_path}>{student.nic_copy_path}</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center space-x-2">
@@ -762,11 +735,11 @@ export default function Show({ student }) {
                                 <h4 className="text-lg font-bold text-slate-900 mb-4">🏥 Medical Report</h4>
                                 {student.medical_report_path ? (
                                     <div className="flex items-center justify-between p-4 bg-white/50 border border-slate-300 rounded-lg">
-                                        <div className="flex items-center space-x-3">
-                                            <FileText className="w-5 h-5 text-indigo-600" />
-                                            <div>
+                                        <div className="flex items-center space-x-3 flex-1 min-w-0">
+                                            <FileText className="w-5 h-5 text-indigo-600 flex-shrink-0" />
+                                            <div className="flex-1 min-w-0">
                                                 <p className="font-bold text-slate-900">Medical Report Uploaded</p>
-                                                <p className="text-xs text-slate-600">{student.medical_report_path}</p>
+                                                <p className="text-xs text-slate-600 truncate max-w-[200px] md:max-w-none" title={student.medical_report_path}>{student.medical_report_path}</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center space-x-2">
@@ -839,11 +812,11 @@ export default function Show({ student }) {
                                 <h4 className="text-lg font-bold text-slate-900 mb-4">📋 Application Form</h4>
                                 {student.application_form_path ? (
                                     <div className="flex items-center justify-between p-4 bg-white/50 border border-slate-300 rounded-lg">
-                                        <div className="flex items-center space-x-3">
-                                            <FileText className="w-5 h-5 text-indigo-600" />
-                                            <div>
+                                        <div className="flex items-center space-x-3 flex-1 min-w-0">
+                                            <FileText className="w-5 h-5 text-indigo-600 flex-shrink-0" />
+                                            <div className="flex-1 min-w-0">
                                                 <p className="font-bold text-slate-900">Application Form Uploaded</p>
-                                                <p className="text-xs text-slate-600">{student.application_form_path}</p>
+                                                <p className="text-xs text-slate-600 truncate max-w-[200px] md:max-w-none" title={student.application_form_path}>{student.application_form_path}</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center space-x-2">
@@ -1005,7 +978,7 @@ export default function Show({ student }) {
                 {activeTab === 'written_exam' && (
                     <div className="space-y-6">
                         {/* Exam Information - Moved to Top */}
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
                             <h3 className="text-xl font-bold text-slate-900 mb-6">📅 Exam Information</h3>
                             
                             {/* Exam Date Countdown */}
@@ -1028,7 +1001,7 @@ export default function Show({ student }) {
                                                 })()}
                                             </div>
                                         </div>
-                                        {isAdmin && (
+                                        {isAdmin && student.exam_status !== 'Passed' && (
                                             <div className="pt-4 border-t border-indigo-200">
                                                 <label className="block text-sm font-bold text-slate-900 mb-2">Edit Exam Date</label>
                                                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
@@ -1050,6 +1023,11 @@ export default function Show({ student }) {
                                                         Update Date
                                                     </button>
                                                 </div>
+                                            </div>
+                                        )}
+                                        {isAdmin && student.exam_status === 'Passed' && (
+                                            <div className="pt-4 border-t border-indigo-200">
+                                                <p className="text-sm font-bold text-green-700">✅ Exam passed. Date and status are locked.</p>
                                             </div>
                                         )}
                                     </>
@@ -1097,40 +1075,46 @@ export default function Show({ student }) {
                                     <label className="block text-sm font-bold text-slate-900 mb-2">Exam Status</label>
                                     {isAdmin ? (
                                         <div className="space-y-3">
-                                            <div className="flex flex-col sm:flex-row gap-2">
-                                                <button
-                                                    onClick={() => {
-                                                        router.patch(route('students.update', student.id), {
-                                                            exam_status: 'Passed',
-                                                        }, {
-                                                            preserveScroll: true,
-                                                        });
-                                                    }}
-                                                    className={`flex-1 px-4 py-2 rounded-lg font-bold transition-all ${
-                                                        student.exam_status === 'Passed'
-                                                            ? 'bg-green-600 text-white shadow-lg'
-                                                            : 'bg-green-100 hover:bg-green-200 text-green-800 border-2 border-green-300'
-                                                    }`}
-                                                >
-                                                    ✅ Pass
-                                                </button>
-                                                <button
-                                                    onClick={() => {
-                                                        router.patch(route('students.update', student.id), {
-                                                            exam_status: 'Failed',
-                                                        }, {
-                                                            preserveScroll: true,
-                                                        });
-                                                    }}
-                                                    className={`flex-1 px-4 py-2 rounded-lg font-bold transition-all ${
-                                                        student.exam_status === 'Failed'
-                                                            ? 'bg-red-600 text-white shadow-lg'
-                                                            : 'bg-red-100 hover:bg-red-200 text-red-800 border-2 border-red-300'
-                                                    }`}
-                                                >
-                                                    ❌ Fail
-                                                </button>
-                                            </div>
+                                            {student.exam_status === 'Passed' ? (
+                                                <div className="p-4 bg-green-50 border-2 border-green-300 rounded-lg">
+                                                    <p className="text-sm font-bold text-green-700">✅ Exam Passed - Status is locked</p>
+                                                </div>
+                                            ) : (
+                                                <div className="flex flex-col sm:flex-row gap-2">
+                                                    <button
+                                                        onClick={() => {
+                                                            router.patch(route('students.update', student.id), {
+                                                                exam_status: 'Passed',
+                                                            }, {
+                                                                preserveScroll: true,
+                                                            });
+                                                        }}
+                                                        className={`flex-1 px-4 py-2 rounded-lg font-bold transition-all ${
+                                                            student.exam_status === 'Passed'
+                                                                ? 'bg-green-600 text-white shadow-lg'
+                                                                : 'bg-green-100 hover:bg-green-200 text-green-800 border-2 border-green-300'
+                                                        }`}
+                                                    >
+                                                        ✅ Pass
+                                                    </button>
+                                                    <button
+                                                        onClick={() => {
+                                                            router.patch(route('students.update', student.id), {
+                                                                exam_status: 'Failed',
+                                                            }, {
+                                                                preserveScroll: true,
+                                                            });
+                                                        }}
+                                                        className={`flex-1 px-4 py-2 rounded-lg font-bold transition-all ${
+                                                            student.exam_status === 'Failed'
+                                                                ? 'bg-red-600 text-white shadow-lg'
+                                                                : 'bg-red-100 hover:bg-red-200 text-red-800 border-2 border-red-300'
+                                                        }`}
+                                                    >
+                                                        ❌ Fail
+                                                    </button>
+                                                </div>
+                                            )}
                                         </div>
                                     ) : (
                                         <div className="space-y-2">
@@ -1164,9 +1148,9 @@ export default function Show({ student }) {
                                             <table className="min-w-full divide-y divide-slate-200">
                                                 <thead className="bg-slate-200/50 backdrop-blur-sm">
                                                     <tr>
-                                                        <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Attempt</th>
-                                                        <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Exam Date</th>
-                                                        <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Status</th>
+                                                        <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Attempt</th>
+                                                        <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Exam Date</th>
+                                                        <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Status</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody className="bg-white/40 divide-y divide-slate-200">
@@ -1257,7 +1241,7 @@ export default function Show({ student }) {
                                     <button
                                         onClick={() => handleStepProgression('trial')}
                                         disabled={student.exam_status !== 'Passed'}
-                                        className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="w-full sm:w-auto inline-flex items-center justify-center space-x-1 md:space-x-2 px-4 py-2 md:px-6 md:py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         <CheckCircle2 className="w-5 h-5" />
                                         <span>Proceed to Trial</span>
@@ -1285,18 +1269,18 @@ export default function Show({ student }) {
                         </div>
                         
                         {/* Quiz Results - Moved Below Exam Information */}
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
                             <h3 className="text-xl font-bold text-slate-900 mb-6">📝 Quiz Results (MCQ Scores)</h3>
                             {student.quizResults && student.quizResults.length > 0 ? (
                                 <div className="overflow-x-auto">
                                     <table className="min-w-full divide-y divide-slate-200">
                                         <thead className="bg-slate-200/50 backdrop-blur-sm">
                                             <tr>
-                                                <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Quiz Paper</th>
-                                                <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Score</th>
-                                                <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Correct Answers</th>
-                                                <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Date Completed</th>
-                                                <th className="px-6 py-3 text-right text-xs font-bold text-slate-900 uppercase">Actions</th>
+                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Quiz Paper</th>
+                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Score</th>
+                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Correct Answers</th>
+                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Date Completed</th>
+                                                <th className="px-3 py-2 md:px-6 md:py-3 text-right text-xs font-bold text-slate-900 uppercase">Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody className="bg-white/40 divide-y divide-slate-200">
@@ -1319,7 +1303,7 @@ export default function Show({ student }) {
                                                     <td className="px-6 py-4 text-sm text-slate-900">
                                                         {result.correct_answers} / {result.total_questions}
                                                     </td>
-                                                    <td className="px-6 py-4 text-sm text-slate-700">
+                                                    <td className="px-3 py-2 md:px-6 md:py-4 text-xs md:text-sm text-slate-700">
                                                         {formatDate(result.completed_at)}
                                                     </td>
                                                     <td className="px-6 py-4 text-right">
@@ -1351,8 +1335,191 @@ export default function Show({ student }) {
                 {/* Tab Content - Trial Step */}
                 {activeTab === 'trial' && (
                     <div className="space-y-6">
-                        {/* Trial Date & Admin Controls - Moved to Top */}
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                        {/* Practical Training Tasks - Moved to Top */}
+                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
+                            <div className="flex items-center justify-between mb-6">
+                                <h3 className="text-xl font-bold text-slate-900">✅ Practical Training Tasks</h3>
+                            </div>
+                            
+                            {/* Tasks List - Using Category Tasks */}
+                            {displayTasks && displayTasks.length > 0 ? (
+                                <div className="space-y-3">
+                                    {displayTasks.map((task) => {
+                                        const isInstructor = user?.is_instructor || false;
+                                        const canToggle = isAdmin || isInstructor;
+                                        
+                                        // Check if task was completed by admin (instructors cannot override)
+                                        const completedByAdmin = task.is_completed && task.completed_by && (
+                                            task.completed_by?.is_super_admin || task.completed_by?.is_branch_manager
+                                        );
+                                        const canToggleForInstructor = !isInstructor || !completedByAdmin;
+                                        const showToggleButton = canToggle && (isAdmin || canToggleForInstructor);
+                                        
+                                        return (
+                                            <div
+                                                key={task.id}
+                                                className={`p-3 md:p-4 rounded-lg border-2 transition-all ${
+                                                    task.is_completed
+                                                        ? 'bg-green-50 border-green-500'
+                                                        : 'bg-white/50 border-slate-300'
+                                                }`}
+                                            >
+                                                <div className="flex items-start justify-between">
+                                                    <div className="flex items-start space-x-3 flex-1 min-w-0">
+                                                        <div className={`mt-1 flex-shrink-0 ${task.is_completed ? 'text-green-600' : 'text-slate-400'}`}>
+                                                            {task.is_completed ? (
+                                                                <CheckCircle2 className="w-6 h-6 md:w-7 md:h-7" />
+                                                            ) : (
+                                                                <Clock className="w-6 h-6 md:w-7 md:h-7" />
+                                                            )}
+                                                        </div>
+                                                        <div className="flex-1 min-w-0">
+                                                            <h4 className={`text-base md:text-lg font-bold ${
+                                                                task.is_completed ? 'text-green-900' : 'text-slate-900'
+                                                            }`}>
+                                                                {task.task_name}
+                                                            </h4>
+                                                            {task.description && (
+                                                                <p className="text-xs md:text-sm font-medium text-slate-700 mt-1">{task.description}</p>
+                                                            )}
+                                                            {task.is_completed && task.completed_by && (
+                                                                <div className="mt-2 flex items-center space-x-2">
+                                                                    <p className="text-xs font-bold text-slate-900 bg-green-100 px-2 py-1 rounded">
+                                                                        ✅ Done
+                                                                    </p>
+                                                                    <p className="text-xs font-semibold text-slate-700">
+                                                                        Completed by: <span className="text-slate-900 font-bold">
+                                                                            {task.completed_by?.is_super_admin || task.completed_by?.is_branch_manager 
+                                                                                ? `Admin ${task.completed_by?.name || 'User'}` 
+                                                                                : `Instructor ${task.completed_by?.name || 'User'}`}
+                                                                        </span>
+                                                                    </p>
+                                                                    <p className="text-xs font-semibold text-slate-600">
+                                                                        on {formatDate(task.completed_at)}
+                                                                    </p>
+                                                                </div>
+                                                            )}
+                                                            {task.instructor_notes && (
+                                                                <p className="text-xs md:text-sm text-slate-700 mt-2 italic whitespace-pre-wrap">"{task.instructor_notes}"</p>
+                                                            )}
+                                                            {completedByAdmin && isInstructor && (
+                                                                <p className="text-xs font-semibold text-orange-600 mt-1 bg-orange-50 px-2 py-1 rounded inline-block border border-orange-200">
+                                                                    🔒 Locked - Completed by Administrator
+                                                                </p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center space-x-2 ml-2 flex-shrink-0">
+                                                        {showToggleButton ? (
+                                                            <button
+                                                                onClick={() => handleTaskToggle(task, !task.is_completed)}
+                                                                className={`p-2 md:p-3 rounded-lg transition-all ${
+                                                                    task.is_completed
+                                                                        ? 'bg-yellow-100 hover:bg-yellow-200 text-yellow-700'
+                                                                        : 'bg-green-100 hover:bg-green-200 text-green-700'
+                                                                }`}
+                                                                title={task.is_completed ? 'Mark as Pending' : 'Mark as Done'}
+                                                            >
+                                                                {task.is_completed ? <Clock className="w-5 h-5 md:w-6 md:h-6" /> : <CheckCircle2 className="w-5 h-5 md:w-6 md:h-6" />}
+                                                            </button>
+                                                        ) : completedByAdmin && isInstructor && (
+                                                            <div className="p-2 md:p-3 rounded-lg bg-gray-100 text-gray-400 cursor-not-allowed" title="Cannot modify - Task completed by Administrator">
+                                                                <Lock className="w-5 h-5 md:w-6 md:h-6" />
+                                                            </div>
+                                                        )}
+                                                        {/* Only show delete for non-category tasks (legacy tasks) */}
+                                                        {isAdmin && (user?.is_super_admin || user?.is_branch_manager) && !task.is_category_task && (
+                                                            <button
+                                                                onClick={() => {
+                                                                    if (confirm('Delete this task?')) {
+                                                                        router.delete(route('student-tasks.destroy', task.id), {
+                                                                            preserveScroll: true,
+                                                                        });
+                                                                    }
+                                                                }}
+                                                                className="p-2 md:p-3 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
+                                                                title="Delete"
+                                                            >
+                                                                <Trash2 className="w-4 h-4 md:w-5 md:h-5" />
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            ) : (
+                                <div className="text-center py-8 md:py-12">
+                                    <ClipboardList className="w-12 h-12 md:w-16 md:h-16 text-slate-400 mx-auto mb-4" />
+                                    <p className="text-sm md:text-base font-bold text-slate-900">No tasks assigned yet.</p>
+                                    {isAdmin && (user?.is_super_admin || user?.is_branch_manager) && (
+                                        <p className="text-xs md:text-sm text-slate-600 mt-1">Tasks are defined in License Categories.</p>
+                                    )}
+                                </div>
+                            )}
+                            
+                            {/* Task Progress Summary */}
+                            {displayTasks && displayTasks.length > 0 && (
+                                <div className="mt-6 pt-6 border-t border-slate-300">
+                                    <div className="flex items-center justify-between mb-2">
+                                        <span className="text-sm font-bold text-slate-900">Progress</span>
+                                        <span className="text-base md:text-lg font-bold text-slate-900">
+                                            {displayTasks.filter(t => t.is_completed).length} / {displayTasks.length} Completed
+                                        </span>
+                                    </div>
+                                    <div className="mt-2 w-full bg-slate-200 rounded-full h-2 md:h-3">
+                                        <div
+                                            className="bg-green-600 h-2 md:h-3 rounded-full transition-all duration-500"
+                                            style={{ width: `${(displayTasks.filter(t => t.is_completed).length / displayTasks.length) * 100}%` }}
+                                        />
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                        
+                        {/* Gated Progression Notice and Button */}
+                        {isAdmin && currentStep === 'trial' && (
+                            <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
+                                {(() => {
+                                    const totalTasks = displayTasks?.length || 0;
+                                    const completedTasks = displayTasks?.filter(t => t.is_completed).length || 0;
+                                    const allTasksCompleted = totalTasks > 0 && completedTasks === totalTasks;
+                                    
+                                    return (
+                                        <>
+                                            {!allTasksCompleted && (
+                                                <div className="mb-4 p-3 bg-yellow-50 border-2 border-yellow-300 rounded-lg">
+                                                    <p className="text-sm font-bold text-yellow-800">
+                                                        ⚠️ You must complete all practical tasks before passing this stage.
+                                                    </p>
+                                                    {totalTasks > 0 && (
+                                                        <p className="text-xs md:text-sm font-bold text-slate-900 mt-2">
+                                                            {totalTasks - completedTasks} task(s) remaining.
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            )}
+                                            <button
+                                                onClick={() => handleStepProgression('license_issued')}
+                                                disabled={!allTasksCompleted}
+                                                className={`w-full inline-flex items-center justify-center space-x-2 px-6 py-3 bg-indigo-600 text-white rounded-lg font-bold transition-all duration-200 shadow-lg hover:shadow-xl ${
+                                                    allTasksCompleted 
+                                                        ? 'hover:bg-indigo-700' 
+                                                        : 'opacity-50 cursor-not-allowed'
+                                                }`}
+                                            >
+                                                <CheckCircle2 className="w-5 h-5" />
+                                                <span>Pass Trial & Proceed to License</span>
+                                            </button>
+                                        </>
+                                    );
+                                })()}
+                            </div>
+                        )}
+                        
+                        {/* Trial Date & Admin Controls */}
+                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
                             <h3 className="text-xl font-bold text-slate-900 mb-6">🚗 Trial Information</h3>
                             
                             {/* Trial Date Countdown */}
@@ -1383,23 +1550,34 @@ export default function Show({ student }) {
                                     <label className="block text-sm font-bold text-slate-900 mb-2">Trial Date</label>
                                     {isAdmin ? (
                                         <div className="space-y-2">
-                                            <input
-                                                type="date"
-                                                value={data.trial_date}
-                                                onChange={(e) => setData('trial_date', e.target.value)}
-                                                className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-medium"
-                                            />
-                                            <button
-                                                onClick={(e) => {
-                                                    e.preventDefault();
-                                                    patch(route('students.update', student.id), {
-                                                        preserveScroll: true,
-                                                    });
-                                                }}
-                                                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all"
-                                            >
-                                                Update Date
-                                            </button>
+                                            {student.trial_status === 'Passed' ? (
+                                                <div className="p-3 bg-green-50 border-2 border-green-300 rounded-lg">
+                                                    <p className="text-sm font-bold text-green-700">✅ Trial Passed - Date is locked</p>
+                                                    <p className="text-lg font-bold text-slate-900 mt-1">
+                                                        {student.trial_date ? formatDate(student.trial_date) : 'Not scheduled'}
+                                                    </p>
+                                                </div>
+                                            ) : (
+                                                <>
+                                                    <input
+                                                        type="date"
+                                                        value={data.trial_date}
+                                                        onChange={(e) => setData('trial_date', e.target.value)}
+                                                        className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-medium"
+                                                    />
+                                                    <button
+                                                        onClick={(e) => {
+                                                            e.preventDefault();
+                                                            patch(route('students.update', student.id), {
+                                                                preserveScroll: true,
+                                                            });
+                                                        }}
+                                                        className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all"
+                                                    >
+                                                        Update Date
+                                                    </button>
+                                                </>
+                                            )}
                                         </div>
                                     ) : (
                                         <p className="text-lg font-bold text-slate-900">
@@ -1410,21 +1588,27 @@ export default function Show({ student }) {
                                 <div>
                                     <label className="block text-sm font-bold text-slate-900 mb-2">Trial Status</label>
                                     {isAdmin ? (
-                                        <select
-                                            value={student.trial_status || 'Pending'}
-                                            onChange={(e) => {
-                                                router.patch(route('students.update', student.id), {
-                                                    trial_status: e.target.value,
-                                                }, {
-                                                    preserveScroll: true,
-                                                });
-                                            }}
-                                            className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
-                                        >
-                                            <option value="Pending">Pending ⏳</option>
-                                            <option value="Passed">Passed ✅</option>
-                                            <option value="Failed">Failed ❌</option>
-                                        </select>
+                                        student.trial_status === 'Passed' ? (
+                                            <div className="p-3 bg-green-50 border-2 border-green-300 rounded-lg">
+                                                <p className="text-sm font-bold text-green-700">✅ Trial Passed - Status is locked</p>
+                                            </div>
+                                        ) : (
+                                            <select
+                                                value={student.trial_status || 'Pending'}
+                                                onChange={(e) => {
+                                                    router.patch(route('students.update', student.id), {
+                                                        trial_status: e.target.value,
+                                                    }, {
+                                                        preserveScroll: true,
+                                                    });
+                                                }}
+                                                className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
+                                            >
+                                                <option value="Pending">Pending ⏳</option>
+                                                <option value="Passed">Passed ✅</option>
+                                                <option value="Failed">Failed ❌</option>
+                                            </select>
+                                        )
                                     ) : (
                                         <div className="flex items-center space-x-2">
                                             {student.trial_status === 'Passed' ? (
@@ -1448,77 +1632,37 @@ export default function Show({ student }) {
                                 </div>
                             </div>
                             
-                            {/* Admin Action Button */}
-                            {isAdmin && currentStep === 'trial' && (
-                                <div className="mt-6 pt-6 border-t border-slate-300">
-                                    <p className="text-sm font-bold text-slate-700 mb-4">
-                                        {(() => {
-                                            const totalTasks = student.tasks?.length || 0;
-                                            const completedTasks = student.tasks?.filter(t => t.is_completed).length || 0;
-                                            if (totalTasks === 0) return "⚠️ No tasks assigned. Add tasks to track progress.";
-                                            if (completedTasks < totalTasks) return `⚠️ ${totalTasks - completedTasks} task(s) remaining. Complete all tasks to proceed.`;
-                                            return "✅ All tasks completed. Student is ready for license.";
-                                        })()}
-                                    </p>
-                                    <button
-                                        onClick={() => handleStepProgression('license_issued')}
-                                        disabled={(() => {
-                                            const totalTasks = student.tasks?.length || 0;
-                                            const completedTasks = student.tasks?.filter(t => t.is_completed).length || 0;
-                                            return totalTasks === 0 || completedTasks < totalTasks;
-                                        })()}
-                                        className="inline-flex items-center space-x-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
-                                    >
-                                        <CheckCircle2 className="w-5 h-5" />
-                                        <span>Proceed to License</span>
-                                    </button>
-                                </div>
-                            )}
-                            
-                            {/* Student Encouragement Message */}
-                            {!isAdmin && currentStep === 'trial' && (
-                                <div className="mt-6 pt-6 border-t border-slate-300">
-                                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                                        <p className="text-slate-900 font-bold">
-                                            🚀 You're doing great! Next step: License Issued
-                                        </p>
-                                        <p className="text-sm font-medium text-slate-700 mt-1">
-                                            Complete all practical training tasks and your trial to get your license.
-                                        </p>
-                                    </div>
-                                </div>
-                            )}
                         </div>
                         
                         {/* Practical Sessions */}
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
                             <h3 className="text-xl font-bold text-slate-900 mb-6">🚗 Practical Session Logs</h3>
                             {student.practicalSessions && student.practicalSessions.length > 0 ? (
                                 <div className="overflow-x-auto">
                                     <table className="min-w-full divide-y divide-slate-200">
                                         <thead className="bg-slate-200/50 backdrop-blur-sm">
                                             <tr>
-                                                <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Date</th>
-                                                <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Time</th>
-                                                <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Vehicle</th>
-                                                <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Instructor</th>
-                                                <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Status</th>
-                                                <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Attendance</th>
+                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Date</th>
+                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Time</th>
+                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Vehicle</th>
+                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Instructor</th>
+                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Status</th>
+                                                <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Attendance</th>
                                             </tr>
                                         </thead>
                                         <tbody className="bg-white/40 divide-y divide-slate-200">
                                             {student.practicalSessions.map((session) => (
                                                 <tr key={session.id} className="hover:bg-white/60 transition-colors">
-                                                    <td className="px-6 py-4 text-sm text-slate-900 font-semibold">
+                                                    <td className="px-3 py-2 md:px-6 md:py-4 text-xs md:text-sm text-slate-900 font-semibold">
                                                         {formatDate(session.session_date)}
                                                     </td>
-                                                    <td className="px-6 py-4 text-sm text-slate-700">
+                                                    <td className="px-3 py-2 md:px-6 md:py-4 text-xs md:text-sm text-slate-700">
                                                         {new Date(`2000-01-01 ${session.start_time}`).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} - {new Date(`2000-01-01 ${session.end_time}`).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                                                     </td>
-                                                    <td className="px-6 py-4 text-sm text-slate-700">
+                                                    <td className="px-3 py-2 md:px-6 md:py-4 text-xs md:text-sm text-slate-700">
                                                         {session.vehicle?.vehicle_number || 'N/A'}
                                                     </td>
-                                                    <td className="px-6 py-4 text-sm text-slate-700">
+                                                    <td className="px-3 py-2 md:px-6 md:py-4 text-xs md:text-sm text-slate-700">
                                                         {session.instructor?.name || 'N/A'}
                                                     </td>
                                                     <td className="px-6 py-4">
@@ -1561,7 +1705,7 @@ export default function Show({ student }) {
                         </div>
 
                         {/* Instructor Feedback (Logbook) */}
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
                             <h3 className="text-xl font-bold text-slate-900 mb-6">📝 Instructor Feedback (Logbook)</h3>
                             {student.logbooks && student.logbooks.length > 0 ? (
                                 <div className="space-y-4">
@@ -1610,206 +1754,107 @@ export default function Show({ student }) {
                             )}
                         </div>
 
-                        {/* Task Checklist */}
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
-                            <div className="flex items-center justify-between mb-6">
-                                <h3 className="text-xl font-bold text-slate-900">✅ Practical Training Tasks</h3>
-                                {isAdmin && (user?.is_super_admin || user?.is_branch_manager) && (
-                                    <button
-                                        onClick={handleCreateTask}
-                                        className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all"
-                                    >
-                                        <Plus className="w-4 h-4" />
-                                        <span>Add Task</span>
-                                    </button>
-                                )}
-                            </div>
-                            
-                            {/* Add Task Form (Admin only) */}
-                            {isAdmin && (user?.is_super_admin || user?.is_branch_manager) && (
-                                <form onSubmit={handleCreateTask} className="mb-6 p-4 bg-indigo-50 border border-indigo-200 rounded-lg">
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        <div>
-                                            <label className="block text-sm font-bold text-slate-900 mb-2">Task Name *</label>
-                                            <input
-                                                type="text"
-                                                value={newTaskName}
-                                                onChange={(e) => setNewTaskName(e.target.value)}
-                                                placeholder="e.g., Hill Start, 3-point turn"
-                                                className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-medium"
-                                                required
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className="block text-sm font-bold text-slate-900 mb-2">Description</label>
-                                            <input
-                                                type="text"
-                                                value={newTaskDescription}
-                                                onChange={(e) => setNewTaskDescription(e.target.value)}
-                                                placeholder="Optional description"
-                                                className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-medium"
-                                            />
-                                        </div>
-                                    </div>
-                                    <button
-                                        type="submit"
-                                        className="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all"
-                                    >
-                                        Add Task
-                                    </button>
-                                </form>
-                            )}
-                            
-                            {/* Tasks List */}
-                            {student.tasks && student.tasks.length > 0 ? (
-                                <div className="space-y-3">
-                                    {student.tasks.map((task) => {
-                                        const isInstructor = user?.is_instructor || false;
-                                        const canToggle = isAdmin || isInstructor;
-                                        
-                                        return (
-                                            <div
-                                                key={task.id}
-                                                className={`p-4 rounded-lg border-2 transition-all ${
-                                                    task.is_completed
-                                                        ? 'bg-green-50 border-green-500'
-                                                        : 'bg-white/50 border-slate-300'
-                                                }`}
-                                            >
-                                                <div className="flex items-start justify-between">
-                                                    <div className="flex items-start space-x-3 flex-1">
-                                                        <div className={`mt-1 ${task.is_completed ? 'text-green-600' : 'text-slate-400'}`}>
-                                                            {task.is_completed ? (
-                                                                <CheckCircle2 className="w-6 h-6" />
-                                                            ) : (
-                                                                <Clock className="w-6 h-6" />
-                                                            )}
-                                                        </div>
-                                                        <div className="flex-1">
-                                                            <h4 className={`text-lg font-bold ${
-                                                                task.is_completed ? 'text-green-900' : 'text-slate-900'
-                                                            }`}>
-                                                                {task.task_name}
-                                                            </h4>
-                                                            {task.description && (
-                                                                <p className="text-sm font-medium text-slate-700 mt-1">{task.description}</p>
-                                                            )}
-                                                            {task.is_completed && task.completed_by && (
-                                                                <p className="text-xs text-slate-600 mt-2">
-                                                                    ✅ Completed by {task.completed_by?.name || 'Instructor'} on {formatDate(task.completed_at)}
-                                                                </p>
-                                                            )}
-                                                            {task.instructor_notes && (
-                                                                <p className="text-sm text-slate-700 mt-2 italic">"{task.instructor_notes}"</p>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                    <div className="flex items-center space-x-2">
-                                                        {canToggle && (
-                                                            <button
-                                                                onClick={() => handleTaskToggle(task, !task.is_completed)}
-                                                                className={`p-2 rounded-lg transition-all ${
-                                                                    task.is_completed
-                                                                        ? 'bg-yellow-100 hover:bg-yellow-200 text-yellow-700'
-                                                                        : 'bg-green-100 hover:bg-green-200 text-green-700'
-                                                                }`}
-                                                                title={task.is_completed ? 'Mark as Pending' : 'Mark as Done'}
-                                                            >
-                                                                {task.is_completed ? <Clock className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
-                                                            </button>
-                                                        )}
-                                                        {isAdmin && (user?.is_super_admin || user?.is_branch_manager) && (
-                                                            <button
-                                                                onClick={() => {
-                                                                    if (confirm('Delete this task?')) {
-                                                                        router.delete(route('student-tasks.destroy', task.id), {
-                                                                            preserveScroll: true,
-                                                                        });
-                                                                    }
-                                                                }}
-                                                                className="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
-                                                                title="Delete"
-                                                            >
-                                                                <Trash2 className="w-4 h-4" />
-                                                            </button>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            ) : (
-                                <div className="text-center py-12">
-                                    <ClipboardList className="w-16 h-16 text-slate-400 mx-auto mb-4" />
-                                    <p className="text-slate-700 font-bold">No tasks assigned yet.</p>
-                                    {isAdmin && (user?.is_super_admin || user?.is_branch_manager) && (
-                                        <p className="text-sm text-slate-600 mt-1">Add tasks to track practical training progress.</p>
-                                    )}
-                                </div>
-                            )}
-                            
-                            {/* Task Progress Summary */}
-                            {student.tasks && student.tasks.length > 0 && (
-                                <div className="mt-6 pt-6 border-t border-slate-300">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-sm font-bold text-slate-900">Progress</span>
-                                        <span className="text-lg font-bold text-slate-900">
-                                            {student.tasks.filter(t => t.is_completed).length} / {student.tasks.length} Completed
-                                        </span>
-                                    </div>
-                                    <div className="mt-2 w-full bg-slate-200 rounded-full h-3">
-                                        <div
-                                            className="bg-green-600 h-3 rounded-full transition-all duration-500"
-                                            style={{ width: `${(student.tasks.filter(t => t.is_completed).length / student.tasks.length) * 100}%` }}
-                                        />
-                                    </div>
-                                </div>
-                            )}
-                        </div>
 
                     </div>
                 )}
 
                 {/* Tab Content - License Issued Step */}
                 {activeTab === 'license_issued' && (
-                    <div className="space-y-6">
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-12 text-center">
+                    <div className="space-y-4 md:space-y-6">
+                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6 md:p-12 text-center">
                             <div className="mb-6">
                                 <span className="text-8xl">🎊</span>
                             </div>
-                            <h2 className="text-4xl font-bold text-slate-900 mb-4">License Issued Successfully!</h2>
-                            <p className="text-xl font-bold text-slate-700 mb-6">
-                                Congratulations! Your driving license has been issued.
-                            </p>
-                            {student.license_issued_date && (
-                                <div className="bg-green-50 border border-green-200 rounded-lg p-6 inline-block mb-6">
-                                    <p className="text-sm font-bold text-slate-900 mb-2">License Issued Date</p>
-                                    <p className="text-2xl font-bold text-green-700">
-                                        {formatDate(student.license_issued_date)}
+                            <h2 className="text-2xl md:text-4xl font-bold text-slate-900 mb-3 md:mb-4">License Issued Successfully!</h2>
+                            
+                            {/* Conditional Messaging Based on license_pickup_date */}
+                            {!student.license_pickup_date ? (
+                                <div className="space-y-4">
+                                    <p className="text-xl md:text-2xl font-bold text-slate-900 mb-2">
+                                        🎉 Congratulations! You are done with all the tasks.
+                                    </p>
+                                    <p className="text-lg md:text-xl font-bold text-slate-900">
+                                        🕒 Waiting for the license issue.
                                     </p>
                                 </div>
+                            ) : (
+                                <div className="space-y-4 md:space-y-6">
+                                    <p className="text-xl md:text-2xl font-bold text-slate-900 mb-4">
+                                        ✅ Your license is ready! Come and pick your license.
+                                    </p>
+                                    
+                                    {/* Pick-up Date in Green Glass Box with Countdown */}
+                                    <div className="mt-6 md:mt-8 rounded-2xl bg-green-50/80 backdrop-blur-xl border-2 border-green-300 shadow-lg p-4 md:p-8 text-center max-w-3xl mx-auto">
+                                        <div className="mb-4">
+                                            <p className="text-sm font-bold text-slate-900 mb-2">📅 Pick-up Date</p>
+                                            <p className="text-2xl md:text-3xl font-bold text-green-700 mb-6">
+                                                {formatDate(student.license_pickup_date)}
+                                            </p>
+                                        </div>
+                                        
+                                        {/* Countdown Timer */}
+                                        <div className="mt-4">
+                                            <h3 className="text-lg md:text-xl font-bold text-slate-900 mb-4">⏰ Countdown</h3>
+                                            {(() => {
+                                                const pickupDate = new Date(student.license_pickup_date);
+                                                const now = new Date();
+                                                const diff = pickupDate - now;
+                                                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                                                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                                                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                                                
+                                                if (diff < 0) {
+                                                    return (
+                                                        <div className="p-4 bg-red-50 border-2 border-red-300 rounded-lg">
+                                                            <p className="text-2xl md:text-3xl font-bold text-red-700 mb-2">⏰ Past Due</p>
+                                                            <p className="text-lg font-bold text-slate-900">Pick-up date has passed</p>
+                                                        </div>
+                                                    );
+                                                }
+                                                
+                                                return (
+                                                    <div className="grid grid-cols-3 gap-2 md:gap-4 max-w-2xl mx-auto">
+                                                        <div className="bg-white/70 backdrop-blur-sm border-2 border-green-300 rounded-xl p-3 md:p-6">
+                                                            <p className="text-2xl md:text-4xl font-bold text-green-700">{days}</p>
+                                                            <p className="text-xs md:text-sm font-bold text-slate-900 mt-1 md:mt-2">Days</p>
+                                                        </div>
+                                                        <div className="bg-white/70 backdrop-blur-sm border-2 border-green-300 rounded-xl p-3 md:p-6">
+                                                            <p className="text-2xl md:text-4xl font-bold text-green-700">{hours}</p>
+                                                            <p className="text-xs md:text-sm font-bold text-slate-900 mt-1 md:mt-2">Hours</p>
+                                                        </div>
+                                                        <div className="bg-white/70 backdrop-blur-sm border-2 border-green-300 rounded-xl p-3 md:p-6">
+                                                            <p className="text-2xl md:text-4xl font-bold text-green-700">{minutes}</p>
+                                                            <p className="text-xs md:text-sm font-bold text-slate-900 mt-1 md:mt-2">Minutes</p>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })()}
+                                        </div>
+                                    </div>
+                                </div>
                             )}
-                            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-                                <div className="bg-white/50 border border-slate-300 rounded-xl p-6">
+                            <div className="mt-6 md:mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+                                        <div className="bg-white/50 border border-slate-300 rounded-xl p-4 md:p-6">
                                     <Award className="w-8 h-8 text-indigo-600 mx-auto mb-2" />
                                     <h3 className="font-bold text-slate-900 mb-1">License Category</h3>
                                     <p className="text-lg font-bold text-slate-700">{student.license_category || 'N/A'}</p>
                                 </div>
-                                <div className="bg-white/50 border border-slate-300 rounded-xl p-6">
+                                        <div className="bg-white/50 border border-slate-300 rounded-xl p-4 md:p-6">
                                     <Calendar className="w-8 h-8 text-indigo-600 mx-auto mb-2" />
                                     <h3 className="font-bold text-slate-900 mb-1">Registration Date</h3>
                                     <p className="text-lg font-bold text-slate-700">{formatDate(student.admission_date)}</p>
                                 </div>
-                                <div className="bg-white/50 border border-slate-300 rounded-xl p-6">
+                                        <div className="bg-white/50 border border-slate-300 rounded-xl p-4 md:p-6">
                                     <CheckCircle2 className="w-8 h-8 text-green-600 mx-auto mb-2" />
                                     <h3 className="font-bold text-slate-900 mb-1">Status</h3>
                                     <p className="text-lg font-bold text-green-700">Completed</p>
                                 </div>
                             </div>
                             
+                            {/* License Pick-up Countdown - Only show if license_pickup_date is set (already shown in conditional messaging above, so this section can be removed or kept for consistency) */}
+                            
                             {/* License Pick-up Section */}
-                            <div className="mt-8 rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-300 shadow-lg p-6">
+                            <div className="mt-6 md:mt-8 rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-300 shadow-lg p-4 md:p-6">
                                 <h3 className="text-xl font-bold text-slate-900 mb-6">📦 License Pick-up</h3>
                                 
                                 {student.license_picked_up ? (
@@ -1843,7 +1888,7 @@ export default function Show({ student }) {
                                                                 preserveScroll: true,
                                                             });
                                                         }}
-                                                        className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all"
+                                                        className="px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-bold transition-all"
                                                     >
                                                         Set Date
                                                     </button>
@@ -1858,7 +1903,7 @@ export default function Show({ student }) {
                                         {isAdmin && (
                                             <button
                                                 onClick={handleLicensePickup}
-                                                className="w-full px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold transition-all duration-200 shadow-lg hover:shadow-xl"
+                                                className="w-full px-4 py-2 md:px-6 md:py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-lg hover:shadow-xl"
                                             >
                                                 ✅ Mark License as Picked Up
                                             </button>
@@ -1877,7 +1922,7 @@ export default function Show({ student }) {
                             
                             {/* Archiving Section (Admin only) */}
                             {isAdmin && student.license_picked_up && !student.is_archived && (
-                                <div className="mt-8 rounded-2xl bg-yellow-50 border-2 border-yellow-300 shadow-lg p-6">
+                                <div className="mt-6 md:mt-8 rounded-2xl bg-yellow-50 border-2 border-yellow-300 shadow-lg p-4 md:p-6">
                                     <h3 className="text-xl font-bold text-slate-900 mb-4">📦 Archive Student</h3>
                                     <p className="text-sm font-bold text-slate-700 mb-4">
                                         Once the license is picked up, you can archive this student to keep the active list clean.
@@ -1885,16 +1930,16 @@ export default function Show({ student }) {
                                     </p>
                                     <button
                                         onClick={handleArchive}
-                                        className="inline-flex items-center space-x-2 px-6 py-3 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg font-bold transition-all duration-200 shadow-lg hover:shadow-xl"
+                                        className="inline-flex items-center space-x-1 md:space-x-2 px-4 py-2 md:px-6 md:py-3 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-lg hover:shadow-xl"
                                     >
-                                        <Archive className="w-5 h-5" />
+                                        <Archive className="w-4 h-4 md:w-5 md:h-5" />
                                         <span>Archive Student</span>
                                     </button>
                                 </div>
                             )}
                             
                             {student.is_archived && (
-                                <div className="mt-8 p-4 bg-gray-100 border border-gray-300 rounded-lg">
+                                <div className="mt-6 md:mt-8 p-4 bg-gray-100 border border-gray-300 rounded-lg">
                                     <div className="flex items-center justify-center space-x-2">
                                         <Archive className="w-5 h-5 text-gray-600" />
                                         <p className="text-lg font-bold text-gray-700">This student has been archived.</p>
@@ -1911,20 +1956,20 @@ export default function Show({ student }) {
                 )}
             </div>
 
-            {/* Payment Modal */}
-            {showPaymentModal && (
+            {/* Payment Modal - Hide for instructors */}
+            {showPaymentModal && !user?.is_instructor && (
                 <PaymentModal
                     student={student}
                     onClose={() => setShowPaymentModal(false)}
                 />
             )}
 
-            {/* Credentials Modal */}
-            {showCredentialsModal && student.username && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-                    <div className="rounded-2xl bg-white/90 backdrop-blur-xl border-2 border-indigo-300 shadow-2xl p-8 max-w-md w-full mx-4">
-                        <div className="flex items-center justify-between mb-6">
-                            <h3 className="text-2xl font-bold text-slate-900">🔑 Student Credentials</h3>
+            {/* Credentials Modal - Admin Only */}
+            {isAdmin && showCredentialsModal && student.username && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-2 md:p-4">
+                    <div className="rounded-2xl bg-white/90 backdrop-blur-xl border-2 border-indigo-300 shadow-2xl p-4 md:p-8 max-w-md w-full max-h-[95vh] overflow-y-auto">
+                        <div className="flex items-center justify-between mb-4 md:mb-6">
+                            <h3 className="text-xl md:text-2xl font-bold text-slate-900">🔑 Student Credentials</h3>
                             <button
                                 onClick={() => setShowCredentialsModal(false)}
                                 className="p-2 hover:bg-slate-100 rounded-lg transition-all"
@@ -1934,12 +1979,12 @@ export default function Show({ student }) {
                         </div>
                         <div className="space-y-4">
                             <div>
-                                <label className="block text-sm font-bold text-slate-900 mb-2">Username</label>
+                                <label className="block text-sm font-bold text-slate-900 mb-2 whitespace-nowrap">Username</label>
                                 <div className="flex items-center space-x-2">
-                                    <p className="text-lg font-bold text-indigo-700 flex-1 bg-white/50 px-4 py-2 rounded-lg border border-slate-300">{student.username}</p>
+                                    <p className="text-sm md:text-lg font-bold text-slate-900 flex-1 bg-white/50 px-3 py-2 md:px-4 md:py-2 rounded-lg border border-slate-300 break-all">{student.username}</p>
                                     <button
                                         onClick={() => navigator.clipboard.writeText(student.username)}
-                                        className="p-2 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 rounded-lg transition-all"
+                                        className="p-2 bg-indigo-100 hover:bg-indigo-200 text-slate-900 rounded-lg transition-all"
                                         title="Copy Username"
                                     >
                                         <FileText className="w-4 h-4" />
@@ -1947,22 +1992,22 @@ export default function Show({ student }) {
                                 </div>
                             </div>
                             <div>
-                                <label className="block text-sm font-bold text-slate-900 mb-2">Password</label>
+                                <label className="block text-sm font-bold text-slate-900 mb-2 whitespace-nowrap">Password</label>
                                 <div className="flex items-center space-x-2">
-                                    <p className="text-lg font-bold text-indigo-700 flex-1 bg-white/50 px-4 py-2 rounded-lg border border-slate-300">
-                                        {showPassword ? (generatedPassword || 'Not available') : '••••••••'}
+                                    <p className="text-sm md:text-lg font-bold text-slate-900 flex-1 bg-white/50 px-3 py-2 md:px-4 md:py-2 rounded-lg border border-slate-300 break-all">
+                                        {showPassword ? (plainPassword || 'Not available') : '••••••••'}
                                     </p>
                                     <button
                                         onClick={() => setShowPassword(!showPassword)}
-                                        className="p-2 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 rounded-lg transition-all"
+                                        className="p-2 bg-indigo-100 hover:bg-indigo-200 text-slate-900 rounded-lg transition-all"
                                         title={showPassword ? 'Hide Password' : 'Show Password'}
                                     >
                                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                     </button>
-                                    {showPassword && generatedPassword && (
+                                    {showPassword && plainPassword && (
                                         <button
-                                            onClick={() => navigator.clipboard.writeText(generatedPassword)}
-                                            className="p-2 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 rounded-lg transition-all"
+                                            onClick={() => navigator.clipboard.writeText(plainPassword)}
+                                            className="p-2 bg-indigo-100 hover:bg-indigo-200 text-slate-900 rounded-lg transition-all"
                                             title="Copy Password"
                                         >
                                             <FileText className="w-4 h-4" />
@@ -1972,19 +2017,41 @@ export default function Show({ student }) {
                             </div>
                             {student.email && (
                                 <div>
-                                    <label className="block text-sm font-bold text-slate-900 mb-2">Email</label>
-                                    <p className="text-sm font-bold text-slate-700 bg-white/50 px-4 py-2 rounded-lg border border-slate-300">{student.email}</p>
+                                <label className="block text-sm font-bold text-slate-900 mb-2 whitespace-nowrap">Email (Login)</label>
+                                <p className="text-xs md:text-sm font-bold text-slate-900 bg-white/50 px-3 py-2 md:px-4 md:py-2 rounded-lg border border-slate-300 break-all">{student.email}</p>
                                 </div>
                             )}
                         </div>
                         <div className="mt-6 pt-6 border-t border-slate-300">
-                            <p className="text-xs font-bold text-slate-700 text-center">
+                            <p className="text-xs font-bold text-slate-900 text-center">
                                 ⚠️ Save these credentials securely. Password cannot be retrieved later.
                             </p>
                         </div>
                     </div>
                 </div>
             )}
+
+            {/* Delete Confirmation Modal */}
+            <DeleteConfirmationModal
+                isOpen={showDeleteModal}
+                onClose={() => setShowDeleteModal(false)}
+                onConfirm={() => {
+                    setDeleting(true);
+                    router.delete(route('students.destroy', student.id), {
+                        preserveScroll: false,
+                        onSuccess: () => {
+                            router.visit(route('students.index'));
+                        },
+                        onError: () => {
+                            setDeleting(false);
+                        },
+                    });
+                }}
+                title="Delete Student"
+                message={`Are you sure you want to delete "${student.full_name}"? All associated data (payments, sessions, documents, user account) will be permanently deleted.`}
+                itemName="student"
+                processing={deleting}
+            />
         </AuthenticatedLayout>
     );
 }

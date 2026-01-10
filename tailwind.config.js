@@ -15,6 +15,16 @@ export default {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },
+            keyframes: {
+                drive: {
+                    '0%': { transform: 'translateX(-30px) rotate(-5deg)' },
+                    '50%': { transform: 'translateX(30px) rotate(5deg)' },
+                    '100%': { transform: 'translateX(-30px) rotate(-5deg)' },
+                },
+            },
+            animation: {
+                drive: 'drive 2s ease-in-out infinite',
+            },
         },
     },
 

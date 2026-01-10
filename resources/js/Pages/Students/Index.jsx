@@ -9,7 +9,8 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import { GraduationCap } from 'lucide-react';
+import { GraduationCap, Trash2 } from 'lucide-react';
+import DeleteConfirmationModal from '@/Components/DeleteConfirmationModal';
 
 export default function Index({ students, filters, branches }) {
     const user = usePage().props.auth.user;
@@ -19,6 +20,9 @@ export default function Index({ students, filters, branches }) {
     const [licenseCategoryFilter, setLicenseCategoryFilter] = useState(filters?.license_category || '');
     const [sortBy, setSortBy] = useState(filters?.sort_by || 'created_at');
     const [sortOrder, setSortOrder] = useState(filters?.sort_order || 'desc');
+    const [deleteStudentId, setDeleteStudentId] = useState(null);
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [deleting, setDeleting] = useState(false);
 
     // License categories for filter
     const licenseCategories = ['A', 'A1', 'B', 'B1', 'C', 'C1', 'CE', 'D', 'DE', 'G'];
@@ -104,12 +108,15 @@ export default function Index({ students, filters, branches }) {
                     <h2 className="text-xl font-semibold leading-tight text-slate-900">
                         Students
                     </h2>
-                    <Link
-                        href={route('students.create')}
-                        className="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 focus:bg-blue-700 active:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                    >
-                        Register New Student
-                    </Link>
+                    {/* Hide Add New Student button for instructors */}
+                    {!(user?.is_instructor) && (
+                        <Link
+                            href={route('students.create')}
+                            className="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 focus:bg-blue-700 active:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                        >
+                            Register New Student
+                        </Link>
+                    )}
                 </div>
             }
         >
@@ -200,7 +207,7 @@ export default function Index({ students, filters, branches }) {
                                 <div className="flex items-end">
                                     <button
                                         type="submit"
-                                        className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                                        className="w-full px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
                                     >
                                         Search
                                     </button>
@@ -216,7 +223,7 @@ export default function Index({ students, filters, branches }) {
                                 <thead className="bg-slate-200/50 backdrop-blur-sm">
                                     <tr>
                                         <th 
-                                            className="px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider cursor-pointer hover:bg-slate-200/70 transition-colors font-bold"
+                                            className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider cursor-pointer hover:bg-slate-200/70 transition-colors font-bold"
                                             onClick={() => handleSort('full_name')}
                                         >
                                             <div className="flex items-center">
@@ -226,19 +233,19 @@ export default function Index({ students, filters, branches }) {
                                                 )}
                                             </div>
                                         </th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">
+                                        <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">
                                             NIC
                                         </th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">
+                                        <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">
                                             Phone
                                         </th>
                                         {user?.is_super_admin && (
-                                            <th className="px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">
+                                            <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">
                                                 Branch
                                             </th>
                                         )}
                                         <th 
-                                            className="px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider cursor-pointer hover:bg-slate-200/70 transition-colors font-bold"
+                                            className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider cursor-pointer hover:bg-slate-200/70 transition-colors font-bold"
                                             onClick={() => handleSort('license_category')}
                                         >
                                             <div className="flex items-center">
@@ -249,7 +256,7 @@ export default function Index({ students, filters, branches }) {
                                             </div>
                                         </th>
                                         <th 
-                                            className="px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider cursor-pointer hover:bg-slate-200/70 transition-colors font-bold"
+                                            className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider cursor-pointer hover:bg-slate-200/70 transition-colors font-bold"
                                             onClick={() => handleSort('package_price')}
                                         >
                                             <div className="flex items-center">
@@ -260,7 +267,7 @@ export default function Index({ students, filters, branches }) {
                                             </div>
                                         </th>
                                         <th 
-                                            className="px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider cursor-pointer hover:bg-slate-200/70 transition-colors font-bold"
+                                            className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider cursor-pointer hover:bg-slate-200/70 transition-colors font-bold"
                                             onClick={() => handleSort('balance')}
                                         >
                                             <div className="flex items-center">
@@ -270,11 +277,11 @@ export default function Index({ students, filters, branches }) {
                                                 )}
                                             </div>
                                         </th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">
+                                        <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">
                                             Payment Status
                                         </th>
                                         <th 
-                                            className="px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider cursor-pointer hover:bg-slate-200/70 transition-colors font-bold"
+                                            className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider cursor-pointer hover:bg-slate-200/70 transition-colors font-bold"
                                             onClick={() => handleSort('status')}
                                         >
                                             <div className="flex items-center">
@@ -292,7 +299,7 @@ export default function Index({ students, filters, branches }) {
                                 <tbody className="bg-white/40 divide-y divide-slate-200">
                                     {students.data.length === 0 ? (
                                         <tr>
-                                            <td colSpan={user?.is_super_admin ? 10 : 9} className="px-6 py-12 text-center">
+                                            <td colSpan={user?.is_super_admin ? 10 : 9} className="px-3 py-8 md:px-6 md:py-12 text-center">
                                                 <div className="flex flex-col items-center justify-center">
                                                     <GraduationCap className="w-16 h-16 text-slate-400 mb-4" />
                                                     <p className="text-slate-700 font-medium text-lg mb-1">No students found</p>
@@ -303,29 +310,29 @@ export default function Index({ students, filters, branches }) {
                                     ) : (
                                         students.data.map((student) => (
                                             <tr key={student.id} className="hover:bg-white/60 transition-colors">
-                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm">
                                                     <div className="text-sm font-medium text-slate-900">
                                                         {student.full_name}
                                                     </div>
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-700">
+                                                <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm text-slate-700">
                                                     {student.nic || '-'}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-700">
+                                                <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm text-slate-700">
                                                     {student.phone || '-'}
                                                 </td>
                                                 {user?.is_super_admin && (
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-700">
+                                                    <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm text-slate-700">
                                                         {student.branch?.name || '-'}
                                                     </td>
                                                 )}
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-700">
+                                                <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm text-slate-700">
                                                     {student.license_category || '-'}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900 font-medium">
+                                                <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm text-slate-900 font-medium">
                                                     {formatCurrency(student.package_price)}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm">
                                                     <span className={`text-sm font-medium ${
                                                         student.balance > 0 
                                                             ? 'text-red-600' 
@@ -334,27 +341,51 @@ export default function Index({ students, filters, branches }) {
                                                         {formatCurrency(student.balance)}
                                                     </span>
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm">
                                                     {getPaymentStatusBadge(student.balance)}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm">
                                                     <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(student.status)}`}>
                                                         {student.status}
                                                     </span>
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                                    <Link
-                                                        href={route('students.show', student.id)}
-                                                        className="text-blue-600 hover:text-blue-700 mr-4"
-                                                    >
-                                                        View
-                                                    </Link>
-                                                    <Link
-                                                        href={route('students.edit', student.id)}
-                                                        className="text-indigo-600 hover:text-indigo-700"
-                                                    >
-                                                        Edit
-                                                    </Link>
+                                                <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-right text-xs md:text-sm font-medium">
+                                                    <div className="flex items-center justify-end space-x-2">
+                                                        <Link
+                                                            href={route('students.show', student.id)}
+                                                            className="text-blue-600 hover:text-blue-700 font-bold"
+                                                        >
+                                                            {user?.is_instructor ? 'View Profile' : 'View'}
+                                                        </Link>
+                                                        {/* Hide Edit and Delete for instructors */}
+                                                        {!(user?.is_instructor) && (
+                                                            <>
+                                                                <span className="text-slate-400">|</span>
+                                                                <Link
+                                                                    href={route('students.edit', student.id)}
+                                                                    className="text-indigo-600 hover:text-indigo-700 font-bold"
+                                                                >
+                                                                    Edit
+                                                                </Link>
+                                                                {/* Show Delete button only for super_admin or branch_manager */}
+                                                                {(user?.is_super_admin || user?.is_branch_manager) && (
+                                                                    <>
+                                                                        <span className="text-slate-400">|</span>
+                                                                        <button
+                                                                            onClick={() => {
+                                                                                setDeleteStudentId(student.id);
+                                                                                setShowDeleteModal(true);
+                                                                            }}
+                                                                            className="text-red-600 hover:text-red-700 font-bold inline-flex items-center space-x-1"
+                                                                        >
+                                                                            <Trash2 className="w-3 h-3" />
+                                                                            <span>Delete</span>
+                                                                        </button>
+                                                                    </>
+                                                                )}
+                                                            </>
+                                                        )}
+                                                    </div>
                                                 </td>
                                             </tr>
                                         ))
@@ -389,6 +420,33 @@ export default function Index({ students, filters, branches }) {
                         )}
                     </div>
             </div>
+
+            {/* Delete Confirmation Modal */}
+            <DeleteConfirmationModal
+                isOpen={showDeleteModal}
+                onClose={() => {
+                    setShowDeleteModal(false);
+                    setDeleteStudentId(null);
+                }}
+                onConfirm={() => {
+                    setDeleting(true);
+                    router.delete(route('students.destroy', deleteStudentId), {
+                        preserveScroll: true,
+                        onSuccess: () => {
+                            setShowDeleteModal(false);
+                            setDeleteStudentId(null);
+                            setDeleting(false);
+                        },
+                        onError: () => {
+                            setDeleting(false);
+                        },
+                    });
+                }}
+                title="Delete Student"
+                message={`Are you sure you want to delete this student? All associated data (payments, sessions, documents) will be permanently deleted.`}
+                itemName="student"
+                processing={deleting}
+            />
         </AuthenticatedLayout>
     );
 }

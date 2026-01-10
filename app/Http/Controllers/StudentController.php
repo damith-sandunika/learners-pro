@@ -91,9 +91,13 @@ class StudentController extends Controller
         if ($user && $user->isSuperAdmin()) {
             $branches = \App\Models\Branch::orderBy('name')->get(['id', 'name']);
         }
+        
+        // Get all license categories for the dropdown
+        $licenseCategories = \App\Models\LicenseCategory::orderBy('letter')->get(['id', 'letter', 'name']);
 
         return Inertia::render('Students/Create', [
             'branches' => $branches,
+            'licenseCategories' => $licenseCategories,
         ]);
     }
 
@@ -108,6 +112,12 @@ class StudentController extends Controller
      */
     public function store(StoreStudentRequest $request): RedirectResponse
     {
+        // Only super_admin or branch_manager can create students
+        $user = auth()->user();
+        if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager())) {
+            abort(403, 'You do not have permission to create students.');
+        }
+
         $data = $request->validated();
 
         // Prepare initial payment data if provided
@@ -126,9 +136,16 @@ class StudentController extends Controller
         try {
             $student = $this->studentService->createStudent($data, $initialPayment);
 
+            // Reload student with user relationship to get login email
+            $student->refresh();
+            $student->load('user');
+
+            // Get the login email (from user account or student email)
+            $loginEmail = $student->user->email ?? $student->email;
+            
             return redirect()
-                ->route('students.index')
-                ->with('success', 'Student registered successfully.');
+                ->route('students.show', $student->id)
+                ->with('success', 'Student registered successfully. User account created. Student can now log in with email: ' . $loginEmail);
         } catch (\Exception $e) {
             return redirect()
                 ->back()
@@ -167,7 +184,9 @@ class StudentController extends Controller
                 $query->orderBy('payment_date', 'desc');
             },
             'tasks' => function ($query) {
-                $query->with('completedBy')->orderBy('order');
+                // Load ALL tasks regardless of who completed them
+                // Include completedBy relationship with role to determine admin status
+                $query->with('completedBy:id,name,role')->orderBy('order');
             },
             'examAttempts' => function ($query) {
                 $query->orderBy('attempt_number', 'desc');
@@ -177,10 +196,22 @@ class StudentController extends Controller
         
         // Calculate best quiz score
         $bestQuizScore = $student->getBestQuizScore();
+        
+        // Get plain password for admin viewing (if exists and user is admin)
+        $plainPassword = null;
+        if (auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isSuperAdmin())) {
+            $plainPassword = $student->plain_password;
+        }
+        
+        // Get license category and its tasks
+        $licenseCategory = $student->getLicenseCategoryModel();
+        $categoryTasks = $licenseCategory ? $licenseCategory->load('tasks')->tasks : collect([]);
 
         return Inertia::render('Students/Show', [
             'student' => $student,
             'bestQuizScore' => $bestQuizScore,
+            'plainPassword' => $plainPassword,
+            'categoryTasks' => $categoryTasks,
         ]);
     }
 
@@ -210,6 +241,12 @@ class StudentController extends Controller
      */
     public function update(Request $request, Student $student): RedirectResponse
     {
+        // Only super_admin or branch_manager can update students
+        $user = auth()->user();
+        if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager())) {
+            abort(403, 'You do not have permission to update students.');
+        }
+
         try {
             // Handle document uploads
             if ($request->hasFile('nic_copy')) {
@@ -344,6 +381,7 @@ class StudentController extends Controller
                 
                 $student->username = $username;
                 $student->password = \Hash::make($password);
+                $student->raw_password = encrypt($password); // Store encrypted raw password for admin viewing
                 $student->credentials_generated_at = now();
                 $student->save();
                 
@@ -502,6 +540,11 @@ class StudentController extends Controller
      */
     public function destroy(Student $student): RedirectResponse
     {
+        $user = auth()->user();
+        if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager())) {
+            abort(403, 'Only Super Admins and Branch Managers can delete students.');
+        }
+
         try {
             // Student is already resolved via route model binding and Global Scope
             $this->studentService->deleteStudent($student->id);

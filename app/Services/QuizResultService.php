@@ -147,6 +147,17 @@ class QuizResultService extends BaseService
             $result->answers = $processedAnswers;
             $result->completed_at = now();
             $result->calculateScore();
+            
+            // Update student exam status if this is their written exam
+            // Passing rule: 35 or more correct answers out of 50
+            if ($result->isPassed()) {
+                $result->student->exam_status = \App\ExamStatus::PASSED;
+                $result->student->written_exam_date = now();
+            } else {
+                $result->student->exam_status = \App\ExamStatus::FAILED;
+            }
+            $result->student->save();
+            
             $result->save();
             
             return $result->fresh(['student', 'quiz', 'quiz.questions']);

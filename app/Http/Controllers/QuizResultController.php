@@ -86,10 +86,38 @@ class QuizResultController extends Controller
             }
         }
 
+        // Get result with all relationships loaded
         $result = $this->quizResultService->getResultById($result->id);
+        
+        // Ensure quiz and questions are loaded properly
+        if (!$result->relationLoaded('quiz')) {
+            $result->load('quiz');
+        }
+        
+        if ($result->quiz && !$result->quiz->relationLoaded('questions')) {
+            $result->quiz->load('questions');
+        }
+        
+        // Convert to array for Inertia with proper structure
+        $resultData = $result->toArray();
+        
+        // Ensure quiz data is properly structured
+        if (isset($resultData['quiz'])) {
+            // Make sure questions array exists and is properly formatted
+            if (!isset($resultData['quiz']['questions']) || !is_array($resultData['quiz']['questions'])) {
+                $resultData['quiz']['questions'] = [];
+            }
+        } else {
+            $resultData['quiz'] = ['questions' => []];
+        }
+        
+        // Ensure answers array exists and is properly formatted
+        if (!isset($resultData['answers']) || !is_array($resultData['answers'])) {
+            $resultData['answers'] = [];
+        }
 
         return Inertia::render('Quiz/Result', [
-            'result' => $result,
+            'result' => $resultData,
         ]);
     }
 }
