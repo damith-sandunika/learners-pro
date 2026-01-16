@@ -22,9 +22,15 @@ class LicenseCategoryController extends Controller
         $categories = LicenseCategory::with('tasks')
             ->orderBy('letter')
             ->get();
+        
+        // Get exam tasks for the modal
+        $examTasks = \App\Models\ExamTask::where('is_active', true)
+            ->orderBy('order')
+            ->get();
 
         return Inertia::render('LicenseCategories/Index', [
             'categories' => $categories,
+            'examTasks' => $examTasks,
         ]);
     }
 

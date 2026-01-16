@@ -34,6 +34,7 @@ class PracticalSession extends Model
         'start_time',
         'end_time',
         'status',
+        'session_type',
         'notes',
         'instructor_notes',
         'is_present',

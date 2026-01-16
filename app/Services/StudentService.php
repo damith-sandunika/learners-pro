@@ -46,7 +46,8 @@ class StudentService extends BaseService
         if (isset($filters['search'])) {
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
-                $q->where('full_name', 'like', "%{$search}%")
+                $q->where('index_number', 'like', "%{$search}%")
+                  ->orWhere('full_name', 'like', "%{$search}%")
                   ->orWhere('nic', 'like', "%{$search}%")
                   ->orWhere('email', 'like', "%{$search}%")
                   ->orWhere('phone', 'like', "%{$search}%");
@@ -238,8 +239,25 @@ class StudentService extends BaseService
             $data['credentials_generated_at'] = now();
             $data['user_id'] = $userAccount->id; // Link to user account
             
+            // Extract license_categories before creating student (not a fillable field on student)
+            $licenseCategories = $data['license_categories'] ?? [];
+            unset($data['license_categories']);
+            
             // Create the student
             $student = Student::create($data);
+            
+            // Attach license categories to student (if provided)
+            if (!empty($licenseCategories) && is_array($licenseCategories)) {
+                $attachData = [];
+                foreach ($licenseCategories as $categoryId) {
+                    $attachData[$categoryId] = [
+                        'status' => 'pending',
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ];
+                }
+                $student->licenseCategories()->attach($attachData);
+            }
             
             // If username wasn't set (no NIC or email), use student ID
             if (empty($student->username)) {

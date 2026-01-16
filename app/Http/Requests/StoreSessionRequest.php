@@ -30,9 +30,9 @@ class StoreSessionRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'student_id' => ['required', 'exists:students,id'],
-            'vehicle_id' => ['required', 'exists:vehicles,id'],
+            'session_type' => ['required', 'string', 'in:Theory,Practical'],
             'instructor_id' => ['nullable', 'exists:users,id'],
             'session_date' => ['required', 'date', 'after_or_equal:today'],
             'start_time' => ['required', 'date_format:H:i'],
@@ -40,6 +40,15 @@ class StoreSessionRequest extends FormRequest
             'status' => ['nullable', 'string', 'in:Scheduled,Completed,Canceled'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ];
+
+        // Vehicle is required only for Practical sessions
+        if ($this->input('session_type') === 'Practical') {
+            $rules['vehicle_id'] = ['required', 'exists:vehicles,id'];
+        } else {
+            $rules['vehicle_id'] = ['nullable', 'exists:vehicles,id'];
+        }
+
+        return $rules;
     }
 
     /**
@@ -52,7 +61,9 @@ class StoreSessionRequest extends FormRequest
         return [
             'student_id.required' => 'Student is required.',
             'student_id.exists' => 'Selected student does not exist or you do not have access.',
-            'vehicle_id.required' => 'Vehicle is required.',
+            'session_type.required' => 'Session type is required.',
+            'session_type.in' => 'Session type must be either Theory or Practical.',
+            'vehicle_id.required' => 'Vehicle is required for Practical sessions.',
             'vehicle_id.exists' => 'Selected vehicle does not exist or you do not have access.',
             'session_date.required' => 'Session date is required.',
             'session_date.after_or_equal' => 'Session date cannot be in the past.',

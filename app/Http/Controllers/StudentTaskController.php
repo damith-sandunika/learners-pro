@@ -59,6 +59,13 @@ class StudentTaskController extends Controller
         if (!$user) {
             abort(403, 'You must be authenticated to perform this action.');
         }
+        
+        // Strict branch access check: Instructors and Branch Managers can only create tasks for their own branch students
+        if (!$user->isSuperAdmin()) {
+            if ($student->branch_id !== $user->branch_id) {
+                abort(403, 'You do not have access to this student.');
+            }
+        }
 
         // Check if this is a task completion (instructor marking a category task as done)
         $isCompletingTask = $request->has('is_completed') && $request->boolean('is_completed');
@@ -77,6 +84,7 @@ class StudentTaskController extends Controller
             'task_name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'order' => ['nullable', 'integer', 'min:0'],
+            'license_category_id' => ['required', 'exists:license_categories,id'],
             'is_completed' => ['sometimes', 'boolean'],
             'instructor_notes' => ['nullable', 'string'],
         ]);
@@ -88,6 +96,7 @@ class StudentTaskController extends Controller
                     'task_name' => $request->task_name,
                     'description' => $request->description,
                     'order' => $request->order ?? 0,
+                    'license_category_id' => $request->license_category_id,
                 ];
                 
                 $this->taskService->markTaskComplete(
@@ -106,6 +115,7 @@ class StudentTaskController extends Controller
             
             StudentTask::create([
                 'student_id' => $student->id,
+                'license_category_id' => $request->license_category_id,
                 'task_name' => $request->task_name,
                 'description' => $request->description,
                 'order' => $request->order ?? ($maxOrder + 1),
@@ -136,6 +146,14 @@ class StudentTaskController extends Controller
         if (!$user || (!$user->isInstructor() && !$user->isSuperAdmin() && !$user->isBranchManager())) {
             abort(403, 'Only Instructors and Admins can update tasks.');
         }
+        
+        // Strict branch access check: Instructors and Branch Managers can only update tasks for their own branch students
+        if (!$user->isSuperAdmin()) {
+            $student = $task->student;
+            if ($student->branch_id !== $user->branch_id) {
+                abort(403, 'You do not have access to this student.');
+            }
+        }
 
         $request->validate([
             'is_completed' => ['required', 'boolean'],
@@ -151,6 +169,7 @@ class StudentTaskController extends Controller
                     'task_name' => $task->task_name,
                     'description' => $task->description,
                     'order' => $task->order,
+                    'license_category_id' => $task->license_category_id,
                 ];
                 
                 // Admins can override existing completions

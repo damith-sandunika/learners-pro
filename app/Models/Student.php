@@ -6,6 +6,7 @@ use App\ExamStatus;
 use App\Models\Scopes\BranchScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -34,6 +35,10 @@ class Student extends Model
     protected $fillable = [
         'branch_id',
         'user_id',
+        'index_number',
+        'medical_report_number',
+        'bc_number',
+        'training_time_period',
         'full_name',
         'nic',
         'phone',
@@ -54,6 +59,7 @@ class Student extends Model
         'trial_date',
         'trial_status',
         'license_issued_date',
+        'license_number',
         'exam_status',
         // New workflow fields
         'nic_copy_path',
@@ -223,6 +229,48 @@ class Student extends Model
     public function examAttempts(): HasMany
     {
         return $this->hasMany(ExamAttempt::class)->orderBy('attempt_number', 'desc');
+    }
+
+    /**
+     * Get all license categories for this student (many-to-many).
+     * 
+     * @return BelongsToMany
+     */
+    public function licenseCategories(): BelongsToMany
+    {
+        return $this->belongsToMany(LicenseCategory::class, 'student_license_categories')
+            ->withPivot('status', 'result_date', 'retake_date')
+            ->withTimestamps();
+    }
+
+    /**
+     * Get all exam task completions for this student (session-based).
+     * 
+     * @return HasMany
+     */
+    public function examTaskCompletions(): HasMany
+    {
+        return $this->hasMany(StudentExamTaskCompletion::class)->orderBy('date', 'desc')->orderBy('start_time', 'desc');
+    }
+
+    /**
+     * Get all exam tasks for this student (simple completion tracking).
+     * 
+     * @return HasMany
+     */
+    public function examTasks(): HasMany
+    {
+        return $this->hasMany(StudentExamTask::class)->orderBy('exam_task_id');
+    }
+
+    /**
+     * Get all task completion sessions for this student.
+     * 
+     * @return HasMany
+     */
+    public function taskCompletions(): HasMany
+    {
+        return $this->hasMany(StudentTaskCompletion::class)->orderBy('date', 'desc')->orderBy('start_time', 'desc');
     }
 
     /**

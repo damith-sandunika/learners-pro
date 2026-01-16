@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -25,6 +26,7 @@ class StudentTask extends Model
      */
     protected $fillable = [
         'student_id',
+        'license_category_id',
         'task_name',
         'description',
         'is_completed',
@@ -59,6 +61,16 @@ class StudentTask extends Model
     }
 
     /**
+     * Get the license category this task belongs to.
+     * 
+     * @return BelongsTo
+     */
+    public function licenseCategory(): BelongsTo
+    {
+        return $this->belongsTo(LicenseCategory::class, 'license_category_id');
+    }
+
+    /**
      * Get the instructor who completed this task.
      * 
      * @return BelongsTo
@@ -66,5 +78,15 @@ class StudentTask extends Model
     public function completedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'completed_by');
+    }
+
+    /**
+     * Get all completion sessions for this task.
+     * 
+     * @return HasMany
+     */
+    public function completions(): HasMany
+    {
+        return $this->hasMany(StudentTaskCompletion::class)->orderBy('date', 'desc')->orderBy('start_time', 'desc');
     }
 }

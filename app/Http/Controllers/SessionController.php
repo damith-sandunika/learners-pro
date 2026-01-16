@@ -56,9 +56,25 @@ class SessionController extends Controller
 
         $sessions = $this->sessionService->getAllSessions($filters, 15);
 
+        // Get students, vehicles, and instructors for bulk booking modal
+        $students = \App\Models\Student::orderBy('full_name')->get(['id', 'full_name', 'index_number']);
+        $vehicles = \App\Models\Vehicle::where('is_active', true)->orderBy('vehicle_number')->get(['id', 'vehicle_number', 'model']);
+        $instructors = \App\Models\User::where('role', \App\UserRole::INSTRUCTOR->value)
+            ->where(function ($query) {
+                $user = auth()->user();
+                if (!$user->isSuperAdmin()) {
+                    $query->where('branch_id', $user->branch_id);
+                }
+            })
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
         return Inertia::render('Sessions/Index', [
             'sessions' => $sessions,
             'filters' => $filters,
+            'students' => $students,
+            'vehicles' => $vehicles,
+            'instructors' => $instructors,
         ]);
     }
 
@@ -142,6 +158,13 @@ class SessionController extends Controller
     {
         // If it's an attendance update, use simpler validation
         if ($request->has('is_present')) {
+            $user = auth()->user();
+            
+            // Only Admin and Instructor can mark attendance
+            if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager() && !$user->isInstructor())) {
+                abort(403, 'Only Administrators and Instructors can mark attendance.');
+            }
+
             $request->validate([
                 'is_present' => ['required', 'boolean'],
             ]);
@@ -150,7 +173,6 @@ class SessionController extends Controller
                 // Get session and student
                 $session = \App\Models\PracticalSession::findOrFail($id);
                 $student = $session->student;
-                $user = auth()->user();
 
                 // Use service to update attendance (handles marked_by and attendance_marked_at)
                 $this->sessionService->updateSession($id, [
@@ -198,20 +220,31 @@ class SessionController extends Controller
         }
 
         // Full update validation
-        $request->validate([
+        $rules = [
             'student_id' => ['required', 'exists:students,id'],
-            'vehicle_id' => ['required', 'exists:vehicles,id'],
             'instructor_id' => ['nullable', 'exists:users,id'],
             'session_date' => ['required', 'date'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'session_type' => ['nullable', 'string', 'in:Theory,Practical'],
             'status' => ['nullable', 'string', 'in:Scheduled,Completed,Canceled'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'instructor_notes' => ['nullable', 'string', 'max:1000'],
-        ], [
+        ];
+
+        // Vehicle validation depends on session_type
+        $sessionType = $request->input('session_type');
+        if ($sessionType === 'Practical') {
+            $rules['vehicle_id'] = ['required', 'exists:vehicles,id'];
+        } else {
+            $rules['vehicle_id'] = ['nullable', 'exists:vehicles,id'];
+        }
+
+        $request->validate($rules, [
             'student_id.required' => 'Student is required.',
             'student_id.exists' => 'Selected student does not exist or you do not have access.',
-            'vehicle_id.required' => 'Vehicle is required.',
+            'session_type.in' => 'Session type must be either Theory or Practical.',
+            'vehicle_id.required' => 'Vehicle is required for Practical sessions.',
             'vehicle_id.exists' => 'Selected vehicle does not exist or you do not have access.',
             'instructor_id.exists' => 'Selected instructor does not exist.',
             'session_date.required' => 'Session date is required.',
@@ -367,6 +400,134 @@ class SessionController extends Controller
             return redirect()
                 ->back()
                 ->with('error', 'Failed to delete session: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Store bulk sessions (class/group booking).
+     * 
+     * Creates multiple sessions with the same details for different students.
+     * 
+     * @param Request $request
+     * @return RedirectResponse
+     */
+    public function storeBulk(Request $request): RedirectResponse
+    {
+        $user = auth()->user();
+        
+        // Only Admin and Instructor can create bulk sessions
+        if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager() && !$user->isInstructor())) {
+            abort(403, 'Only Administrators and Instructors can book bulk sessions.');
+        }
+
+        $rules = [
+            'session_date' => ['required', 'date'],
+            'start_time' => ['required', 'date_format:H:i'],
+            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'instructor_id' => ['nullable', 'exists:users,id'],
+            'session_type' => ['required', 'string', 'in:Theory,Practical'],
+            'student_ids' => ['required', 'array', 'min:1'],
+            'student_ids.*' => ['required', 'exists:students,id'],
+        ];
+
+        // Vehicle is required only for Practical sessions
+        if ($request->input('session_type') === 'Practical') {
+            $rules['vehicle_id'] = ['required', 'exists:vehicles,id'];
+        } else {
+            $rules['vehicle_id'] = ['nullable', 'exists:vehicles,id'];
+        }
+
+        $request->validate($rules, [
+            'session_date.required' => 'Session date is required.',
+            'start_time.required' => 'Start time is required.',
+            'end_time.required' => 'End time is required.',
+            'end_time.after' => 'End time must be after start time.',
+            'session_type.required' => 'Session type is required.',
+            'session_type.in' => 'Session type must be either Theory or Practical.',
+            'vehicle_id.required' => 'Vehicle is required for Practical sessions.',
+            'student_ids.required' => 'At least one student must be selected.',
+            'student_ids.min' => 'At least one student must be selected.',
+        ]);
+
+        try {
+            // Use a single transaction for all bulk bookings
+            return \Illuminate\Support\Facades\DB::transaction(function () use ($request, $user) {
+                $createdCount = 0;
+                $errors = [];
+                $studentIds = $request->student_ids ?? [];
+
+                // Validate at least one student is selected
+                if (empty($studentIds) || !is_array($studentIds)) {
+                    return redirect()
+                        ->back()
+                        ->withInput()
+                        ->withErrors(['student_ids' => 'At least one student must be selected.']);
+                }
+
+                foreach ($studentIds as $studentId) {
+                    try {
+                        $sessionData = [
+                            'student_id' => $studentId,
+                            'instructor_id' => $request->instructor_id ?: null,
+                            'session_date' => $request->session_date,
+                            'start_time' => $request->start_time,
+                            'end_time' => $request->end_time,
+                            'session_type' => $request->session_type,
+                            'status' => 'Scheduled',
+                            'notes' => 'Bulk session booking',
+                        ];
+
+                        // Only include vehicle_id for Practical sessions
+                        if ($request->session_type === 'Practical') {
+                            if (!$request->vehicle_id) {
+                                throw new \Exception('Vehicle is required for Practical sessions.');
+                            }
+                            $sessionData['vehicle_id'] = $request->vehicle_id;
+                        } else {
+                            // Theory sessions don't require a vehicle
+                            $sessionData['vehicle_id'] = null;
+                        }
+
+                        // Book session using service (which handles branch assignment)
+                        $this->sessionService->bookSession($sessionData);
+                        $createdCount++;
+                    } catch (\Exception $e) {
+                        // Get student name for better error message
+                        $student = \App\Models\Student::find($studentId);
+                        $studentName = $student ? $student->full_name : "ID {$studentId}";
+                        $errors[] = "{$studentName}: " . $e->getMessage();
+                    }
+                }
+
+                if ($createdCount > 0) {
+                    $message = "Successfully booked {$createdCount} session(s).";
+                    if (count($errors) > 0) {
+                        $message .= " Some sessions could not be booked: " . implode('; ', $errors);
+                    }
+
+                    return redirect()
+                        ->route('sessions.index')
+                        ->with('success', $message);
+                } else {
+                    // All bookings failed
+                    return redirect()
+                        ->back()
+                        ->withInput()
+                        ->withErrors([
+                            'bulk_booking' => 'Failed to book any sessions. ' . implode('; ', $errors)
+                        ])
+                        ->with('error', 'Failed to book any sessions. Please check the errors below.');
+                }
+            });
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Re-throw validation exceptions to let Laravel handle them
+            throw $e;
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->withErrors(['bulk_booking' => $e->getMessage()])
+                ->with('error', 'Failed to book bulk sessions: ' . $e->getMessage());
         }
     }
 }

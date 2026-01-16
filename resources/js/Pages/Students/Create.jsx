@@ -24,13 +24,16 @@ export default function Create({ branches, licenseCategories = [] }) {
 
     const { data, setData, post, processing, errors } = useForm({
         branch_id: '',
+        index_number: '',
+        medical_report_number: '',
+        bc_number: '',
         full_name: '',
         nic: '',
         phone: '',
         email: '',
         address: '',
         date_of_birth: '',
-        license_category: '',
+        license_categories: [], // Array of license category IDs
         package_price: '',
         admission_date: '',
         status: 'active',
@@ -83,6 +86,18 @@ export default function Create({ branches, licenseCategories = [] }) {
                                     Personal Information
                                 </h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    {/* Index Number */}
+                                    <GlassInput
+                                        label="Index Number"
+                                        name="index_number"
+                                        type="text"
+                                        value={data.index_number}
+                                        onChange={(e) => setData('index_number', e.target.value)}
+                                        error={errors.index_number}
+                                        required
+                                        helpText="Unique identifier for the student (required)"
+                                    />
+
                                     {/* Full Name */}
                                     <GlassInput
                                         label="Full Name"
@@ -103,6 +118,28 @@ export default function Create({ branches, licenseCategories = [] }) {
                                         onChange={(e) => setData('nic', e.target.value)}
                                         placeholder="123456789V or 123456789012"
                                         error={errors.nic}
+                                    />
+
+                                    {/* Medical Report Number */}
+                                    <GlassInput
+                                        label="Medical Report Number"
+                                        name="medical_report_number"
+                                        type="text"
+                                        value={data.medical_report_number}
+                                        onChange={(e) => setData('medical_report_number', e.target.value)}
+                                        placeholder="Optional"
+                                        error={errors.medical_report_number}
+                                    />
+
+                                    {/* BC Number */}
+                                    <GlassInput
+                                        label="BC Number"
+                                        name="bc_number"
+                                        type="text"
+                                        value={data.bc_number}
+                                        onChange={(e) => setData('bc_number', e.target.value)}
+                                        placeholder="Optional"
+                                        error={errors.bc_number}
                                     />
 
                                     {/* Phone */}
@@ -172,21 +209,49 @@ export default function Create({ branches, licenseCategories = [] }) {
                                         />
                                     )}
                                     
-                                    {/* License Category */}
-                                    <GlassSelect
-                                        label="License Category"
-                                        name="license_category"
-                                        value={data.license_category}
-                                        onChange={(e) => setData('license_category', e.target.value)}
-                                        options={[
-                                            { value: '', label: 'Select Category' },
-                                            ...(licenseCategories || []).map((category) => ({
-                                                value: category.letter,
-                                                label: `${category.letter} - ${category.name}`
-                                            }))
-                                        ]}
-                                        error={errors.license_category}
-                                    />
+                                    {/* License Categories (Multiple Selection) */}
+                                    <div className="md:col-span-2">
+                                        <label className="block text-sm font-semibold text-slate-900 mb-3">
+                                            License Categories <span className="text-red-600">*</span>
+                                        </label>
+                                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 p-4 bg-white/30 rounded-lg border border-slate-300">
+                                            {licenseCategories && licenseCategories.map((category) => (
+                                                <label
+                                                    key={category.id}
+                                                    className="flex items-center space-x-2 cursor-pointer p-2 rounded-lg hover:bg-white/50 transition-colors"
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={data.license_categories.includes(category.id)}
+                                                        onChange={(e) => {
+                                                            const categories = [...data.license_categories];
+                                                            if (e.target.checked) {
+                                                                categories.push(category.id);
+                                                            } else {
+                                                                const index = categories.indexOf(category.id);
+                                                                if (index > -1) {
+                                                                    categories.splice(index, 1);
+                                                                }
+                                                            }
+                                                            setData('license_categories', categories);
+                                                        }}
+                                                        className="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"
+                                                    />
+                                                    <span className="text-sm font-bold text-slate-900">
+                                                        {category.letter} - {category.name}
+                                                    </span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                        {errors.license_categories && (
+                                            <p className="mt-1 text-sm text-red-600">{errors.license_categories}</p>
+                                        )}
+                                        {data.license_categories.length === 0 && (
+                                            <p className="mt-1 text-xs font-semibold text-slate-700">
+                                                Select at least one license category
+                                            </p>
+                                        )}
+                                    </div>
 
                                     {/* Package Price */}
                                     <GlassInput

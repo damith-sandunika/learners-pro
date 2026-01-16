@@ -18,20 +18,35 @@ export default function Show({ student }) {
     const page = usePage();
     const user = page?.props?.auth?.user || null;
     const isAdmin = user?.is_super_admin || user?.is_branch_manager || false;
+    const isInstructor = user?.role === 'instructor' || false;
     
     const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [activeTab, setActiveTab] = useState('registration');
-    const [nicCopyFile, setNicCopyFile] = useState(null);
+    const [nicFrontFile, setNicFrontFile] = useState(null);
+    const [nicBackFile, setNicBackFile] = useState(null);
     const [medicalReportFile, setMedicalReportFile] = useState(null);
     const [applicationFormFile, setApplicationFormFile] = useState(null);
     const [showCredentialsModal, setShowCredentialsModal] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [deleting, setDeleting] = useState(false);
+    const [showTrainingPeriodModal, setShowTrainingPeriodModal] = useState(false);
     
     // Get plain password from props (for admin viewing)
     const plainPassword = page?.props?.plainPassword || null;
     const categoryTasks = page?.props?.categoryTasks || [];
+    const categoriesWithTasks = page?.props?.categoriesWithTasks || [];
+    const examTasks = page?.props?.examTasks || [];
+    
+    // State for active category tab
+    const [activeCategoryTab, setActiveCategoryTab] = useState(null);
+    
+    // Initialize active tab when categories load
+    useEffect(() => {
+        if (categoriesWithTasks && categoriesWithTasks.length > 0 && !activeCategoryTab) {
+            setActiveCategoryTab(categoriesWithTasks[0].id);
+        }
+    }, [categoriesWithTasks, activeCategoryTab]);
     
     // Get flash messages for generated credentials
     useEffect(() => {
@@ -56,7 +71,24 @@ export default function Show({ student }) {
         exam_status: student.exam_status || 'Pending',
         exam_scheduled_date: student.exam_scheduled_date || '',
         license_pickup_date: student.license_pickup_date || '',
+        license_number: student.license_number || '',
     });
+    
+    // Training period form
+    const { data: trainingPeriodData, setData: setTrainingPeriodData, patch: patchTrainingPeriod, processing: trainingPeriodProcessing, errors: trainingPeriodErrors } = useForm({
+        training_time_period: student.training_time_period || 0,
+    });
+    
+    // Check if trial date can be set - use state to update immediately after save
+    const [trainingPeriod, setTrainingPeriod] = useState(student.training_time_period || 0);
+    const canSetTrialDate = (trainingPeriod && trainingPeriod > 0);
+    
+    // Update training period state when student prop changes
+    useEffect(() => {
+        if (student.training_time_period !== undefined) {
+            setTrainingPeriod(student.training_time_period || 0);
+        }
+    }, [student.training_time_period]);
     
     // Get best quiz score from props
     const bestQuizScore = page?.props?.bestQuizScore || null;
@@ -314,32 +346,38 @@ export default function Show({ student }) {
         }
     };
     
-    // Handle document upload
+    // Helper function to get document by type
+    const getDocumentByType = (type) => {
+        return (student.documents || []).find(doc => doc.document_type === type);
+    };
+    
+    // Handle document upload using DocumentController
     const handleDocumentUpload = (type, file) => {
         if (!file) return;
         
         const formData = new FormData();
-        const fieldName = type === 'nic' ? 'nic_copy' : type === 'medical' ? 'medical_report' : 'application_form';
-        formData.append(fieldName, file);
+        formData.append('document', file);
+        formData.append('document_type', type);
         
-        // Route now accepts POST for file uploads
-        router.post(route('students.update', student.id), formData, {
+        router.post(route('documents.store', student.id), formData, {
             preserveScroll: true,
             forceFormData: true,
             onSuccess: () => {
-                if (type === 'nic') setNicCopyFile(null);
-                else if (type === 'medical') setMedicalReportFile(null);
-                else setApplicationFormFile(null);
+                if (type === 'NIC_Front') setNicFrontFile(null);
+                else if (type === 'NIC_Back') setNicBackFile(null);
+                else if (type === 'Medical') setMedicalReportFile(null);
+                else if (type === 'Application') setApplicationFormFile(null);
             },
         });
     };
     
-    // Handle document verification
+    // Handle document verification (keep using student verification fields for backward compatibility)
     const handleDocumentVerification = (type, verified) => {
         const fieldMap = {
-            'nic': 'nic_verified',
-            'medical': 'medical_verified',
-            'application': 'application_verified',
+            'NIC_Front': 'nic_verified',
+            'NIC_Back': 'nic_verified', // Both NIC sides share the same verification
+            'Medical': 'medical_verified',
+            'Application': 'application_verified',
         };
         router.patch(route('students.update', student.id), {
             [fieldMap[type]]: verified,
@@ -376,29 +414,42 @@ export default function Show({ student }) {
 
     // Handle task completion toggle
     const handleTaskToggle = (task, completed) => {
-        // If it's a category task without a student task record, create one
-        if (task.is_category_task && !task.id?.toString().startsWith('category_')) {
-            // This is already a student task, update it
+        // Get the active category ID from the activeCategoryTab state
+        const categoryId = activeCategoryTab;
+        
+        if (!categoryId) {
+            console.error('No active category selected');
+            return;
+        }
+        
+        // Check if this is a virtual task (created from category task, not yet saved)
+        const isVirtualTask = task.id?.toString().startsWith('cat_') || (task.is_category_task && !task.id);
+        const isRealStudentTask = task.id && !isVirtualTask;
+        
+        if (isRealStudentTask) {
+            // This is an existing student task in the database - update it
             router.patch(route('student-tasks.update', task.id), {
                 is_completed: completed,
             }, {
                 preserveScroll: true,
-            });
-        } else if (task.is_category_task) {
-            // Create a new student task from category task
-            router.post(route('student-tasks.store', student.id), {
-                task_name: task.task_name,
-                description: task.description,
-                is_completed: completed,
-            }, {
-                preserveScroll: true,
+                onSuccess: () => {
+                    // Data will be refreshed from backend
+                },
             });
         } else {
-            // Update existing student task
-            router.patch(route('student-tasks.update', task.id), {
+            // This is a virtual task or category task - create a new student task record
+            // MUST include license_category_id to properly isolate by category
+            router.post(route('student-tasks.store', student.id), {
+                task_name: task.task_name,
+                description: task.description || null,
+                order: task.order || 0,
+                license_category_id: categoryId, // CRITICAL: Pass the active category ID
                 is_completed: completed,
             }, {
                 preserveScroll: true,
+                onSuccess: () => {
+                    // Data will be refreshed from backend
+                },
             });
         }
     };
@@ -653,235 +704,332 @@ export default function Show({ student }) {
                                 </div>
                             </div>
                             
-                            {/* NIC Copy Upload & Verification */}
+                            {/* NIC Front Upload & Verification */}
                             <div className="mt-6 pt-6 border-t border-slate-300">
-                                <h4 className="text-lg font-bold text-slate-900 mb-4">📄 NIC Copy</h4>
-                                {student.nic_copy_path ? (
-                                    <div className="flex items-center justify-between p-4 bg-white/50 border border-slate-300 rounded-lg">
-                                        <div className="flex items-center space-x-3 flex-1 min-w-0">
-                                            <FileText className="w-5 h-5 text-indigo-600 flex-shrink-0" />
-                                            <div className="flex-1 min-w-0">
-                                                <p className="font-bold text-slate-900">NIC Copy Uploaded</p>
-                                                <p className="text-xs text-slate-600 truncate max-w-[200px] md:max-w-none" title={student.nic_copy_path}>{student.nic_copy_path}</p>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center space-x-2">
-                                            <a
-                                                href={`/storage/${student.nic_copy_path}`}
-                                                target="_blank"
-                                                className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-all"
-                                                title="View"
-                                            >
-                                                <Eye className="w-4 h-4" />
-                                            </a>
-                                            {isAdmin && (
-                                                <>
-                                                    <button
-                                                        onClick={() => handleDocumentVerification('nic', !student.nic_verified)}
-                                                        className={`p-2 rounded-lg transition-all ${
-                                                            student.nic_verified
-                                                                ? 'bg-green-100 hover:bg-green-200 text-green-700'
-                                                                : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
-                                                        }`}
-                                                        title={student.nic_verified ? 'Unverify' : 'Verify'}
+                                <h4 className="text-lg font-bold text-slate-900 mb-4">📄 NIC Front</h4>
+                                {(() => {
+                                    const doc = getDocumentByType('NIC_Front');
+                                    return doc && doc.file_path ? (
+                                        <>
+                                            <div className="flex items-center justify-between p-4 bg-white/50 border border-slate-300 rounded-lg">
+                                                <div className="flex items-center space-x-3 flex-1 min-w-0">
+                                                    <FileText className="w-5 h-5 text-indigo-600 flex-shrink-0" />
+                                                    <div className="flex-1 min-w-0">
+                                                        <p className="font-bold text-slate-900">NIC Front Uploaded</p>
+                                                        <p className="text-xs text-slate-600 truncate max-w-[200px] md:max-w-none" title={doc.file_name}>{doc.file_name.length > 40 ? doc.file_name.substring(0, 40) + '...' : doc.file_name}</p>
+                                                    </div>
+                                                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-bold ml-2 ${
+                                                        student.nic_verified ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-yellow-100 text-yellow-800 border border-yellow-300'
+                                                    }`}>
+                                                        {student.nic_verified ? '✅ Verified' : '🕒 Pending Approval'}
+                                                    </span>
+                                                </div>
+                                                <div className="flex items-center space-x-2">
+                                                    <a
+                                                        href={route('documents.view', doc.id)}
+                                                        target="_blank"
+                                                        className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-all"
+                                                        title="View"
                                                     >
-                                                        {student.nic_verified ? <CheckCircle2 className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
-                                                    </button>
-                                                    <button
-                                                        onClick={() => router.delete(route('students.update', student.id), {
-                                                            data: { delete_nic_copy: true },
-                                                            preserveScroll: true,
-                                                        })}
-                                                        className="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
-                                                        title="Delete"
-                                                    >
-                                                        <Trash2 className="w-4 h-4" />
-                                                    </button>
-                                                </>
-                                            )}
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div>
-                                        <label className="flex items-center justify-center w-full h-32 border-2 border-dashed border-slate-400 rounded-lg bg-white/30 backdrop-blur-sm hover:border-indigo-500 transition-colors cursor-pointer">
-                                            <div className="text-center">
-                                                <Upload className="w-8 h-8 text-slate-500 mx-auto mb-2" />
-                                                <span className="text-sm font-bold text-slate-700">Click to upload NIC Copy</span>
+                                                        <Eye className="w-4 h-4" />
+                                                    </a>
+                                                    {(isAdmin || user?.id === student.user_id) && (
+                                                        <>
+                                                            {isAdmin && (
+                                                                <button
+                                                                    onClick={() => handleDocumentVerification('NIC_Front', !student.nic_verified)}
+                                                                    className={`p-2 rounded-lg transition-all ${
+                                                                        student.nic_verified
+                                                                            ? 'bg-green-100 hover:bg-green-200 text-green-700'
+                                                                            : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+                                                                    }`}
+                                                                    title={student.nic_verified ? 'Unverify' : 'Verify'}
+                                                                >
+                                                                    {student.nic_verified ? <CheckCircle2 className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
+                                                                </button>
+                                                            )}
+                                                            <button
+                                                                onClick={() => router.delete(route('documents.destroy', doc.id), {
+                                                                    preserveScroll: true,
+                                                                })}
+                                                                className="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
+                                                                title="Delete"
+                                                            >
+                                                                <Trash2 className="w-4 h-4" />
+                                                            </button>
+                                                        </>
+                                                    )}
+                                                </div>
                                             </div>
-                                            <input
-                                                type="file"
-                                                accept=".pdf,.jpg,.jpeg,.png"
-                                                onChange={(e) => {
-                                                    setNicCopyFile(e.target.files[0]);
-                                                    if (e.target.files[0]) {
-                                                        handleDocumentUpload('nic', e.target.files[0]);
-                                                    }
-                                                }}
-                                                className="hidden"
-                                            />
-                                        </label>
-                                    </div>
-                                )}
-                                {student.nic_verified && (
-                                    <p className="mt-2 text-sm font-bold text-green-700 flex items-center">
-                                        <CheckCircle2 className="w-4 h-4 mr-1" />
-                                        Verified by Admin
-                                    </p>
-                                )}
+                                        </>
+                                    ) : (
+                                        <div>
+                                            <label className="flex items-center justify-center w-full h-32 border-2 border-dashed border-slate-400 rounded-lg bg-white/30 backdrop-blur-sm hover:border-indigo-500 transition-colors cursor-pointer">
+                                                <div className="text-center">
+                                                    <Upload className="w-8 h-8 text-slate-500 mx-auto mb-2" />
+                                                    <span className="text-sm font-bold text-slate-700">Click to upload NIC Front</span>
+                                                </div>
+                                                <input
+                                                    type="file"
+                                                    accept=".pdf,.jpg,.jpeg,.png"
+                                                    onChange={(e) => {
+                                                        setNicFrontFile(e.target.files[0]);
+                                                        if (e.target.files[0]) {
+                                                            handleDocumentUpload('NIC_Front', e.target.files[0]);
+                                                        }
+                                                    }}
+                                                    className="hidden"
+                                                />
+                                            </label>
+                                        </div>
+                                    );
+                                })()}
+                            </div>
+                            
+                            {/* NIC Back Upload & Verification */}
+                            <div className="mt-6 pt-6 border-t border-slate-300">
+                                <h4 className="text-lg font-bold text-slate-900 mb-4">📄 NIC Back</h4>
+                                {(() => {
+                                    const doc = getDocumentByType('NIC_Back');
+                                    return doc && doc.file_path ? (
+                                        <>
+                                            <div className="flex items-center justify-between p-4 bg-white/50 border border-slate-300 rounded-lg">
+                                                <div className="flex items-center space-x-3 flex-1 min-w-0">
+                                                    <FileText className="w-5 h-5 text-indigo-600 flex-shrink-0" />
+                                                    <div className="flex-1 min-w-0">
+                                                        <p className="font-bold text-slate-900">NIC Back Uploaded</p>
+                                                        <p className="text-xs text-slate-600 truncate max-w-[200px] md:max-w-none" title={doc.file_name}>{doc.file_name.length > 40 ? doc.file_name.substring(0, 40) + '...' : doc.file_name}</p>
+                                                    </div>
+                                                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-bold ml-2 ${
+                                                        student.nic_verified ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-yellow-100 text-yellow-800 border border-yellow-300'
+                                                    }`}>
+                                                        {student.nic_verified ? '✅ Verified' : '🕒 Pending Approval'}
+                                                    </span>
+                                                </div>
+                                                <div className="flex items-center space-x-2">
+                                                    <a
+                                                        href={route('documents.view', doc.id)}
+                                                        target="_blank"
+                                                        className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-all"
+                                                        title="View"
+                                                    >
+                                                        <Eye className="w-4 h-4" />
+                                                    </a>
+                                                    {(isAdmin || user?.id === student.user_id) && (
+                                                        <>
+                                                            {isAdmin && (
+                                                                <button
+                                                                    onClick={() => handleDocumentVerification('NIC_Back', !student.nic_verified)}
+                                                                    className={`p-2 rounded-lg transition-all ${
+                                                                        student.nic_verified
+                                                                            ? 'bg-green-100 hover:bg-green-200 text-green-700'
+                                                                            : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+                                                                    }`}
+                                                                    title={student.nic_verified ? 'Unverify' : 'Verify'}
+                                                                >
+                                                                    {student.nic_verified ? <CheckCircle2 className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
+                                                                </button>
+                                                            )}
+                                                            <button
+                                                                onClick={() => router.delete(route('documents.destroy', doc.id), {
+                                                                    preserveScroll: true,
+                                                                })}
+                                                                className="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
+                                                                title="Delete"
+                                                            >
+                                                                <Trash2 className="w-4 h-4" />
+                                                            </button>
+                                                        </>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <div>
+                                            <label className="flex items-center justify-center w-full h-32 border-2 border-dashed border-slate-400 rounded-lg bg-white/30 backdrop-blur-sm hover:border-indigo-500 transition-colors cursor-pointer">
+                                                <div className="text-center">
+                                                    <Upload className="w-8 h-8 text-slate-500 mx-auto mb-2" />
+                                                    <span className="text-sm font-bold text-slate-700">Click to upload NIC Back</span>
+                                                </div>
+                                                <input
+                                                    type="file"
+                                                    accept=".pdf,.jpg,.jpeg,.png"
+                                                    onChange={(e) => {
+                                                        setNicBackFile(e.target.files[0]);
+                                                        if (e.target.files[0]) {
+                                                            handleDocumentUpload('NIC_Back', e.target.files[0]);
+                                                        }
+                                                    }}
+                                                    className="hidden"
+                                                />
+                                            </label>
+                                        </div>
+                                    );
+                                })()}
                             </div>
                             
                             {/* Medical Report Upload & Verification */}
                             <div className="mt-6 pt-6 border-t border-slate-300">
                                 <h4 className="text-lg font-bold text-slate-900 mb-4">🏥 Medical Report</h4>
-                                {student.medical_report_path ? (
-                                    <div className="flex items-center justify-between p-4 bg-white/50 border border-slate-300 rounded-lg">
-                                        <div className="flex items-center space-x-3 flex-1 min-w-0">
-                                            <FileText className="w-5 h-5 text-indigo-600 flex-shrink-0" />
-                                            <div className="flex-1 min-w-0">
-                                                <p className="font-bold text-slate-900">Medical Report Uploaded</p>
-                                                <p className="text-xs text-slate-600 truncate max-w-[200px] md:max-w-none" title={student.medical_report_path}>{student.medical_report_path}</p>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center space-x-2">
-                                            <a
-                                                href={`/storage/${student.medical_report_path}`}
-                                                target="_blank"
-                                                className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-all"
-                                                title="View"
-                                            >
-                                                <Eye className="w-4 h-4" />
-                                            </a>
-                                            {isAdmin && (
-                                                <>
-                                                    <button
-                                                        onClick={() => handleDocumentVerification('medical', !student.medical_verified)}
-                                                        className={`p-2 rounded-lg transition-all ${
-                                                            student.medical_verified
-                                                                ? 'bg-green-100 hover:bg-green-200 text-green-700'
-                                                                : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
-                                                        }`}
-                                                        title={student.medical_verified ? 'Unverify' : 'Verify'}
+                                {(() => {
+                                    const doc = getDocumentByType('Medical');
+                                    return doc && doc.file_path ? (
+                                        <>
+                                            <div className="flex items-center justify-between p-4 bg-white/50 border border-slate-300 rounded-lg">
+                                                <div className="flex items-center space-x-3 flex-1 min-w-0">
+                                                    <FileText className="w-5 h-5 text-indigo-600 flex-shrink-0" />
+                                                    <div className="flex-1 min-w-0">
+                                                        <p className="font-bold text-slate-900">Medical Report Uploaded</p>
+                                                        <p className="text-xs text-slate-600 truncate max-w-[200px] md:max-w-none" title={doc.file_name}>{doc.file_name.length > 40 ? doc.file_name.substring(0, 40) + '...' : doc.file_name}</p>
+                                                    </div>
+                                                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-bold ml-2 ${
+                                                        student.medical_verified ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-yellow-100 text-yellow-800 border border-yellow-300'
+                                                    }`}>
+                                                        {student.medical_verified ? '✅ Verified' : '🕒 Pending Approval'}
+                                                    </span>
+                                                </div>
+                                                <div className="flex items-center space-x-2">
+                                                    <a
+                                                        href={route('documents.view', doc.id)}
+                                                        target="_blank"
+                                                        className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-all"
+                                                        title="View"
                                                     >
-                                                        {student.medical_verified ? <CheckCircle2 className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
-                                                    </button>
-                                                    <button
-                                                        onClick={() => router.delete(route('students.update', student.id), {
-                                                            data: { delete_medical_report: true },
-                                                            preserveScroll: true,
-                                                        })}
-                                                        className="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
-                                                        title="Delete"
-                                                    >
-                                                        <Trash2 className="w-4 h-4" />
-                                                    </button>
-                                                </>
-                                            )}
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div>
-                                        <label className="flex items-center justify-center w-full h-32 border-2 border-dashed border-slate-400 rounded-lg bg-white/30 backdrop-blur-sm hover:border-indigo-500 transition-colors cursor-pointer">
-                                            <div className="text-center">
-                                                <Upload className="w-8 h-8 text-slate-500 mx-auto mb-2" />
-                                                <span className="text-sm font-bold text-slate-700">Click to upload Medical Report</span>
+                                                        <Eye className="w-4 h-4" />
+                                                    </a>
+                                                    {(isAdmin || user?.id === student.user_id) && (
+                                                        <>
+                                                            {isAdmin && (
+                                                                <button
+                                                                    onClick={() => handleDocumentVerification('Medical', !student.medical_verified)}
+                                                                    className={`p-2 rounded-lg transition-all ${
+                                                                        student.medical_verified
+                                                                            ? 'bg-green-100 hover:bg-green-200 text-green-700'
+                                                                            : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+                                                                    }`}
+                                                                    title={student.medical_verified ? 'Unverify' : 'Verify'}
+                                                                >
+                                                                    {student.medical_verified ? <CheckCircle2 className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
+                                                                </button>
+                                                            )}
+                                                            <button
+                                                                onClick={() => router.delete(route('documents.destroy', doc.id), {
+                                                                    preserveScroll: true,
+                                                                })}
+                                                                className="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
+                                                                title="Delete"
+                                                            >
+                                                                <Trash2 className="w-4 h-4" />
+                                                            </button>
+                                                        </>
+                                                    )}
+                                                </div>
                                             </div>
-                                            <input
-                                                type="file"
-                                                accept=".pdf,.jpg,.jpeg,.png"
-                                                onChange={(e) => {
-                                                    setMedicalReportFile(e.target.files[0]);
-                                                    if (e.target.files[0]) {
-                                                        handleDocumentUpload('medical', e.target.files[0]);
-                                                    }
-                                                }}
-                                                className="hidden"
-                                            />
-                                        </label>
-                                    </div>
-                                )}
-                                {student.medical_verified && (
-                                    <p className="mt-2 text-sm font-bold text-green-700 flex items-center">
-                                        <CheckCircle2 className="w-4 h-4 mr-1" />
-                                        Verified by Admin
-                                    </p>
-                                )}
+                                        </>
+                                    ) : (
+                                        <div>
+                                            <label className="flex items-center justify-center w-full h-32 border-2 border-dashed border-slate-400 rounded-lg bg-white/30 backdrop-blur-sm hover:border-indigo-500 transition-colors cursor-pointer">
+                                                <div className="text-center">
+                                                    <Upload className="w-8 h-8 text-slate-500 mx-auto mb-2" />
+                                                    <span className="text-sm font-bold text-slate-700">Click to upload Medical Report</span>
+                                                </div>
+                                                <input
+                                                    type="file"
+                                                    accept=".pdf,.jpg,.jpeg,.png"
+                                                    onChange={(e) => {
+                                                        setMedicalReportFile(e.target.files[0]);
+                                                        if (e.target.files[0]) {
+                                                            handleDocumentUpload('Medical', e.target.files[0]);
+                                                        }
+                                                    }}
+                                                    className="hidden"
+                                                />
+                                            </label>
+                                        </div>
+                                    );
+                                })()}
                             </div>
                             
                             {/* Application Form Upload & Verification */}
                             <div className="mt-6 pt-6 border-t border-slate-300">
                                 <h4 className="text-lg font-bold text-slate-900 mb-4">📋 Application Form</h4>
-                                {student.application_form_path ? (
-                                    <div className="flex items-center justify-between p-4 bg-white/50 border border-slate-300 rounded-lg">
-                                        <div className="flex items-center space-x-3 flex-1 min-w-0">
-                                            <FileText className="w-5 h-5 text-indigo-600 flex-shrink-0" />
-                                            <div className="flex-1 min-w-0">
-                                                <p className="font-bold text-slate-900">Application Form Uploaded</p>
-                                                <p className="text-xs text-slate-600 truncate max-w-[200px] md:max-w-none" title={student.application_form_path}>{student.application_form_path}</p>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center space-x-2">
-                                            <a
-                                                href={`/storage/${student.application_form_path}`}
-                                                target="_blank"
-                                                className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-all"
-                                                title="View"
-                                            >
-                                                <Eye className="w-4 h-4" />
-                                            </a>
-                                            {isAdmin && (
-                                                <>
-                                                    <button
-                                                        onClick={() => handleDocumentVerification('application', !student.application_verified)}
-                                                        className={`p-2 rounded-lg transition-all ${
-                                                            student.application_verified
-                                                                ? 'bg-green-100 hover:bg-green-200 text-green-700'
-                                                                : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
-                                                        }`}
-                                                        title={student.application_verified ? 'Unverify' : 'Verify'}
+                                {(() => {
+                                    const doc = getDocumentByType('Application');
+                                    return doc && doc.file_path ? (
+                                        <>
+                                            <div className="flex items-center justify-between p-4 bg-white/50 border border-slate-300 rounded-lg">
+                                                <div className="flex items-center space-x-3 flex-1 min-w-0">
+                                                    <FileText className="w-5 h-5 text-indigo-600 flex-shrink-0" />
+                                                    <div className="flex-1 min-w-0">
+                                                        <p className="font-bold text-slate-900">Application Form Uploaded</p>
+                                                        <p className="text-xs text-slate-600 truncate max-w-[200px] md:max-w-none" title={doc.file_name}>{doc.file_name.length > 40 ? doc.file_name.substring(0, 40) + '...' : doc.file_name}</p>
+                                                    </div>
+                                                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-bold ml-2 ${
+                                                        student.application_verified ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-yellow-100 text-yellow-800 border border-yellow-300'
+                                                    }`}>
+                                                        {student.application_verified ? '✅ Verified' : '🕒 Pending Approval'}
+                                                    </span>
+                                                </div>
+                                                <div className="flex items-center space-x-2">
+                                                    <a
+                                                        href={route('documents.view', doc.id)}
+                                                        target="_blank"
+                                                        className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-all"
+                                                        title="View"
                                                     >
-                                                        {student.application_verified ? <CheckCircle2 className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
-                                                    </button>
-                                                    <button
-                                                        onClick={() => router.delete(route('students.update', student.id), {
-                                                            data: { delete_application_form: true },
-                                                            preserveScroll: true,
-                                                        })}
-                                                        className="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
-                                                        title="Delete"
-                                                    >
-                                                        <Trash2 className="w-4 h-4" />
-                                                    </button>
-                                                </>
-                                            )}
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div>
-                                        <label className="flex items-center justify-center w-full h-32 border-2 border-dashed border-slate-400 rounded-lg bg-white/30 backdrop-blur-sm hover:border-indigo-500 transition-colors cursor-pointer">
-                                            <div className="text-center">
-                                                <Upload className="w-8 h-8 text-slate-500 mx-auto mb-2" />
-                                                <span className="text-sm font-bold text-slate-700">Click to upload Application Form</span>
+                                                        <Eye className="w-4 h-4" />
+                                                    </a>
+                                                    {(isAdmin || user?.id === student.user_id) && (
+                                                        <>
+                                                            {isAdmin && (
+                                                                <button
+                                                                    onClick={() => handleDocumentVerification('Application', !student.application_verified)}
+                                                                    className={`p-2 rounded-lg transition-all ${
+                                                                        student.application_verified
+                                                                            ? 'bg-green-100 hover:bg-green-200 text-green-700'
+                                                                            : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+                                                                    }`}
+                                                                    title={student.application_verified ? 'Unverify' : 'Verify'}
+                                                                >
+                                                                    {student.application_verified ? <CheckCircle2 className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
+                                                                </button>
+                                                            )}
+                                                            <button
+                                                                onClick={() => router.delete(route('documents.destroy', doc.id), {
+                                                                    preserveScroll: true,
+                                                                })}
+                                                                className="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
+                                                                title="Delete"
+                                                            >
+                                                                <Trash2 className="w-4 h-4" />
+                                                            </button>
+                                                        </>
+                                                    )}
+                                                </div>
                                             </div>
-                                            <input
-                                                type="file"
-                                                accept=".pdf,.jpg,.jpeg,.png"
-                                                onChange={(e) => {
-                                                    setApplicationFormFile(e.target.files[0]);
-                                                    if (e.target.files[0]) {
-                                                        handleDocumentUpload('application', e.target.files[0]);
-                                                    }
-                                                }}
-                                                className="hidden"
-                                            />
-                                        </label>
-                                    </div>
-                                )}
-                                {student.application_verified && (
-                                    <p className="mt-2 text-sm font-bold text-green-700 flex items-center">
-                                        <CheckCircle2 className="w-4 h-4 mr-1" />
-                                        Verified by Admin
-                                    </p>
-                                )}
+                                        </>
+                                    ) : (
+                                        <div>
+                                            <label className="flex items-center justify-center w-full h-32 border-2 border-dashed border-slate-400 rounded-lg bg-white/30 backdrop-blur-sm hover:border-indigo-500 transition-colors cursor-pointer">
+                                                <div className="text-center">
+                                                    <Upload className="w-8 h-8 text-slate-500 mx-auto mb-2" />
+                                                    <span className="text-sm font-bold text-slate-700">Click to upload Application Form</span>
+                                                </div>
+                                                <input
+                                                    type="file"
+                                                    accept=".pdf,.jpg,.jpeg,.png"
+                                                    onChange={(e) => {
+                                                        setApplicationFormFile(e.target.files[0]);
+                                                        if (e.target.files[0]) {
+                                                            handleDocumentUpload('Application', e.target.files[0]);
+                                                        }
+                                                    }}
+                                                    className="hidden"
+                                                />
+                                            </label>
+                                        </div>
+                                    );
+                                })()}
                             </div>
                             
                             {/* Status Summary */}
@@ -977,371 +1125,258 @@ export default function Show({ student }) {
                 {/* Tab Content - Written Exam Step */}
                 {activeTab === 'written_exam' && (
                     <div className="space-y-6">
-                        {/* Exam Information - Moved to Top */}
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
-                            <h3 className="text-xl font-bold text-slate-900 mb-6">📅 Exam Information</h3>
-                            
-                            {/* Exam Date Countdown */}
-                            <div className="mb-6 p-4 bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-300 rounded-lg">
-                                {student.exam_scheduled_date ? (
-                                    <>
-                                        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
-                                            <div>
-                                                <label className="block text-sm font-bold text-slate-900 mb-2">📅 Exam Scheduled Date</label>
-                                                <p className="text-2xl font-bold text-indigo-700">{formatDate(student.exam_scheduled_date)}</p>
-                                            </div>
-                                            <div className="text-left md:text-right">
-                                                <label className="block text-sm font-bold text-slate-900 mb-2">⏰ Countdown</label>
-                                                {(() => {
-                                                    const days = getCountdownDays(student.exam_scheduled_date);
-                                                    if (days === null) return <p className="text-lg font-bold text-slate-700">N/A</p>;
-                                                    if (days < 0) return <p className="text-lg font-bold text-red-600">Past Due</p>;
-                                                    if (days === 0) return <p className="text-lg font-bold text-orange-600 animate-pulse">Today!</p>;
-                                                    return <p className="text-2xl font-bold text-indigo-700">{days} {days === 1 ? 'Day' : 'Days'}</p>;
-                                                })()}
-                                            </div>
-                                        </div>
-                                        {isAdmin && student.exam_status !== 'Passed' && (
-                                            <div className="pt-4 border-t border-indigo-200">
-                                                <label className="block text-sm font-bold text-slate-900 mb-2">Edit Exam Date</label>
-                                                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
-                                                    <input
-                                                        type="date"
-                                                        value={data.exam_scheduled_date}
-                                                        onChange={(e) => setData('exam_scheduled_date', e.target.value)}
-                                                        className="w-full sm:w-auto px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
-                                                    />
-                                                    <button
-                                                        onClick={(e) => {
-                                                            e.preventDefault();
+                        {/* Admin View: Show management tools; Instructor View: Hide date pickers and status controls */}
+                        <>
+                                {/* Exam Date Picker - Admin Only (Hidden for Instructors) */}
+                                {isAdmin && (
+                                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
+                                        <h3 className="text-xl font-bold text-slate-900 mb-4">📅 Schedule Exam Date</h3>
+                                        {!student.exam_scheduled_date ? (
+                                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                                                <input
+                                                    type="date"
+                                                    value={data.exam_scheduled_date || ''}
+                                                    onChange={(e) => setData('exam_scheduled_date', e.target.value)}
+                                                    className="w-full sm:w-auto px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
+                                                />
+                                                <button
+                                                    onClick={(e) => {
+                                                        e.preventDefault();
+                                                        if (data.exam_scheduled_date) {
                                                             patch(route('students.update', student.id), {
                                                                 preserveScroll: true,
                                                             });
-                                                        }}
-                                                        className="w-full sm:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all"
-                                                    >
-                                                        Update Date
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        )}
-                                        {isAdmin && student.exam_status === 'Passed' && (
-                                            <div className="pt-4 border-t border-indigo-200">
-                                                <p className="text-sm font-bold text-green-700">✅ Exam passed. Date and status are locked.</p>
-                                            </div>
-                                        )}
-                                    </>
-                                ) : (
-                                    <div>
-                                        {isAdmin ? (
-                                            <div>
-                                                <label className="block text-sm font-bold text-slate-900 mb-2">📅 Set Exam Scheduled Date</label>
-                                                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
-                                                    <input
-                                                        type="date"
-                                                        value={data.exam_scheduled_date || ''}
-                                                        onChange={(e) => setData('exam_scheduled_date', e.target.value)}
-                                                        className="w-full sm:w-auto px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
-                                                    />
-                                                    <button
-                                                        onClick={(e) => {
-                                                            e.preventDefault();
-                                                            if (data.exam_scheduled_date) {
-                                                                patch(route('students.update', student.id), {
-                                                                    preserveScroll: true,
-                                                                });
-                                                            }
-                                                        }}
-                                                        disabled={!data.exam_scheduled_date}
-                                                        className="w-full sm:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                                                    >
-                                                        Save Exam Date
-                                                    </button>
-                                                </div>
+                                                        }
+                                                    }}
+                                                    disabled={!data.exam_scheduled_date}
+                                                    className="w-full sm:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                                >
+                                                    Save Exam Date
+                                                </button>
                                             </div>
                                         ) : (
-                                            <div>
-                                                <label className="block text-sm font-bold text-slate-900 mb-2">📅 Exam Scheduled Date</label>
-                                                <p className="text-lg font-bold text-slate-700">Not scheduled yet</p>
+                                            <div className="p-4 bg-indigo-50 border-2 border-indigo-300 rounded-lg">
+                                                <p className="text-sm font-bold text-slate-900 mb-2">Exam Scheduled:</p>
+                                                <p className="text-xl font-bold text-indigo-700">{formatDate(student.exam_scheduled_date)}</p>
                                             </div>
                                         )}
                                     </div>
                                 )}
-                            </div>
-                            
-                            {/* Exam Status & Admin Controls */}
-                            <div className="mb-6">
-                                <div>
-                                    <label className="block text-sm font-bold text-slate-900 mb-2">Exam Status</label>
-                                    {isAdmin ? (
-                                        <div className="space-y-3">
-                                            {student.exam_status === 'Passed' ? (
-                                                <div className="p-4 bg-green-50 border-2 border-green-300 rounded-lg">
-                                                    <p className="text-sm font-bold text-green-700">✅ Exam Passed - Status is locked</p>
-                                                </div>
-                                            ) : (
-                                                <div className="flex flex-col sm:flex-row gap-2">
-                                                    <button
-                                                        onClick={() => {
-                                                            router.patch(route('students.update', student.id), {
-                                                                exam_status: 'Passed',
-                                                            }, {
-                                                                preserveScroll: true,
-                                                            });
-                                                        }}
-                                                        className={`flex-1 px-4 py-2 rounded-lg font-bold transition-all ${
-                                                            student.exam_status === 'Passed'
-                                                                ? 'bg-green-600 text-white shadow-lg'
-                                                                : 'bg-green-100 hover:bg-green-200 text-green-800 border-2 border-green-300'
-                                                        }`}
-                                                    >
-                                                        ✅ Pass
-                                                    </button>
-                                                    <button
-                                                        onClick={() => {
-                                                            router.patch(route('students.update', student.id), {
-                                                                exam_status: 'Failed',
-                                                            }, {
-                                                                preserveScroll: true,
-                                                            });
-                                                        }}
-                                                        className={`flex-1 px-4 py-2 rounded-lg font-bold transition-all ${
-                                                            student.exam_status === 'Failed'
-                                                                ? 'bg-red-600 text-white shadow-lg'
-                                                                : 'bg-red-100 hover:bg-red-200 text-red-800 border-2 border-red-300'
-                                                        }`}
-                                                    >
-                                                        ❌ Fail
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </div>
-                                    ) : (
-                                        <div className="space-y-2">
-                                            <div className="flex items-center space-x-2">
-                                                {student.exam_status === 'Passed' ? (
-                                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-green-100 text-green-800 border border-green-300">
-                                                        <CheckCircle2 className="w-4 h-4 mr-1" />
-                                                        Passed ✅
-                                                    </span>
-                                                ) : student.exam_status === 'Failed' ? (
-                                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-red-100 text-red-800 border border-red-300">
-                                                        <XCircle className="w-4 h-4 mr-1" />
-                                                        Failed ❌
-                                                    </span>
-                                                ) : (
-                                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-gray-100 text-gray-800 border border-gray-300">
-                                                        <Clock className="w-4 h-4 mr-1" />
-                                                        Pending ⏳
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
+
+                                {/* Waiting Message - If no date set (Only for students) */}
+                                {!student.exam_scheduled_date && !isAdmin && !isInstructor && (
+                                    <div className="rounded-2xl bg-yellow-50 border-2 border-yellow-300 shadow-lg p-6 text-center">
+                                        <p className="text-lg font-bold text-slate-900">
+                                            🕒 Waiting for admin to schedule your exam time.
+                                        </p>
+                                    </div>
+                                )}
                                 
-                                {/* Exam Attempt History */}
-                                {student.exam_attempts && student.exam_attempts.length > 0 && (
-                                    <div className="mt-6 pt-6 border-t border-slate-300">
-                                        <h4 className="text-lg font-bold text-slate-900 mb-4">📋 Exam Attempt History</h4>
-                                        <div className="overflow-x-auto">
-                                            <table className="min-w-full divide-y divide-slate-200">
-                                                <thead className="bg-slate-200/50 backdrop-blur-sm">
-                                                    <tr>
-                                                        <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Attempt</th>
-                                                        <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Exam Date</th>
-                                                        <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Status</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody className="bg-white/40 divide-y divide-slate-200">
-                                                    {student.exam_attempts.map((attempt) => (
-                                                        <tr key={attempt.id} className="hover:bg-white/60 transition-colors">
-                                                            <td className="px-6 py-4 text-sm font-bold text-slate-900">
-                                                                {attempt.attempt_number === 1 ? '1st' : attempt.attempt_number === 2 ? '2nd' : attempt.attempt_number === 3 ? '3rd' : `${attempt.attempt_number}th`} Attempt
-                                                            </td>
-                                                            <td className="px-6 py-4 text-sm font-bold text-slate-900">
-                                                                {formatDate(attempt.exam_date)}
-                                                            </td>
-                                                            <td className="px-6 py-4">
-                                                                {attempt.status === 'Passed' ? (
-                                                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-green-100 text-green-800 border border-green-300">
-                                                                        <CheckCircle2 className="w-4 h-4 mr-1" />
-                                                                        Passed ✅
-                                                                    </span>
+                                {/* Exam Tasks Checklist - Show for admins and instructors */}
+                                {examTasks && examTasks.length > 0 && (student.exam_scheduled_date || isAdmin || isInstructor) && (
+                                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-4 md:p-6">
+                                        <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center space-x-2">
+                                            <BookOpen className="w-6 h-6 text-indigo-600" />
+                                            <span>Theory/Exam Lessons</span>
+                                        </h3>
+                                        <div className="space-y-3">
+                                            {examTasks.map((task) => {
+                                                const isCompleted = task.is_completed || false;
+                                                const completedBy = task.completed_by;
+                                                const canToggle = isAdmin || (user?.role === 'instructor');
+                                                
+                                                // Check if task was completed by admin (for locking)
+                                                const completedByAdmin = isCompleted && completedBy && (
+                                                    completedBy.is_super_admin || 
+                                                    completedBy.is_branch_manager
+                                                );
+                                                const isInstructor = user?.role === 'instructor' || false;
+                                                const isLockedForInstructor = isCompleted && isInstructor && !isAdmin && completedByAdmin;
+                                                const showToggleButton = canToggle && (isAdmin || !isLockedForInstructor);
+                                                
+                                                return (
+                                                    <div
+                                                        key={task.id}
+                                                        className={`p-3 md:p-4 rounded-lg border-2 transition-all ${
+                                                            isCompleted
+                                                                ? 'bg-green-50 border-green-500'
+                                                                : 'bg-white/50 border-slate-300'
+                                                        }`}
+                                                    >
+                                                        <div className="flex items-start justify-between">
+                                                            <div className="flex items-start space-x-3 flex-1 min-w-0">
+                                                                <div className={`mt-1 flex-shrink-0 ${isCompleted ? 'text-green-600' : 'text-slate-400'}`}>
+                                                                    {isCompleted ? (
+                                                                        <CheckCircle2 className="w-6 h-6 md:w-7 md:h-7" />
+                                                                    ) : (
+                                                                        <Clock className="w-6 h-6 md:w-7 md:h-7" />
+                                                                    )}
+                                                                </div>
+                                                                <div className="flex-1 min-w-0">
+                                                                    <h4 className={`text-base md:text-lg font-bold text-slate-900 ${
+                                                                        isCompleted ? 'text-green-900' : ''
+                                                                    }`}>
+                                                                        {task.task_name}
+                                                                    </h4>
+                                                                    {task.description && (
+                                                                        <p className="text-xs md:text-sm font-medium text-slate-700 mt-1">{task.description}</p>
+                                                                    )}
+                                                                    {isCompleted && completedBy && (
+                                                                        <p className="text-xs font-semibold text-slate-700 leading-relaxed mt-2">
+                                                                            Completed by: <span className="text-slate-900 font-bold">
+                                                                                {completedBy.name || 'User'}
+                                                                            </span>
+                                                                            {task.completed_at && (
+                                                                                <> on <span className="text-slate-900 font-bold">{formatDate(task.completed_at)}</span></>
+                                                                            )}
+                                                                        </p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                            <div className="flex items-center space-x-2 ml-2 flex-shrink-0">
+                                                                {showToggleButton && !isLockedForInstructor ? (
+                                                                    <button
+                                                                        onClick={() => {
+                                                                            if (task.student_exam_task_id) {
+                                                                                router.patch(route('student-exam-tasks.update', task.student_exam_task_id), {
+                                                                                    is_completed: !isCompleted,
+                                                                                }, {
+                                                                                    preserveScroll: true,
+                                                                                });
+                                                                            } else {
+                                                                                router.post(route('student-exam-tasks.store', student.id), {
+                                                                                    exam_task_id: task.id,
+                                                                                    is_completed: !isCompleted,
+                                                                                }, {
+                                                                                    preserveScroll: true,
+                                                                                });
+                                                                            }
+                                                                        }}
+                                                                        className={`p-2 md:p-3 rounded-lg transition-all shadow-md hover:shadow-lg ${
+                                                                            isCompleted
+                                                                                ? 'bg-yellow-100 hover:bg-yellow-200 text-yellow-700'
+                                                                                : 'bg-green-100 hover:bg-green-200 text-green-700'
+                                                                        }`}
+                                                                        title={isCompleted ? 'Mark as Pending' : 'Mark as Done'}
+                                                                    >
+                                                                        {isCompleted ? <Clock className="w-5 h-5 md:w-6 md:h-6" /> : <CheckCircle2 className="w-5 h-5 md:w-6 md:h-6" />}
+                                                                    </button>
                                                                 ) : (
-                                                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-red-100 text-red-800 border border-red-300">
-                                                                        <XCircle className="w-4 h-4 mr-1" />
-                                                                        Failed ❌
+                                                                    <span className={`text-sm font-bold px-3 py-2 rounded-lg ${
+                                                                        isCompleted ? 'text-green-700 bg-green-50' : 'text-slate-900 bg-slate-50'
+                                                                    }`}>
+                                                                        {isCompleted ? 'Done ✅' : 'Pending'}
                                                                     </span>
                                                                 )}
-                                                            </td>
-                                                        </tr>
-                                                    ))}
-                                                </tbody>
-                                            </table>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
                                         </div>
                                     </div>
                                 )}
-                            </div>
-                            
-                            {/* Quiz Results (MCQ Scores) - For Admins and Branch Managers */}
-                            {isAdmin && student.quiz_results && student.quiz_results.length > 0 && (
-                                <div className="mt-6 pt-6 border-t border-slate-300">
-                                    <h4 className="text-lg font-bold text-slate-900 mb-4">📝 Quiz Results (MCQ Scores)</h4>
-                                    <div className="overflow-x-auto">
-                                        <table className="min-w-full divide-y divide-slate-200">
-                                            <thead className="bg-slate-200/50 backdrop-blur-sm">
-                                                <tr>
-                                                    <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Quiz Title</th>
-                                                    <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Score</th>
-                                                    <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Status</th>
-                                                    <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-bold text-slate-900 uppercase">Date & Time</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="bg-white/40 divide-y divide-slate-200">
-                                                {student.quiz_results.map((result) => {
-                                                    const score = result.correct_answers || 0;
-                                                    const total = result.quiz?.total_questions || 0;
-                                                    const isPass = score >= 35;
-                                                    return (
-                                                        <tr key={result.id} className="hover:bg-white/60 transition-colors">
-                                                            <td className="px-3 py-2 md:px-6 md:py-4 text-sm font-bold text-slate-900">
-                                                                {result.quiz?.title || 'N/A'}
-                                                            </td>
-                                                            <td className="px-3 py-2 md:px-6 md:py-4 text-sm font-bold text-slate-900">
-                                                                {score}/{total}
-                                                            </td>
-                                                            <td className="px-3 py-2 md:px-6 md:py-4">
-                                                                {isPass ? (
-                                                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-green-100 text-green-800 border border-green-300">
-                                                                        Pass ✅
-                                                                    </span>
-                                                                ) : (
-                                                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-red-100 text-red-800 border border-red-300">
-                                                                        Fail ❌
-                                                                    </span>
-                                                                )}
-                                                            </td>
-                                                            <td className="px-3 py-2 md:px-6 md:py-4 text-sm font-bold text-slate-900">
-                                                                {result.completed_at ? (
-                                                                    <>
-                                                                        {formatDate(result.completed_at)}
-                                                                        <br />
-                                                                        <span className="text-xs text-slate-700">
-                                                                            {new Date(result.completed_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
-                                                                        </span>
-                                                                    </>
-                                                                ) : 'N/A'}
-                                                            </td>
-                                                        </tr>
-                                                    );
-                                                })}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            )}
-                            
-                            {isAdmin && student.quiz_results && student.quiz_results.length === 0 && (
-                                <div className="mt-6 pt-6 border-t border-slate-300">
-                                    <h4 className="text-lg font-bold text-slate-900 mb-4">📝 Quiz Results (MCQ Scores)</h4>
-                                    <p className="text-sm font-semibold text-slate-700">No quiz attempts recorded yet.</p>
-                                </div>
-                            )}
-                            
-                            {/* Best Quiz Score */}
-                            <div className="p-4 bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-300 rounded-lg">
-                                <label className="block text-sm font-bold text-slate-900 mb-2">🏆 Best Quiz Score</label>
-                                <div className="flex items-center justify-between">
-                                    <p className="text-3xl font-bold text-green-700">
-                                        {bestQuizScore !== null ? `${bestQuizScore.toFixed(1)}%` : 'N/A'}
-                                    </p>
-                                    {bestQuizScore !== null && (
-                                        <span className={`text-lg font-bold ${
-                                            bestQuizScore >= 70 ? 'text-green-700' :
-                                            bestQuizScore >= 50 ? 'text-yellow-700' :
-                                            'text-red-700'
-                                        }`}>
-                                            {bestQuizScore >= 70 ? 'Excellent' :
-                                             bestQuizScore >= 50 ? 'Pass' : 'Fail'}
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-                            
-                            {/* Admin Actions */}
-                            {isAdmin && currentStep === 'written_exam' && (
-                                <div className="mt-6 pt-6 border-t border-slate-300 space-y-4">
-                                    {student.exam_status === 'Failed' && (
-                                        <div className="p-4 bg-yellow-50 border-2 border-yellow-300 rounded-lg">
-                                            <p className="text-sm font-bold text-slate-900 mb-2">
-                                                ⚠️ Student failed the {student.exam_attempt_number === 1 ? '1st' : student.exam_attempt_number === 2 ? '2nd' : student.exam_attempt_number === 3 ? '3rd' : `${student.exam_attempt_number}th`} attempt. Set a new exam date for retake.
-                                            </p>
-                                            {!student.exam_scheduled_date && (
-                                                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 mt-2">
-                                                    <input
-                                                        type="date"
-                                                        value={data.exam_scheduled_date || ''}
-                                                        onChange={(e) => setData('exam_scheduled_date', e.target.value)}
-                                                        className="w-full sm:w-auto px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
-                                                    />
-                                                    <button
-                                                        onClick={(e) => {
-                                                            e.preventDefault();
-                                                            if (data.exam_scheduled_date) {
-                                                                patch(route('students.update', student.id), {
-                                                                    preserveScroll: true,
-                                                                });
-                                                            }
-                                                        }}
-                                                        disabled={!data.exam_scheduled_date}
-                                                        className="w-full sm:w-auto px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                                                    >
-                                                        Set New Exam Date
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                    <button
-                                        onClick={() => handleStepProgression('trial')}
-                                        disabled={student.exam_status !== 'Passed'}
-                                        className="w-full sm:w-auto inline-flex items-center justify-center space-x-1 md:space-x-2 px-4 py-2 md:px-6 md:py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
-                                    >
-                                        <CheckCircle2 className="w-5 h-5" />
-                                        <span>Proceed to Trial</span>
-                                    </button>
-                                </div>
-                            )}
-                            
-                            {/* Student Encouragement Message */}
-                            {!isAdmin && currentStep === 'written_exam' && (
-                                <div className="mt-6 pt-6 border-t border-slate-300">
-                                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                                        <p className="text-slate-900 font-bold">
-                                            🚀 You're doing great! Next step: Trial
-                                        </p>
-                                        <p className="text-sm font-medium text-slate-700 mt-1">
-                                            {student.exam_status === 'Passed' 
-                                                ? 'Congratulations! You passed the written exam. Proceed to practical training.'
-                                                : student.exam_status === 'Failed'
-                                                ? 'You can retake the exam. Study hard and try again!'
-                                                : 'Complete your written exam to proceed to practical training.'}
-                                        </p>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
 
-                    </div>
+                                {/* IF Date is set: Show Countdown (Admin Only) */}
+                                {student.exam_scheduled_date && isAdmin && (
+                                    <>
+                                        {/* Exam Date Countdown */}
+                                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
+                                            <h3 className="text-xl font-bold text-slate-900 mb-4">📅 Exam Countdown</h3>
+                                            <div className="p-4 bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-300 rounded-lg">
+                                                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                                                    <div>
+                                                        <label className="block text-sm font-bold text-slate-900 mb-2">Exam Date</label>
+                                                        <p className="text-2xl font-bold text-indigo-700">{formatDate(student.exam_scheduled_date)}</p>
+                                                    </div>
+                                                    <div className="text-left md:text-right">
+                                                        <label className="block text-sm font-bold text-slate-900 mb-2">⏰ Time Remaining</label>
+                                                        {(() => {
+                                                            const days = getCountdownDays(student.exam_scheduled_date);
+                                                            if (days === null) return <p className="text-lg font-bold text-slate-900">N/A</p>;
+                                                            if (days < 0) return <p className="text-lg font-bold text-red-700">Past Due</p>;
+                                                            if (days === 0) return <p className="text-lg font-bold text-orange-700 animate-pulse">Today!</p>;
+                                                            return <p className="text-2xl font-bold text-indigo-700">{days} {days === 1 ? 'Day' : 'Days'}</p>;
+                                                        })()}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </>
+                                )}
+
+                                {/* Exam Status Controls - Admin Only (Hidden for Instructors) */}
+                                {isAdmin && (
+                                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
+                                        <h3 className="text-xl font-bold text-slate-900 mb-4">Exam Status</h3>
+                                        <div className="flex flex-col sm:flex-row gap-2">
+                                            <button
+                                                onClick={() => {
+                                                    router.patch(route('students.update', student.id), {
+                                                        exam_status: 'Passed',
+                                                    }, {
+                                                        preserveScroll: true,
+                                                    });
+                                                }}
+                                                className="flex-1 px-4 py-2 rounded-lg font-bold transition-all bg-green-100 hover:bg-green-200 text-green-800 border-2 border-green-300"
+                                            >
+                                                ✅ Pass
+                                            </button>
+                                            <button
+                                                onClick={() => {
+                                                    router.patch(route('students.update', student.id), {
+                                                        exam_status: 'Failed',
+                                                    }, {
+                                                        preserveScroll: true,
+                                                    });
+                                                }}
+                                                className="flex-1 px-4 py-2 rounded-lg font-bold transition-all bg-red-100 hover:bg-red-200 text-red-800 border-2 border-red-300"
+                                            >
+                                                ❌ Fail
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                                
+                                {/* Show Exam Status Info if Passed (Admin Only) */}
+                                {student.exam_status === 'Passed' && isAdmin && (
+                                    <div className="rounded-2xl bg-green-50 border-2 border-green-300 shadow-lg p-4 md:p-6">
+                                        <h3 className="text-xl font-bold text-slate-900 mb-2">✅ Exam Status: Passed</h3>
+                                        <p className="text-sm font-bold text-slate-700">
+                                            Student has successfully passed the Written Exam.
+                                        </p>
+                                    </div>
+                                )}
+                            </>
+                        </div>
                 )}
 
                 {/* Tab Content - Trial Step */}
                 {activeTab === 'trial' && (
                     <div className="space-y-6">
-                        {/* Trial Information - Moved to Top */}
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
+                        {/* Trial Information - Admin Only (Hidden for Instructors) */}
+                        {isAdmin && (
+                            <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
                             <h3 className="text-xl font-bold text-slate-900 mb-6">🚗 Trial Information</h3>
+                            
+                            {/* Training Period Info & Set Button */}
+                            <div className="mb-6 flex items-center justify-between p-4 bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-300 rounded-lg">
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-900 mb-1">📚 Training Time Period</label>
+                                    <p className="text-xl font-bold text-indigo-700">
+                                        {trainingPeriod > 0 ? `${trainingPeriod} Days` : 'Not Set'}
+                                    </p>
+                                </div>
+                                {isAdmin && (
+                                    <button
+                                        onClick={() => setShowTrainingPeriodModal(true)}
+                                        className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-md hover:shadow-lg"
+                                    >
+                                        Set Training Period
+                                    </button>
+                                )}
+                            </div>
                             
                             {/* Trial Date Countdown */}
                             {student.trial_date && (
@@ -1365,6 +1400,32 @@ export default function Show({ student }) {
                                 </div>
                             )}
                             
+                            {/* Warning if training period not set */}
+                            {!canSetTrialDate && (
+                                <div className="mb-6 p-4 bg-yellow-50 border-2 border-yellow-300 rounded-lg">
+                                    <p className="text-sm font-bold text-yellow-800">
+                                        ⚠️ Please fill the Training Time Period before scheduling the trial.
+                                    </p>
+                                </div>
+                            )}
+                            
+                            {/* Payment Gate Warning */}
+                            {isAdmin && student.balance > 0 && (
+                                <div className="rounded-2xl bg-red-50/80 backdrop-blur-xl border-2 border-red-300 shadow-lg p-4 md:p-6 mb-6">
+                                    <div className="flex items-start space-x-3">
+                                        <div className="flex-shrink-0">
+                                            <span className="text-2xl">⚠️</span>
+                                        </div>
+                                        <div className="flex-1">
+                                            <h3 className="text-lg font-bold text-slate-900 mb-2">Full Payment Required</h3>
+                                            <p className="text-base font-bold text-slate-900">
+                                                You must clear the outstanding balance of <span className="text-red-700">LKR {new Intl.NumberFormat('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(student.balance || 0)}</span> before scheduling the Practical Trial.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
                             {/* Trial Date & Status Admin Controls */}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
@@ -1384,84 +1445,349 @@ export default function Show({ student }) {
                                                         type="date"
                                                         value={data.trial_date}
                                                         onChange={(e) => setData('trial_date', e.target.value)}
-                                                        className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-medium"
+                                                        disabled={!canSetTrialDate || (student.balance > 0)}
+                                                        className={`w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-medium ${
+                                                            (!canSetTrialDate || student.balance > 0) ? 'opacity-50 cursor-not-allowed' : ''
+                                                        }`}
                                                     />
                                                     <button
                                                         onClick={(e) => {
                                                             e.preventDefault();
-                                                            patch(route('students.update', student.id), {
-                                                                preserveScroll: true,
-                                                            });
+                                                            if (canSetTrialDate && student.balance <= 0) {
+                                                                patch(route('students.update', student.id), {
+                                                                    preserveScroll: true,
+                                                                });
+                                                            }
                                                         }}
-                                                        className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all"
+                                                        disabled={!canSetTrialDate || (student.balance > 0)}
+                                                        className={`px-4 py-2 rounded-lg font-bold transition-all ${
+                                                            (canSetTrialDate && student.balance <= 0)
+                                                                ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                                                                : 'bg-gray-400 text-gray-600 cursor-not-allowed'
+                                                        }`}
                                                     >
                                                         Update Date
                                                     </button>
                                                 </>
                                             )}
                                         </div>
+                                    ) : (isInstructor ? (
+                                        // Instructor: Read-only display
+                                        <p className="text-lg font-bold text-slate-900">
+                                            {student.trial_date ? formatDate(student.trial_date) : 'Not scheduled'}
+                                        </p>
                                     ) : (
                                         <p className="text-lg font-bold text-slate-900">
                                             {student.trial_date ? formatDate(student.trial_date) : 'Not scheduled'}
                                         </p>
-                                    )}
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-bold text-slate-900 mb-2">Trial Status</label>
-                                    {isAdmin ? (
-                                        student.trial_status === 'Passed' ? (
-                                            <div className="p-3 bg-green-50 border-2 border-green-300 rounded-lg">
-                                                <p className="text-sm font-bold text-green-700">✅ Trial Passed - Status is locked</p>
-                                            </div>
-                                        ) : (
-                                            <select
-                                                value={student.trial_status || 'Pending'}
-                                                onChange={(e) => {
-                                                    router.patch(route('students.update', student.id), {
-                                                        trial_status: e.target.value,
-                                                    }, {
-                                                        preserveScroll: true,
-                                                    });
-                                                }}
-                                                className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
-                                            >
-                                                <option value="Pending">Pending ⏳</option>
-                                                <option value="Passed">Passed ✅</option>
-                                                <option value="Failed">Failed ❌</option>
-                                            </select>
-                                        )
-                                    ) : (
-                                        <div className="flex items-center space-x-2">
-                                            {student.trial_status === 'Passed' ? (
-                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-green-100 text-green-800 border border-green-300">
-                                                    <CheckCircle2 className="w-4 h-4 mr-1" />
-                                                    Passed ✅
-                                                </span>
-                                            ) : student.trial_status === 'Failed' ? (
-                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-red-100 text-red-800 border border-red-300">
-                                                    <XCircle className="w-4 h-4 mr-1" />
-                                                    Failed ❌
-                                                </span>
-                                            ) : (
-                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-gray-100 text-gray-800 border border-gray-300">
-                                                    <Clock className="w-4 h-4 mr-1" />
-                                                    Pending ⏳
-                                                </span>
-                                            )}
-                                        </div>
-                                    )}
+                                    ))}
                                 </div>
                             </div>
-                        </div>
+                            </div>
+                        )}
 
-                        {/* Practical Training Tasks */}
+                        {/* Practical Training Tasks with Tabbed Navigation */}
                         <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
                             <div className="flex items-center justify-between mb-6">
                                 <h3 className="text-xl font-bold text-slate-900">✅ Practical Training Tasks</h3>
                             </div>
                             
-                            {/* Tasks List - Using Category Tasks */}
-                            {displayTasks && displayTasks.length > 0 ? (
+                            {/* Tabbed Navigation for Categories */}
+                            {categoriesWithTasks && categoriesWithTasks.length > 0 ? (
+                                <>
+                                    {/* Category Tabs */}
+                                    <div className="flex flex-wrap gap-2 mb-6 border-b border-slate-300 pb-2">
+                                        {categoriesWithTasks.map((category) => {
+                                            const categoryTasks = category.tasks || [];
+                                            const completedCount = categoryTasks.filter(t => t.is_completed).length;
+                                            const totalCount = categoryTasks.length;
+                                            const pivotStatus = category.pivot?.status || 'pending';
+                                            const isActive = activeCategoryTab === category.id;
+                                            
+                                            return (
+                                                <button
+                                                    key={category.id}
+                                                    onClick={() => setActiveCategoryTab(category.id)}
+                                                    className={`px-4 py-2 rounded-lg font-bold text-sm md:text-base transition-all flex items-center space-x-2 ${
+                                                        isActive
+                                                            ? 'bg-indigo-100/80 backdrop-blur-xl border-2 border-indigo-500 text-slate-900 shadow-md'
+                                                            : 'bg-white/50 backdrop-blur-sm border border-slate-300 text-slate-900 hover:bg-white/70'
+                                                    }`}
+                                                >
+                                                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-lg shadow-lg">
+                                                        {category.letter}
+                                                    </span>
+                                                    <span className="text-xs md:text-sm font-bold text-slate-900">
+                                                        ({completedCount}/{totalCount})
+                                                    </span>
+                                                    {pivotStatus === 'pass' && (
+                                                        <span className="ml-2 text-green-600">✅</span>
+                                                    )}
+                                                    {pivotStatus === 'fail' && (
+                                                        <span className="ml-2 text-red-600">❌</span>
+                                                    )}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+
+                                    {/* Active Category Content */}
+                                    {(() => {
+                                        const activeCategory = categoriesWithTasks.find(c => c.id === activeCategoryTab);
+                                        if (!activeCategory) return null;
+
+                                        const categoryTasks = activeCategory.tasks || [];
+                                        const pivotStatus = activeCategory.pivot?.status || 'pending';
+                                        const isPassed = pivotStatus === 'pass';
+                                        const isFailed = pivotStatus === 'fail';
+                                        
+                                        return (
+                                            <div className="space-y-6">
+                                                {/* Tasks List for Active Category */}
+                                                {categoryTasks.length > 0 ? (
+                                                    <div className="space-y-3">
+                                                        {categoryTasks.map((task) => {
+                                                            const isInstructor = user?.role === 'instructor' || false;
+                                                            const canToggle = isAdmin || isInstructor;
+                                                            
+                                                            const completedByRole = task.completed_by?.role;
+                                                            const completedByAdmin = task.is_completed && task.completed_by && (
+                                                                task.completed_by?.is_super_admin || 
+                                                                task.completed_by?.is_branch_manager ||
+                                                                completedByRole === 'super_admin' || 
+                                                                completedByRole === 'branch_manager'
+                                                            );
+                                                            
+                                                            const isLockedForInstructor = task.is_completed && isInstructor && !isAdmin;
+                                                            const isLockedByAdmin = task.is_completed && completedByAdmin && isInstructor;
+                                                            const canToggleForInstructor = !isInstructor || (!isLockedForInstructor && !isLockedByAdmin);
+                                                            const showToggleButton = canToggle && (isAdmin || canToggleForInstructor);
+                                                            const isTaskLocked = isLockedForInstructor || isLockedByAdmin;
+                                                            
+                                                            return (
+                                                                <div
+                                                                    key={task.id || `cat_${task.task_name}`}
+                                                                    className={`p-3 md:p-4 rounded-lg border-2 transition-all ${
+                                                                        task.is_completed
+                                                                            ? 'bg-green-50 border-green-500'
+                                                                            : 'bg-white/50 border-slate-300'
+                                                                    }`}
+                                                                >
+                                                                    <div className="flex items-start justify-between">
+                                                                        <div className="flex items-start space-x-3 flex-1 min-w-0">
+                                                                            <div className={`mt-1 flex-shrink-0 ${task.is_completed ? 'text-green-600' : 'text-slate-400'}`}>
+                                                                                {task.is_completed ? (
+                                                                                    <CheckCircle2 className="w-6 h-6 md:w-7 md:h-7" />
+                                                                                ) : (
+                                                                                    <Clock className="w-6 h-6 md:w-7 md:h-7" />
+                                                                                )}
+                                                                            </div>
+                                                                            <div className="flex-1 min-w-0">
+                                                                                <h4 className={`text-base md:text-lg font-bold ${
+                                                                                    task.is_completed ? 'text-green-900' : 'text-slate-900'
+                                                                                }`}>
+                                                                                    {task.task_name}
+                                                                                </h4>
+                                                                                {task.description && (
+                                                                                    <p className="text-xs md:text-sm font-medium text-slate-700 mt-1">{task.description}</p>
+                                                                                )}
+                                                                                {task.is_completed && task.completed_by && (
+                                                                                    <p className="text-xs font-semibold text-slate-700 leading-relaxed mt-2">
+                                                                                        Completed by: <span className="text-slate-900 font-bold">
+                                                                                            {task.completed_by?.name || 'User'}
+                                                                                        </span>
+                                                                                        {task.completed_at && (
+                                                                                            <> on <span className="text-slate-900 font-bold">{formatDate(task.completed_at)}</span></>
+                                                                                        )}
+                                                                                    </p>
+                                                                                )}
+                                                                            </div>
+                                                                        </div>
+                                                                        <div className="flex items-center space-x-2 ml-2 flex-shrink-0">
+                                                                            {showToggleButton && !isTaskLocked ? (
+                                                                                <button
+                                                                                    onClick={() => handleTaskToggle(task, !task.is_completed)}
+                                                                                    className={`p-2 md:p-3 rounded-lg transition-all shadow-md hover:shadow-lg ${
+                                                                                        task.is_completed
+                                                                                            ? 'bg-yellow-100 hover:bg-yellow-200 text-yellow-700'
+                                                                                            : 'bg-green-100 hover:bg-green-200 text-green-700'
+                                                                                    }`}
+                                                                                    title={task.is_completed ? 'Mark as Pending' : 'Mark as Done'}
+                                                                                >
+                                                                                    {task.is_completed ? <Clock className="w-5 h-5 md:w-6 md:h-6" /> : <CheckCircle2 className="w-5 h-5 md:w-6 md:h-6" />}
+                                                                                </button>
+                                                                            ) : isTaskLocked && (
+                                                                                <div 
+                                                                                    className="p-2 md:p-3 rounded-lg bg-gray-100 text-gray-500 cursor-not-allowed border border-gray-300" 
+                                                                                    title="🔒 Locked - Task is completed and cannot be modified"
+                                                                                >
+                                                                                    <Lock className="w-5 h-5 md:w-6 md:h-6" />
+                                                                                </div>
+                                                                            )}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                ) : (
+                                                    <div className="text-center py-8">
+                                                        <ClipboardList className="w-12 h-12 text-slate-400 mx-auto mb-4" />
+                                                        <p className="text-sm font-bold text-slate-900">No tasks assigned for this category.</p>
+                                                    </div>
+                                                )}
+
+                                                {/* Category Summary and Pass/Fail Buttons */}
+                                                {categoryTasks.length > 0 && (
+                                                    <div className="mt-6 pt-6 border-t border-slate-300">
+                                                        <div className="flex items-center justify-between mb-4">
+                                                            <span className="text-sm font-bold text-slate-900">Category Progress</span>
+                                                            <span className="text-base md:text-lg font-bold text-slate-900">
+                                                                {categoryTasks.filter(t => t.is_completed).length} / {categoryTasks.length} Completed
+                                                            </span>
+                                                        </div>
+                                                        
+                                                        {/* Pass/Fail Buttons for Admin */}
+                                                        {isAdmin && (
+                                                            <div className="mt-4 space-y-3">
+                                                                {!isPassed && !isFailed && (
+                                                                    <div className="flex items-center space-x-2">
+                                                                        <button
+                                                                            onClick={() => {
+                                                                                if (student.balance > 0) {
+                                                                                    alert('Full payment required. You must clear the outstanding balance before marking trial results.');
+                                                                                    return;
+                                                                                }
+                                                                                router.patch(route('students.update-trial-category', {
+                                                                                    student: student.id,
+                                                                                    category: activeCategory.id
+                                                                                }), {
+                                                                                    status: 'pass',
+                                                                                    result_date: new Date().toISOString().split('T')[0],
+                                                                                }, {
+                                                                                    preserveScroll: true,
+                                                                                });
+                                                                            }}
+                                                                            disabled={student.balance > 0}
+                                                                            className={`flex-1 px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+                                                                                student.balance > 0
+                                                                                    ? 'bg-gray-400 text-gray-600 cursor-not-allowed'
+                                                                                    : 'bg-green-600 hover:bg-green-700 text-white'
+                                                                            }`}
+                                                                        >
+                                                                            ✅ Pass
+                                                                        </button>
+                                                                        <button
+                                                                            onClick={() => {
+                                                                                if (student.balance > 0) {
+                                                                                    alert('Full payment required. You must clear the outstanding balance before marking trial results.');
+                                                                                    return;
+                                                                                }
+                                                                                router.patch(route('students.update-trial-category', {
+                                                                                    student: student.id,
+                                                                                    category: activeCategory.id
+                                                                                }), {
+                                                                                    status: 'fail',
+                                                                                    result_date: new Date().toISOString().split('T')[0],
+                                                                                }, {
+                                                                                    preserveScroll: true,
+                                                                                });
+                                                                            }}
+                                                                            disabled={student.balance > 0}
+                                                                            className={`flex-1 px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+                                                                                student.balance > 0
+                                                                                    ? 'bg-gray-400 text-gray-600 cursor-not-allowed'
+                                                                                    : 'bg-red-600 hover:bg-red-700 text-white'
+                                                                            }`}
+                                                                        >
+                                                                            ❌ Fail
+                                                                        </button>
+                                                                    </div>
+                                                                )}
+                                                                
+                                                                {/* Retake Date Input for Failed Categories - Admin Only */}
+                                                                {isFailed && isAdmin && (
+                                                                    <div className="p-4 bg-red-50 border-2 border-red-300 rounded-lg">
+                                                                        <label className="block text-sm font-bold text-slate-900 mb-2">Schedule Retake Date</label>
+                                                                        <div className="flex items-center space-x-2">
+                                                                            <input
+                                                                                type="date"
+                                                                                value={activeCategory.pivot?.retake_date || ''}
+                                                                                onChange={(e) => {
+                                                                                    router.patch(route('students.update-trial-category', {
+                                                                                        student: student.id,
+                                                                                        category: activeCategory.id
+                                                                                    }), {
+                                                                                        status: 'fail',
+                                                                                        retake_date: e.target.value,
+                                                                                    }, {
+                                                                                        preserveScroll: true,
+                                                                                    });
+                                                                                }}
+                                                                                className="flex-1 px-4 py-2 bg-white/50 border border-slate-400 rounded-lg text-slate-900 font-bold"
+                                                                            />
+                                                                        </div>
+                                                                        {activeCategory.pivot?.retake_date && (
+                                                                            <p className="text-xs font-bold text-slate-700 mt-2">
+                                                                                Retake scheduled for: {formatDate(activeCategory.pivot.retake_date)}
+                                                                            </p>
+                                                                        )}
+                                                                    </div>
+                                                                )}
+                                                                
+                                                                {/* Retake Date Display for Instructors (Read-only) */}
+                                                                {isFailed && isInstructor && activeCategory.pivot?.retake_date && (
+                                                                    <div className="p-4 bg-red-50 border-2 border-red-300 rounded-lg">
+                                                                        <label className="block text-sm font-bold text-slate-900 mb-2">Retake Date</label>
+                                                                        <p className="text-base font-bold text-slate-900">
+                                                                            {formatDate(activeCategory.pivot.retake_date)}
+                                                                        </p>
+                                                                    </div>
+                                                                )}
+                                                                
+                                                                {/* Status Display */}
+                                                                {(isPassed || isFailed) && (
+                                                                    <div className={`p-3 rounded-lg border-2 ${
+                                                                        isPassed ? 'bg-green-50 border-green-300' : 'bg-red-50 border-red-300'
+                                                                    }`}>
+                                                                        <p className={`text-sm font-bold ${
+                                                                            isPassed ? 'text-green-800' : 'text-red-800'
+                                                                        }`}>
+                                                                            {isPassed ? '✅ Category Passed' : '❌ Category Failed'}
+                                                                        </p>
+                                                                        {activeCategory.pivot?.result_date && (
+                                                                            <p className="text-xs font-semibold text-slate-700 mt-1">
+                                                                                Result Date: {formatDate(activeCategory.pivot.result_date)}
+                                                                            </p>
+                                                                        )}
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        )}
+                                                        
+                                                        {/* Status Display for Non-Admin */}
+                                                        {!isAdmin && (
+                                                            <div className={`p-3 rounded-lg border-2 ${
+                                                                isPassed ? 'bg-green-50 border-green-300' : 
+                                                                isFailed ? 'bg-red-50 border-red-300' : 
+                                                                'bg-yellow-50 border-yellow-300'
+                                                            }`}>
+                                                                <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-bold ${
+                                                                    isPassed ? 'bg-green-100 text-green-800' :
+                                                                    isFailed ? 'bg-red-100 text-red-800' :
+                                                                    'bg-yellow-100 text-yellow-800'
+                                                                }`}>
+                                                                    {isPassed ? 'Passed ✅' : isFailed ? 'Failed ❌' : 'Pending ⏳'}
+                                                                </span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        );
+                                    })()}
+                                </>
+                            ) : displayTasks && displayTasks.length > 0 ? (
                                 <div className="space-y-3">
                                     {displayTasks.map((task) => {
                                         const isInstructor = user?.role === 'instructor' || false;
@@ -1630,33 +1956,87 @@ export default function Show({ student }) {
                             )}
                         </div>
                         
-                        {/* Gated Progression Notice and Button */}
-                        {isAdmin && currentStep === 'trial' && (
-                            <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6">
+                        {/* Global Progression Lock Notice */}
+                        {isAdmin && currentStep === 'trial' && categoriesWithTasks && categoriesWithTasks.length > 0 && (
+                            <div className="mt-6 rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-4 md:p-6">
                                 {(() => {
-                                    const totalTasks = displayTasks?.length || 0;
-                                    const completedTasks = displayTasks?.filter(t => t.is_completed).length || 0;
-                                    const allTasksCompleted = totalTasks > 0 && completedTasks === totalTasks;
+                                    const allCategoriesPassed = categoriesWithTasks.every(cat => cat.pivot?.status === 'pass');
+                                    const allTasksCompleted = categoriesWithTasks.every(cat => {
+                                        const tasks = cat.tasks || [];
+                                        return tasks.length > 0 && tasks.every(t => t.is_completed);
+                                    });
+                                    // Strict check: Trial date must be set
+                                    const trialDateSet = !!student.trial_date;
+                                    // Strict check: All categories must have result_date (trial completed)
+                                    const allCategoriesHaveResultDate = categoriesWithTasks.every(cat => !!cat.pivot?.result_date);
+                                    
+                                    const canProceedToStep4 = allCategoriesPassed && allTasksCompleted && trialDateSet && allCategoriesHaveResultDate;
                                     
                                     return (
                                         <>
-                                            {!allTasksCompleted && (
+                                            {!canProceedToStep4 && (
                                                 <div className="mb-4 p-3 bg-yellow-50 border-2 border-yellow-300 rounded-lg">
-                                                    <p className="text-sm font-bold text-yellow-800">
-                                                        ⚠️ You must complete all practical tasks before passing this stage.
+                                                    <p className="text-sm font-bold text-slate-900">
+                                                        ⚠️ Requirements to proceed to License Issued:
                                                     </p>
-                                                    {totalTasks > 0 && (
-                                                        <p className="text-xs md:text-sm font-bold text-slate-900 mt-2">
-                                                            {totalTasks - completedTasks} task(s) remaining.
-                                                        </p>
-                                                    )}
+                                                    <ul className="text-xs font-bold text-slate-900 mt-2 ml-4 list-disc">
+                                                        {!trialDateSet && <li>Trial Date must be set</li>}
+                                                        {!allCategoriesHaveResultDate && <li>All categories must have trial results recorded</li>}
+                                                        {!allCategoriesPassed && <li>All categories must be marked as "Pass"</li>}
+                                                        {!allTasksCompleted && <li>All practical tasks must be completed</li>}
+                                                    </ul>
                                                 </div>
                                             )}
                                             <button
                                                 onClick={() => handleStepProgression('license_issued')}
-                                                disabled={!allTasksCompleted}
+                                                disabled={!canProceedToStep4}
                                                 className={`w-full inline-flex items-center justify-center space-x-2 px-6 py-3 bg-indigo-600 text-white rounded-lg font-bold transition-all duration-200 shadow-lg hover:shadow-xl ${
-                                                    allTasksCompleted 
+                                                    canProceedToStep4
+                                                        ? 'hover:bg-indigo-700' 
+                                                        : 'opacity-50 cursor-not-allowed'
+                                                }`}
+                                            >
+                                                <CheckCircle2 className="w-5 h-5" />
+                                                <span>All Categories Passed - Proceed to License</span>
+                                            </button>
+                                        </>
+                                    );
+                                })()}
+                            </div>
+                        )}
+                        
+                        {/* Fallback for legacy single category */}
+                        {isAdmin && currentStep === 'trial' && (!categoriesWithTasks || categoriesWithTasks.length === 0) && (
+                            <div className="mt-6 rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-4 md:p-6">
+                                {(() => {
+                                    const totalTasks = displayTasks?.length || 0;
+                                    const completedTasks = displayTasks?.filter(t => t.is_completed).length || 0;
+                                    const allTasksCompleted = totalTasks > 0 && completedTasks === totalTasks;
+                                    // Strict check: Trial date and trial status must be set
+                                    const trialDateSet = !!student.trial_date;
+                                    const trialStatusSet = student.trial_status && student.trial_status !== 'Pending';
+                                    
+                                    const canProceedToStep4 = allTasksCompleted && trialDateSet && trialStatusSet;
+                                    
+                                    return (
+                                        <>
+                                            {!canProceedToStep4 && (
+                                                <div className="mb-4 p-3 bg-yellow-50 border-2 border-yellow-300 rounded-lg">
+                                                    <p className="text-sm font-bold text-slate-900">
+                                                        ⚠️ Requirements to proceed to License Issued:
+                                                    </p>
+                                                    <ul className="text-xs font-bold text-slate-900 mt-2 ml-4 list-disc">
+                                                        {!trialDateSet && <li>Trial Date must be set</li>}
+                                                        {!trialStatusSet && <li>Trial Result must be set (Pass/Fail)</li>}
+                                                        {!allTasksCompleted && <li>All practical tasks must be completed</li>}
+                                                    </ul>
+                                                </div>
+                                            )}
+                                            <button
+                                                onClick={() => handleStepProgression('license_issued')}
+                                                disabled={!canProceedToStep4}
+                                                className={`w-full inline-flex items-center justify-center space-x-2 px-6 py-3 bg-indigo-600 text-white rounded-lg font-bold transition-all duration-200 shadow-lg hover:shadow-xl ${
+                                                    canProceedToStep4 
                                                         ? 'hover:bg-indigo-700' 
                                                         : 'opacity-50 cursor-not-allowed'
                                                 }`}
@@ -1681,7 +2061,7 @@ export default function Show({ student }) {
                             {!student.license_pickup_date ? (
                                 <div className="space-y-4">
                                     <p className="text-xl md:text-2xl font-bold text-slate-900 mb-2">
-                                        🎉 Congratulations! You have finished your tasks. Waiting for your license issue.
+                                        All tasks completed. Waiting for license issue.
                                     </p>
                                 </div>
                             ) : (
@@ -1760,9 +2140,46 @@ export default function Show({ student }) {
                             
                             {/* License Pick-up Countdown - Only show if license_pickup_date is set (already shown in conditional messaging above, so this section can be removed or kept for consistency) */}
                             
-                            {/* License Pick-up Section */}
-                            <div className="mt-6 md:mt-8 rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-300 shadow-lg p-4 md:p-6">
-                                <h3 className="text-xl font-bold text-slate-900 mb-6">📦 License Pick-up</h3>
+                            {/* License Number Section - Admin Only */}
+                            {isAdmin && (
+                                <div className="mt-6 md:mt-8 rounded-2xl bg-white/60 backdrop-blur-xl border-2 border-slate-300 shadow-lg p-4 md:p-6">
+                                    <h3 className="text-xl font-bold text-slate-900 mb-4">📋 License Information</h3>
+                                    <div className="space-y-4">
+                                        <div>
+                                            <label className="block text-sm font-bold text-slate-900 mb-2">License Number</label>
+                                            <input
+                                                type="text"
+                                                value={data.license_number || ''}
+                                                onChange={(e) => setData('license_number', e.target.value)}
+                                                className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
+                                                placeholder="Enter license number"
+                                            />
+                                            <button
+                                                onClick={(e) => {
+                                                    e.preventDefault();
+                                                    patch(route('students.update', student.id), {
+                                                        preserveScroll: true,
+                                                    });
+                                                }}
+                                                className="mt-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold transition-all"
+                                            >
+                                                Save License Number
+                                            </button>
+                                        </div>
+                                        {student.license_number && (
+                                            <div className="p-3 bg-green-50 border-2 border-green-300 rounded-lg">
+                                                <p className="text-sm font-bold text-slate-900">Current License Number:</p>
+                                                <p className="text-lg font-bold text-green-700">{student.license_number}</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+                            
+                            {/* License Pick-up Section - Admin Only (Hidden for Instructors) */}
+                            {isAdmin && (
+                                <div className="mt-6 md:mt-8 rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-300 shadow-lg p-4 md:p-6">
+                                    <h3 className="text-xl font-bold text-slate-900 mb-6">📦 License Pick-up</h3>
                                 
                                 {student.license_picked_up ? (
                                     <div className="p-4 bg-green-50 border border-green-300 rounded-lg">
@@ -1825,7 +2242,8 @@ export default function Show({ student }) {
                                         )}
                                     </div>
                                 )}
-                            </div>
+                                </div>
+                            )}
                             
                             {/* Archiving Section (Admin only) */}
                             {isAdmin && student.license_picked_up && !student.is_archived && (
@@ -1934,6 +2352,83 @@ export default function Show({ student }) {
                                 ⚠️ Save these credentials securely. Password cannot be retrieved later.
                             </p>
                         </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Training Period Modal */}
+            {showTrainingPeriodModal && (
+                <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4">
+                    {/* Backdrop */}
+                    <div
+                        className="fixed inset-0 bg-black/40 backdrop-blur-sm"
+                        onClick={() => setShowTrainingPeriodModal(false)}
+                    />
+                    
+                    {/* Modal Content */}
+                    <div className="relative bg-white/80 backdrop-blur-3xl p-8 rounded-[2rem] shadow-2xl w-full max-w-md border border-white/40">
+                        <h2 className="text-2xl font-bold text-slate-900 mb-6">Set Training Time Period</h2>
+                        
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                patchTrainingPeriod(route('students.update', student.id), {
+                                    preserveScroll: true,
+                                    onSuccess: (page) => {
+                                        setShowTrainingPeriodModal(false);
+                                        // Update the student prop immediately to unlock trial date picker
+                                        const updatedStudent = page.props.student || student;
+                                        // Force a reload of the student data
+                                        router.reload({ 
+                                            only: ['student'],
+                                            onSuccess: () => {
+                                                // Update local state if needed
+                                                window.location.reload();
+                                            }
+                                        });
+                                    },
+                                });
+                            }}
+                            className="space-y-6"
+                        >
+                            <div>
+                                <label htmlFor="training_time_period" className="block text-sm font-bold text-slate-900 mb-2">
+                                    Training Time Period (Days)
+                                </label>
+                                <input
+                                    type="number"
+                                    id="training_time_period"
+                                    min="0"
+                                    value={trainingPeriodData.training_time_period}
+                                    onChange={(e) => setTrainingPeriodData('training_time_period', parseInt(e.target.value) || 0)}
+                                    className="w-full px-4 py-2 bg-white/40 border border-slate-300 rounded-xl text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                    required
+                                />
+                                {trainingPeriodErrors.training_time_period && (
+                                    <p className="mt-1 text-sm text-red-600">{trainingPeriodErrors.training_time_period}</p>
+                                )}
+                                <p className="mt-2 text-xs font-semibold text-slate-700">
+                                    Enter the number of training days required before scheduling the trial.
+                                </p>
+                            </div>
+                            
+                            <div className="flex items-center justify-end space-x-4">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowTrainingPeriodModal(false)}
+                                    className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-slate-900 rounded-lg font-bold transition-all"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={trainingPeriodProcessing}
+                                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    {trainingPeriodProcessing ? 'Saving...' : 'Save'}
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             )}

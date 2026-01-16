@@ -30,15 +30,32 @@ class DocumentController extends Controller
      */
     public function store(Request $request, Student $student): RedirectResponse
     {
-        // Validate the request
+        $user = auth()->user();
+        
+        // Allow students to upload their own documents, or admins/managers to upload for any student
+        if ($user->isStudent()) {
+            // Students can only upload documents for themselves
+            $currentStudent = \App\Models\Student::where('user_id', $user->id)
+                ->orWhere('email', $user->email)
+                ->first();
+            
+            if (!$currentStudent || $currentStudent->id !== $student->id) {
+                abort(403, 'You can only upload documents for your own account.');
+            }
+        } elseif (!$user->isSuperAdmin() && !$user->isBranchManager()) {
+            // Only students, super admins, and branch managers can upload documents
+            abort(403, 'You do not have permission to upload documents.');
+        }
+
+        // Validate the request - Allow JPG, PNG, JPEG, PDF formats
         $request->validate([
-            'document' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048'], // Max 2MB
-            'document_type' => ['required', 'string', 'in:NIC,Medical,Application,Other'],
+            'document' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'], // Max 2MB (2048KB)
+            'document_type' => ['required', 'string', 'in:NIC,NIC_Front,NIC_Back,Medical,Application,Other'],
         ], [
             'document.required' => 'Please select a document to upload.',
             'document.file' => 'The uploaded file is invalid.',
-            'document.mimes' => 'Document must be a PDF, JPG, JPEG, or PNG file.',
-            'document.max' => 'Document size cannot exceed 2MB.',
+            'document.mimes' => 'Document must be a JPG, JPEG, PNG, or PDF file.',
+            'document.max' => 'Document size cannot exceed 2MB (2048KB).',
             'document_type.required' => 'Document type is required.',
             'document_type.in' => 'Invalid document type selected.',
         ]);
@@ -142,14 +159,31 @@ class DocumentController extends Controller
      */
     public function destroy(int $id): RedirectResponse
     {
+        $user = auth()->user();
+        
         try {
             $document = StudentDocument::findOrFail($id);
             
             // Verify student exists and belongs to user's branch (via Global Scope)
             $student = $document->student;
 
+            // Check permissions: Students can only delete their own documents, Admins/Managers can delete any
+            if ($user->isStudent()) {
+                // Students can only delete documents for themselves
+                $currentStudent = \App\Models\Student::where('user_id', $user->id)
+                    ->orWhere('email', $user->email)
+                    ->first();
+                
+                if (!$currentStudent || $currentStudent->id !== $student->id) {
+                    abort(403, 'You can only delete your own documents.');
+                }
+            } elseif (!$user->isSuperAdmin() && !$user->isBranchManager()) {
+                // Only students, super admins, and branch managers can delete documents
+                abort(403, 'You do not have permission to delete documents.');
+            }
+
             // Delete file from storage
-            if (Storage::disk('public')->exists($document->file_path)) {
+            if ($document->file_path && Storage::disk('public')->exists($document->file_path)) {
                 Storage::disk('public')->delete($document->file_path);
             }
 

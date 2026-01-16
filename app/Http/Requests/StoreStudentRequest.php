@@ -58,6 +58,10 @@ class StoreStudentRequest extends FormRequest
     {
         $user = auth()->user();
         $rules = [
+            'index_number' => ['required', 'string', 'max:191', 'unique:students,index_number'],
+            'medical_report_number' => ['nullable', 'string', 'max:191'],
+            'bc_number' => ['nullable', 'string', 'max:191'],
+            'training_time_period' => ['nullable', 'integer', 'min:0'],
             'full_name' => ['required', 'string', 'max:191'],
             'nic' => [
                 'nullable',
@@ -69,7 +73,8 @@ class StoreStudentRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:255'],
             'address' => ['nullable', 'string', 'max:500'],
             'date_of_birth' => ['nullable', 'date', 'before:today'],
-            'license_category' => ['nullable', 'string', 'max:10', 'in:B,B1,A,A1,C,C1,CE,D,DE,G'],
+            'license_categories' => ['required', 'array', 'min:1'],
+            'license_categories.*' => ['required', 'integer', 'exists:license_categories,id'],
             'package_price' => ['required', 'numeric', 'min:0', 'max:999999.99'],
             'admission_date' => ['nullable', 'date'],
             'status' => ['nullable', 'string', 'in:active,inactive,completed,suspended'],
@@ -120,6 +125,8 @@ class StoreStudentRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'index_number.required' => 'Index number is required.',
+            'index_number.unique' => 'A student with this index number already exists.',
             'full_name.required' => 'Student full name is required.',
             'branch_id.required' => 'Branch selection is required.',
             'branch_id.exists' => 'Selected branch does not exist.',
@@ -130,6 +137,8 @@ class StoreStudentRequest extends FormRequest
             'license_category.in' => 'Invalid license category selected.',
             'password.required' => 'Password is required for student login.',
             'password.min' => 'Password must be at least 6 characters long.',
+            'training_time_period.integer' => 'Training time period must be a number.',
+            'training_time_period.min' => 'Training time period cannot be negative.',
         ];
     }
 }

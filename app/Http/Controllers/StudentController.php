@@ -165,6 +165,14 @@ class StudentController extends Controller
     public function show(Student $student): Response
     {
         // Student is already resolved via route model binding and Global Scope
+        
+        // Strict branch access check: Instructors and Branch Managers can only view their own branch students
+        $user = auth()->user();
+        if ($user && !$user->isSuperAdmin()) {
+            if ($student->branch_id !== $user->branch_id) {
+                abort(403, 'You do not have access to this student.');
+            }
+        }
 
         // Load all required relationships
         $student->load([
@@ -200,6 +208,16 @@ class StudentController extends Controller
             'examAttempts' => function ($query) {
                 $query->orderBy('attempt_number', 'desc');
             },
+            'examTaskCompletions' => function ($query) {
+                $query->with(['examTask', 'instructor'])->orderBy('date', 'desc')->orderBy('start_time', 'desc');
+            },
+            'taskCompletions' => function ($query) {
+                $query->with(['studentTask', 'vehicle', 'instructor'])->orderBy('date', 'desc')->orderBy('start_time', 'desc');
+            },
+            'examTasks' => function ($query) {
+                $query->with(['examTask', 'completedBy'])->orderBy('exam_task_id');
+            },
+            'licenseCategories', // Load license categories with pivot data
             'branch',
         ]);
         
@@ -212,9 +230,92 @@ class StudentController extends Controller
             $plainPassword = $student->plain_password;
         }
         
-        // Get license category and its tasks
-        $licenseCategory = $student->getLicenseCategoryModel();
-        $categoryTasks = $licenseCategory ? $licenseCategory->load('tasks')->tasks : collect([]);
+        // Get all license categories for this student with their tasks
+        $categoriesWithTasks = $student->licenseCategories()->with('tasks')->get()->map(function ($category) use ($student) {
+            // Get tasks for this category
+            $categoryTasks = $category->tasks;
+            
+            // Match student tasks to category tasks by task_name AND license_category_id
+            $tasksWithStatus = $categoryTasks->map(function ($categoryTask) use ($student, $category) {
+                $studentTask = $student->tasks->first(function ($st) use ($categoryTask, $category) {
+                    return $st->task_name === $categoryTask->task_name 
+                        && $st->license_category_id == $category->id;
+                });
+                
+                // If student task doesn't exist, create a virtual one based on category task
+                if (!$studentTask) {
+                    return (object) [
+                        'id' => 'cat_' . $categoryTask->id, // Virtual ID
+                        'task_name' => $categoryTask->task_name,
+                        'description' => $categoryTask->description,
+                        'order' => $categoryTask->order,
+                        'is_completed' => false,
+                        'completed_at' => null,
+                        'completed_by' => null,
+                        'instructor_notes' => null,
+                        'category_id' => $category->id,
+                    ];
+                }
+                
+                // Transform student task to include category_id and ensure license_category_id is set
+                $taskArray = $studentTask->toArray();
+                $taskArray['category_id'] = $category->id;
+                // Ensure license_category_id is in the array (it should already be from toArray())
+                if (!isset($taskArray['license_category_id'])) {
+                    $taskArray['license_category_id'] = $category->id;
+                }
+                
+                // Ensure completed_by is properly formatted
+                if ($taskArray['is_completed'] && $studentTask->completedBy) {
+                    $taskArray['completed_by'] = [
+                        'id' => $studentTask->completedBy->id,
+                        'name' => $studentTask->completedBy->name,
+                        'role' => $studentTask->completedBy->role,
+                    ];
+                } else {
+                    $taskArray['completed_by'] = null;
+                }
+                
+                return (object) $taskArray;
+            })->sortBy('order')->values();
+            
+            return [
+                'id' => $category->id,
+                'letter' => $category->letter,
+                'name' => $category->name,
+                'description' => $category->description,
+                'pivot' => $category->pivot,
+                'tasks' => $tasksWithStatus,
+            ];
+        });
+
+        // Get all active exam tasks (theory lessons) with student completion status
+        $allExamTasks = \App\Models\ExamTask::where('is_active', true)
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get();
+        
+        $examTasks = $allExamTasks->map(function ($examTask) use ($student) {
+            $studentExamTask = $student->examTasks->firstWhere('exam_task_id', $examTask->id);
+            
+            return [
+                'id' => $examTask->id,
+                'task_name' => $examTask->task_name,
+                'description' => $examTask->description,
+                'order' => $examTask->order,
+                'is_completed' => $studentExamTask ? $studentExamTask->is_completed : false,
+                'completed_at' => $studentExamTask ? $studentExamTask->completed_at : null,
+                'completed_by' => $studentExamTask && $studentExamTask->completedBy ? [
+                    'id' => $studentExamTask->completedBy->id,
+                    'name' => $studentExamTask->completedBy->name,
+                    'role' => $studentExamTask->completedBy->role,
+                    'is_super_admin' => $studentExamTask->completedBy->isSuperAdmin(),
+                    'is_branch_manager' => $studentExamTask->completedBy->isBranchManager(),
+                ] : null,
+                'notes' => $studentExamTask ? $studentExamTask->notes : null,
+                'student_exam_task_id' => $studentExamTask ? $studentExamTask->id : null,
+            ];
+        });
 
         // Transform tasks to include computed flags for completedBy user
         // This ensures frontend has access to is_super_admin and is_branch_manager flags
@@ -228,11 +329,17 @@ class StudentController extends Controller
             return $task;
         });
 
+        // Legacy: Get single license category for backward compatibility
+        $licenseCategory = $student->getLicenseCategoryModel();
+        $categoryTasks = $licenseCategory ? $licenseCategory->load('tasks')->tasks : collect([]);
+
         return Inertia::render('Students/Show', [
             'student' => $student,
             'bestQuizScore' => $bestQuizScore,
             'plainPassword' => $plainPassword,
-            'categoryTasks' => $categoryTasks,
+            'categoryTasks' => $categoryTasks, // Legacy support
+            'categoriesWithTasks' => $categoriesWithTasks, // New: All categories with tasks
+            'examTasks' => $examTasks,
         ]);
     }
 
@@ -245,9 +352,20 @@ class StudentController extends Controller
     public function edit(Student $student): Response
     {
         // Student is already resolved via route model binding and Global Scope
+        
+        // Strict branch access check: Instructors and Branch Managers can only edit their own branch students
+        $user = auth()->user();
+        if ($user && !$user->isSuperAdmin()) {
+            if ($student->branch_id !== $user->branch_id) {
+                abort(403, 'You do not have access to this student.');
+            }
+        }
 
         // Get all license categories for the dropdown
         $licenseCategories = \App\Models\LicenseCategory::orderBy('letter')->get(['id', 'letter', 'name']);
+        
+        // Load license categories relationship for multi-select
+        $student->load('licenseCategories');
 
         return Inertia::render('Students/Edit', [
             'student' => $student,
@@ -270,6 +388,13 @@ class StudentController extends Controller
         $user = auth()->user();
         if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager())) {
             abort(403, 'You do not have permission to update students.');
+        }
+        
+        // Strict branch access check: Branch Managers can only update their own branch students
+        if (!$user->isSuperAdmin()) {
+            if ($student->branch_id !== $user->branch_id) {
+                abort(403, 'You do not have access to this student.');
+            }
         }
 
         try {
@@ -497,17 +622,51 @@ class StudentController extends Controller
                     'medical_completed' => ['nullable', 'boolean'],
                     'application_submitted' => ['nullable', 'boolean'],
                 ]);
+                
+                // Payment Gate: Prevent trial date scheduling if balance > 0
+                if ($request->has('trial_date') && $request->trial_date) {
+                    // Refresh student to get latest balance
+                    $student->refresh();
+                    if ($student->balance > 0) {
+                        return redirect()
+                            ->back()
+                            ->with('error', 'Full payment required. You must clear the outstanding balance of LKR ' . number_format($student->balance, 2) . ' before scheduling the Practical Trial.');
+                    }
+                }
             }
 
             // Get data from request - we handle validation manually for different update types
             $data = $request->all();
+            
+            // Handle training_time_period update (separate from regular update)
+            if ($request->has('training_time_period')) {
+                $request->validate([
+                    'training_time_period' => ['required', 'integer', 'min:0'],
+                ]);
+                $student->training_time_period = $request->input('training_time_period');
+                $student->save();
+                
+                return redirect()
+                    ->back()
+                    ->with('success', 'Training time period updated successfully.');
+            }
+            
+            // Handle license categories sync
+            if ($request->has('license_categories')) {
+                $request->validate([
+                    'license_categories' => ['nullable', 'array'],
+                    'license_categories.*' => ['integer', 'exists:license_categories,id'],
+                ]);
+                $student->licenseCategories()->sync($request->input('license_categories', []));
+            }
             
             // Only update student fields if there's actual data to update (not just special operations)
             $hasRegularFields = $request->hasAny([
                 'full_name', 'nic', 'phone', 'email', 'address', 'date_of_birth',
                 'license_category', 'package_price', 'admission_date', 'status',
                 'medical_date', 'written_exam_date', 'trial_date', 'exam_scheduled_date',
-                'license_pickup_date', 'medical_completed', 'application_submitted'
+                'license_pickup_date', 'medical_completed', 'application_submitted',
+                'index_number', 'medical_report_number', 'bc_number'
             ]);
             
             if ($hasRegularFields) {
@@ -531,7 +690,23 @@ class StudentController extends Controller
                     'license_pickup_date' => ['sometimes', 'nullable', 'date'],
                     'medical_completed' => ['sometimes', 'nullable', 'boolean'],
                     'application_submitted' => ['sometimes', 'nullable', 'boolean'],
+                    'index_number' => ['sometimes', 'nullable', 'string', 'max:191'],
+                    'medical_report_number' => ['sometimes', 'nullable', 'string', 'max:191'],
+                    'bc_number' => ['sometimes', 'nullable', 'string', 'max:191'],
+                    'license_number' => ['sometimes', 'nullable', 'string', 'max:191'],
+                    'license_issued_date' => ['sometimes', 'nullable', 'date'],
                 ]);
+                
+                // Payment Gate: Prevent trial date scheduling if balance > 0
+                if (isset($validatedData['trial_date']) && $validatedData['trial_date']) {
+                    // Refresh student to get latest balance
+                    $student->refresh();
+                    if ($student->balance > 0) {
+                        return redirect()
+                            ->back()
+                            ->with('error', 'Full payment required. You must clear the outstanding balance of LKR ' . number_format($student->balance, 2) . ' before scheduling the Practical Trial.');
+                    }
+                }
                 
                 // Student is already resolved via route model binding and Global Scope
                 $student = $this->studentService->updateStudent($student->id, $validatedData);
@@ -594,6 +769,87 @@ class StudentController extends Controller
                 ->back()
                 ->withInput()
                 ->with('error', 'Failed to update student: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Update trial status for a specific license category.
+     * 
+     * @param Request $request
+     * @param Student $student
+     * @param \App\Models\LicenseCategory $category
+     * @return RedirectResponse
+     */
+    public function updateTrialCategory(Request $request, Student $student, \App\Models\LicenseCategory $category): RedirectResponse
+    {
+        // Only super_admin or branch_manager can update trial status
+        $user = auth()->user();
+        if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager())) {
+            abort(403, 'You do not have permission to update trial status.');
+        }
+
+        // Payment Gate: Prevent trial status update if balance > 0
+        $student->refresh();
+        if ($student->balance > 0) {
+            return redirect()
+                ->back()
+                ->with('error', 'Full payment required. You must clear the outstanding balance of LKR ' . number_format($student->balance, 2) . ' before marking trial results.');
+        }
+
+        $request->validate([
+            'status' => ['required', 'string', 'in:pass,fail'],
+            'result_date' => ['nullable', 'date'],
+            'retake_date' => ['nullable', 'date'],
+        ]);
+
+        try {
+            // Check if student has this category
+            if (!$student->licenseCategories()->where('license_categories.id', $category->id)->exists()) {
+                return redirect()
+                    ->back()
+                    ->with('error', 'Student is not enrolled in this license category.');
+            }
+
+            // Prepare pivot update data
+            $pivotData = [
+                'status' => $request->input('status'),
+                'result_date' => $request->input('result_date') ?? now(),
+            ];
+            
+            // Only update retake_date if status is 'fail' and retake_date is provided
+            if ($request->input('status') === 'fail' && $request->has('retake_date')) {
+                $pivotData['retake_date'] = $request->input('retake_date');
+            } elseif ($request->input('status') === 'pass') {
+                // Clear retake_date if status is changed to pass
+                $pivotData['retake_date'] = null;
+            }
+
+            // Update pivot table
+            $student->licenseCategories()->updateExistingPivot($category->id, $pivotData);
+
+            // CRITICAL: Only allow Step 4 progression if ALL categories have status = 'pass'
+            // Check if all categories have passed
+            $allCategoriesPassed = $student->licenseCategories()
+                ->wherePivot('status', 'pass')
+                ->count() === $student->licenseCategories()->count() && $student->licenseCategories()->count() > 0;
+
+            // Only move to Step 4 if ALL categories have passed
+            if ($allCategoriesPassed && $student->current_step === 'trial') {
+                $student->current_step = 'license_issued';
+                $student->save();
+            } elseif (!$allCategoriesPassed && $student->current_step === 'license_issued') {
+                // If any category fails after being at Step 4, revert to trial
+                $student->current_step = 'trial';
+                $student->save();
+            }
+
+            return redirect()
+                ->back()
+                ->with('success', 'Trial status updated successfully.');
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->with('error', 'Failed to update trial status: ' . $e->getMessage());
         }
     }
 

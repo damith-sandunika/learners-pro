@@ -268,14 +268,39 @@ class DashboardController extends Controller
             })
             ->filter(); // Remove any null entries that might have been created
 
-        // Get upcoming sessions (next 7 days)
+        // Get upcoming sessions (today and future)
         $upcomingSessions = \App\Models\PracticalSession::where('instructor_id', $user->id)
-            ->whereDate('session_date', '>', today())
-            ->whereDate('session_date', '<=', now()->addDays(7))
-            ->with(['student', 'vehicle'])
+            ->whereDate('session_date', '>=', today())
+            ->with(['student', 'vehicle', 'student.licenseCategories'])
             ->orderBy('session_date')
             ->orderBy('start_time')
-            ->get();
+            ->get()
+            ->map(function ($session) {
+                return [
+                    'id' => $session->id,
+                    'session_date' => $session->session_date,
+                    'start_time' => $session->start_time,
+                    'end_time' => $session->end_time,
+                    'session_type' => $session->session_type ?? 'Practical',
+                    'status' => $session->status,
+                    'student_id' => $session->student_id,
+                    'student' => $session->student ? [
+                        'id' => $session->student->id,
+                        'full_name' => $session->student->full_name,
+                        'index_number' => $session->student->index_number,
+                        'license_category' => $session->student->license_category,
+                    ] : null,
+                    'vehicle' => $session->vehicle ? [
+                        'id' => $session->vehicle->id,
+                        'vehicle_number' => $session->vehicle->vehicle_number,
+                        'model' => $session->vehicle->model,
+                    ] : null,
+                ];
+            })
+            ->filter(function ($session) {
+                // Filter out sessions where student is null
+                return $session['student'] !== null;
+            });
 
         // Get latest notifications for Instructors with read status
         $latestNotifications = (new \App\Http\Controllers\NotificationController())->getLatest($request);
@@ -335,6 +360,9 @@ class DashboardController extends Controller
 
         // Load all required relationships for progress workflow
         $student->load([
+            'documents' => function ($query) {
+                $query->orderBy('uploaded_at', 'desc');
+            },
             'payments' => function ($query) {
                 $query->orderBy('payment_date', 'desc')->limit(10);
             },
@@ -364,6 +392,9 @@ class DashboardController extends Controller
                 // Include completedBy relationship with role to determine admin status
                 $query->with('completedBy:id,name,role')->orderBy('order');
             },
+            'examTasks' => function ($query) {
+                $query->with(['examTask', 'completedBy:id,name,role'])->orderBy('exam_task_id');
+            },
             'examAttempts' => function ($query) {
                 $query->orderBy('attempt_number', 'desc');
             },
@@ -373,6 +404,12 @@ class DashboardController extends Controller
         // Get license category and its tasks
         $licenseCategory = $student->getLicenseCategoryModel();
         $categoryTasks = $licenseCategory ? $licenseCategory->load('tasks')->tasks : collect([]);
+        
+        // Get exam tasks (theory lessons) for Written Exam step
+        $examTasks = \App\Models\ExamTask::where('is_active', true)
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get();
         
         // Calculate best quiz score
         $bestQuizScore = $student->getBestQuizScore();
@@ -440,6 +477,7 @@ class DashboardController extends Controller
             'userRole' => 'student',
             'student' => $student,
             'categoryTasks' => $categoryTasks->toArray(), // Ensure it's an array
+            'examTasks' => $examTasks->toArray(), // Exam tasks for Written Exam step
             'bestQuizScore' => $bestQuizScore,
             'availableQuizzes' => $availableQuizzes,
             'upcomingExam' => $upcomingExam,
@@ -475,23 +513,112 @@ class DashboardController extends Controller
 
         // Load required relationships
         $student->load([
+            'documents' => function ($query) {
+                $query->orderBy('uploaded_at', 'desc');
+            },
             'tasks' => function ($query) {
                 // Load ALL tasks regardless of who completed them (Admin or Instructor)
                 // Include completedBy relationship with role to determine admin status
                 $query->with('completedBy:id,name,role')->orderBy('order');
             },
+            'examTasks' => function ($query) {
+                $query->with(['examTask', 'completedBy:id,name,role'])->orderBy('exam_task_id');
+            },
             'quizResults' => function ($query) {
                 $query->with('quiz')->orderBy('completed_at', 'desc');
             },
+            'licenseCategories', // Load license categories with pivot data
         ]);
 
-        // Get license category and its tasks
+        // Get all license categories for this student with their tasks
+        $categoriesWithTasks = $student->licenseCategories()->with('tasks')->get()->map(function ($category) use ($student) {
+            // Get tasks for this category
+            $categoryTasks = $category->tasks;
+            
+            // Match student tasks to category tasks by task_name AND license_category_id
+            $tasksWithStatus = $categoryTasks->map(function ($categoryTask) use ($student, $category) {
+                // Find student task matching this category task's name AND category_id
+                $studentTask = $student->tasks->first(function ($st) use ($categoryTask, $category) {
+                    return $st->task_name === $categoryTask->task_name 
+                        && $st->license_category_id == $category->id;
+                });
+                
+                // If student task doesn't exist, create a virtual one based on category task
+                if (!$studentTask) {
+                    return [
+                        'id' => 'cat_' . $categoryTask->id, // Virtual ID
+                        'task_name' => $categoryTask->task_name,
+                        'description' => $categoryTask->description,
+                        'order' => $categoryTask->order,
+                        'is_completed' => false,
+                        'completed_at' => null,
+                        'completed_by' => null,
+                        'instructor_notes' => null,
+                        'category_id' => $category->id,
+                    ];
+                }
+                
+                // Transform student task to include category_id and properly format completed_by
+                $taskArray = $studentTask->toArray();
+                $taskArray['category_id'] = $category->id;
+                
+                // Ensure completed_by is properly formatted
+                if ($taskArray['is_completed'] && $studentTask->completedBy) {
+                    $taskArray['completed_by'] = [
+                        'id' => $studentTask->completedBy->id,
+                        'name' => $studentTask->completedBy->name,
+                        'role' => $studentTask->completedBy->role,
+                    ];
+                } else {
+                    $taskArray['completed_by'] = null;
+                }
+                
+                return $taskArray;
+            })->sortBy('order')->values();
+            
+            return [
+                'id' => $category->id,
+                'letter' => $category->letter,
+                'name' => $category->name,
+                'description' => $category->description,
+                'pivot' => $category->pivot,
+                'tasks' => $tasksWithStatus,
+            ];
+        });
+
+        // Legacy: Get single license category for backward compatibility
         $licenseCategory = $student->getLicenseCategoryModel();
         $categoryTasks = $licenseCategory ? $licenseCategory->load('tasks')->tasks : collect([]);
+        
+        // Get exam tasks (theory lessons) for Written Exam step with completion status
+        $allExamTasks = \App\Models\ExamTask::where('is_active', true)
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get();
+        
+        $examTasks = $allExamTasks->map(function ($examTask) use ($student) {
+            $studentExamTask = $student->examTasks->firstWhere('exam_task_id', $examTask->id);
+            
+            return [
+                'id' => $examTask->id,
+                'task_name' => $examTask->task_name,
+                'description' => $examTask->description,
+                'order' => $examTask->order,
+                'is_completed' => $studentExamTask ? $studentExamTask->is_completed : false,
+                'completed_at' => $studentExamTask ? $studentExamTask->completed_at : null,
+                'completed_by' => $studentExamTask && $studentExamTask->completedBy ? [
+                    'id' => $studentExamTask->completedBy->id,
+                    'name' => $studentExamTask->completedBy->name,
+                    'role' => $studentExamTask->completedBy->role,
+                ] : null,
+            ];
+        });
 
         return Inertia::render('Students/Progress', [
             'student' => $student,
-            'categoryTasks' => $categoryTasks,
+            'categoryTasks' => $categoryTasks, // Legacy support (single category)
+            'categoriesWithTasks' => $categoriesWithTasks, // New: All categories with tasks
+            'examTasks' => $examTasks,
         ]);
     }
 

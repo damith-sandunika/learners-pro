@@ -19,11 +19,15 @@ export default function Edit({ student, licenseCategories = [] }) {
         email: student.email || '',
         address: student.address || '',
         date_of_birth: student.date_of_birth || '',
-        license_category: student.license_category || '',
+        license_categories: student.license_categories?.map(cat => cat.id) || [],
         package_price: student.package_price || '',
         admission_date: student.admission_date || '',
         status: student.status || 'active',
         password: '', // Optional password update
+        index_number: student.index_number || '',
+        medical_report_number: student.medical_report_number || '',
+        bc_number: student.bc_number || '',
+        training_time_period: student.training_time_period || 0,
     });
 
     /**
@@ -192,32 +196,118 @@ export default function Edit({ student, licenseCategories = [] }) {
                                 </div>
                             </div>
 
-                            {/* Course Information Section */}
+                            {/* Registration & Training Information Section */}
                             <div>
                                 <h3 className="text-lg font-bold text-slate-900 mb-6 pb-2 border-b border-slate-300">
-                                    Course Information
+                                    Registration & Training Information
                                 </h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    {/* License Category */}
+                                    {/* Index Number */}
                                     <div>
-                                        <label htmlFor="license_category" className="block text-sm font-bold text-slate-900 mb-2">
-                                            License Category
+                                        <label htmlFor="index_number" className="block text-sm font-bold text-slate-900 mb-2">
+                                            Index Number
                                         </label>
-                                        <select
-                                            id="license_category"
-                                            value={data.license_category}
-                                            onChange={(e) => setData('license_category', e.target.value)}
+                                        <input
+                                            type="text"
+                                            id="index_number"
+                                            value={data.index_number}
+                                            onChange={(e) => setData('index_number', e.target.value)}
                                             className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
-                                        >
-                                            <option value="">Select Category</option>
-                                            {licenseCategories.map((cat) => (
-                                                <option key={cat.id} value={cat.letter}>
-                                                    {cat.letter} - {cat.name}
-                                                </option>
+                                            placeholder="Auto-generated or manual"
+                                        />
+                                        {errors.index_number && (
+                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.index_number}</p>
+                                        )}
+                                    </div>
+
+                                    {/* Medical Report Number */}
+                                    <div>
+                                        <label htmlFor="medical_report_number" className="block text-sm font-bold text-slate-900 mb-2">
+                                            Medical Report Number
+                                        </label>
+                                        <input
+                                            type="text"
+                                            id="medical_report_number"
+                                            value={data.medical_report_number}
+                                            onChange={(e) => setData('medical_report_number', e.target.value)}
+                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
+                                            placeholder="Medical report reference number"
+                                        />
+                                        {errors.medical_report_number && (
+                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.medical_report_number}</p>
+                                        )}
+                                    </div>
+
+                                    {/* BC Number */}
+                                    <div>
+                                        <label htmlFor="bc_number" className="block text-sm font-bold text-slate-900 mb-2">
+                                            BC Number
+                                        </label>
+                                        <input
+                                            type="text"
+                                            id="bc_number"
+                                            value={data.bc_number}
+                                            onChange={(e) => setData('bc_number', e.target.value)}
+                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
+                                            placeholder="Birth Certificate number"
+                                        />
+                                        {errors.bc_number && (
+                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.bc_number}</p>
+                                        )}
+                                    </div>
+
+                                    {/* Training Time Period */}
+                                    <div>
+                                        <label htmlFor="training_time_period" className="block text-sm font-bold text-slate-900 mb-2">
+                                            Training Time Period (Days)
+                                        </label>
+                                        <input
+                                            type="number"
+                                            id="training_time_period"
+                                            value={data.training_time_period}
+                                            onChange={(e) => setData('training_time_period', parseInt(e.target.value) || 0)}
+                                            min="0"
+                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
+                                            placeholder="Number of training days"
+                                        />
+                                        {errors.training_time_period && (
+                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.training_time_period}</p>
+                                        )}
+                                        <p className="mt-1 text-xs font-semibold text-slate-700">
+                                            Required before scheduling trial date.
+                                        </p>
+                                    </div>
+
+                                    {/* License Categories - Multi-select */}
+                                    <div className="md:col-span-2">
+                                        <label className="block text-sm font-bold text-slate-900 mb-2">
+                                            License Categories
+                                        </label>
+                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 rounded-lg bg-white/40 border border-slate-300 backdrop-blur-sm">
+                                            {licenseCategories.map((category) => (
+                                                <div key={category.id} className="flex items-center">
+                                                    <input
+                                                        type="checkbox"
+                                                        id={`category-${category.id}`}
+                                                        checked={data.license_categories.includes(category.id)}
+                                                        onChange={(e) => {
+                                                            const categoryId = category.id;
+                                                            if (e.target.checked) {
+                                                                setData('license_categories', [...data.license_categories, categoryId]);
+                                                            } else {
+                                                                setData('license_categories', data.license_categories.filter(id => id !== categoryId));
+                                                            }
+                                                        }}
+                                                        className="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
+                                                    />
+                                                    <label htmlFor={`category-${category.id}`} className="ml-2 text-sm font-medium text-slate-900 cursor-pointer">
+                                                        {category.letter} - {category.name}
+                                                    </label>
+                                                </div>
                                             ))}
-                                        </select>
-                                        {errors.license_category && (
-                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.license_category}</p>
+                                        </div>
+                                        {errors.license_categories && (
+                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.license_categories}</p>
                                         )}
                                     </div>
 

@@ -124,8 +124,8 @@ export default function Instructor({ todaySessions, upcomingSessions, latestNoti
                                                 </div>
                                                 <div className="flex items-center space-x-2 text-slate-700">
                                                     <Car className="w-4 h-4" />
-                                                    <span className="font-medium text-slate-900">
-                                                        {session.vehicle?.vehicle_number || 'N/A'}
+                                                    <span className="font-bold text-slate-900">
+                                                        {session.session_type === 'Theory' ? 'Theory Session' : (session.vehicle?.vehicle_number || 'N/A')}
                                                     </span>
                                                 </div>
                                             </div>
@@ -220,20 +220,20 @@ export default function Instructor({ todaySessions, upcomingSessions, latestNoti
                     )}
                 </div>
 
-                {/* Upcoming Sessions (Next 7 Days) */}
+                {/* Upcoming Sessions */}
                 {upcomingSessions && upcomingSessions.length > 0 && (
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
-                        <h2 className="text-xl font-bold text-slate-900 mb-6">Upcoming Sessions (Next 7 Days)</h2>
+                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-6">
+                        <h2 className="text-xl font-bold text-slate-900 mb-6">Upcoming Sessions</h2>
                         <div className="space-y-3">
                             {upcomingSessions.map((session) => (
                                 <div
                                     key={session.id}
-                                    className="bg-white/60 backdrop-blur-xl border border-white/40 rounded-lg p-4 shadow-md hover:shadow-lg transition-shadow"
+                                    className="bg-white/60 backdrop-blur-xl border border-slate-300 rounded-lg p-4 shadow-md hover:shadow-lg transition-shadow"
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center space-x-4 flex-1">
-                                            <div className="text-center">
-                                                <p className="text-xs font-medium text-slate-600">{formatDate(session.session_date)}</p>
+                                            <div className="text-center min-w-[120px]">
+                                                <p className="text-xs font-medium text-slate-700">{formatDate(session.session_date)}</p>
                                                 <p className="text-sm font-bold text-slate-900 mt-1">
                                                     {formatTime(session.start_time)} - {formatTime(session.end_time)}
                                                 </p>
@@ -241,13 +241,13 @@ export default function Instructor({ todaySessions, upcomingSessions, latestNoti
                                             <div className="flex-1">
                                                 <p className="font-bold text-slate-900">{session.student?.full_name || 'Unknown Student'}</p>
                                                 <p className="text-sm font-bold text-slate-900">
-                                                    {session.vehicle?.vehicle_number || 'N/A'} • {session.student?.license_category || 'N/A'}
+                                                    {session.session_type === 'Theory' ? 'Theory' : (session.vehicle?.vehicle_number || 'N/A')} • {session.student?.license_category || 'N/A'}
                                                 </p>
                                             </div>
                                         </div>
                                         <Link
                                             href={route('students.show', session.student_id)}
-                                            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg"
+                                            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold transition-all duration-200 shadow-md hover:shadow-lg"
                                         >
                                             View Student
                                         </Link>

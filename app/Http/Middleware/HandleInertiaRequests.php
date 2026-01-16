@@ -73,6 +73,23 @@ class HandleInertiaRequests extends Middleware
             }
         }
         
+        // Get vehicle maintenance alerts (only for Super Admin and Branch Managers, and only after 10:00 AM)
+        $maintenanceAlerts = [];
+        if ($user && ($user->isSuperAdmin() || $user->isBranchManager())) {
+            try {
+                $currentTime = now();
+                $currentHour = (int) $currentTime->format('H');
+                
+                // Only show alerts after 10:00 AM
+                if ($currentHour >= 10) {
+                    $maintenanceAlerts = $this->getMaintenanceAlerts($user);
+                }
+            } catch (\Exception $e) {
+                // If maintenance check fails, just return empty array
+                $maintenanceAlerts = [];
+            }
+        }
+        
         return [
             ...parent::share($request),
             'auth' => [
@@ -90,6 +107,7 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
             ],
             'latestNotifications' => $latestNotifications,
+            'maintenanceAlerts' => $maintenanceAlerts,
             'flash' => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
@@ -99,5 +117,88 @@ class HandleInertiaRequests extends Middleware
                 'generated_email' => $request->session()->get('generated_email'),
             ],
         ];
+    }
+
+    /**
+     * Get vehicle maintenance alerts for expiring documents.
+     * 
+     * Checks vehicles for document expiries (license_expiry, insurance_expiry, emission_test_expiry).
+     * Triggers alert if the difference between today and the expiry date is exactly 7, 3, or 1 day(s).
+     * 
+     * @param \App\Models\User $user
+     * @return array
+     */
+    private function getMaintenanceAlerts($user): array
+    {
+        $alerts = [];
+        $today = \Carbon\Carbon::today();
+        $alertDays = [7, 3, 1]; // Days before expiry to trigger alert
+        
+        // Get vehicles for the user's branch (or all for super admin)
+        $vehicles = \App\Models\Vehicle::query();
+        
+        if (!$user->isSuperAdmin() && $user->branch_id) {
+            $vehicles->where('branch_id', $user->branch_id);
+        }
+        
+        $vehicles = $vehicles->where('is_active', true)->get();
+        
+        foreach ($vehicles as $vehicle) {
+            // Check license expiry
+            if ($vehicle->license_expiry) {
+                $daysUntilExpiry = $today->diffInDays(\Carbon\Carbon::parse($vehicle->license_expiry), false);
+                
+                if (in_array($daysUntilExpiry, $alertDays)) {
+                    $alerts[] = [
+                        'vehicle_id' => $vehicle->id,
+                        'vehicle_number' => $vehicle->vehicle_number,
+                        'model' => $vehicle->model,
+                        'vehicle_photo' => $vehicle->vehicle_photo,
+                        'document_type' => 'License',
+                        'document_type_key' => 'license',
+                        'expiry_date' => $vehicle->license_expiry->format('Y-m-d'),
+                        'days_until_expiry' => $daysUntilExpiry,
+                    ];
+                }
+            }
+            
+            // Check insurance expiry
+            if ($vehicle->insurance_expiry) {
+                $daysUntilExpiry = $today->diffInDays(\Carbon\Carbon::parse($vehicle->insurance_expiry), false);
+                
+                if (in_array($daysUntilExpiry, $alertDays)) {
+                    $alerts[] = [
+                        'vehicle_id' => $vehicle->id,
+                        'vehicle_number' => $vehicle->vehicle_number,
+                        'model' => $vehicle->model,
+                        'vehicle_photo' => $vehicle->vehicle_photo,
+                        'document_type' => 'Insurance',
+                        'document_type_key' => 'insurance',
+                        'expiry_date' => $vehicle->insurance_expiry->format('Y-m-d'),
+                        'days_until_expiry' => $daysUntilExpiry,
+                    ];
+                }
+            }
+            
+            // Check emission test expiry
+            if ($vehicle->emission_test_expiry) {
+                $daysUntilExpiry = $today->diffInDays(\Carbon\Carbon::parse($vehicle->emission_test_expiry), false);
+                
+                if (in_array($daysUntilExpiry, $alertDays)) {
+                    $alerts[] = [
+                        'vehicle_id' => $vehicle->id,
+                        'vehicle_number' => $vehicle->vehicle_number,
+                        'model' => $vehicle->model,
+                        'vehicle_photo' => $vehicle->vehicle_photo,
+                        'document_type' => 'Emission Test',
+                        'document_type_key' => 'emission_test',
+                        'expiry_date' => $vehicle->emission_test_expiry->format('Y-m-d'),
+                        'days_until_expiry' => $daysUntilExpiry,
+                    ];
+                }
+            }
+        }
+        
+        return $alerts;
     }
 }

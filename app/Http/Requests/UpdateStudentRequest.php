@@ -55,6 +55,15 @@ class UpdateStudentRequest extends FormRequest
             'written_exam_date' => ['nullable', 'date'],
             'trial_date' => ['nullable', 'date'],
             'exam_status' => ['nullable', 'string', 'in:Pending,Passed,Failed'],
+            'training_time_period' => ['nullable', 'integer', 'min:0'],
+            'index_number' => ['nullable', 'string', 'max:191'],
+            'medical_report_number' => ['nullable', 'string', 'max:191'],
+            'bc_number' => ['nullable', 'string', 'max:191'],
+            'license_number' => ['nullable', 'string', 'max:191'],
+            'license_issued_date' => ['nullable', 'date'],
+            'license_pickup_date' => ['nullable', 'date'],
+            'license_categories' => ['nullable', 'array'],
+            'license_categories.*' => ['integer', 'exists:license_categories,id'],
         ];
     }
 

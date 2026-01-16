@@ -130,7 +130,7 @@ export default function Index({ students, filters, branches }) {
                                 {/* Search Input */}
                                 <div>
                                     <label htmlFor="search" className="block text-sm font-bold text-slate-900 mb-2">
-                                        Search (Name, NIC, Phone)
+                                        Search (Index, Name, NIC, Phone)
                                     </label>
                                     <input
                                         type="text"

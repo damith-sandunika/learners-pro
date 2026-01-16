@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import ViewNotificationModal from '@/Components/ViewNotificationModal';
 import CreateNotificationModal from '@/Components/CreateNotificationModal';
+import MaintenancePopup from '@/Components/MaintenancePopup';
 
 /**
  * Notification Dropdown Component
@@ -390,6 +391,12 @@ export default function AuthenticatedLayout({ header, children }) {
         // Helper function to safely get route
         const getRoute = (routeName) => {
             try {
+                // Try using global route function (from Ziggy via @routes)
+                // Ziggy makes route available on window object
+                if (typeof window !== 'undefined' && typeof window.route === 'function') {
+                    return window.route(routeName);
+                }
+                // Fallback: check if route is in scope (shouldn't be needed but just in case)
                 if (typeof route === 'function') {
                     return route(routeName);
                 }
@@ -397,7 +404,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 console.warn(`Route ${routeName} not found:`, e);
             }
             // Fallback to simple path conversion (replace dots with slashes, keep dashes)
-            // Example: 'license-categories.index' -> '/license-categories'
+            // Example: 'student.progress' -> '/student/progress'
             const parts = routeName.split('.');
             if (parts.length > 1 && parts[1] === 'index') {
                 return `/${parts[0]}`;
@@ -409,6 +416,13 @@ export default function AuthenticatedLayout({ header, children }) {
         // Helper function to safely check if route is current
         const isCurrentRoute = (pattern) => {
             try {
+                // Try using global route function (from Ziggy via @routes)
+                if (typeof window !== 'undefined' && typeof window.route === 'function') {
+                    if (typeof window.route().current === 'function') {
+                        return window.route().current(pattern);
+                    }
+                }
+                // Fallback check
                 if (typeof route === 'function' && typeof route().current === 'function') {
                     return route().current(pattern);
                 }
@@ -432,6 +446,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 { name: 'Sessions', href: getRoute('sessions.index'), icon: Calendar, active: isCurrentRoute('sessions.*') },
                 { name: 'Examination', href: getRoute('examination.index'), icon: BookOpen, active: isCurrentRoute('examination.*') },
                 { name: 'Reports & Analytics', href: getRoute('reports.index'), icon: BarChart3, active: isCurrentRoute('reports.*') },
+                { name: 'DSR Reports', href: getRoute('dsr-reports.index'), icon: FileText, active: isCurrentRoute('dsr-reports.*') },
             ];
         }
 
@@ -447,6 +462,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 { name: 'Sessions', href: getRoute('sessions.index'), icon: Calendar, active: isCurrentRoute('sessions.*') },
                 { name: 'Quiz Results', href: getRoute('quiz-results.index'), icon: BookOpen, active: isCurrentRoute('quiz-results.*') },
                 { name: 'Reports & Analytics', href: getRoute('reports.index'), icon: BarChart3, active: isCurrentRoute('reports.*') },
+                { name: 'DSR Reports', href: getRoute('dsr-reports.index'), icon: FileText, active: isCurrentRoute('dsr-reports.*') },
             ];
         }
 
@@ -633,6 +649,11 @@ export default function AuthenticatedLayout({ header, children }) {
                 pauseOnHover
                 theme="light"
             />
+            
+            {/* Maintenance Alerts Popup - Only for Super Admin and Branch Managers */}
+            {user && (user.is_super_admin || user.is_branch_manager) && (
+                <MaintenancePopup alerts={page?.props?.maintenanceAlerts || []} />
+            )}
         </div>
     );
 }

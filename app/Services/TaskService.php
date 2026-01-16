@@ -24,7 +24,7 @@ class TaskService extends BaseService
      * Prevents instructors from overriding admin completions.
      * 
      * @param Student $student The student
-     * @param CategoryTask|array $taskData Either a CategoryTask model or array with task_name, description, order
+     * @param CategoryTask|array $taskData Either a CategoryTask model or array with task_name, description, order, license_category_id
      * @param string|null $comment Optional comment/notes
      * @param bool $forceOverride If true, allows overriding existing completions (for admins only)
      * @return StudentTask
@@ -42,55 +42,61 @@ class TaskService extends BaseService
         $taskName = $taskData instanceof CategoryTask ? $taskData->task_name : $taskData['task_name'];
         $description = $taskData instanceof CategoryTask ? $taskData->description : ($taskData['description'] ?? null);
         $order = $taskData instanceof CategoryTask ? $taskData->order : ($taskData['order'] ?? 0);
+        $licenseCategoryId = $taskData instanceof CategoryTask ? $taskData->category_id : ($taskData['license_category_id'] ?? $taskData['category_id'] ?? null);
 
-        return DB::transaction(function () use ($student, $taskName, $description, $order, $comment, $forceOverride, $user) {
-            // Find existing task by student_id and task_name
-            $studentTask = StudentTask::where('student_id', $student->id)
-                ->where('task_name', $taskName)
-                ->first();
-
-            if ($studentTask) {
-                // Task already exists
-                
-                // Check if task is already completed
-                if ($studentTask->is_completed && !$forceOverride) {
-                    // Check permissions: Instructors cannot override admin completions
-                    if ($user->isInstructor()) {
-                        $completedBy = $studentTask->completedBy;
-                        if ($completedBy && ($completedBy->isSuperAdmin() || $completedBy->isBranchManager())) {
-                            throw new \Exception('This task was already completed by an administrator and cannot be modified by instructors.');
-                        }
-                    }
-                }
-
-                // Update task
-                if (!$studentTask->is_completed || $forceOverride) {
-                    $studentTask->is_completed = true;
-                    $studentTask->completed_at = now();
-                    $studentTask->completed_by = $user->id;
-                }
-                
-                // Append comment if provided
-                if ($comment) {
-                    $datePrefix = now()->format('Y-m-d H:i') . ': ';
-                    $existingNotes = $studentTask->instructor_notes ? $studentTask->instructor_notes . "\n\n" : '';
-                    $studentTask->instructor_notes = $existingNotes . $datePrefix . $comment;
-                }
-                
-                $studentTask->save();
+        return DB::transaction(function () use ($student, $taskName, $description, $order, $licenseCategoryId, $comment, $forceOverride, $user) {
+            // Build where conditions for finding existing task
+            $whereConditions = [
+                'student_id' => $student->id,
+                'task_name' => $taskName,
+            ];
+            
+            // If license_category_id is provided, use it to isolate tasks by category
+            if ($licenseCategoryId) {
+                $whereConditions['license_category_id'] = $licenseCategoryId;
             } else {
-                // Create new task
-                $studentTask = StudentTask::create([
+                // Legacy support: if no category_id, match tasks without category (nullable)
+                $whereConditions['license_category_id'] = null;
+            }
+            
+            // Use updateOrCreate to prevent duplicates
+            $studentTask = StudentTask::updateOrCreate(
+                $whereConditions,
+                [
                     'student_id' => $student->id,
+                    'license_category_id' => $licenseCategoryId,
                     'task_name' => $taskName,
                     'description' => $description,
-                    'is_completed' => true,
-                    'completed_at' => now(),
-                    'completed_by' => $user->id,
-                    'instructor_notes' => $comment ? now()->format('Y-m-d H:i') . ': ' . $comment : null,
                     'order' => $order,
-                ]);
+                ]
+            );
+
+            // Check if task is already completed (for permission checks)
+            if ($studentTask->is_completed && !$forceOverride) {
+                // Check permissions: Instructors cannot override admin completions
+                if ($user->isInstructor()) {
+                    $completedBy = $studentTask->completedBy;
+                    if ($completedBy && ($completedBy->isSuperAdmin() || $completedBy->isBranchManager())) {
+                        throw new \Exception('This task was already completed by an administrator and cannot be modified by instructors.');
+                    }
+                }
             }
+
+            // Update completion status if needed
+            if (!$studentTask->is_completed || $forceOverride) {
+                $studentTask->is_completed = true;
+                $studentTask->completed_at = now();
+                $studentTask->completed_by = $user->id;
+            }
+            
+            // Append comment if provided
+            if ($comment) {
+                $datePrefix = now()->format('Y-m-d H:i') . ': ';
+                $existingNotes = $studentTask->instructor_notes ? $studentTask->instructor_notes . "\n\n" : '';
+                $studentTask->instructor_notes = $existingNotes . $datePrefix . $comment;
+            }
+            
+            $studentTask->save();
 
             // Reload with relationship
             return $studentTask->load('completedBy');

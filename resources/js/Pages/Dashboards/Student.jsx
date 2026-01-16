@@ -7,9 +7,9 @@
  */
 
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
-import { GraduationCap, DollarSign, Calendar, BookOpen, Star, User, Phone, Mail, MapPin, CheckCircle2, Clock, FileText, Award, Car, ClipboardList } from 'lucide-react';
+import { GraduationCap, DollarSign, Calendar, BookOpen, Star, User, Phone, Mail, MapPin, CheckCircle2, Clock, FileText, Award, Car, ClipboardList, Upload, X, Archive, Trash2, Eye } from 'lucide-react';
 
 export default function Student({ student, error, categoryTasks = [], bestQuizScore = null, availableQuizzes = [] }) {
     const [activeTab, setActiveTab] = useState('overview');
@@ -111,7 +111,7 @@ export default function Student({ student, error, categoryTasks = [], bestQuizSc
                             <p className="text-lg md:text-xl text-white/90">Track your learning journey and stay updated on your progress.</p>
                             <div className="mt-4">
                                 <Link
-                                    href={route('student.progress')}
+                                    href={getRoute('student.progress')}
                                     className="inline-flex items-center space-x-2 px-6 py-3 bg-white text-indigo-600 rounded-lg font-bold transition-all duration-200 shadow-lg hover:shadow-xl hover:bg-white/95"
                                 >
                                     <Calendar className="w-5 h-5" />
@@ -395,6 +395,68 @@ export default function Student({ student, error, categoryTasks = [], bestQuizSc
                 )}
             </div>
         </AuthenticatedLayout>
+    );
+}
+
+/**
+ * Document Upload Form Component
+ */
+function DocumentUploadForm({ studentId, documentType }) {
+    const { data, setData, post, processing, errors, reset } = useForm({
+        document: null,
+        document_type: documentType,
+    });
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!data.document) return;
+        
+        post(route('documents.store', studentId), {
+            preserveScroll: true,
+            forceFormData: true,
+            onSuccess: () => {
+                reset();
+                router.reload({ only: ['student'] });
+            },
+        });
+    };
+
+    return (
+        <form onSubmit={handleSubmit} className="space-y-3">
+            <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-slate-400 rounded-lg bg-white/50 backdrop-blur-sm hover:border-indigo-500 transition-colors cursor-pointer">
+                <Upload className="w-6 h-6 text-slate-600 mb-2" />
+                <span className="text-xs font-bold text-slate-900">Click to upload</span>
+                <input
+                    type="file"
+                    accept=".jpg,.jpeg,.png"
+                    onChange={(e) => setData('document', e.target.files[0])}
+                    className="hidden"
+                    required
+                />
+            </label>
+            {data.document && (
+                <div className="flex items-center justify-between p-2 bg-indigo-50 border border-indigo-200 rounded-lg">
+                    <span className="text-xs font-semibold text-slate-900 truncate">{data.document.name}</span>
+                    <button
+                        type="button"
+                        onClick={() => setData('document', null)}
+                        className="text-red-600 hover:text-red-700"
+                    >
+                        <X className="w-4 h-4" />
+                    </button>
+                </div>
+            )}
+            {errors.document && (
+                <p className="text-xs text-red-600 font-bold">{errors.document}</p>
+            )}
+            <button
+                type="submit"
+                disabled={processing || !data.document}
+                className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+                {processing ? 'Uploading...' : 'Upload'}
+            </button>
+        </form>
     );
 }
 

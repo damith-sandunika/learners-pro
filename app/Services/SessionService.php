@@ -107,8 +107,17 @@ class SessionService extends BaseService
             // Verify student exists and belongs to branch (Global Scope handles this)
             $student = Student::findOrFail($data['student_id']);
 
-            // Verify vehicle exists and belongs to branch (Global Scope handles this)
-            $vehicle = Vehicle::findOrFail($data['vehicle_id']);
+            // Verify vehicle exists and belongs to branch (only for Practical sessions)
+            $vehicle = null;
+            if (isset($data['session_type']) && $data['session_type'] === 'Practical') {
+                if (!isset($data['vehicle_id']) || $data['vehicle_id'] === null || $data['vehicle_id'] === '') {
+                    throw new \Exception('Vehicle is required for Practical sessions.');
+                }
+                $vehicle = Vehicle::findOrFail($data['vehicle_id']);
+            } else {
+                // Theory sessions don't require a vehicle - explicitly set to null
+                $data['vehicle_id'] = null;
+            }
 
             // SECURITY: Set branch_id server-side - never trust frontend
             // Use student's branch_id as the source of truth, or user's branch_id for non-super-admins
@@ -128,12 +137,13 @@ class SessionService extends BaseService
             // Ensure branch_id is explicitly set in data array for database insertion
             $data['branch_id'] = $branchId;
             
+            // Verify vehicle belongs to branch (only for Practical sessions)
+            if ($vehicle && $vehicle->branch_id != $branchId) {
+                throw new \Exception('Vehicle does not belong to the same branch as the student.');
+            }
+            
             if ($student->branch_id != $branchId) {
                 throw new \Exception('Student does not belong to the specified branch.');
-            }
-
-            if ($vehicle->branch_id != $branchId) {
-                throw new \Exception('Vehicle does not belong to the specified branch.');
             }
 
             // If instructor is provided, verify they belong to the branch
@@ -144,9 +154,12 @@ class SessionService extends BaseService
                 }
             }
 
-            // Set default status if not provided
+            // Set default status and session_type if not provided
             if (!isset($data['status'])) {
                 $data['status'] = SessionStatus::SCHEDULED->value;
+            }
+            if (!isset($data['session_type'])) {
+                $data['session_type'] = 'Practical'; // Default to Practical for backward compatibility
             }
 
             // Validate required fields
@@ -154,23 +167,25 @@ class SessionService extends BaseService
                 throw new \Exception('Session date, start time, and end time are required.');
             }
 
-            // Prevent double booking: Check for overlapping sessions with the same vehicle
-            $vehicleConflict = PracticalSession::where('branch_id', $branchId)
-                ->where('vehicle_id', $data['vehicle_id'])
-                ->where('session_date', $data['session_date'])
-                ->where('status', '!=', SessionStatus::CANCELED->value) // Exclude canceled sessions
-                ->where(function ($query) use ($data) {
-                    // Check for time overlap: new session overlaps with existing session
-                    // Overlap occurs when: (new_start < existing_end) AND (new_end > existing_start)
-                    $query->whereRaw('? < end_time AND ? > start_time', [
-                        $data['start_time'],
-                        $data['end_time']
-                    ]);
-                })
-                ->exists();
+            // Prevent double booking: Check for overlapping sessions with the same vehicle (only for Practical sessions)
+            if (isset($data['session_type']) && $data['session_type'] === 'Practical' && isset($data['vehicle_id']) && $data['vehicle_id']) {
+                $vehicleConflict = PracticalSession::where('branch_id', $branchId)
+                    ->where('vehicle_id', $data['vehicle_id'])
+                    ->where('session_date', $data['session_date'])
+                    ->where('status', '!=', SessionStatus::CANCELED->value) // Exclude canceled sessions
+                    ->where(function ($query) use ($data) {
+                        // Check for time overlap: new session overlaps with existing session
+                        // Overlap occurs when: (new_start < existing_end) AND (new_end > existing_start)
+                        $query->whereRaw('? < end_time AND ? > start_time', [
+                            $data['start_time'],
+                            $data['end_time']
+                        ]);
+                    })
+                    ->exists();
 
-            if ($vehicleConflict) {
-                throw new \Exception('This vehicle is already booked for another session at the selected time.');
+                if ($vehicleConflict) {
+                    throw new \Exception('This vehicle is already booked for another session at the selected time.');
+                }
             }
 
             // Prevent double booking: Check for overlapping sessions with the same instructor
@@ -194,7 +209,8 @@ class SessionService extends BaseService
             }
 
             // Create the session
-            return PracticalSession::create($data);
+            $session = PracticalSession::create($data);
+            return $session->fresh(['student', 'vehicle', 'instructor', 'branch']);
         });
     }
 

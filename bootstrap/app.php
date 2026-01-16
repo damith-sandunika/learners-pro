@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Console\Scheduling\Schedule;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -20,7 +21,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'branch.access' => \App\Http\Middleware\EnsureBranchAccess::class,
             'super_admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
+            'role' => \App\Http\Middleware\EnsureRoleAccess::class,
         ]);
+    })
+    ->withSchedule(function (Schedule $schedule): void {
+        // Run document cleanup daily at 2:00 AM
+        $schedule->command('app:cleanup-documents')
+            ->dailyAt('02:00')
+            ->timezone('Asia/Colombo')
+            ->withoutOverlapping()
+            ->runInBackground();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
