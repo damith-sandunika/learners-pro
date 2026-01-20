@@ -3,12 +3,23 @@
 namespace App\Http\Controllers;
 
 use App\Models\Notification;
+use App\Services\PushNotificationService;
+use App\Services\FcmNotificationService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class NotificationController extends Controller
 {
+    protected PushNotificationService $pushService;
+    protected FcmNotificationService $fcmService;
+
+    public function __construct(PushNotificationService $pushService, FcmNotificationService $fcmService)
+    {
+        $this->pushService = $pushService;
+        $this->fcmService = $fcmService;
+    }
+
     /**
      * Store a newly created notification.
      *
@@ -33,7 +44,7 @@ class NotificationController extends Controller
         // If "All" is selected, use single target_role for backward compatibility
         $targetRole = in_array('All', $validated['target_roles']) ? 'All' : $validated['target_roles'][0];
 
-        Notification::create([
+        $notification = Notification::create([
             'title' => $validated['title'],
             'message' => $validated['message'],
             'created_by' => $user->id,
@@ -41,8 +52,56 @@ class NotificationController extends Controller
             'target_roles' => $validated['target_roles'],
         ]);
 
+        // Send push notifications asynchronously (both Web Push and FCM)
+        $pushService = app(PushNotificationService::class);
+        $fcmService = app(FcmNotificationService::class);
+        $targetRoles = $validated['target_roles'];
+        dispatch(function () use ($targetRoles, $notification, $pushService, $fcmService) {
+            // Map notification roles to user roles
+            $roleMap = [
+                'Super Admin' => 'super_admin',
+                'Branch Manager' => 'branch_manager',
+                'Instructor' => 'instructor',
+                'Receptionist' => 'receptionist',
+                'Students' => 'student',
+            ];
+
+            $userRoles = [];
+            foreach ($targetRoles as $role) {
+                if ($role === 'All') {
+                    // Send to all users
+                    $pushService->sendToRole(['super_admin', 'branch_manager', 'instructor', 'receptionist', 'student'], 
+                        $notification->title, 
+                        $notification->message,
+                        ['url' => route('dashboard'), 'notification_id' => $notification->id]
+                    );
+                    return;
+                } elseif ($role === 'Staff') {
+                    $userRoles = array_merge($userRoles, ['super_admin', 'branch_manager', 'instructor', 'receptionist']);
+                } elseif (isset($roleMap[$role])) {
+                    $userRoles[] = $roleMap[$role];
+                }
+            }
+
+            if (!empty($userRoles)) {
+                $pushService->sendToRole(
+                    array_unique($userRoles),
+                    $notification->title,
+                    $notification->message,
+                    ['url' => route('dashboard'), 'notification_id' => $notification->id]
+                );
+                $fcmService->sendToRole(
+                    array_unique($userRoles),
+                    $notification->title,
+                    $notification->message,
+                    ['url' => route('dashboard'), 'notification_id' => $notification->id]
+                );
+            }
+        })->afterResponse();
+
         return redirect()->back()->with('success', 'Notification created successfully.');
     }
+
 
     /**
      * Delete a notification.

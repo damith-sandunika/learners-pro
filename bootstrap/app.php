@@ -31,6 +31,13 @@ return Application::configure(basePath: dirname(__DIR__))
             ->timezone('Asia/Colombo')
             ->withoutOverlapping()
             ->runInBackground();
+
+        // Send push notifications for vehicle expirations and exam reminders
+        $schedule->command('push:send-scheduled')
+            ->dailyAt('08:00')
+            ->timezone('Asia/Colombo')
+            ->withoutOverlapping()
+            ->runInBackground();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

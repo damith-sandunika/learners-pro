@@ -49,6 +49,25 @@ Route::middleware('auth')->group(function () {
     Route::delete('/notifications/{id}', [\App\Http\Controllers\NotificationController::class, 'destroy'])->name('notifications.destroy');
     Route::post('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.mark-read');
 
+    // Push Notification API routes
+    Route::prefix('api/push')->name('push.')->group(function () {
+        Route::get('/vapid-key', [\App\Http\Controllers\Api\PushNotificationController::class, 'getVapidKey'])->name('vapid-key');
+        Route::post('/subscribe', [\App\Http\Controllers\Api\PushNotificationController::class, 'subscribe'])->name('subscribe');
+        Route::post('/unsubscribe', [\App\Http\Controllers\Api\PushNotificationController::class, 'unsubscribe'])->name('unsubscribe');
+    });
+
+    // Firebase API routes
+    Route::prefix('api/firebase')->name('firebase.')->group(function () {
+        Route::get('/config', [\App\Http\Controllers\Api\FirebaseController::class, 'getConfig'])->name('config');
+        Route::get('/vapid-key', [\App\Http\Controllers\Api\FirebaseController::class, 'getVapidKey'])->name('vapid-key');
+    });
+
+    // FCM Token API routes
+    Route::prefix('api/fcm')->name('fcm.')->group(function () {
+        Route::post('/token', [\App\Http\Controllers\Api\FcmTokenController::class, 'store'])->name('token.store');
+        Route::delete('/token', [\App\Http\Controllers\Api\FcmTokenController::class, 'destroy'])->name('token.destroy');
+    });
+
     // Students routes - Admin/Manager/Instructor only (Students can only view their own via student dashboard)
     Route::middleware('role:super_admin,branch_manager,instructor')->group(function () {
         Route::resource('students', \App\Http\Controllers\StudentController::class)->except(['update']);
@@ -142,6 +161,7 @@ Route::middleware('auth')->group(function () {
     // DSR Reports routes - Admin/Manager only
     Route::prefix('reports/dsr')->name('dsr-reports.')->middleware('role:super_admin,branch_manager')->group(function () {
         Route::get('/', [\App\Http\Controllers\DsrReportController::class, 'index'])->name('index');
+        Route::get('/print/{type}', [\App\Http\Controllers\DsrReportController::class, 'printReport'])->name('print');
         Route::get('/dsr-01/download', [\App\Http\Controllers\DsrReportController::class, 'downloadDsr01'])->name('dsr-01.download');
         Route::get('/dsr-02/download', [\App\Http\Controllers\DsrReportController::class, 'downloadDsr02'])->name('dsr-02.download');
         Route::get('/dsr-03/download', [\App\Http\Controllers\DsrReportController::class, 'downloadDsr03'])->name('dsr-03.download');

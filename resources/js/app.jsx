@@ -8,6 +8,8 @@ import { router } from '@inertiajs/react';
 import { useState, useEffect } from 'react';
 import React from 'react';
 import LoadingOverlay from './Components/LoadingOverlay';
+import { initializePWA } from './pwa';
+import { initializeFirebaseMessaging, getAndSaveFcmToken } from './firebase-messaging';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Sisira Driving Training School';
 
@@ -81,6 +83,21 @@ createInertiaApp({
         root.render(
             <AppWithLoading App={App} props={props} />
         );
+
+        // Initialize PWA and Firebase after app is mounted
+        if (typeof window !== 'undefined') {
+            initializePWA();
+            
+            // Initialize Firebase Messaging
+            initializeFirebaseMessaging().then(async (messaging) => {
+                if (messaging && props.initialPage?.props?.auth?.user?.id) {
+                    // Get and save FCM token for authenticated users
+                    setTimeout(() => {
+                        getAndSaveFcmToken(props.initialPage.props.auth.user.id);
+                    }, 2000); // Wait 2 seconds after page load
+                }
+            });
+        }
     },
     progress: {
         color: '#4F46E5', // Indigo to match theme

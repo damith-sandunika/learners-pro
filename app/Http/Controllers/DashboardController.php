@@ -114,7 +114,7 @@ class DashboardController extends Controller
         
         // Get latest notifications for Super Admin with read status
         $user = auth()->user();
-        $latestNotifications = (new \App\Http\Controllers\NotificationController())->getLatest($request);
+        $latestNotifications = $this->getLatestNotifications($user);
 
         return Inertia::render('Dashboard', [
             'userRole' => 'super_admin',
@@ -146,7 +146,8 @@ class DashboardController extends Controller
         $expiringVehicles = $this->dashboardService->getExpiringSoonVehicles();
         
         // Get latest notifications for Branch Manager with read status
-        $latestNotifications = (new \App\Http\Controllers\NotificationController())->getLatest($request);
+        $user = auth()->user();
+        $latestNotifications = $this->getLatestNotifications($user);
 
         return Inertia::render('Dashboard', [
             'userRole' => 'branch_manager',
@@ -303,7 +304,8 @@ class DashboardController extends Controller
             });
 
         // Get latest notifications for Instructors with read status
-        $latestNotifications = (new \App\Http\Controllers\NotificationController())->getLatest($request);
+        $user = auth()->user();
+        $latestNotifications = $this->getLatestNotifications($user);
 
         return Inertia::render('Dashboards/Instructor', [
             'userRole' => 'instructor',
@@ -471,7 +473,8 @@ class DashboardController extends Controller
         $recentActivity = array_slice($recentActivity, 0, 10);
 
         // Get latest notifications for Students with read status
-        $latestNotifications = (new \App\Http\Controllers\NotificationController())->getLatest($request);
+        $user = auth()->user();
+        $latestNotifications = $this->getLatestNotifications($user);
 
         return Inertia::render('Dashboards/Student', [
             'userRole' => 'student',
@@ -716,5 +719,62 @@ class DashboardController extends Controller
         }
         
         return $student;
+    }
+
+    /**
+     * Get latest notifications for the authenticated user
+     * 
+     * @param \App\Models\User $user
+     * @return array
+     */
+    protected function getLatestNotifications($user): array
+    {
+        if (!$user) {
+            return [];
+        }
+
+        try {
+            // Map user role to notification target role
+            $targetRole = match($user->role?->value) {
+                'super_admin' => 'Super Admin',
+                'branch_manager' => 'Branch Manager',
+                'instructor' => 'Instructor',
+                'receptionist' => 'Receptionist',
+                'student' => 'Students',
+                default => 'All',
+            };
+
+            // Get notifications using the Notification model's forRole scope
+            $notifications = \App\Models\Notification::forRole($targetRole)
+                ->with('creator')
+                ->get()
+                ->map(function ($notification) use ($user) {
+                    $isRead = $notification->isReadBy($user->id);
+                    return [
+                        'id' => $notification->id,
+                        'title' => $notification->title,
+                        'message' => $notification->message,
+                        'created_at' => $notification->created_at,
+                        'creator' => $notification->creator ? [
+                            'id' => $notification->creator->id,
+                            'name' => $notification->creator->name,
+                            'email' => $notification->creator->email,
+                        ] : null,
+                        'is_read' => $isRead,
+                    ];
+                })
+                ->sortBy([
+                    ['is_read', 'asc'], // Unread first (false before true)
+                    ['created_at', 'desc'], // Then newest first
+                ])
+                ->values()
+                ->take(5)
+                ->toArray();
+
+            return $notifications;
+        } catch (\Exception $e) {
+            \Log::error('Error fetching notifications in DashboardController: ' . $e->getMessage());
+            return [];
+        }
     }
 }

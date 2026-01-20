@@ -33,23 +33,24 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        // Redirect based on user role
+        // Get the intended URL or determine default based on user role
         $user = Auth::user();
-        $dashboardRoute = 'dashboard'; // Default
+        $defaultRoute = 'dashboard'; // Default
 
         if ($user) {
             // Use role value for comparison (enum to string)
             $roleValue = $user->role?->value ?? $user->getRawRoleValue();
             
             if ($roleValue === 'student' || $user->isStudent()) {
-                $dashboardRoute = 'student.dashboard'; // Student dashboard
+                $defaultRoute = 'student.dashboard'; // Student dashboard
             } else {
                 // All other roles (instructor, branch_manager, super_admin) go to main dashboard
-                $dashboardRoute = 'dashboard'; // Admin/Staff dashboard
+                $defaultRoute = 'dashboard'; // Admin/Staff dashboard
             }
         }
 
-        return redirect()->intended(route($dashboardRoute, absolute: false));
+        // Use intended() which will redirect to the originally requested page, or fallback to default
+        return redirect()->intended(route($defaultRoute));
     }
 
     /**

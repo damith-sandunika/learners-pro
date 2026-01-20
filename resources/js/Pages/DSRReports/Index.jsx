@@ -92,60 +92,50 @@ export default function Index({ branches = null, filters: initialFilters = null,
     };
 
     /**
-     * Handle PDF download
+     * Get print URL for a report type
      */
-    const handleDownload = (reportType) => {
-        if (reportType === 'dsr-04') {
-            if (!examDate) {
-                alert('Please select an exam date before downloading DSR-04.');
-                return;
-            }
-        } else if (reportType === 'dsr-05') {
-            if (!trialDate) {
-                alert('Please select a trial date before downloading DSR-05.');
-                return;
-            }
-        } else {
-            if (!dateFrom || !dateTo) {
-                alert('Please select date range before downloading.');
-                return;
-            }
+    const getPrintUrl = (reportType) => {
+        // Validate required fields
+        if (reportType === 'dsr-04' && !examDate) {
+            alert('Please select an exam date before printing DSR-04.');
+            return null;
+        }
+        if (reportType === 'dsr-05' && !trialDate) {
+            alert('Please select a trial date before printing DSR-05.');
+            return null;
+        }
+        if (reportType === 'dsr-02' && !indexNumber && !nic) {
+            alert('Please enter either Index Number or NIC for DSR-02 report.');
+            return null;
+        }
+        if ((reportType === 'dsr-01' || reportType === 'dsr-03') && (!dateFrom || !dateTo)) {
+            alert('Please select date range before printing.');
+            return null;
         }
 
-        const routeMap = {
-            'dsr-01': 'dsr-reports.dsr-01.download',
-            'dsr-02': 'dsr-reports.dsr-02.download',
-            'dsr-03': 'dsr-reports.dsr-03.download',
-            'dsr-04': 'dsr-reports.dsr-04.download',
-            'dsr-05': 'dsr-reports.dsr-05.download',
-        };
-
-        const params = {
-            branch_id: branchId || null,
-        };
-
+        const params = new URLSearchParams();
+        if (branchId) params.append('branch_id', branchId);
+        
         if (reportType === 'dsr-04') {
-            params.exam_date = examDate;
+            params.append('exam_date', examDate);
         } else if (reportType === 'dsr-05') {
-            params.trial_date = trialDate;
+            params.append('trial_date', trialDate);
         } else if (reportType === 'dsr-02') {
-            if (indexNumber) params.index_number = indexNumber;
-            if (nic) params.nic = nic;
+            if (indexNumber) params.append('index_number', indexNumber);
+            if (nic) params.append('nic', nic);
         } else {
-            params.date_from = dateFrom;
-            params.date_to = dateTo;
+            params.append('date_from', dateFrom);
+            params.append('date_to', dateTo);
         }
 
-        const url = route(routeMap[reportType], params);
-
-        // Open in new window to trigger download
-        window.open(url, '_blank');
+        const url = route('dsr-reports.print', { type: reportType });
+        return `${url}?${params.toString()}`;
     };
 
     const dsrReports = [
         { id: 'dsr-01', label: 'DSR - 01', description: 'Student Registration & Training Report' },
-        { id: 'dsr-02', label: 'DSR - 02', description: 'Coming Soon' },
-        { id: 'dsr-03', label: 'DSR - 03: Training Attendance', description: 'Training Attendance Report - Shows all students who were marked as Present in Theory or Practical sessions' },
+        { id: 'dsr-02', label: 'DSR - 02: Individual Training Log', description: 'Individual Training Log' },
+        { id: 'dsr-03', label: 'DSR - 03: Training Attendance Report', description: 'Training Attendance Report' },
         { id: 'dsr-04', label: 'DSR - 04', description: 'Exam Performance Report' },
         { id: 'dsr-05', label: 'DSR - 05', description: 'License Category Performance Report' },
     ];
@@ -333,14 +323,28 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                     <Search className="w-4 h-4" />
                                     <span>{loading ? 'Loading...' : 'Preview'}</span>
                                 </button>
-                                <button
-                                    onClick={() => handleDownload(selectedReport)}
-                                    disabled={isDsr04 ? !examDate : isDsr05 ? !trialDate : isDsr02 ? (!indexNumber && !nic) : (isDsr03 || selectedReport === 'dsr-01') ? (!dateFrom || !dateTo) : (!dateFrom || !dateTo)}
-                                    className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
-                                >
-                                    <Download className="w-4 h-4" />
-                                    <span>PDF</span>
-                                </button>
+                                {(() => {
+                                    const printUrl = getPrintUrl(selectedReport);
+                                    return printUrl ? (
+                                        <a
+                                            href={printUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold transition-all flex items-center justify-center space-x-2 text-center"
+                                        >
+                                            <Download className="w-4 h-4" />
+                                            <span>Print / PDF</span>
+                                        </a>
+                                    ) : (
+                                        <button
+                                            disabled
+                                            className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg font-bold opacity-50 cursor-not-allowed flex items-center justify-center space-x-2"
+                                        >
+                                            <Download className="w-4 h-4" />
+                                            <span>Print / PDF</span>
+                                        </button>
+                                    );
+                                })()}
                             </div>
                         </div>
                     </div>

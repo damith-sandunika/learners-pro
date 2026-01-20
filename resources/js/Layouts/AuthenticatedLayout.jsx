@@ -29,6 +29,8 @@ import {
 import ViewNotificationModal from '@/Components/ViewNotificationModal';
 import CreateNotificationModal from '@/Components/CreateNotificationModal';
 import MaintenancePopup from '@/Components/MaintenancePopup';
+import InstallPrompt from '@/Components/InstallPrompt';
+import NotificationPermissionPrompt from '@/Components/NotificationPermissionPrompt';
 
 /**
  * Notification Dropdown Component
@@ -654,6 +656,12 @@ export default function AuthenticatedLayout({ header, children }) {
             {user && (user.is_super_admin || user.is_branch_manager) && (
                 <MaintenancePopup alerts={page?.props?.maintenanceAlerts || []} />
             )}
+
+            {/* PWA Install Prompt */}
+            <InstallPrompt />
+
+            {/* Notification Permission Prompt */}
+            {user && <NotificationPermissionPrompt userId={user.id} />}
         </div>
     );
 }

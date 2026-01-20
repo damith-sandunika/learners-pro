@@ -183,7 +183,7 @@ class DsrReportController extends Controller
         $data = $this->getDsr03Data($filters);
         
         $pdf = Pdf::loadView('reports.dsr-03', $data)
-            ->setPaper('a4', 'landscape');
+            ->setPaper('a4', 'portrait');
         
         $filename = 'DSR-03-Attendance-' . Carbon::parse($filters['date_from'])->format('Y-m-d') . '-' . Carbon::parse($filters['date_to'])->format('Y-m-d') . '.pdf';
         
@@ -269,6 +269,138 @@ class DsrReportController extends Controller
     }
 
     /**
+     * Print report (browser-based printing).
+     * 
+     * Returns a print-friendly HTML view instead of PDF.
+     * 
+     * @param Request $request
+     * @param string $type
+     * @return \Illuminate\View\View
+     */
+    public function printReport(Request $request, string $type)
+    {
+        $user = auth()->user();
+        
+        // Validate report type
+        $validTypes = ['dsr-01', 'dsr-02', 'dsr-03', 'dsr-04', 'dsr-05'];
+        if (!in_array($type, $validTypes)) {
+            abort(404, 'Invalid report type.');
+        }
+        
+        // Get data based on report type
+        $data = [];
+        $viewName = '';
+        
+        switch ($type) {
+            case 'dsr-01':
+                // Security: Only super admin can access all branches
+                $branchId = $request->get('branch_id');
+                if ($branchId && !$user->isSuperAdmin()) {
+                    abort(403, 'Only Super Administrators can access reports for other branches.');
+                }
+                if (!$branchId && !$user->isSuperAdmin()) {
+                    $branchId = $user->branch_id;
+                }
+                
+                $filters = [
+                    'branch_id' => $branchId,
+                    'date_from' => $request->get('date_from'),
+                    'date_to' => $request->get('date_to'),
+                ];
+                
+                $data = $this->getDsr01Data($filters, false);
+                $viewName = 'reports.print.dsr-01';
+                break;
+                
+            case 'dsr-02':
+                $indexNumber = $request->get('index_number');
+                $nic = $request->get('nic');
+                
+                if (!$indexNumber && !$nic) {
+                    abort(400, 'Student Index Number or NIC is required for DSR-02 report.');
+                }
+                
+                $data = $this->getDsr02Data($indexNumber, $nic, false);
+                
+                if (!$data['student']) {
+                    abort(404, 'Student not found with the provided Index Number or NIC.');
+                }
+                
+                $viewName = 'reports.print.dsr-02';
+                break;
+                
+            case 'dsr-03':
+                $branchId = $request->get('branch_id');
+                if ($branchId && !$user->isSuperAdmin()) {
+                    abort(403, 'Only Super Administrators can access reports for other branches.');
+                }
+                if (!$branchId && !$user->isSuperAdmin()) {
+                    $branchId = $user->branch_id;
+                }
+                
+                $filters = [
+                    'branch_id' => $branchId,
+                    'date_from' => $request->get('date_from'),
+                    'date_to' => $request->get('date_to'),
+                ];
+                
+                if (!$filters['date_from'] || !$filters['date_to']) {
+                    abort(400, 'Date range is required for DSR-03 report.');
+                }
+                
+                $data = $this->getDsr03Data($filters, false);
+                $viewName = 'reports.print.dsr-03';
+                break;
+                
+            case 'dsr-04':
+                $branchId = $request->get('branch_id');
+                if ($branchId && !$user->isSuperAdmin()) {
+                    abort(403, 'Only Super Administrators can access reports for other branches.');
+                }
+                if (!$branchId && !$user->isSuperAdmin()) {
+                    $branchId = $user->branch_id;
+                }
+                
+                $filters = [
+                    'branch_id' => $branchId,
+                    'exam_date' => $request->get('exam_date'),
+                ];
+                
+                if (!$filters['exam_date']) {
+                    abort(400, 'Exam date is required for DSR-04 report.');
+                }
+                
+                $data = $this->getDsr04Data($filters, false);
+                $viewName = 'reports.print.dsr-04';
+                break;
+                
+            case 'dsr-05':
+                $branchId = $request->get('branch_id');
+                if ($branchId && !$user->isSuperAdmin()) {
+                    abort(403, 'Only Super Administrators can access reports for other branches.');
+                }
+                if (!$branchId && !$user->isSuperAdmin()) {
+                    $branchId = $user->branch_id;
+                }
+                
+                $filters = [
+                    'branch_id' => $branchId,
+                    'trial_date' => $request->get('trial_date'),
+                ];
+                
+                if (!$filters['trial_date']) {
+                    abort(400, 'Trial date is required for DSR-05 report.');
+                }
+                
+                $data = $this->getDsr05Data($filters, false);
+                $viewName = 'reports.print.dsr-05';
+                break;
+        }
+        
+        return view($viewName, $data);
+    }
+
+    /**
      * Get preview data for selected report type.
      * 
      * @param string $reportType
@@ -328,15 +460,18 @@ class DsrReportController extends Controller
             });
         }
         
-        // Limit for preview
+        // Limit for preview and eager load license categories
         if ($preview) {
-            $students = $query->orderBy('admission_date', 'desc')->limit(10)->get();
+            $students = $query->with('licenseCategories')->orderBy('admission_date', 'desc')->limit(10)->get();
         } else {
-            $students = $query->orderBy('admission_date', 'desc')->get();
+            $students = $query->with('licenseCategories')->orderBy('admission_date', 'desc')->get();
         }
         
         // Format data for table
         $tableData = $students->map(function ($student) {
+            // Get comma-separated category letters (e.g., "A, B, B1")
+            $categoryLetters = $student->licenseCategories->pluck('letter')->filter()->sort()->implode(', ');
+            
             return [
                 'date' => $student->admission_date ? Carbon::parse($student->admission_date)->format('Y-m-d') : '-',
                 'index_number' => $student->index_number ?? '-',
@@ -346,7 +481,7 @@ class DsrReportController extends Controller
                     'nic' => $student->nic ?? '-',
                 ],
                 'birthday' => $student->date_of_birth ? Carbon::parse($student->date_of_birth)->format('Y-m-d') : '-',
-                'vehicle_category' => $student->license_category ?? '-',
+                'vehicle_category' => $categoryLetters ?: ($student->license_category ?? '-'),
                 'medical_report_number' => $student->medical_report_number ?? '-',
                 'license_number' => $student->license_number ?? '-',
                 'license_date' => $student->license_issued_date ? Carbon::parse($student->license_issued_date)->format('Y-m-d') : '-',
@@ -691,6 +826,10 @@ class DsrReportController extends Controller
     /**
      * Get DSR-02 data (Individual Training Logbook).
      * 
+     * Fetches:
+     * - All exam_tasks (show all, fill data only for completed ones)
+     * - Unique practical tasks (earliest completion date per task name)
+     * 
      * @param string|null $indexNumber
      * @param string|null $nic
      * @param bool $preview
@@ -715,21 +854,28 @@ class DsrReportController extends Controller
         } else {
             return [
                 'student' => null,
+                'examTasks' => collect([]),
                 'examTaskCompletions' => collect([]),
-                'taskCompletions' => collect([]),
+                'uniqueTaskCompletions' => collect([]),
                 'total_exam_lessons' => 0,
                 'total_practical_sessions' => 0,
                 'generated_at' => now(),
             ];
         }
         
+        // CRITICAL: Eager load ALL relationships needed including licenseCategories
         $student = $query->with([
             'examTaskCompletions' => function ($q) {
                 $q->with(['examTask', 'instructor:id,name'])->orderBy('date', 'asc')->orderBy('start_time', 'asc');
             },
             'taskCompletions' => function ($q) {
-                $q->with(['studentTask', 'vehicle:id,vehicle_number,license_category,model', 'instructor:id,name'])->orderBy('date', 'asc')->orderBy('start_time', 'asc');
+                $q->with([
+                    'studentTask:id,student_id,license_category_id,task_name', 
+                    'vehicle:id,vehicle_number,license_category,model', 
+                    'instructor:id,name'
+                ])->orderBy('date', 'asc')->orderBy('start_time', 'asc');
             },
+            'licenseCategories', // CRITICAL: Load categories for practical tasks grouping
             'branch',
             'user:id,name',
         ])->first();
@@ -737,15 +883,164 @@ class DsrReportController extends Controller
         if (!$student) {
             return [
                 'student' => null,
+                'examTasks' => collect([]),
                 'examTaskCompletions' => collect([]),
-                'taskCompletions' => collect([]),
+                'uniqueTaskCompletions' => collect([]),
                 'total_exam_lessons' => 0,
                 'total_practical_sessions' => 0,
                 'generated_at' => now(),
             ];
         }
         
-        // For preview, return simplified data
+        // Get ALL exam tasks (master list) - show ALL tasks, fill data only for completed ones
+        $allExamTasks = \App\Models\ExamTask::where('is_active', true)
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get();
+        
+        // Map exam tasks with completion data - SHOW ALL TASKS (completed or not)
+        $examTasksWithData = $allExamTasks->map(function ($examTask) use ($student) {
+            // Find all completion sessions for this exam task
+            $completions = $student->examTaskCompletions->where('exam_task_id', $examTask->id);
+            
+            if ($completions->isEmpty()) {
+                // No completions - STILL SHOW THE TASK but with blank fields
+                return [
+                    'task_name' => $examTask->task_name,
+                    'date' => '',
+                    'start_time' => '',
+                    'end_time' => '',
+                    'instructor_name' => '',
+                ];
+            }
+            
+            // Use the first completion (earliest date/time)
+            $completion = $completions->first();
+            
+            return [
+                'task_name' => $examTask->task_name,
+                'date' => $completion->date->format('Y-m-d'),
+                'start_time' => $completion->start_time ?? '',
+                'end_time' => $completion->end_time ?? '',
+                'instructor_name' => $completion->instructor->name ?? '',
+            ];
+        });
+        
+        // CRITICAL FIX: Use already-loaded relationship (eager loaded above)
+        // Don't create a new query - use the loaded collection
+        $studentCategories = $student->licenseCategories->sortBy('letter')->values();
+        
+        // CRITICAL FIX: Get task completions with LEFT JOIN logic for each category
+        // Query completions filtered by student_id AND license_category_id
+        $allTaskCompletions = \App\Models\StudentTaskCompletion::where('student_id', $student->id)
+            ->whereHas('studentTask', function ($q) {
+                $q->whereNotNull('license_category_id');
+            })
+            ->with([
+                'studentTask:id,student_id,license_category_id,task_name',
+                'vehicle:id,vehicle_number,license_category,model',
+                'instructor:id,name'
+            ])
+            ->orderBy('date', 'asc')
+            ->orderBy('start_time', 'asc')
+            ->get();
+        
+        // Group completions by category_id AND task_name for quick lookup
+        $completionsByCategory = [];
+        foreach ($allTaskCompletions as $completion) {
+            // Get category_id from the studentTask relationship
+            $categoryId = $completion->studentTask->license_category_id ?? null;
+            if (!$categoryId) {
+                continue;
+            }
+            
+            // Get task_name from the studentTask relationship
+            $taskName = $completion->studentTask->task_name ?? null;
+            if (!$taskName) {
+                continue;
+            }
+            
+            // Initialize category array if not exists
+            if (!isset($completionsByCategory[$categoryId])) {
+                $completionsByCategory[$categoryId] = [];
+            }
+            
+            // Store first/earliest completion for this task in this category
+            if (!isset($completionsByCategory[$categoryId][$taskName])) {
+                $completionsByCategory[$categoryId][$taskName] = $completion;
+            } else {
+                // Keep only the earliest completion
+                $existingDate = \Carbon\Carbon::parse($completionsByCategory[$categoryId][$taskName]->date);
+                $currentDate = \Carbon\Carbon::parse($completion->date);
+                
+                if ($currentDate->lt($existingDate)) {
+                    $completionsByCategory[$categoryId][$taskName] = $completion;
+                } elseif ($currentDate->eq($existingDate)) {
+                    $existingTime = $completionsByCategory[$categoryId][$taskName]->start_time ?? '';
+                    $currentTime = $completion->start_time ?? '';
+                    if ($currentTime && ($currentTime < $existingTime || !$existingTime)) {
+                        $completionsByCategory[$categoryId][$taskName] = $completion;
+                    }
+                }
+            }
+        }
+        
+        // Build category-wise task lists
+        $categoryTaskGroups = $studentCategories->map(function ($category) use ($completionsByCategory) {
+            // Get all tasks for this category
+            $categoryTasks = \App\Models\CategoryTask::where('category_id', $category->id)
+                ->orderBy('order')
+                ->orderBy('id')
+                ->get();
+            
+            // Map tasks with completion data for this specific category
+            $tasksWithData = $categoryTasks->map(function ($categoryTask) use ($category, $completionsByCategory) {
+                $taskName = $categoryTask->task_name;
+                $categoryId = $category->id;
+                $completion = $completionsByCategory[$categoryId][$taskName] ?? null;
+                
+                if ($completion) {
+                    // Has completion for this category
+                    return [
+                        'task_name' => $taskName,
+                        'date' => $completion->date->format('Y-m-d'),
+                        'start_time' => $completion->start_time ?? '',
+                        'end_time' => $completion->end_time ?? '',
+                        'driven_km' => number_format($completion->driven_km ?? 0, 2),
+                        'vehicle_info' => $completion->vehicle 
+                            ? ($completion->vehicle->license_category ?? '') . ' - ' . ($completion->vehicle->vehicle_number ?? '')
+                            : '',
+                        'instructor_name' => $completion->instructor->name ?? '',
+                    ];
+                } else {
+                    // No completion for this category - STILL SHOW THE TASK but with blank fields
+                    return [
+                        'task_name' => $taskName,
+                        'date' => '',
+                        'start_time' => '',
+                        'end_time' => '',
+                        'driven_km' => '',
+                        'vehicle_info' => '',
+                        'instructor_name' => '',
+                    ];
+                }
+            });
+            
+            return [
+                'category' => $category,
+                'category_letter' => $category->letter,
+                'category_name' => $category->name,
+                'tasks' => $tasksWithData,
+            ];
+        })->filter(function ($group) {
+            // Only include categories that have tasks defined
+            return $group['tasks']->count() > 0;
+        })->values();
+        
+        // Keep old structure for backward compatibility but add new grouped structure
+        $uniqueTaskCompletions = collect([]); // Empty for new grouped view
+        
+        // For preview, return limited data
         if ($preview) {
             return [
                 'student' => [
@@ -753,30 +1048,20 @@ class DsrReportController extends Controller
                     'full_name' => $student->full_name,
                     'nic' => $student->nic,
                 ],
-                'examTaskCompletions' => $student->examTaskCompletions->take(10)->map(function ($completion) {
+                'examTaskCompletions' => $examTasksWithData->take(10),
+                'categoryTaskGroups' => $categoryTaskGroups->map(function ($group) {
                     return [
-                        'date' => $completion->date->format('Y-m-d'),
-                        'lesson_title' => $completion->examTask->task_name ?? '-',
-                        'start_time' => $completion->start_time,
-                        'end_time' => $completion->end_time,
-                        'instructor_name' => $completion->instructor->name ?? '-',
+                        'category' => $group['category'],
+                        'category_letter' => $group['category_letter'],
+                        'category_name' => $group['category_name'],
+                        'tasks' => $group['tasks']->take(5), // Limit for preview
                     ];
                 }),
-                'taskCompletions' => $student->taskCompletions->take(10)->map(function ($completion) {
-                    return [
-                        'task_name' => $completion->studentTask->task_name ?? '-',
-                        'date' => $completion->date->format('Y-m-d'),
-                        'start_time' => $completion->start_time,
-                        'end_time' => $completion->end_time,
-                        'vehicle_info' => $completion->vehicle 
-                            ? ($completion->vehicle->license_category ?? '-') . ' - ' . ($completion->vehicle->vehicle_number ?? '-')
-                            : '-',
-                        'driven_km' => number_format($completion->driven_km ?? 0, 2),
-                        'instructor_name' => $completion->instructor->name ?? '-',
-                    ];
+                'uniqueTaskCompletions' => $uniqueTaskCompletions->take(10),
+                'total_exam_lessons' => $examTasksWithData->count(),
+                'total_practical_sessions' => $categoryTaskGroups->sum(function ($group) {
+                    return $group['tasks']->count();
                 }),
-                'total_exam_lessons' => $student->examTaskCompletions->count(),
-                'total_practical_sessions' => $student->taskCompletions->count(),
                 'generated_at' => now(),
             ];
         }
@@ -786,8 +1071,14 @@ class DsrReportController extends Controller
         
         return [
             'student' => $student,
-            'examTaskCompletions' => $student->examTaskCompletions,
-            'taskCompletions' => $student->taskCompletions,
+            'examTasks' => $allExamTasks, // All exam tasks for listing
+            'examTaskCompletions' => $examTasksWithData, // ALL exam tasks with completion data (completed or blank)
+            'categoryTaskGroups' => $categoryTaskGroups, // CRITICAL: Category-wise practical tasks
+            'uniqueTaskCompletions' => $uniqueTaskCompletions, // Kept for backward compatibility
+            'total_exam_lessons' => $examTasksWithData->count(),
+            'total_practical_sessions' => $categoryTaskGroups->sum(function ($group) {
+                return $group['tasks']->count();
+            }),
             'generated_at' => now(),
         ];
     }
