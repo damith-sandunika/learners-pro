@@ -136,6 +136,23 @@ class TaskService extends BaseService
                     continue; // Skip if no valid task data
                 }
 
+                // If license_category_id is provided in taskData, use it (for category-specific tasks)
+                if (isset($taskData['license_category_id'])) {
+                    if (is_array($taskInfo)) {
+                        $taskInfo['license_category_id'] = $taskData['license_category_id'];
+                        $taskInfo['category_id'] = $taskData['license_category_id'];
+                    } elseif ($taskInfo instanceof CategoryTask) {
+                        // Create array representation with category_id
+                        $taskInfo = [
+                            'task_name' => $taskInfo->task_name,
+                            'description' => $taskInfo->description,
+                            'order' => $taskInfo->order,
+                            'license_category_id' => $taskData['license_category_id'],
+                            'category_id' => $taskData['license_category_id'],
+                        ];
+                    }
+                }
+
                 $comment = $taskData['comment'] ?? null;
                 $result = $this->markTaskComplete($student, $taskInfo, $comment);
                 $results[] = $result;

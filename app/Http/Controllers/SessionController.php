@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreSessionRequest;
+use App\Models\StudentExamTaskCompletion;
 use App\Services\SessionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -275,9 +276,10 @@ class SessionController extends Controller
 
     /**
      * Update session progress (mark tasks as done).
-     * 
-     * Allows instructors to mark practical tasks as completed during a session.
-     * 
+     *
+     * - Theory sessions: create/update student_exam_task_completions (exam_task_id, instructor, date).
+     * - Practical sessions: mark category tasks complete via TaskService, create logbook entry.
+     *
      * @param Request $request
      * @param int $id
      * @return RedirectResponse
@@ -285,8 +287,7 @@ class SessionController extends Controller
     public function updateProgress(Request $request, int $id): RedirectResponse
     {
         $user = auth()->user();
-        
-        // Only instructors can update progress
+
         if (!$user || !$user->isInstructor()) {
             abort(403, 'Only instructors can update session progress.');
         }
@@ -294,78 +295,106 @@ class SessionController extends Controller
         $request->validate([
             'completed_tasks' => ['nullable', 'array'],
             'completed_tasks.*.task_id' => ['required_with:completed_tasks', 'exists:category_tasks,id'],
+            'completed_tasks.*.license_category_id' => ['required_with:completed_tasks', 'exists:license_categories,id'],
             'completed_tasks.*.comment' => ['nullable', 'string', 'max:1000'],
+            'completed_exam_tasks' => ['nullable', 'array'],
+            'completed_exam_tasks.*.exam_task_id' => ['required_with:completed_exam_tasks', 'exists:exam_tasks,id'],
+            'completed_exam_tasks.*.comment' => ['nullable', 'string', 'max:1000'],
         ], [
             'completed_tasks.*.task_id.required_with' => 'Task ID is required when tasks are provided.',
             'completed_tasks.*.task_id.exists' => 'Selected task does not exist.',
+            'completed_tasks.*.license_category_id.required_with' => 'License category ID is required when tasks are provided.',
+            'completed_tasks.*.license_category_id.exists' => 'Selected license category does not exist.',
             'completed_tasks.*.comment.max' => 'Comment cannot exceed 1000 characters.',
+            'completed_exam_tasks.*.exam_task_id.required_with' => 'Exam task ID is required.',
+            'completed_exam_tasks.*.exam_task_id.exists' => 'Selected exam task does not exist.',
+            'completed_exam_tasks.*.comment.max' => 'Comment cannot exceed 1000 characters.',
         ]);
 
-        // Get session and verify ownership
         $session = \App\Models\PracticalSession::findOrFail($id);
-        
+
         if ($session->instructor_id !== $user->id) {
             abort(403, 'You can only update progress for your own sessions.');
         }
 
         $student = $session->student;
-        
-        // Get category tasks for reference
-        $licenseCategory = $student->getLicenseCategoryModel();
-        if (!$licenseCategory) {
-            return redirect()
-                ->back()
-                ->with('error', 'Student license category not found.');
-        }
-        
-        $categoryTasks = $licenseCategory->load('tasks')->tasks->keyBy('id');
+        $sessionType = strtolower((string) ($session->session_type ?? 'practical'));
+        $isTheory = $sessionType === 'theory';
 
         try {
-            // Use centralized TaskService for task completion
-            $taskService = new \App\Services\TaskService();
-            
-            // Prepare category tasks for service
-            $categoryTasksArray = $categoryTasks->values()->all();
-            
-            // Process each completed task (if any)
+            $completedExamTasks = $request->completed_exam_tasks ?? [];
             $completedTasks = $request->completed_tasks ?? [];
-            if (!empty($completedTasks)) {
+
+            if (!empty($completedExamTasks) && $isTheory) {
+                foreach ($completedExamTasks as $item) {
+                    $examTaskId = $item['exam_task_id'] ?? null;
+                    $notes = $item['comment'] ?? null;
+                    if (!$examTaskId) {
+                        continue;
+                    }
+                    StudentExamTaskCompletion::updateOrCreate(
+                        [
+                            'student_id' => $student->id,
+                            'exam_task_id' => $examTaskId,
+                        ],
+                        [
+                            'date' => $session->session_date,
+                            'start_time' => $session->start_time,
+                            'end_time' => $session->end_time,
+                            'instructor_id' => $user->id,
+                            'notes' => $notes,
+                        ]
+                    );
+                }
+            }
+
+            if (!empty($completedTasks) && !$isTheory) {
+                // Load all license categories with tasks for the student
+                $student->load('licenseCategories');
+                $allCategoryTasks = collect();
+                foreach ($student->licenseCategories as $category) {
+                    $category->load('tasks');
+                    foreach ($category->tasks as $task) {
+                        $allCategoryTasks->put($task->id, $task);
+                    }
+                }
+                
+                // Build category tasks array for TaskService
+                $categoryTasksArray = $allCategoryTasks->values()->all();
+                $taskService = new \App\Services\TaskService();
                 $taskService->markTasksComplete($student, $completedTasks, $categoryTasksArray);
-            }
 
-            // Update session instructor notes
-            if ($request->has('session_notes')) {
-                $session->instructor_notes = $request->session_notes;
-                $session->save();
-            }
+                // Build skills covered list from completed tasks
+                $skillsCovered = collect($completedTasks)->map(function ($taskData) use ($allCategoryTasks) {
+                    return $allCategoryTasks->get($taskData['task_id'])?->task_name ?? '';
+                })->filter()->values()->all();
 
-            // Create logbook entry for this session (only if tasks were completed)
-            if (count($completedTasks) > 0) {
                 \App\Models\StudentLogbook::create([
                     'student_id' => $student->id,
                     'instructor_id' => $user->id,
-                    'skills_covered' => collect($completedTasks)->map(function($taskData) use ($categoryTasks) {
-                        return $categoryTasks->get($taskData['task_id'])?->task_name ?? '';
-                    })->filter()->toArray(),
+                    'skills_covered' => $skillsCovered,
                     'rating' => $request->rating ?? 5,
                     'instructor_comments' => $request->session_notes ?? 'Progress updated during session.',
                     'date' => $session->session_date,
                 ]);
             }
 
-            // Reload session with updated student tasks to ensure data sync
+            if ($request->has('session_notes')) {
+                $session->instructor_notes = $request->session_notes;
+                $session->save();
+            }
+
             $session->refresh();
             $session->load([
-                'student.tasks' => function ($query) {
-                    $query->with('completedBy:id,name,role')->orderBy('order');
-                },
+                'student.tasks' => fn ($q) => $q->with('completedBy:id,name,role')->orderBy('order'),
                 'student',
+                'student.examTaskCompletions.instructor',
             ]);
 
             return redirect()
                 ->back()
                 ->with('success', 'Session progress updated successfully.')
-                ->with('tasks_updated', true); // Flag to trigger frontend refresh
+                ->with('tasks_updated', true);
         } catch (\Exception $e) {
             return redirect()
                 ->back()

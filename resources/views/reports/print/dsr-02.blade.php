@@ -57,18 +57,18 @@
 
     <!-- Practical Training - Grouped by Category -->
     @php
-        $categoryGroups = $categoryTaskGroups ?? collect([]);
+        $studentCategories = $student->licenseCategories ?? collect([]);
     @endphp
     
-    @if($categoryGroups->count() > 0)
-        @foreach($categoryGroups as $index => $group)
+    @if($studentCategories->count() > 0)
+        @foreach($studentCategories->sortBy('letter') as $index => $category)
             <!-- Category Sub-heading -->
             <div style="margin-top: {{ $index > 0 ? '8mm' : '5mm' }}; margin-bottom: 2mm; font-size: 10pt; font-weight: bold; color: #000000; {{ $index > 0 ? 'page-break-before: always;' : '' }}">
-                Category: {{ $group['category_letter'] ?? (is_object($group['category']) ? $group['category']->letter : '') }} - {{ $group['category_name'] ?? (is_object($group['category']) ? $group['category']->name : '') }}
+                Category: {{ $category->letter ?? '' }} - {{ $category->name ?? '' }}
             </div>
             
-            <!-- Tasks Table for this Category - Show ALL Tasks -->
-            <table style="width: 100%; border-collapse: collapse; margin-bottom: {{ $index < $categoryGroups->count() - 1 ? '8mm' : '0' }}; page-break-inside: avoid;">
+            <!-- Tasks Table for this Category - Show ALL Tasks from Master List -->
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: {{ $index < $studentCategories->count() - 1 ? '8mm' : '0' }}; page-break-inside: avoid;">
                 <thead>
                     <tr>
                         <th style="width: 18%; font-weight: bold; border: 1px solid #000000; color: #000000;">Practical Task</th>
@@ -82,25 +82,48 @@
                 </thead>
                 <tbody>
                     @php
-                        $tasks = $group['tasks'] ?? collect([]);
+                        $categoryTasks = $category->tasks ?? collect();
                     @endphp
-                    @forelse($tasks as $completion)
+                    @forelse($categoryTasks as $task)
+                        @php
+                            // CRITICAL: Find completion by matching task_name AND license_category_id
+                            // Look for StudentTaskCompletion where:
+                            // 1. studentTask->task_name matches $task->task_name
+                            // 2. studentTask->license_category_id matches $category->id
+                            // Use earliest completion if multiple exist
+                            $completion = null;
+                            if ($student->taskCompletions) {
+                                $matchingCompletions = $student->taskCompletions->filter(function ($comp) use ($task, $category) {
+                                    $studentTask = $comp->studentTask ?? null;
+                                    if (!$studentTask) {
+                                        return false;
+                                    }
+                                    $nameMatch = $studentTask->task_name === $task->task_name;
+                                    $categoryMatch = $studentTask->license_category_id == $category->id;
+                                    return $nameMatch && $categoryMatch;
+                                });
+                                
+                                // Get earliest completion (first by date, then by start_time)
+                                if ($matchingCompletions->isNotEmpty()) {
+                                    $completion = $matchingCompletions->sortBy([
+                                        ['date', 'asc'],
+                                        ['start_time', 'asc']
+                                    ])->first();
+                                }
+                            }
+                        @endphp
                         <tr>
-                            <td style="border: 1px solid #000000; color: #000000;">{{ is_array($completion) ? ($completion['task_name'] ?? '') : ($completion->studentTask->task_name ?? ($completion['task_name'] ?? '')) }}</td>
-                            <td style="border: 1px solid #000000; color: #000000;">{{ is_array($completion) ? ($completion['date'] ?? '') : (isset($completion->date) ? \Carbon\Carbon::parse($completion->date)->format('Y-m-d') : '') }}</td>
-                            <td style="border: 1px solid #000000; color: #000000;">{{ is_array($completion) ? ($completion['start_time'] ?? '') : ($completion->start_time ?? '') }}</td>
-                            <td style="border: 1px solid #000000; color: #000000;">{{ is_array($completion) ? ($completion['end_time'] ?? '') : ($completion->end_time ?? '') }}</td>
-                            <td style="text-align: right; border: 1px solid #000000; color: #000000;">{{ is_array($completion) ? ($completion['driven_km'] ?? '') : (isset($completion->driven_km) ? number_format($completion->driven_km, 2) : '') }}</td>
+                            <td style="border: 1px solid #000000; color: #000000;">{{ $task->task_name ?? '' }}</td>
+                            <td style="border: 1px solid #000000; color: #000000;">{{ $completion ? ($completion->date ? $completion->date->format('Y-m-d') : '') : '' }}</td>
+                            <td style="border: 1px solid #000000; color: #000000;">{{ $completion ? ($completion->start_time ?? '') : '' }}</td>
+                            <td style="border: 1px solid #000000; color: #000000;">{{ $completion ? ($completion->end_time ?? '') : '' }}</td>
+                            <td style="text-align: right; border: 1px solid #000000; color: #000000;">{{ $completion && $completion->driven_km ? number_format($completion->driven_km, 2) : '' }}</td>
                             <td style="border: 1px solid #000000; color: #000000;">
-                                @if(is_array($completion))
-                                    {{ $completion['vehicle_info'] ?? '' }}
-                                @elseif(is_object($completion) && $completion->vehicle)
+                                @if($completion && $completion->vehicle)
                                     {{ $completion->vehicle->license_category ?? '' }} - {{ $completion->vehicle->vehicle_number ?? '' }}
-                                @elseif(isset($completion['vehicle_info']))
-                                    {{ $completion['vehicle_info'] }}
                                 @endif
                             </td>
-                            <td style="border: 1px solid #000000; color: #000000;">{{ is_array($completion) ? ($completion['instructor_name'] ?? '') : ($completion->instructor->name ?? ($completion['instructor_name'] ?? '')) }}</td>
+                            <td style="border: 1px solid #000000; color: #000000;">{{ $completion && $completion->instructor ? $completion->instructor->name : '' }}</td>
                         </tr>
                     @empty
                         <tr>

@@ -34,6 +34,20 @@ class StudentService extends BaseService
     {
         $query = Student::query();
 
+        // Filter out archived students by default (unless explicitly included)
+        if (!isset($filters['include_archived']) || !$filters['include_archived']) {
+            if (isset($filters['is_archived']) && $filters['is_archived']) {
+                // Explicitly show only archived
+                $query->where('is_archived', true);
+            } else {
+                // Default: exclude archived students
+                $query->where(function ($q) {
+                    $q->where('is_archived', false)
+                      ->orWhereNull('is_archived');
+                });
+            }
+        }
+
         // Apply filters
         if (isset($filters['status'])) {
             $query->where('status', $filters['status']);

@@ -587,21 +587,16 @@ export default function Progress({ student, categoryTasks = [], categoriesWithTa
                                                                 )}
                                                                 {isCompleted ? (
                                                                     <div className="mt-2">
-                                                                        <p className="text-xs font-bold text-green-700">
-                                                                            ✅ Completed on <span className="text-slate-900">{new Date(task.completed_at).toLocaleDateString('en-US', {
-                                                                                year: 'numeric',
-                                                                                month: 'long',
-                                                                                day: 'numeric'
-                                                                            })}</span>
+                                                                        <p className="text-xs font-bold text-slate-900">
+                                                                            Done ✅ (Completed by: {completedBy?.role === 'instructor'
+                                                                                ? `Instructor ${completedBy.name || 'Instructor'}`
+                                                                                : (completedBy?.name || 'User')}
+                                                                            {task.completed_at &&
+                                                                                ` on ${new Date(task.completed_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`}
                                                                         </p>
-                                                                        {completedBy && (
-                                                                            <p className="text-xs font-semibold text-slate-700 mt-1">
-                                                                                Completed by: <span className="text-slate-900 font-bold">{completedBy.name || 'Instructor'}</span>
-                                                                            </p>
-                                                                        )}
                                                                     </div>
                                                                 ) : (
-                                                                    <p className="text-xs font-semibold text-slate-600 mt-2">
+                                                                    <p className="text-xs font-semibold text-slate-900 mt-2">
                                                                         ⭕ Yet to be covered
                                                                     </p>
                                                                 )}

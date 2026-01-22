@@ -25,6 +25,14 @@
             @page {
                 size: A4;
                 margin: 1cm;
+                /* Suppress browser default headers/footers (URL, Date) */
+                marks: none;
+                @top-center { content: ""; }
+                @bottom-center { content: ""; }
+                @top-left { content: ""; }
+                @top-right { content: ""; }
+                @bottom-left { content: ""; }
+                @bottom-right { content: ""; }
             }
             
             @page :first {
@@ -64,6 +72,15 @@
                 margin-top: 0 !important;
                 padding-top: 0 !important;
             }
+            /* No page numbers, URL, or date in print output */
+            .page-number, [class*="page-number"], [data-page] { display: none !important; }
+            /* Never hide data tables – ensure they always render in print */
+            .print-container .content table { display: table !important; }
+            .print-container .content thead { display: table-header-group !important; }
+            .print-container .content tbody { display: table-row-group !important; }
+            .print-container .content tr { display: table-row !important; }
+            .print-container .content th,
+            .print-container .content td { display: table-cell !important; }
             
             table {
                 page-break-inside: auto;
@@ -118,8 +135,8 @@
         }
         
         .content {
-            margin-top: 0;
-            padding-top: 2mm;
+            margin-top: 0 !important;
+            padding-top: 0;
         }
         
         .report-title {
@@ -179,7 +196,7 @@
     
     <!-- Main Content -->
     <div class="print-container">
-        <div class="content" style="margin-top: 0; padding-top: 2mm;">
+        <div class="content" style="margin-top: 0 !important; padding-top: 0;">
             <h2 class="report-title">@yield('report_title')</h2>
             
             @yield('content')

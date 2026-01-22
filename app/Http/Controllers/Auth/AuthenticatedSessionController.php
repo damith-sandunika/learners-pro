@@ -35,6 +35,18 @@ class AuthenticatedSessionController extends Controller
 
         // Get the intended URL or determine default based on user role
         $user = Auth::user();
+        
+        // Block login for archived students
+        if ($user && $user->isStudent()) {
+            $student = \App\Models\Student::where('user_id', $user->id)->first();
+            if ($student && $student->is_archived) {
+                Auth::guard('web')->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return redirect()->route('login')->with('error', 'Your account has been archived. Please contact the administration.');
+            }
+        }
+        
         $defaultRoute = 'dashboard'; // Default
 
         if ($user) {

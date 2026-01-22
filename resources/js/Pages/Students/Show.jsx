@@ -14,6 +14,16 @@ import ProgressStepper from '@/Components/ProgressStepper';
 import DeleteConfirmationModal from '@/Components/DeleteConfirmationModal';
 import { GraduationCap, DollarSign, Calendar, CheckCircle2, Clock, XCircle, FileText, Edit, ArrowLeft, Download, Upload, Eye, EyeOff, Trash2, FolderOpen, BookOpen, Star, User, Award, Car, ClipboardList, Lock, Key, Archive } from 'lucide-react';
 
+/**
+ * Get profile picture URL or default icon
+ */
+const getProfilePictureUrl = (profilePicture) => {
+    if (profilePicture) {
+        return `/storage/${profilePicture}`;
+    }
+    return null;
+};
+
 export default function Show({ student }) {
     const page = usePage();
     const user = page?.props?.auth?.user || null;
@@ -572,13 +582,37 @@ export default function Show({ student }) {
                     <div className="p-4 md:p-8">
                         <div className="flex items-start justify-between">
                             <div className="flex items-center space-x-6">
-                                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
-                                    <GraduationCap className="w-10 h-10 text-white" />
+                                {(() => {
+                                    const profilePicUrl = getProfilePictureUrl(student.profile_picture);
+                                    return profilePicUrl ? (
+                                        <img
+                                            src={profilePicUrl}
+                                            alt={student.full_name}
+                                            className="w-24 h-24 md:w-32 md:h-32 rounded-2xl object-cover border-4 border-white shadow-xl"
+                                            onError={(e) => {
+                                                e.target.style.display = 'none';
+                                                e.target.nextSibling.style.display = 'flex';
+                                            }}
+                                        />
+                                    ) : null;
+                                })()}
+                                <div
+                                    className={`${student.profile_picture ? 'hidden' : 'flex'} w-20 h-20 md:w-32 md:h-32 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 items-center justify-center shadow-lg`}
+                                >
+                                    <User className="w-10 h-10 md:w-16 md:h-16 text-white" />
                                 </div>
                                 <div>
-                                    <h1 className="text-3xl font-bold text-slate-900 mb-2">
-                                        {student.full_name}
-                                    </h1>
+                                    <div className="flex items-center space-x-3 mb-2">
+                                        <h1 className="text-3xl font-bold text-slate-900">
+                                            {student.full_name}
+                                        </h1>
+                                        {student.is_archived && (
+                                            <span className="inline-flex items-center space-x-1 px-3 py-1 bg-orange-100 text-orange-800 rounded-full text-sm font-bold border border-orange-300">
+                                                <span>📁</span>
+                                                <span>Archived (Files Purged)</span>
+                                            </span>
+                                        )}
+                                    </div>
                                     <div className="space-y-2">
                                         <div className="flex items-center space-x-2 text-slate-700">
                                             <FileText className="w-4 h-4" />
@@ -1222,13 +1256,11 @@ export default function Show({ student }) {
                                                                         <p className="text-xs md:text-sm font-medium text-slate-700 mt-1">{task.description}</p>
                                                                     )}
                                                                     {isCompleted && completedBy && (
-                                                                        <p className="text-xs font-semibold text-slate-700 leading-relaxed mt-2">
-                                                                            Completed by: <span className="text-slate-900 font-bold">
-                                                                                {completedBy.name || 'User'}
-                                                                            </span>
-                                                                            {task.completed_at && (
-                                                                                <> on <span className="text-slate-900 font-bold">{formatDate(task.completed_at)}</span></>
-                                                                            )}
+                                                                        <p className="text-xs font-semibold text-slate-900 leading-relaxed mt-2">
+                                                                            Done ✅ (Completed by: {completedBy.role === 'instructor'
+                                                                                ? `Instructor ${completedBy.name || 'Instructor'}`
+                                                                                : (completedBy.name || 'User')}
+                                                                            {task.completed_at && ` on ${formatDate(task.completed_at)}`})
                                                                         </p>
                                                                     )}
                                                                 </div>

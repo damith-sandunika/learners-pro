@@ -9,8 +9,18 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import { GraduationCap, Trash2 } from 'lucide-react';
+import { GraduationCap, Trash2, User } from 'lucide-react';
 import DeleteConfirmationModal from '@/Components/DeleteConfirmationModal';
+
+/**
+ * Get profile picture URL or default icon
+ */
+const getProfilePictureUrl = (profilePicture) => {
+    if (profilePicture) {
+        return `/storage/${profilePicture}`;
+    }
+    return null;
+};
 
 export default function Index({ students, filters, branches }) {
     const user = usePage().props.auth.user;
@@ -308,11 +318,31 @@ export default function Index({ students, filters, branches }) {
                                             </td>
                                         </tr>
                                     ) : (
-                                        students.data.map((student) => (
+                                        students.data.map((student) => {
+                                            const profilePicUrl = getProfilePictureUrl(student.profile_picture);
+                                            return (
                                             <tr key={student.id} className="hover:bg-white/60 transition-colors">
                                                 <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm">
-                                                    <div className="text-sm font-medium text-slate-900">
-                                                        {student.full_name}
+                                                    <div className="flex items-center space-x-3">
+                                                        {profilePicUrl ? (
+                                                            <img
+                                                                src={profilePicUrl}
+                                                                alt={student.full_name}
+                                                                className="w-10 h-10 rounded-full object-cover border-2 border-slate-300 shadow-sm"
+                                                                onError={(e) => {
+                                                                    e.target.style.display = 'none';
+                                                                    e.target.nextSibling.style.display = 'flex';
+                                                                }}
+                                                            />
+                                                        ) : null}
+                                                        <div
+                                                            className={`${profilePicUrl ? 'hidden' : 'flex'} items-center justify-center w-10 h-10 rounded-full bg-slate-200 border-2 border-slate-300 shadow-sm`}
+                                                        >
+                                                            <User className="w-6 h-6 text-slate-600" />
+                                                        </div>
+                                                        <div className="text-sm font-medium text-slate-900">
+                                                            {student.full_name}
+                                                        </div>
                                                     </div>
                                                 </td>
                                                 <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm text-slate-700">
@@ -388,7 +418,8 @@ export default function Index({ students, filters, branches }) {
                                                     </div>
                                                 </td>
                                             </tr>
-                                        ))
+                                            );
+                                        })
                                     )}
                                 </tbody>
                             </table>

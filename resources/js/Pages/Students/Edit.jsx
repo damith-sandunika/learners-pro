@@ -12,7 +12,7 @@ import { Head, useForm, Link } from '@inertiajs/react';
 import { ArrowLeft, Save } from 'lucide-react';
 
 export default function Edit({ student, licenseCategories = [] }) {
-    const { data, setData, put, processing, errors } = useForm({
+    const { data, setData, post, processing, errors } = useForm({
         full_name: student.full_name || '',
         nic: student.nic || '',
         phone: student.phone || '',
@@ -28,15 +28,23 @@ export default function Edit({ student, licenseCategories = [] }) {
         medical_report_number: student.medical_report_number || '',
         bc_number: student.bc_number || '',
         training_time_period: student.training_time_period || 0,
+        profile_picture: null, // File upload
     });
 
     /**
      * Handle form submission
+     * Uses POST with _method: 'PATCH' for file upload compatibility
+     * Laravel cannot handle multipart/form-data via PUT/PATCH directly
      */
     const handleSubmit = (e) => {
         e.preventDefault();
-        put(route('students.update', student.id), {
+        // Set _method for method spoofing (required for file uploads)
+        // Laravel will treat this POST request as a PATCH request
+        setData('_method', 'PATCH');
+        // Use POST with method spoofing to handle file uploads
+        post(route('students.update', student.id), {
             preserveScroll: true,
+            forceFormData: true, // Always use FormData when files are present
         });
     };
 
@@ -137,6 +145,47 @@ export default function Edit({ student, licenseCategories = [] }) {
                                         />
                                         {errors.email && (
                                             <p className="mt-2 text-sm font-semibold text-red-600">{errors.email}</p>
+                                        )}
+                                    </div>
+
+                                    {/* Profile Picture */}
+                                    <div className="md:col-span-2">
+                                        <label htmlFor="profile_picture" className="block text-sm font-bold text-slate-900 mb-2">
+                                            Profile Picture
+                                        </label>
+                                        {student.profile_picture && (
+                                            <div className="mb-3">
+                                                <img
+                                                    src={`/storage/${student.profile_picture}`}
+                                                    alt={student.full_name}
+                                                    className="w-24 h-24 rounded-lg object-cover border-2 border-slate-300 shadow-sm"
+                                                />
+                                                <p className="mt-2 text-xs font-medium text-slate-700">Current profile picture</p>
+                                            </div>
+                                        )}
+                                        <input
+                                            type="file"
+                                            id="profile_picture"
+                                            name="profile_picture"
+                                            accept="image/jpeg,image/jpg,image/png"
+                                            onChange={(e) => {
+                                                const file = e.target.files[0];
+                                                if (file) {
+                                                    if (file.size > 2048 * 1024) {
+                                                        alert('Profile picture must be less than 2MB.');
+                                                        e.target.value = '';
+                                                        return;
+                                                    }
+                                                    setData('profile_picture', file);
+                                                }
+                                            }}
+                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                                        />
+                                        <p className="mt-1 text-xs font-medium text-slate-700">
+                                            Allowed: JPG, JPEG, PNG. Max size: 2MB
+                                        </p>
+                                        {errors.profile_picture && (
+                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.profile_picture}</p>
                                         )}
                                     </div>
 

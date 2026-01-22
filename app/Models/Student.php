@@ -43,6 +43,7 @@ class Student extends Model
         'nic',
         'phone',
         'email',
+        'profile_picture',
         'address',
         'date_of_birth',
         'license_category',

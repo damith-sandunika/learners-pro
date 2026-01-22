@@ -79,6 +79,7 @@ class StoreStudentRequest extends FormRequest
             'admission_date' => ['nullable', 'date'],
             'status' => ['nullable', 'string', 'in:active,inactive,completed,suspended'],
             'password' => ['required', 'string', 'min:6', 'max:255'],
+            'profile_picture' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
             
             // Optional initial payment
             'initial_payment' => ['nullable', 'numeric', 'min:0'],

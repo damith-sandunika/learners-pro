@@ -192,44 +192,121 @@ class DashboardController extends Controller
                 if (!$session->student) {
                     return null;
                 }
-                
-                // Get license category and its tasks
-                $licenseCategory = $session->student->getLicenseCategoryModel();
-                $categoryTasks = $licenseCategory ? $licenseCategory->load('tasks')->tasks : collect([]);
-                
-                // Get student's tasks with completed_by information
-                $studentTasks = \App\Models\StudentTask::where('student_id', $session->student_id)
-                    ->with('completedBy:id,name,role')
-                    ->get()
-                    ->keyBy('task_name');
-                
-                // Map tasks with completion status and "Completed by" information
-                $tasks = collect($categoryTasks)->map(function ($task) use ($studentTasks) {
-                    $studentTask = $studentTasks->get($task->task_name);
+
+                $sessionType = $session->session_type ?? 'Practical';
+                $isTheory = strtolower((string) $sessionType) === 'theory';
+
+                if ($isTheory) {
+                    // Theory: load all exam_tasks (Theory Lessons) with completion status from examTaskCompletions
+                    $allExamTasks = \App\Models\ExamTask::where('is_active', true)
+                        ->orderBy('order')
+                        ->orderBy('id')
+                        ->get();
+                    $completions = $session->student->examTaskCompletions()
+                        ->with('instructor:id,name')
+                        ->orderBy('date', 'desc')
+                        ->orderBy('start_time', 'desc')
+                        ->get()
+                        ->groupBy('exam_task_id');
+                    $examTasks = $allExamTasks->map(function ($examTask) use ($completions) {
+                        $list = $completions->get($examTask->id, collect());
+                        $latest = $list->first();
+                        return [
+                            'id' => $examTask->id,
+                            'task_name' => $examTask->task_name,
+                            'description' => $examTask->description,
+                            'order' => $examTask->order,
+                            'is_completed' => $latest !== null,
+                            'completed_by' => $latest && $latest->instructor ? [
+                                'id' => $latest->instructor->id,
+                                'name' => $latest->instructor->name,
+                                'role' => 'instructor',
+                                'is_super_admin' => false,
+                                'is_branch_manager' => false,
+                            ] : null,
+                            'completed_at' => $latest ? $latest->date?->toISOString() : null,
+                            'instructor_notes' => $latest->notes ?? null,
+                        ];
+                    })->values()->all();
+
                     return [
-                        'id' => $task->id,
-                        'task_name' => $task->task_name,
-                        'description' => $task->description,
-                        'order' => $task->order,
-                        'is_completed' => $studentTask ? $studentTask->is_completed : false,
-                        'completed_by' => $studentTask && $studentTask->is_completed && $studentTask->completedBy ? [
-                            'id' => $studentTask->completedBy->id ?? null,
-                            'name' => $studentTask->completedBy->name ?? null,
-                            'role' => $studentTask->completedBy->role?->value ?? $studentTask->completedBy->getRawRoleValue(),
-                            'is_super_admin' => $studentTask->completedBy->isSuperAdmin(),
-                            'is_branch_manager' => $studentTask->completedBy->isBranchManager(),
+                        'id' => $session->id,
+                        'student_id' => $session->student_id,
+                        'session_date' => $session->session_date,
+                        'start_time' => $session->start_time,
+                        'end_time' => $session->end_time,
+                        'session_type' => $sessionType,
+                        'status' => $session->status?->value ?? $session->status,
+                        'is_present' => $session->is_present,
+                        'notes' => $session->notes,
+                        'instructor_notes' => $session->instructor_notes,
+                        'student' => [
+                            'id' => $session->student->id,
+                            'full_name' => $session->student->full_name,
+                            'phone' => $session->student->phone,
+                            'license_category' => $session->student->license_category,
+                            'profile_picture' => $session->student->profile_picture,
+                            'tasks' => [],
+                        ],
+                        'vehicle' => $session->vehicle ? [
+                            'id' => $session->vehicle->id,
+                            'vehicle_number' => $session->vehicle->vehicle_number,
                         ] : null,
-                        'completed_at' => $studentTask && $studentTask->is_completed ? $studentTask->completed_at?->toISOString() : null,
-                        'instructor_notes' => $studentTask?->instructor_notes,
+                        'category_tasks' => [],
+                        'exam_tasks' => $examTasks,
                     ];
-                })->sortBy('order')->values();
-                
+                }
+
+                // Practical: Load ALL license categories with their tasks (for category tabs)
+                $student = $session->student; // Get student from session
+                $student->load('licenseCategories');
+                $categoriesWithTasks = $student->licenseCategories()->with('tasks')->get()->map(function ($category) use ($student) {
+                    $categoryTasks = $category->tasks;
+                    $studentTasks = \App\Models\StudentTask::where('student_id', $student->id)
+                        ->where('license_category_id', $category->id)
+                        ->with('completedBy:id,name,role')
+                        ->get()
+                        ->keyBy('task_name');
+                    $tasks = $categoryTasks->map(function ($task) use ($studentTasks) {
+                        $studentTask = $studentTasks->get($task->task_name);
+                        return [
+                            'id' => $task->id,
+                            'task_name' => $task->task_name,
+                            'description' => $task->description,
+                            'order' => $task->order,
+                            'is_completed' => $studentTask ? $studentTask->is_completed : false,
+                            'completed_by' => $studentTask && $studentTask->is_completed && $studentTask->completedBy ? [
+                                'id' => $studentTask->completedBy->id ?? null,
+                                'name' => $studentTask->completedBy->name ?? null,
+                                'role' => $studentTask->completedBy->role?->value ?? $studentTask->completedBy->getRawRoleValue(),
+                                'is_super_admin' => $studentTask->completedBy->isSuperAdmin(),
+                                'is_branch_manager' => $studentTask->completedBy->isBranchManager(),
+                            ] : null,
+                            'completed_at' => $studentTask && $studentTask->is_completed ? $studentTask->completed_at?->toISOString() : null,
+                            'instructor_notes' => $studentTask?->instructor_notes,
+                        ];
+                    })->sortBy('order')->values()->all();
+                    return [
+                        'id' => $category->id,
+                        'letter' => $category->letter,
+                        'name' => $category->name,
+                        'description' => $category->description,
+                        'pivot' => $category->pivot ? [
+                            'status' => $category->pivot->status,
+                            'result_date' => $category->pivot->result_date?->toISOString(),
+                            'retake_date' => $category->pivot->retake_date?->toISOString(),
+                        ] : null,
+                        'tasks' => $tasks,
+                    ];
+                })->values()->all();
+
                 return [
                     'id' => $session->id,
                     'student_id' => $session->student_id,
                     'session_date' => $session->session_date,
                     'start_time' => $session->start_time,
                     'end_time' => $session->end_time,
+                    'session_type' => $sessionType,
                     'status' => $session->status?->value ?? $session->status,
                     'is_present' => $session->is_present,
                     'notes' => $session->notes,
@@ -239,6 +316,7 @@ class DashboardController extends Controller
                         'full_name' => $session->student->full_name,
                         'phone' => $session->student->phone,
                         'license_category' => $session->student->license_category,
+                        'profile_picture' => $session->student->profile_picture,
                         'tasks' => $session->student->tasks()
                             ->with('completedBy:id,name,role')
                             ->get()
@@ -264,7 +342,9 @@ class DashboardController extends Controller
                         'id' => $session->vehicle->id,
                         'vehicle_number' => $session->vehicle->vehicle_number,
                     ] : null,
-                    'category_tasks' => $tasks,
+                    'category_tasks' => [], // Legacy - kept for compatibility
+                    'categories_with_tasks' => $categoriesWithTasks, // New: All categories with tasks
+                    'exam_tasks' => [],
                 ];
             })
             ->filter(); // Remove any null entries that might have been created
@@ -290,6 +370,7 @@ class DashboardController extends Controller
                         'full_name' => $session->student->full_name,
                         'index_number' => $session->student->index_number,
                         'license_category' => $session->student->license_category,
+                        'profile_picture' => $session->student->profile_picture,
                     ] : null,
                     'vehicle' => $session->vehicle ? [
                         'id' => $session->vehicle->id,
@@ -397,6 +478,9 @@ class DashboardController extends Controller
             'examTasks' => function ($query) {
                 $query->with(['examTask', 'completedBy:id,name,role'])->orderBy('exam_task_id');
             },
+            'examTaskCompletions' => function ($query) {
+                $query->with(['examTask', 'instructor:id,name'])->orderBy('date', 'desc')->orderBy('start_time', 'desc');
+            },
             'examAttempts' => function ($query) {
                 $query->orderBy('attempt_number', 'desc');
             },
@@ -407,11 +491,36 @@ class DashboardController extends Controller
         $licenseCategory = $student->getLicenseCategoryModel();
         $categoryTasks = $licenseCategory ? $licenseCategory->load('tasks')->tasks : collect([]);
         
-        // Get exam tasks (theory lessons) for Written Exam step
-        $examTasks = \App\Models\ExamTask::where('is_active', true)
+        // Build exam tasks (theory lessons) with completion from StudentExamTask + examTaskCompletions
+        $allExamTasks = \App\Models\ExamTask::where('is_active', true)
             ->orderBy('order')
             ->orderBy('id')
             ->get();
+        $examTasks = $allExamTasks->map(function ($examTask) use ($student) {
+            $set = $student->examTasks->firstWhere('exam_task_id', $examTask->id);
+            $comp = $student->examTaskCompletions->first(fn ($c) => (int) $c->exam_task_id === (int) $examTask->id);
+            $fromTask = $set && $set->is_completed;
+            $fromComp = $comp !== null;
+            $isCompleted = $fromTask || $fromComp;
+            $completedAt = null;
+            $completedBy = null;
+            if ($fromTask && $set->completedBy) {
+                $completedAt = $set->completed_at;
+                $completedBy = ['id' => $set->completedBy->id, 'name' => $set->completedBy->name, 'role' => $set->completedBy->role ?? 'instructor', 'is_super_admin' => $set->completedBy->isSuperAdmin(), 'is_branch_manager' => $set->completedBy->isBranchManager()];
+            } elseif ($fromComp && $comp->instructor) {
+                $completedAt = $comp->date;
+                $completedBy = ['id' => $comp->instructor->id, 'name' => $comp->instructor->name, 'role' => 'instructor', 'is_super_admin' => false, 'is_branch_manager' => false];
+            }
+            return [
+                'id' => $examTask->id,
+                'task_name' => $examTask->task_name,
+                'description' => $examTask->description,
+                'order' => $examTask->order,
+                'is_completed' => $isCompleted,
+                'completed_at' => $completedAt,
+                'completed_by' => $completedBy,
+            ];
+        })->values()->all();
         
         // Calculate best quiz score
         $bestQuizScore = $student->getBestQuizScore();
@@ -480,7 +589,7 @@ class DashboardController extends Controller
             'userRole' => 'student',
             'student' => $student,
             'categoryTasks' => $categoryTasks->toArray(), // Ensure it's an array
-            'examTasks' => $examTasks->toArray(), // Exam tasks for Written Exam step
+            'examTasks' => $examTasks,
             'bestQuizScore' => $bestQuizScore,
             'availableQuizzes' => $availableQuizzes,
             'upcomingExam' => $upcomingExam,
@@ -526,6 +635,9 @@ class DashboardController extends Controller
             },
             'examTasks' => function ($query) {
                 $query->with(['examTask', 'completedBy:id,name,role'])->orderBy('exam_task_id');
+            },
+            'examTaskCompletions' => function ($query) {
+                $query->with(['examTask', 'instructor:id,name'])->orderBy('date', 'desc')->orderBy('start_time', 'desc');
             },
             'quizResults' => function ($query) {
                 $query->with('quiz')->orderBy('completed_at', 'desc');
@@ -593,29 +705,36 @@ class DashboardController extends Controller
         $licenseCategory = $student->getLicenseCategoryModel();
         $categoryTasks = $licenseCategory ? $licenseCategory->load('tasks')->tasks : collect([]);
         
-        // Get exam tasks (theory lessons) for Written Exam step with completion status
+        // Build exam tasks (theory lessons) with completion from StudentExamTask + examTaskCompletions
         $allExamTasks = \App\Models\ExamTask::where('is_active', true)
             ->orderBy('order')
             ->orderBy('id')
             ->get();
-        
         $examTasks = $allExamTasks->map(function ($examTask) use ($student) {
-            $studentExamTask = $student->examTasks->firstWhere('exam_task_id', $examTask->id);
-            
+            $set = $student->examTasks->firstWhere('exam_task_id', $examTask->id);
+            $comp = $student->examTaskCompletions->first(fn ($c) => (int) $c->exam_task_id === (int) $examTask->id);
+            $fromTask = $set && $set->is_completed;
+            $fromComp = $comp !== null;
+            $isCompleted = $fromTask || $fromComp;
+            $completedAt = null;
+            $completedBy = null;
+            if ($fromTask && $set->completedBy) {
+                $completedAt = $set->completed_at;
+                $completedBy = ['id' => $set->completedBy->id, 'name' => $set->completedBy->name, 'role' => $set->completedBy->role ?? 'instructor', 'is_super_admin' => $set->completedBy->isSuperAdmin(), 'is_branch_manager' => $set->completedBy->isBranchManager()];
+            } elseif ($fromComp && $comp->instructor) {
+                $completedAt = $comp->date;
+                $completedBy = ['id' => $comp->instructor->id, 'name' => $comp->instructor->name, 'role' => 'instructor', 'is_super_admin' => false, 'is_branch_manager' => false];
+            }
             return [
                 'id' => $examTask->id,
                 'task_name' => $examTask->task_name,
                 'description' => $examTask->description,
                 'order' => $examTask->order,
-                'is_completed' => $studentExamTask ? $studentExamTask->is_completed : false,
-                'completed_at' => $studentExamTask ? $studentExamTask->completed_at : null,
-                'completed_by' => $studentExamTask && $studentExamTask->completedBy ? [
-                    'id' => $studentExamTask->completedBy->id,
-                    'name' => $studentExamTask->completedBy->name,
-                    'role' => $studentExamTask->completedBy->role,
-                ] : null,
+                'is_completed' => $isCompleted,
+                'completed_at' => $completedAt,
+                'completed_by' => $completedBy,
             ];
-        });
+        })->values()->all();
 
         return Inertia::render('Students/Progress', [
             'student' => $student,

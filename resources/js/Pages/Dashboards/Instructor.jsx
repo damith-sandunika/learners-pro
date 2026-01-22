@@ -13,6 +13,16 @@ import SessionProgressModal from '@/Components/SessionProgressModal';
 import ViewNotificationModal from '@/Components/ViewNotificationModal';
 import { Calendar, Clock, User, Car, CheckCircle, XCircle, BookOpen, GraduationCap, ClipboardList, Bell, Trash2 } from 'lucide-react';
 
+/**
+ * Get profile picture URL or default icon
+ */
+const getProfilePictureUrl = (profilePicture) => {
+    if (profilePicture) {
+        return `/storage/${profilePicture}`;
+    }
+    return null;
+};
+
 export default function Instructor({ todaySessions, upcomingSessions, latestNotifications = [] }) {
     const [selectedSession, setSelectedSession] = useState(null);
     const [showProgressModal, setShowProgressModal] = useState(false);
@@ -102,8 +112,24 @@ export default function Instructor({ todaySessions, upcomingSessions, latestNoti
                                     <div className="flex items-start justify-between">
                                         <div className="flex-1">
                                             <div className="flex items-center space-x-3 mb-3">
-                                                <div className="w-12 h-12 rounded-lg bg-indigo-100 flex items-center justify-center">
-                                                    <GraduationCap className="w-6 h-6 text-indigo-600" />
+                                                {(() => {
+                                                    const profilePicUrl = getProfilePictureUrl(session.student?.profile_picture);
+                                                    return profilePicUrl ? (
+                                                        <img
+                                                            src={profilePicUrl}
+                                                            alt={session.student?.full_name || 'Student'}
+                                                            className="w-12 h-12 rounded-lg object-cover border-2 border-slate-300 shadow-sm"
+                                                            onError={(e) => {
+                                                                e.target.style.display = 'none';
+                                                                e.target.nextSibling.style.display = 'flex';
+                                                            }}
+                                                        />
+                                                    ) : null;
+                                                })()}
+                                                <div
+                                                    className={`${session.student?.profile_picture ? 'hidden' : 'flex'} w-12 h-12 rounded-lg bg-indigo-100 items-center justify-center`}
+                                                >
+                                                    <User className="w-6 h-6 text-indigo-600" />
                                                 </div>
                                                 <div>
                                                     <h3 className="text-lg font-bold text-slate-900">
@@ -237,6 +263,25 @@ export default function Instructor({ todaySessions, upcomingSessions, latestNoti
                                                 <p className="text-sm font-bold text-slate-900 mt-1">
                                                     {formatTime(session.start_time)} - {formatTime(session.end_time)}
                                                 </p>
+                                            </div>
+                                            {(() => {
+                                                const profilePicUrl = getProfilePictureUrl(session.student?.profile_picture);
+                                                return profilePicUrl ? (
+                                                    <img
+                                                        src={profilePicUrl}
+                                                        alt={session.student?.full_name || 'Student'}
+                                                        className="w-10 h-10 rounded-lg object-cover border-2 border-slate-300 shadow-sm"
+                                                        onError={(e) => {
+                                                            e.target.style.display = 'none';
+                                                            e.target.nextSibling.style.display = 'flex';
+                                                        }}
+                                                    />
+                                                ) : null;
+                                            })()}
+                                            <div
+                                                className={`${session.student?.profile_picture ? 'hidden' : 'flex'} w-10 h-10 rounded-lg bg-indigo-100 items-center justify-center`}
+                                            >
+                                                <User className="w-5 h-5 text-indigo-600" />
                                             </div>
                                             <div className="flex-1">
                                                 <p className="font-bold text-slate-900">{session.student?.full_name || 'Unknown Student'}</p>

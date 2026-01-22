@@ -11,7 +11,17 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { GraduationCap, DollarSign, Calendar, BookOpen, Star, User, Phone, Mail, MapPin, CheckCircle2, Clock, FileText, Award, Car, ClipboardList, Upload, X, Archive, Trash2, Eye } from 'lucide-react';
 
-export default function Student({ student, error, categoryTasks = [], bestQuizScore = null, availableQuizzes = [] }) {
+/**
+ * Get profile picture URL or default icon
+ */
+const getProfilePictureUrl = (profilePicture) => {
+    if (profilePicture) {
+        return `/storage/${profilePicture}`;
+    }
+    return null;
+};
+
+export default function Student({ student, error, categoryTasks = [], examTasks = [], bestQuizScore = null, availableQuizzes = [] }) {
     const [activeTab, setActiveTab] = useState('overview');
 
     // Safe route helper with fallback
@@ -103,8 +113,24 @@ export default function Student({ student, error, categoryTasks = [], bestQuizSc
                 {/* Welcome Hero Section */}
                 <div className="rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 backdrop-blur-xl border border-indigo-300 shadow-lg p-8 md:p-12 text-white">
                     <div className="flex items-center space-x-6">
-                        <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg">
-                            <GraduationCap className="w-10 h-10 md:w-12 md:h-12 text-white" />
+                        {(() => {
+                            const profilePicUrl = getProfilePictureUrl(student.profile_picture);
+                            return profilePicUrl ? (
+                                <img
+                                    src={profilePicUrl}
+                                    alt={student.full_name}
+                                    className="w-20 h-20 md:w-24 md:h-24 rounded-2xl object-cover border-4 border-white/30 shadow-xl"
+                                    onError={(e) => {
+                                        e.target.style.display = 'none';
+                                        e.target.nextSibling.style.display = 'flex';
+                                    }}
+                                />
+                            ) : null;
+                        })()}
+                        <div
+                            className={`${student.profile_picture ? 'hidden' : 'flex'} w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-white/20 backdrop-blur-sm items-center justify-center shadow-lg`}
+                        >
+                            <User className="w-10 h-10 md:w-12 md:h-12 text-white" />
                         </div>
                         <div className="flex-1">
                             <h2 className="text-3xl md:text-4xl font-bold mb-2">Welcome {student.full_name}!</h2>
@@ -299,6 +325,48 @@ export default function Student({ student, error, categoryTasks = [], bestQuizSc
                                 </p>
                             </div>
                         </div>
+
+                        {/* Theory Lessons Progress */}
+                        {examTasks && examTasks.length > 0 && (
+                            <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                                <h4 className="text-base font-bold text-slate-900 mb-4 flex items-center space-x-2">
+                                    <BookOpen className="w-5 h-5 text-indigo-600" />
+                                    <span>Theory Lessons</span>
+                                </h4>
+                                <div className="space-y-2">
+                                    {examTasks.map((task) => {
+                                        const completedBy = task.completed_by;
+                                        return (
+                                            <div
+                                                key={task.id}
+                                                className={`flex items-center justify-between py-2 px-3 rounded-lg border ${
+                                                    task.is_completed ? 'bg-green-50/80 border-green-200' : 'bg-white/60 border-slate-200'
+                                                }`}
+                                            >
+                                                <span className="text-sm font-bold text-slate-900">{task.task_name}</span>
+                                                {task.is_completed ? (
+                                                    <span className="text-xs font-semibold text-slate-900">
+                                                        Done ✅ (Completed by: {completedBy?.role === 'instructor'
+                                                            ? `Instructor ${completedBy.name || 'Instructor'}`
+                                                            : (completedBy?.name || 'User')}
+                                                        {task.completed_at && ` on ${formatDate(task.completed_at)}`})
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-xs font-medium text-slate-600">Pending</span>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                                <Link
+                                    href={getRoute('student.progress')}
+                                    className="inline-flex items-center space-x-1 mt-4 text-sm font-bold text-indigo-600 hover:text-indigo-700"
+                                >
+                                    <ClipboardList className="w-4 h-4" />
+                                    <span>View full progress</span>
+                                </Link>
+                            </div>
+                        )}
                     </div>
                 )}
 

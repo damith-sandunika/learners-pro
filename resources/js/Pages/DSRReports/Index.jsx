@@ -36,6 +36,9 @@ export default function Index({ branches = null, filters: initialFilters = null,
     const [indexNumber, setIndexNumber] = useState(safeFilters.index_number || '');
     const [nic, setNic] = useState(safeFilters.nic || '');
     const [loading, setLoading] = useState(false);
+    const [previewDataState, setPreviewDataState] = useState(previewData);
+    /** Params last sent with Search - use these for Print so print uses exact same filters as preview */
+    const [lastSearchParams, setLastSearchParams] = useState(null);
 
     const isSuperAdmin = user?.is_super_admin || false;
     const isDsr03 = selectedReport === 'dsr-03';
@@ -79,57 +82,88 @@ export default function Index({ branches = null, filters: initialFilters = null,
             if (indexNumber) params.index_number = indexNumber;
             if (nic) params.nic = nic;
         } else {
-            // DSR-01 and DSR-03 use date range
             params.date_from = dateFrom;
             params.date_to = dateTo;
         }
 
+        setLastSearchParams(params);
+
         router.get(route('dsr-reports.index'), params, {
             preserveState: true,
             preserveScroll: true,
+            onStart: () => setLoading(true),
             onFinish: () => setLoading(false),
+            onSuccess: (page) => {
+                setPreviewDataState(page.props.previewData || null);
+            },
         });
     };
 
     /**
-     * Get print URL for a report type
+     * Build query params for print/download. Use lastSearchParams when available (same filters as preview).
      */
-    const getPrintUrl = (reportType) => {
-        // Validate required fields
-        if (reportType === 'dsr-04' && !examDate) {
-            alert('Please select an exam date before printing DSR-04.');
-            return null;
-        }
-        if (reportType === 'dsr-05' && !trialDate) {
-            alert('Please select a trial date before printing DSR-05.');
-            return null;
-        }
-        if (reportType === 'dsr-02' && !indexNumber && !nic) {
-            alert('Please enter either Index Number or NIC for DSR-02 report.');
-            return null;
-        }
-        if ((reportType === 'dsr-01' || reportType === 'dsr-03') && (!dateFrom || !dateTo)) {
-            alert('Please select date range before printing.');
-            return null;
-        }
-
-        const params = new URLSearchParams();
-        if (branchId) params.append('branch_id', branchId);
-        
-        if (reportType === 'dsr-04') {
-            params.append('exam_date', examDate);
-        } else if (reportType === 'dsr-05') {
-            params.append('trial_date', trialDate);
-        } else if (reportType === 'dsr-02') {
-            if (indexNumber) params.append('index_number', indexNumber);
-            if (nic) params.append('nic', nic);
+    const buildPrintParams = (reportType) => {
+        const useLast = lastSearchParams && lastSearchParams.report_type === reportType;
+        const p = useLast ? lastSearchParams : {
+            branch_id: branchId || null,
+            date_from: dateFrom,
+            date_to: dateTo,
+            exam_date: examDate,
+            trial_date: trialDate,
+            index_number: indexNumber,
+            nic,
+        };
+        const q = new URLSearchParams();
+        if (p.branch_id) q.append('branch_id', String(p.branch_id));
+        if (reportType === 'dsr-04' && p.exam_date) q.append('exam_date', p.exam_date);
+        else if (reportType === 'dsr-05' && p.trial_date) q.append('trial_date', p.trial_date);
+        else if (reportType === 'dsr-02') {
+            if (p.index_number) q.append('index_number', p.index_number);
+            if (p.nic) q.append('nic', p.nic);
         } else {
-            params.append('date_from', dateFrom);
-            params.append('date_to', dateTo);
+            if (p.date_from) q.append('date_from', p.date_from);
+            if (p.date_to) q.append('date_to', p.date_to);
         }
+        return q;
+    };
 
-        const url = route('dsr-reports.print', { type: reportType });
-        return `${url}?${params.toString()}`;
+    const getPrintUrl = (reportType) => {
+        if (reportType === 'dsr-04' && !examDate && !(lastSearchParams?.exam_date)) return null;
+        if (reportType === 'dsr-05' && !trialDate && !(lastSearchParams?.trial_date)) return null;
+        if (reportType === 'dsr-02' && !indexNumber && !nic && !(lastSearchParams?.index_number || lastSearchParams?.nic)) return null;
+        if ((reportType === 'dsr-01' || reportType === 'dsr-03') && !dateFrom && !dateTo && !(lastSearchParams?.date_from && lastSearchParams?.date_to)) return null;
+
+        const q = buildPrintParams(reportType);
+        const base = route('dsr-reports.print', { type: reportType });
+        const qs = q.toString();
+        return qs ? `${base}?${qs}` : base;
+    };
+
+    /**
+     * Open print view in new tab with current filters. Use window.open to ensure params are passed.
+     */
+    const handlePrint = (e) => {
+        e?.preventDefault();
+        const reportType = selectedReport;
+        if (reportType === 'dsr-04' && !examDate && !(lastSearchParams?.exam_date)) {
+            alert('Please select an exam date before printing DSR-04.');
+            return;
+        }
+        if (reportType === 'dsr-05' && !trialDate && !(lastSearchParams?.trial_date)) {
+            alert('Please select a trial date before printing DSR-05.');
+            return;
+        }
+        if (reportType === 'dsr-02' && !indexNumber && !nic && !(lastSearchParams?.index_number || lastSearchParams?.nic)) {
+            alert('Please enter either Index Number or NIC for DSR-02 report.');
+            return;
+        }
+        if ((reportType === 'dsr-01' || reportType === 'dsr-03') && !(dateFrom && dateTo) && !(lastSearchParams?.date_from && lastSearchParams?.date_to)) {
+            alert('Please select date range before printing.');
+            return;
+        }
+        const url = getPrintUrl(reportType);
+        if (!url) return;
+        window.open(url, '_blank', 'noopener,noreferrer');
     };
 
     const dsrReports = [
@@ -324,21 +358,13 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                     <span>{loading ? 'Loading...' : 'Preview'}</span>
                                 </button>
                                 {(() => {
-                                    const printUrl = getPrintUrl(selectedReport);
-                                    return printUrl ? (
-                                        <a
-                                            href={printUrl}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold transition-all flex items-center justify-center space-x-2 text-center"
-                                        >
-                                            <Download className="w-4 h-4" />
-                                            <span>Print / PDF</span>
-                                        </a>
-                                    ) : (
+                                    const canPrint = !!getPrintUrl(selectedReport);
+                                    return (
                                         <button
-                                            disabled
-                                            className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg font-bold opacity-50 cursor-not-allowed flex items-center justify-center space-x-2"
+                                            type="button"
+                                            onClick={handlePrint}
+                                            disabled={!canPrint}
+                                            className={`flex-1 px-4 py-2 bg-green-600 text-white rounded-lg font-bold transition-all flex items-center justify-center space-x-2 ${!canPrint ? 'opacity-50 cursor-not-allowed' : 'hover:bg-green-700'}`}
                                         >
                                             <Download className="w-4 h-4" />
                                             <span>Print / PDF</span>
@@ -350,11 +376,19 @@ export default function Index({ branches = null, filters: initialFilters = null,
                     </div>
                 )}
 
+                {/* Loading State */}
+                {loading && (
+                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-8 text-center">
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+                        <p className="text-lg font-bold text-slate-900">Loading report data...</p>
+                    </div>
+                )}
+
                 {/* DSR-03 Preview Data Table */}
-                {isDsr03 && previewData && previewData.sessions && previewData.sessions.length > 0 && (
+                {!loading && isDsr03 && previewDataState && previewDataState.sessions && previewDataState.sessions.length > 0 && (
                     <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg overflow-hidden">
                         <div className="p-6 border-b border-slate-300">
-                            <h3 className="text-lg font-bold text-slate-900">Preview Data ({previewData.total_count || previewData.sessions.length} attendance records)</h3>
+                            <h3 className="text-lg font-bold text-slate-900">Preview Data ({previewDataState?.total_count || previewDataState?.sessions?.length || 0} attendance records)</h3>
                             <p className="text-sm font-bold text-slate-900 mt-1">
                                 Showing preview (max 20 records). Download PDF for full report.
                             </p>
@@ -369,11 +403,11 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                     </tr>
                                 </thead>
                                 <tbody className="bg-white/40 divide-y divide-slate-200">
-                                    {previewData.sessions.map((session, index) => (
+                                    {previewDataState?.sessions?.map((session, index) => (
                                         <tr key={index} className="hover:bg-white/60 transition-colors">
-                                            <td className="px-4 py-3 text-sm font-bold text-slate-900">{session.date}</td>
-                                            <td className="px-4 py-3 text-sm font-bold text-slate-900">{session.index_number}</td>
-                                            <td className="px-4 py-3 text-sm font-bold text-slate-900">{session.student_name}</td>
+                                            <td className="px-4 py-3 text-sm font-bold text-slate-900">{session?.date ?? '-'}</td>
+                                            <td className="px-4 py-3 text-sm font-bold text-slate-900">{session?.index_number ?? '-'}</td>
+                                            <td className="px-4 py-3 text-sm font-bold text-slate-900">{session?.student_name ?? '-'}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -383,29 +417,29 @@ export default function Index({ branches = null, filters: initialFilters = null,
                 )}
 
                 {/* Preview Data Table */}
-                {!isDsr03 && previewData && previewData.students && previewData.students.length > 0 && (
+                {!loading && !isDsr03 && previewDataState && previewDataState.students && previewDataState.students.length > 0 && (
                     <>
                         {/* DSR-04 Summary Statistics */}
-                        {isDsr04 && previewData && previewData.summary && (
+                        {isDsr04 && previewDataState?.summary && (
                             <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
                                 <h3 className="text-lg font-bold text-slate-900 mb-4">Summary Statistics</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                     <div className="p-4 bg-green-50 border-2 border-green-300 rounded-lg">
                                         <div className="text-sm font-semibold text-slate-700 mb-1">Passed Students</div>
                                         <div className="text-2xl font-bold text-green-700">
-                                            {previewData.summary.pass_count} ({previewData.summary.pass_percentage?.toFixed(2)}%)
+                                            {previewDataState.summary?.pass_count ?? 0} ({previewDataState.summary?.pass_percentage?.toFixed(2) ?? '0.00'}%)
                                         </div>
                                     </div>
                                     <div className="p-4 bg-red-50 border-2 border-red-300 rounded-lg">
                                         <div className="text-sm font-semibold text-slate-700 mb-1">Failed Students</div>
                                         <div className="text-2xl font-bold text-red-700">
-                                            {previewData.summary.fail_count} ({previewData.summary.fail_percentage?.toFixed(2)}%)
+                                            {previewDataState.summary?.fail_count ?? 0} ({previewDataState.summary?.fail_percentage?.toFixed(2) ?? '0.00'}%)
                                         </div>
                                     </div>
                                     <div className="p-4 bg-indigo-50 border-2 border-indigo-300 rounded-lg">
                                         <div className="text-sm font-semibold text-slate-700 mb-1">Total Candidates</div>
                                         <div className="text-2xl font-bold text-indigo-700">
-                                            {previewData.summary.total_candidates}
+                                            {previewDataState.summary?.total_candidates ?? 0}
                                         </div>
                                     </div>
                                 </div>
@@ -413,7 +447,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                         )}
 
                         {/* DSR-05 Summary Statistics by Category */}
-                        {isDsr05 && previewData && previewData.summary && Array.isArray(previewData.summary) && previewData.summary.length > 0 && (
+                        {isDsr05 && previewDataState?.summary && Array.isArray(previewDataState.summary) && previewDataState.summary.length > 0 && (
                             <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6 mb-6">
                                 <h3 className="text-lg font-bold text-slate-900 mb-4">Summary Statistics by Category</h3>
                                 <div className="overflow-x-auto">
@@ -433,13 +467,13 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                             </tr>
                                         </thead>
                                         <tbody className="bg-white/40 divide-y divide-slate-200">
-                                            {previewData.summary.map((category, index) => (
+                                            {previewDataState.summary.map((category, index) => (
                                                 <tr key={index} className="hover:bg-white/60 transition-colors">
-                                                    <td className="px-4 py-3 text-sm font-bold text-slate-900">{category.category_code}</td>
-                                                    <td className="px-4 py-3 text-sm font-bold text-green-700 text-center">{category.pass_count}</td>
-                                                    <td className="px-4 py-3 text-sm font-bold text-green-700 text-center">{category.pass_percentage?.toFixed(2)}%</td>
-                                                    <td className="px-4 py-3 text-sm font-bold text-red-700 text-center">{category.fail_count}</td>
-                                                    <td className="px-4 py-3 text-sm font-bold text-red-700 text-center">{category.fail_percentage?.toFixed(2)}%</td>
+                                                    <td className="px-4 py-3 text-sm font-bold text-slate-900">{category?.category_code ?? '-'}</td>
+                                                    <td className="px-4 py-3 text-sm font-bold text-green-700 text-center">{category?.pass_count ?? 0}</td>
+                                                    <td className="px-4 py-3 text-sm font-bold text-green-700 text-center">{category?.pass_percentage?.toFixed(2) ?? '0.00'}%</td>
+                                                    <td className="px-4 py-3 text-sm font-bold text-red-700 text-center">{category?.fail_count ?? 0}</td>
+                                                    <td className="px-4 py-3 text-sm font-bold text-red-700 text-center">{category?.fail_percentage?.toFixed(2) ?? '0.00'}%</td>
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -451,7 +485,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                         {/* Preview Table */}
                         <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
                             <div className="p-6 border-b border-white/40">
-                                <h3 className="text-lg font-bold text-slate-900">Preview Data ({previewData.students.length} records)</h3>
+                                <h3 className="text-lg font-bold text-slate-900">Preview Data ({previewDataState?.students?.length ?? 0} records)</h3>
                                 <p className="text-sm font-semibold text-slate-700 mt-1">
                                     {isDsr04 || isDsr05
                                         ? 'Showing preview (max 10 records). Download PDF for full report and summary statistics.'
@@ -493,7 +527,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                         )}
                                     </thead>
                                     <tbody className="bg-white/40 divide-y divide-slate-200">
-                                        {previewData.students && previewData.students.map((student, index) => (
+                                        {previewDataState?.students?.map((student, index) => (
                                             <tr key={index} className="hover:bg-white/60 transition-colors">
                                                 {isDsr04 ? (
                                                     <>
@@ -536,23 +570,23 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                                     </>
                                                 ) : (
                                                     <>
-                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.date}</td>
-                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.index_number}</td>
+                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.registration_date ?? student.date ?? '-'}</td>
+                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.index_number ?? '-'}</td>
                                                         <td className="px-4 py-3 text-sm text-slate-900">
                                                             <div>
-                                                                <div className="font-bold">{student.student_info?.name || '-'}</div>
-                                                                <div className="text-xs text-slate-700">{student.student_info?.address || '-'}</div>
-                                                                <div className="text-xs text-slate-700">NIC: {student.student_info?.nic || '-'}</div>
+                                                                <div className="font-bold">{student.full_name ?? student.student_info?.name ?? '-'}</div>
+                                                                <div className="text-xs text-slate-700">{student.address ?? student.student_info?.address ?? '-'}</div>
+                                                                <div className="text-xs text-slate-700">NIC: {student.id_number ?? student.student_info?.nic ?? '-'}</div>
                                                             </div>
                                                         </td>
-                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.birthday}</td>
-                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.vehicle_category}</td>
-                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.medical_report_number}</td>
-                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.bc_number}</td>
-                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.exam_date}</td>
-                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.training_period}</td>
-                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.trial_date}</td>
-                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.trial_result}</td>
+                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.birthday ?? '-'}</td>
+                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.vehicle_categories ?? student.vehicle_category ?? '-'}</td>
+                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.medical_report_number ?? '-'}</td>
+                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.bc_number ?? '-'}</td>
+                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.exam_date ?? '-'}</td>
+                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.training_period ?? '-'}</td>
+                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.trial_date ?? '-'}</td>
+                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.final_status ?? student.trial_result ?? '-'}</td>
                                                     </>
                                                 )}
                                             </tr>

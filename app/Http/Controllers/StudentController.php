@@ -133,8 +133,26 @@ class StudentController extends Controller
         // Remove initial payment fields from student data
         unset($data['initial_payment'], $data['initial_payment_date'], $data['initial_payment_remarks']);
 
+        // Handle profile picture upload
+        $profilePicturePath = null;
+        if ($request->hasFile('profile_picture')) {
+            $file = $request->file('profile_picture');
+            $filename = time() . '_profile_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('profile_pictures', $filename, 'public');
+            $profilePicturePath = $path;
+        }
+
+        // Remove profile_picture from data array (we'll set it separately)
+        unset($data['profile_picture']);
+
         try {
             $student = $this->studentService->createStudent($data, $initialPayment);
+
+            // Save profile picture path if uploaded
+            if ($profilePicturePath) {
+                $student->profile_picture = $profilePicturePath;
+                $student->save();
+            }
 
             // Reload student with user relationship to get login email
             $student->refresh();
@@ -289,31 +307,54 @@ class StudentController extends Controller
             ];
         });
 
-        // Get all active exam tasks (theory lessons) with student completion status
+        // Get all active exam tasks (theory lessons) with completion status from both
+        // StudentExamTask (admin toggle) and examTaskCompletions (instructor session progress).
         $allExamTasks = \App\Models\ExamTask::where('is_active', true)
             ->orderBy('order')
             ->orderBy('id')
             ->get();
-        
+
         $examTasks = $allExamTasks->map(function ($examTask) use ($student) {
             $studentExamTask = $student->examTasks->firstWhere('exam_task_id', $examTask->id);
-            
-            return [
-                'id' => $examTask->id,
-                'task_name' => $examTask->task_name,
-                'description' => $examTask->description,
-                'order' => $examTask->order,
-                'is_completed' => $studentExamTask ? $studentExamTask->is_completed : false,
-                'completed_at' => $studentExamTask ? $studentExamTask->completed_at : null,
-                'completed_by' => $studentExamTask && $studentExamTask->completedBy ? [
+            $latestCompletion = $student->examTaskCompletions
+                ->first(fn ($c) => (int) $c->exam_task_id === (int) $examTask->id);
+
+            $fromTask = $studentExamTask && $studentExamTask->is_completed;
+            $fromCompletion = $latestCompletion !== null;
+            $isCompleted = $fromTask || $fromCompletion;
+
+            $completedAt = null;
+            $completedBy = null;
+            if ($fromTask && $studentExamTask->completedBy) {
+                $completedAt = $studentExamTask->completed_at;
+                $completedBy = [
                     'id' => $studentExamTask->completedBy->id,
                     'name' => $studentExamTask->completedBy->name,
                     'role' => $studentExamTask->completedBy->role,
                     'is_super_admin' => $studentExamTask->completedBy->isSuperAdmin(),
                     'is_branch_manager' => $studentExamTask->completedBy->isBranchManager(),
-                ] : null,
-                'notes' => $studentExamTask ? $studentExamTask->notes : null,
-                'student_exam_task_id' => $studentExamTask ? $studentExamTask->id : null,
+                ];
+            } elseif ($fromCompletion && $latestCompletion->instructor) {
+                $completedAt = $latestCompletion->date;
+                $completedBy = [
+                    'id' => $latestCompletion->instructor->id,
+                    'name' => $latestCompletion->instructor->name,
+                    'role' => 'instructor',
+                    'is_super_admin' => false,
+                    'is_branch_manager' => false,
+                ];
+            }
+
+            return [
+                'id' => $examTask->id,
+                'task_name' => $examTask->task_name,
+                'description' => $examTask->description,
+                'order' => $examTask->order,
+                'is_completed' => $isCompleted,
+                'completed_at' => $completedAt,
+                'completed_by' => $completedBy,
+                'notes' => $studentExamTask?->notes ?? $latestCompletion?->notes,
+                'student_exam_task_id' => $studentExamTask?->id,
             ];
         });
 
@@ -398,6 +439,19 @@ class StudentController extends Controller
         }
 
         try {
+            // Handle profile picture upload
+            if ($request->hasFile('profile_picture')) {
+                $file = $request->file('profile_picture');
+                // Delete old profile picture if exists
+                if ($student->profile_picture) {
+                    \Storage::disk('public')->delete($student->profile_picture);
+                }
+                $filename = time() . '_profile_' . $student->id . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $path = $file->storeAs('profile_pictures', $filename, 'public');
+                $student->profile_picture = $path;
+                $student->save();
+            }
+
             // Handle document uploads
             if ($request->hasFile('nic_copy')) {
                 $file = $request->file('nic_copy');
@@ -455,7 +509,11 @@ class StudentController extends Controller
                     if ($newStatus === 'Passed') {
                         // If passing, mark written exam as completed and unlock trial
                         $student->exam_status = 'Passed';
-                        $student->written_exam_date = $student->written_exam_date ?? now();
+                        
+                        // CRITICAL: Set written_exam_date - use exam_scheduled_date if available, otherwise use now()
+                        if (!$student->written_exam_date) {
+                            $student->written_exam_date = $student->exam_scheduled_date ? \Carbon\Carbon::parse($student->exam_scheduled_date) : now();
+                        }
                         
                         // Create exam attempt record if exam_date exists
                         if ($student->exam_scheduled_date) {
@@ -466,6 +524,11 @@ class StudentController extends Controller
                                 'status' => 'Passed',
                                 'attempt_number' => $attemptNumber,
                             ]);
+                            
+                            // CRITICAL: Use exam_scheduled_date for written_exam_date if not already set
+                            if (!$student->written_exam_date) {
+                                $student->written_exam_date = \Carbon\Carbon::parse($student->exam_scheduled_date);
+                            }
                             
                             // Clear scheduled date - no more exams needed
                             $student->exam_scheduled_date = null;
@@ -504,21 +567,83 @@ class StudentController extends Controller
                 $student->save();
             }
             
-            // Handle license pick-up
+            // Handle license pick-up - Auto-archive and purge files
             if ($request->has('license_picked_up')) {
+                $wasPickedUp = $student->license_picked_up;
                 $student->license_picked_up = $request->boolean('license_picked_up');
-                if ($student->license_picked_up && !$student->license_pickup_date) {
-                    $student->license_pickup_date = now();
+                
+                if ($student->license_picked_up && !$wasPickedUp) {
+                    // First time picking up - set date and auto-archive
+                    if (!$student->license_pickup_date) {
+                        $student->license_pickup_date = now();
+                    }
+                    
+                    // Auto-archive the student
+                    $student->is_archived = true;
+                    $student->archived_at = now();
+                    
+                    // Purge physical files but keep database records
+                    $filesToPurge = [
+                        'profile_picture' => $student->profile_picture,
+                        'nic_copy_path' => $student->nic_copy_path,
+                        'medical_report_path' => $student->medical_report_path,
+                        'application_form_path' => $student->application_form_path,
+                    ];
+                    
+                    foreach ($filesToPurge as $field => $filePath) {
+                        if ($filePath) {
+                            try {
+                                \Storage::disk('public')->delete($filePath);
+                                // Set path to NULL in database (keep text data for reports)
+                                $student->$field = null;
+                            } catch (\Exception $e) {
+                                \Log::warning("Failed to delete file for archived student: {$field}", [
+                                    'student_id' => $student->id,
+                                    'file_path' => $filePath,
+                                    'error' => $e->getMessage(),
+                                ]);
+                            }
+                        }
+                    }
+                    
+                    // User account will be blocked on login attempt (checked in AuthenticatedSessionController)
                 }
                 $student->save();
             }
             
-            // Handle archiving
-            if ($request->has('is_archived')) {
+            // Handle manual archiving (if not already archived via license pickup)
+            if ($request->has('is_archived') && !$student->license_picked_up) {
+                $wasArchived = $student->is_archived;
                 $student->is_archived = $request->boolean('is_archived');
-                if ($student->is_archived) {
+                
+                if ($student->is_archived && !$wasArchived) {
                     $student->archived_at = now();
-                } else {
+                    
+                    // Purge files on manual archive too
+                    $filesToPurge = [
+                        'profile_picture' => $student->profile_picture,
+                        'nic_copy_path' => $student->nic_copy_path,
+                        'medical_report_path' => $student->medical_report_path,
+                        'application_form_path' => $student->application_form_path,
+                    ];
+                    
+                    foreach ($filesToPurge as $field => $filePath) {
+                        if ($filePath) {
+                            try {
+                                \Storage::disk('public')->delete($filePath);
+                                $student->$field = null;
+                            } catch (\Exception $e) {
+                                \Log::warning("Failed to delete file for archived student: {$field}", [
+                                    'student_id' => $student->id,
+                                    'file_path' => $filePath,
+                                    'error' => $e->getMessage(),
+                                ]);
+                            }
+                        }
+                    }
+                    
+                    // User account will be blocked on login attempt (checked in AuthenticatedSessionController)
+                } elseif (!$student->is_archived) {
                     $student->archived_at = null;
                 }
                 $student->save();
@@ -816,9 +941,16 @@ class StudentController extends Controller
                 'result_date' => $request->input('result_date') ?? now(),
             ];
             
-            // Only update retake_date if status is 'fail' and retake_date is provided
-            if ($request->input('status') === 'fail' && $request->has('retake_date')) {
+            // CRITICAL: Trial Retake Logic
+            // If status is 'fail' and retake_date is provided, reset status to 'pending' to allow new attempt
+            if ($request->input('status') === 'fail' && $request->has('retake_date') && $request->input('retake_date')) {
+                // When a retake_date is set, reset status to 'pending' so admin can mark Pass/Fail again
+                $pivotData['status'] = 'pending';
                 $pivotData['retake_date'] = $request->input('retake_date');
+            } elseif ($request->input('status') === 'fail' && !$request->has('retake_date')) {
+                // If just marking as fail without retake_date, keep status as 'fail'
+                $pivotData['status'] = 'fail';
+                // Don't clear existing retake_date if it exists
             } elseif ($request->input('status') === 'pass') {
                 // Clear retake_date if status is changed to pass
                 $pivotData['retake_date'] = null;
