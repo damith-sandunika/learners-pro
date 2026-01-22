@@ -67,8 +67,13 @@ class Student extends Model
         'medical_report_path',
         'application_form_path',
         'nic_verified',
+        'nic_front_verified',
+        'nic_back_verified',
         'medical_verified',
+        'medical_report_verified',
         'application_verified',
+        'application_form_verified',
+        'profile_picture_verified',
         'exam_scheduled_date',
         'license_pickup_date',
         'license_picked_up',
@@ -106,8 +111,13 @@ class Student extends Model
             'medical_completed' => 'boolean',
             'application_submitted' => 'boolean',
             'nic_verified' => 'boolean',
+            'nic_front_verified' => 'boolean',
+            'nic_back_verified' => 'boolean',
             'medical_verified' => 'boolean',
+            'medical_report_verified' => 'boolean',
             'application_verified' => 'boolean',
+            'application_form_verified' => 'boolean',
+            'profile_picture_verified' => 'boolean',
             'license_picked_up' => 'boolean',
             'is_archived' => 'boolean',
             'exam_attempt_number' => 'integer',
@@ -345,8 +355,8 @@ class Student extends Model
         // Check step-specific requirements
         switch ($this->current_step) {
             case 'registration':
-                // All three documents must be uploaded and verified
-                return $this->nic_verified && $this->medical_verified && $this->application_verified;
+                // All five documents must be uploaded and verified (NIC Front, NIC Back, Medical Report, Application Form, Profile Picture)
+                return $this->nic_front_verified && $this->nic_back_verified && $this->medical_report_verified && $this->application_form_verified && $this->profile_picture_verified;
             case 'written_exam':
                 return $this->exam_status === 'Passed';
             case 'trial':

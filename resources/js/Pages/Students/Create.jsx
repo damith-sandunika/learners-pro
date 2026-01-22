@@ -165,37 +165,6 @@ export default function Create({ branches, licenseCategories = [] }) {
                                         error={errors.email}
                                     />
 
-                                    {/* Profile Picture - MANDATORY */}
-                                    <div className="md:col-span-2">
-                                        <label className="block text-sm font-semibold text-slate-900 mb-2">
-                                            Profile Picture <span className="text-red-600">*</span>
-                                        </label>
-                                        <input
-                                            type="file"
-                                            name="profile_picture"
-                                            accept="image/jpeg,image/jpg,image/png"
-                                            required
-                                            onChange={(e) => {
-                                                const file = e.target.files[0];
-                                                if (file) {
-                                                    if (file.size > 2048 * 1024) {
-                                                        alert('Profile picture must be less than 2MB.');
-                                                        e.target.value = '';
-                                                        return;
-                                                    }
-                                                    setData('profile_picture', file);
-                                                }
-                                            }}
-                                            className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
-                                        />
-                                        <p className="mt-1 text-xs font-medium text-slate-700">
-                                            <span className="font-bold text-red-600">Required:</span> JPG, JPEG, PNG. Max size: 2MB
-                                        </p>
-                                        {errors.profile_picture && (
-                                            <p className="mt-1 text-xs font-bold text-red-600">{errors.profile_picture}</p>
-                                        )}
-                                    </div>
-
                                     {/* Date of Birth */}
                                     <GlassInput
                                         label="Date of Birth"

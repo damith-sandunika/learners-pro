@@ -101,6 +101,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
 
     /**
      * Build query params for print/download. Use lastSearchParams when available (same filters as preview).
+     * CRITICAL: Always include ALL active filters (branch_id, date_from, date_to, index_number, nic).
      */
     const buildPrintParams = (reportType) => {
         const useLast = lastSearchParams && lastSearchParams.report_type === reportType;
@@ -114,13 +115,16 @@ export default function Index({ branches = null, filters: initialFilters = null,
             nic,
         };
         const q = new URLSearchParams();
+        // ALWAYS include branch_id if set (for all report types)
         if (p.branch_id) q.append('branch_id', String(p.branch_id));
+        // Include report-specific filters
         if (reportType === 'dsr-04' && p.exam_date) q.append('exam_date', p.exam_date);
         else if (reportType === 'dsr-05' && p.trial_date) q.append('trial_date', p.trial_date);
         else if (reportType === 'dsr-02') {
             if (p.index_number) q.append('index_number', p.index_number);
             if (p.nic) q.append('nic', p.nic);
         } else {
+            // DSR-01 and DSR-03: Always include date_from and date_to
             if (p.date_from) q.append('date_from', p.date_from);
             if (p.date_to) q.append('date_to', p.date_to);
         }

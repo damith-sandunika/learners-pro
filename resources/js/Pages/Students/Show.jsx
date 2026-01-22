@@ -384,10 +384,11 @@ export default function Show({ student }) {
     // Handle document verification (keep using student verification fields for backward compatibility)
     const handleDocumentVerification = (type, verified) => {
         const fieldMap = {
-            'NIC_Front': 'nic_verified',
-            'NIC_Back': 'nic_verified', // Both NIC sides share the same verification
-            'Medical': 'medical_verified',
-            'Application': 'application_verified',
+            'NIC_Front': 'nic_front_verified',
+            'NIC_Back': 'nic_back_verified',
+            'Medical': 'medical_report_verified',
+            'Application': 'application_form_verified',
+            'Profile_Picture': 'profile_picture_verified',
         };
         router.patch(route('students.update', student.id), {
             [fieldMap[type]]: verified,
@@ -753,9 +754,9 @@ export default function Show({ student }) {
                                                         <p className="text-xs text-slate-600 truncate max-w-[200px] md:max-w-none" title={doc.file_name}>{doc.file_name.length > 40 ? doc.file_name.substring(0, 40) + '...' : doc.file_name}</p>
                                                     </div>
                                                     <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-bold ml-2 ${
-                                                        student.nic_verified ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-yellow-100 text-yellow-800 border border-yellow-300'
+                                                        student.nic_front_verified ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-yellow-100 text-yellow-800 border border-yellow-300'
                                                     }`}>
-                                                        {student.nic_verified ? '✅ Verified' : '🕒 Pending Approval'}
+                                                        {student.nic_front_verified ? '✅ Verified' : '🕒 Pending Approval'}
                                                     </span>
                                                 </div>
                                                 <div className="flex items-center space-x-2">
@@ -771,15 +772,15 @@ export default function Show({ student }) {
                                                         <>
                                                             {isAdmin && (
                                                                 <button
-                                                                    onClick={() => handleDocumentVerification('NIC_Front', !student.nic_verified)}
+                                                                    onClick={() => handleDocumentVerification('NIC_Front', !student.nic_front_verified)}
                                                                     className={`p-2 rounded-lg transition-all ${
-                                                                        student.nic_verified
+                                                                        student.nic_front_verified
                                                                             ? 'bg-green-100 hover:bg-green-200 text-green-700'
                                                                             : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
                                                                     }`}
-                                                                    title={student.nic_verified ? 'Unverify' : 'Verify'}
+                                                                    title={student.nic_front_verified ? 'Unverify' : 'Verify'}
                                                                 >
-                                                                    {student.nic_verified ? <CheckCircle2 className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
+                                                                    {student.nic_front_verified ? <CheckCircle2 className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
                                                                 </button>
                                                             )}
                                                             <button
@@ -805,7 +806,7 @@ export default function Show({ student }) {
                                                 </div>
                                                 <input
                                                     type="file"
-                                                    accept=".pdf,.jpg,.jpeg,.png"
+                                                    accept="image/jpeg,image/jpg,image/png"
                                                     onChange={(e) => {
                                                         setNicFrontFile(e.target.files[0]);
                                                         if (e.target.files[0]) {
@@ -835,9 +836,9 @@ export default function Show({ student }) {
                                                         <p className="text-xs text-slate-600 truncate max-w-[200px] md:max-w-none" title={doc.file_name}>{doc.file_name.length > 40 ? doc.file_name.substring(0, 40) + '...' : doc.file_name}</p>
                                                     </div>
                                                     <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-bold ml-2 ${
-                                                        student.nic_verified ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-yellow-100 text-yellow-800 border border-yellow-300'
+                                                        student.nic_back_verified ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-yellow-100 text-yellow-800 border border-yellow-300'
                                                     }`}>
-                                                        {student.nic_verified ? '✅ Verified' : '🕒 Pending Approval'}
+                                                        {student.nic_back_verified ? '✅ Verified' : '🕒 Pending Approval'}
                                                     </span>
                                                 </div>
                                                 <div className="flex items-center space-x-2">
@@ -853,15 +854,15 @@ export default function Show({ student }) {
                                                         <>
                                                             {isAdmin && (
                                                                 <button
-                                                                    onClick={() => handleDocumentVerification('NIC_Back', !student.nic_verified)}
+                                                                    onClick={() => handleDocumentVerification('NIC_Back', !student.nic_back_verified)}
                                                                     className={`p-2 rounded-lg transition-all ${
-                                                                        student.nic_verified
+                                                                        student.nic_back_verified
                                                                             ? 'bg-green-100 hover:bg-green-200 text-green-700'
                                                                             : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
                                                                     }`}
-                                                                    title={student.nic_verified ? 'Unverify' : 'Verify'}
+                                                                    title={student.nic_back_verified ? 'Unverify' : 'Verify'}
                                                                 >
-                                                                    {student.nic_verified ? <CheckCircle2 className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
+                                                                    {student.nic_back_verified ? <CheckCircle2 className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
                                                                 </button>
                                                             )}
                                                             <button
@@ -887,7 +888,7 @@ export default function Show({ student }) {
                                                 </div>
                                                 <input
                                                     type="file"
-                                                    accept=".pdf,.jpg,.jpeg,.png"
+                                                    accept="image/jpeg,image/jpg,image/png"
                                                     onChange={(e) => {
                                                         setNicBackFile(e.target.files[0]);
                                                         if (e.target.files[0]) {
@@ -917,9 +918,9 @@ export default function Show({ student }) {
                                                         <p className="text-xs text-slate-600 truncate max-w-[200px] md:max-w-none" title={doc.file_name}>{doc.file_name.length > 40 ? doc.file_name.substring(0, 40) + '...' : doc.file_name}</p>
                                                     </div>
                                                     <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-bold ml-2 ${
-                                                        student.medical_verified ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-yellow-100 text-yellow-800 border border-yellow-300'
+                                                        student.medical_report_verified ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-yellow-100 text-yellow-800 border border-yellow-300'
                                                     }`}>
-                                                        {student.medical_verified ? '✅ Verified' : '🕒 Pending Approval'}
+                                                        {student.medical_report_verified ? '✅ Verified' : '🕒 Pending Approval'}
                                                     </span>
                                                 </div>
                                                 <div className="flex items-center space-x-2">
@@ -935,15 +936,15 @@ export default function Show({ student }) {
                                                         <>
                                                             {isAdmin && (
                                                                 <button
-                                                                    onClick={() => handleDocumentVerification('Medical', !student.medical_verified)}
+                                                                    onClick={() => handleDocumentVerification('Medical', !student.medical_report_verified)}
                                                                     className={`p-2 rounded-lg transition-all ${
-                                                                        student.medical_verified
+                                                                        student.medical_report_verified
                                                                             ? 'bg-green-100 hover:bg-green-200 text-green-700'
                                                                             : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
                                                                     }`}
-                                                                    title={student.medical_verified ? 'Unverify' : 'Verify'}
+                                                                    title={student.medical_report_verified ? 'Unverify' : 'Verify'}
                                                                 >
-                                                                    {student.medical_verified ? <CheckCircle2 className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
+                                                                    {student.medical_report_verified ? <CheckCircle2 className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
                                                                 </button>
                                                             )}
                                                             <button
@@ -969,7 +970,7 @@ export default function Show({ student }) {
                                                 </div>
                                                 <input
                                                     type="file"
-                                                    accept=".pdf,.jpg,.jpeg,.png"
+                                                    accept="image/jpeg,image/jpg,image/png"
                                                     onChange={(e) => {
                                                         setMedicalReportFile(e.target.files[0]);
                                                         if (e.target.files[0]) {
@@ -982,6 +983,107 @@ export default function Show({ student }) {
                                         </div>
                                     );
                                 })()}
+                            </div>
+                            
+                            {/* Profile Picture Upload & Verification */}
+                            <div className="mt-6 pt-6 border-t border-slate-300">
+                                <h4 className="text-lg font-bold text-slate-900 mb-4">📷 Profile Picture <span className="text-red-600">*</span></h4>
+                                {student.profile_picture ? (
+                                    <div className="flex items-center justify-between p-4 bg-white/50 border border-slate-300 rounded-lg">
+                                        <div className="flex items-center space-x-3 flex-1 min-w-0">
+                                            <img
+                                                src={getProfilePictureUrl(student.profile_picture)}
+                                                alt="Profile"
+                                                className="w-16 h-16 rounded-lg object-cover border-2 border-slate-300"
+                                                onError={(e) => {
+                                                    e.target.style.display = 'none';
+                                                }}
+                                            />
+                                            <div className="flex-1 min-w-0">
+                                                <p className="font-bold text-slate-900">Profile Picture Uploaded</p>
+                                                <p className="text-xs text-slate-600">Profile photo is set</p>
+                                            </div>
+                                            <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-bold ml-2 ${
+                                                student.profile_picture_verified ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-yellow-100 text-yellow-800 border border-yellow-300'
+                                            }`}>
+                                                {student.profile_picture_verified ? '✅ Verified' : '🕒 Pending Approval'}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center space-x-2">
+                                            <a
+                                                href={getProfilePictureUrl(student.profile_picture)}
+                                                target="_blank"
+                                                className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-all"
+                                                title="View"
+                                            >
+                                                <Eye className="w-4 h-4" />
+                                            </a>
+                                            {isAdmin && (
+                                                <button
+                                                    onClick={() => handleDocumentVerification('Profile_Picture', !student.profile_picture_verified)}
+                                                    className={`p-2 rounded-lg transition-all ${
+                                                        student.profile_picture_verified
+                                                            ? 'bg-green-100 hover:bg-green-200 text-green-700'
+                                                            : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+                                                    }`}
+                                                    title={student.profile_picture_verified ? 'Unverify' : 'Verify'}
+                                                >
+                                                    {student.profile_picture_verified ? <CheckCircle2 className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
+                                                </button>
+                                            )}
+                                            {(isAdmin || user?.id === student.user_id) && (
+                                                <button
+                                                    onClick={() => {
+                                                        const formData = new FormData();
+                                                        formData.append('profile_picture', '');
+                                                        formData.append('_method', 'PATCH');
+                                                        router.post(route('students.update', student.id), formData, {
+                                                            preserveScroll: true,
+                                                            forceFormData: true,
+                                                        });
+                                                    }}
+                                                    className="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
+                                                    title="Remove"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <label className="flex items-center justify-center w-full h-32 border-2 border-dashed border-slate-400 rounded-lg bg-white/30 backdrop-blur-sm hover:border-indigo-500 transition-colors cursor-pointer">
+                                            <div className="text-center">
+                                                <Upload className="w-8 h-8 text-slate-500 mx-auto mb-2" />
+                                                <span className="text-sm font-bold text-slate-700">Click to upload Profile Picture</span>
+                                                <p className="text-xs text-slate-600 mt-1">JPG, JPEG, PNG only. Max 2MB</p>
+                                            </div>
+                                            <input
+                                                type="file"
+                                                accept="image/jpeg,image/jpg,image/png"
+                                                required
+                                                onChange={(e) => {
+                                                    const file = e.target.files[0];
+                                                    if (file) {
+                                                        if (file.size > 2048 * 1024) {
+                                                            alert('Profile picture must be less than 2MB.');
+                                                            e.target.value = '';
+                                                            return;
+                                                        }
+                                                        const formData = new FormData();
+                                                        formData.append('profile_picture', file);
+                                                        formData.append('_method', 'PATCH');
+                                                        router.post(route('students.update', student.id), formData, {
+                                                            preserveScroll: true,
+                                                            forceFormData: true,
+                                                        });
+                                                    }
+                                                }}
+                                                className="hidden"
+                                            />
+                                        </label>
+                                    </div>
+                                )}
                             </div>
                             
                             {/* Application Form Upload & Verification */}
@@ -999,9 +1101,9 @@ export default function Show({ student }) {
                                                         <p className="text-xs text-slate-600 truncate max-w-[200px] md:max-w-none" title={doc.file_name}>{doc.file_name.length > 40 ? doc.file_name.substring(0, 40) + '...' : doc.file_name}</p>
                                                     </div>
                                                     <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-bold ml-2 ${
-                                                        student.application_verified ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-yellow-100 text-yellow-800 border border-yellow-300'
+                                                        student.application_form_verified ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-yellow-100 text-yellow-800 border border-yellow-300'
                                                     }`}>
-                                                        {student.application_verified ? '✅ Verified' : '🕒 Pending Approval'}
+                                                        {student.application_form_verified ? '✅ Verified' : '🕒 Pending Approval'}
                                                     </span>
                                                 </div>
                                                 <div className="flex items-center space-x-2">
@@ -1017,15 +1119,15 @@ export default function Show({ student }) {
                                                         <>
                                                             {isAdmin && (
                                                                 <button
-                                                                    onClick={() => handleDocumentVerification('Application', !student.application_verified)}
+                                                                    onClick={() => handleDocumentVerification('Application', !student.application_form_verified)}
                                                                     className={`p-2 rounded-lg transition-all ${
-                                                                        student.application_verified
+                                                                        student.application_form_verified
                                                                             ? 'bg-green-100 hover:bg-green-200 text-green-700'
                                                                             : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
                                                                     }`}
-                                                                    title={student.application_verified ? 'Unverify' : 'Verify'}
+                                                                    title={student.application_form_verified ? 'Unverify' : 'Verify'}
                                                                 >
-                                                                    {student.application_verified ? <CheckCircle2 className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
+                                                                    {student.application_form_verified ? <CheckCircle2 className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
                                                                 </button>
                                                             )}
                                                             <button
@@ -1051,7 +1153,7 @@ export default function Show({ student }) {
                                                 </div>
                                                 <input
                                                     type="file"
-                                                    accept=".pdf,.jpg,.jpeg,.png"
+                                                    accept="image/jpeg,image/jpg,image/png"
                                                     onChange={(e) => {
                                                         setApplicationFormFile(e.target.files[0]);
                                                         if (e.target.files[0]) {
@@ -1068,11 +1170,11 @@ export default function Show({ student }) {
                             
                             {/* Status Summary */}
                             <div className="mt-6 pt-6 border-t border-slate-300">
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                                     <div>
-                                        <label className="block text-sm font-bold text-slate-900 mb-2">NIC Status</label>
+                                        <label className="block text-sm font-bold text-slate-900 mb-2">NIC Front</label>
                                         <div className="flex items-center space-x-2">
-                                            {student.nic_verified ? (
+                                            {student.nic_front_verified ? (
                                                 <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-green-100 text-green-800 border border-green-300">
                                                     <CheckCircle2 className="w-4 h-4 mr-1" />
                                                     Verified
@@ -1086,9 +1188,9 @@ export default function Show({ student }) {
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-bold text-slate-900 mb-2">Medical Status</label>
+                                        <label className="block text-sm font-bold text-slate-900 mb-2">NIC Back</label>
                                         <div className="flex items-center space-x-2">
-                                            {student.medical_verified ? (
+                                            {student.nic_back_verified ? (
                                                 <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-green-100 text-green-800 border border-green-300">
                                                     <CheckCircle2 className="w-4 h-4 mr-1" />
                                                     Verified
@@ -1102,9 +1204,41 @@ export default function Show({ student }) {
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-bold text-slate-900 mb-2">Application Status</label>
+                                        <label className="block text-sm font-bold text-slate-900 mb-2">Medical Report</label>
                                         <div className="flex items-center space-x-2">
-                                            {student.application_verified ? (
+                                            {student.medical_report_verified ? (
+                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-green-100 text-green-800 border border-green-300">
+                                                    <CheckCircle2 className="w-4 h-4 mr-1" />
+                                                    Verified
+                                                </span>
+                                            ) : (
+                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-gray-100 text-gray-800 border border-gray-300">
+                                                    <Clock className="w-4 h-4 mr-1" />
+                                                    Pending
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-bold text-slate-900 mb-2">Application Form</label>
+                                        <div className="flex items-center space-x-2">
+                                            {student.application_form_verified ? (
+                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-green-100 text-green-800 border border-green-300">
+                                                    <CheckCircle2 className="w-4 h-4 mr-1" />
+                                                    Verified
+                                                </span>
+                                            ) : (
+                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-gray-100 text-gray-800 border border-gray-300">
+                                                    <Clock className="w-4 h-4 mr-1" />
+                                                    Pending
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-bold text-slate-900 mb-2">Profile Picture Status</label>
+                                        <div className="flex items-center space-x-2">
+                                            {student.profile_picture_verified ? (
                                                 <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-green-100 text-green-800 border border-green-300">
                                                     <CheckCircle2 className="w-4 h-4 mr-1" />
                                                     Verified
@@ -1124,13 +1258,13 @@ export default function Show({ student }) {
                             {isAdmin && currentStep === 'registration' && (
                                 <div className="mt-6 pt-6 border-t border-slate-300">
                                     <p className="text-sm font-bold text-slate-700 mb-4">
-                                        {student.nic_verified && student.medical_verified && student.application_verified
+                                        {student.nic_front_verified && student.nic_back_verified && student.medical_report_verified && student.application_form_verified && student.profile_picture_verified
                                             ? "✅ All documents verified. Student is ready to proceed to Written Exam."
-                                            : "⚠️ Please verify all three documents (NIC Copy, Medical Report, Application Form) before moving to next step."}
+                                            : "⚠️ Please verify all five documents (NIC Front, NIC Back, Medical Report, Application Form, Profile Picture) before moving to next step."}
                                     </p>
                                     <button
                                         onClick={() => handleStepProgression('written_exam')}
-                                        disabled={!student.nic_verified || !student.medical_verified || !student.application_verified}
+                                        disabled={!student.nic_front_verified || !student.nic_back_verified || !student.medical_report_verified || !student.application_form_verified || !student.profile_picture_verified}
                                         className="inline-flex items-center space-x-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         <CheckCircle2 className="w-5 h-5" />

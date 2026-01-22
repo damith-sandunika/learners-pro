@@ -73,27 +73,63 @@
         </thead>
         <tbody>
             @php
-                $practicalCompletions = $uniqueTaskCompletions ?? ($taskCompletions ?? collect([]));
+                // CRITICAL: Loop through student's licenseCategories, then through each category's tasks
+                // Match each task with taskCompletions by task_id AND license_category_id
+                $practicalTasks = collect([]);
+                
+                if (isset($student) && is_object($student) && $student->licenseCategories) {
+                    foreach ($student->licenseCategories as $category) {
+                        if ($category->tasks) {
+                            foreach ($category->tasks as $task) {
+                                // Find matching completion: must match task_id AND license_category_id
+                                $completion = $student->taskCompletions->first(function ($tc) use ($task, $category) {
+                                    $studentTask = $tc->studentTask ?? null;
+                                    if (!$studentTask) return false;
+                                    return $studentTask->task_name === $task->task_name 
+                                        && $studentTask->license_category_id == $category->id;
+                                });
+                                
+                                // Build task row data
+                                $taskData = [
+                                    'task_name' => $task->task_name ?? '',
+                                    'date' => '',
+                                    'start_time' => '',
+                                    'end_time' => '',
+                                    'driven_km' => '',
+                                    'vehicle_info' => '',
+                                    'instructor_name' => '',
+                                ];
+                                
+                                if ($completion) {
+                                    $taskData['date'] = $completion->date ? \Carbon\Carbon::parse($completion->date)->format('Y-m-d') : '';
+                                    $taskData['start_time'] = $completion->start_time ?? '';
+                                    $taskData['end_time'] = $completion->end_time ?? '';
+                                    $taskData['driven_km'] = isset($completion->driven_km) ? number_format($completion->driven_km, 2) : '';
+                                    
+                                    if ($completion->vehicle) {
+                                        $taskData['vehicle_info'] = ($completion->vehicle->license_category ?? '') . ' - ' . ($completion->vehicle->vehicle_number ?? '');
+                                    }
+                                    
+                                    if ($completion->instructor) {
+                                        $taskData['instructor_name'] = $completion->instructor->name ?? '';
+                                    }
+                                }
+                                
+                                $practicalTasks->push($taskData);
+                            }
+                        }
+                    }
+                }
             @endphp
-            @forelse($practicalCompletions as $completion)
+            @forelse($practicalTasks as $task)
                 <tr>
-                    <td style="color: #000000;">{{ is_array($completion) ? ($completion['task_name'] ?? '') : ($completion->studentTask->task_name ?? ($completion['task_name'] ?? '')) }}</td>
-                    <td style="color: #000000;">{{ is_array($completion) ? ($completion['date'] ?? '') : (isset($completion->date) ? \Carbon\Carbon::parse($completion->date)->format('Y-m-d') : '') }}</td>
-                    <td style="color: #000000;">{{ is_array($completion) ? ($completion['start_time'] ?? '') : ($completion->start_time ?? '') }}</td>
-                    <td style="color: #000000;">{{ is_array($completion) ? ($completion['end_time'] ?? '') : ($completion->end_time ?? '') }}</td>
-                    <td class="text-right" style="color: #000000;">{{ is_array($completion) ? ($completion['driven_km'] ?? '') : (isset($completion->driven_km) ? number_format($completion->driven_km, 2) : '') }}</td>
-                    <td style="color: #000000;">
-                        @if(is_array($completion))
-                            {{ $completion['vehicle_info'] ?? '' }}
-                        @elseif(is_object($completion) && $completion->vehicle)
-                            {{ $completion->vehicle->license_category ?? '' }} - {{ $completion->vehicle->vehicle_number ?? '' }}
-                        @elseif(isset($completion['vehicle_info']))
-                            {{ $completion['vehicle_info'] }}
-                        @else
-                            
-                        @endif
-                    </td>
-                    <td style="color: #000000;">{{ is_array($completion) ? ($completion['instructor_name'] ?? '') : ($completion->instructor->name ?? ($completion['instructor_name'] ?? '')) }}</td>
+                    <td style="color: #000000;">{{ $task['task_name'] }}</td>
+                    <td style="color: #000000;">{{ $task['date'] }}</td>
+                    <td style="color: #000000;">{{ $task['start_time'] }}</td>
+                    <td style="color: #000000;">{{ $task['end_time'] }}</td>
+                    <td class="text-right" style="color: #000000;">{{ $task['driven_km'] }}</td>
+                    <td style="color: #000000;">{{ $task['vehicle_info'] }}</td>
+                    <td style="color: #000000;">{{ $task['instructor_name'] }}</td>
                 </tr>
             @empty
                 <tr>

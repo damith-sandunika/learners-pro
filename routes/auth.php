@@ -12,10 +12,15 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
-    Route::get('register', [RegisteredUserController::class, 'create'])
-        ->name('register');
+    // Public registration is DISABLED for security
+    // Redirect any attempts to access /register to login page
+    Route::get('register', function () {
+        return redirect()->route('login')->with('error', 'Public registration is disabled. Please contact an administrator.');
+    })->name('register');
 
-    Route::post('register', [RegisteredUserController::class, 'store']);
+    Route::post('register', function () {
+        return redirect()->route('login')->with('error', 'Public registration is disabled. Please contact an administrator.');
+    });
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');

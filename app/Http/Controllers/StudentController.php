@@ -133,26 +133,12 @@ class StudentController extends Controller
         // Remove initial payment fields from student data
         unset($data['initial_payment'], $data['initial_payment_date'], $data['initial_payment_remarks']);
 
-        // Handle profile picture upload
-        $profilePicturePath = null;
-        if ($request->hasFile('profile_picture')) {
-            $file = $request->file('profile_picture');
-            $filename = time() . '_profile_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('profile_pictures', $filename, 'public');
-            $profilePicturePath = $path;
-        }
-
-        // Remove profile_picture from data array (we'll set it separately)
+        // Profile picture is now uploaded in Step 1 (Registration Tab), not during initial creation
+        // Remove profile_picture from data array if present
         unset($data['profile_picture']);
 
         try {
             $student = $this->studentService->createStudent($data, $initialPayment);
-
-            // Save profile picture path if uploaded
-            if ($profilePicturePath) {
-                $student->profile_picture = $profilePicturePath;
-                $student->save();
-            }
 
             // Reload student with user relationship to get login email
             $student->refresh();
@@ -478,25 +464,36 @@ class StudentController extends Controller
             }
             
             // Handle document verification
-            if ($request->has('nic_verified')) {
-                $student->nic_verified = $request->boolean('nic_verified');
+            // Handle document verification flags (separate columns for each document)
+            if ($request->has('nic_front_verified')) {
+                $student->nic_front_verified = $request->boolean('nic_front_verified');
                 $student->save();
             }
             
-            if ($request->has('medical_verified')) {
-                $student->medical_verified = $request->boolean('medical_verified');
+            if ($request->has('nic_back_verified')) {
+                $student->nic_back_verified = $request->boolean('nic_back_verified');
                 $student->save();
             }
             
-            if ($request->has('application_verified')) {
-                $student->application_verified = $request->boolean('application_verified');
+            if ($request->has('medical_report_verified')) {
+                $student->medical_report_verified = $request->boolean('medical_report_verified');
                 $student->save();
-                
-                // Auto-progress to Step 2 if all documents are verified
-                if ($student->nic_verified && $student->medical_verified && $student->application_verified && $student->current_step === 'registration') {
-                    $student->current_step = 'written_exam';
-                    $student->save();
-                }
+            }
+            
+            if ($request->has('application_form_verified')) {
+                $student->application_form_verified = $request->boolean('application_form_verified');
+                $student->save();
+            }
+            
+            if ($request->has('profile_picture_verified')) {
+                $student->profile_picture_verified = $request->boolean('profile_picture_verified');
+                $student->save();
+            }
+            
+            // Auto-progress to Step 2 if all documents are verified (all five documents)
+            if ($student->nic_front_verified && $student->nic_back_verified && $student->medical_report_verified && $student->application_form_verified && $student->profile_picture_verified && $student->current_step === 'registration') {
+                $student->current_step = 'written_exam';
+                $student->save();
             }
             
             // Handle exam status and attempt tracking

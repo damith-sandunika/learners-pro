@@ -269,7 +269,7 @@ export default function Progress({ student, categoryTasks = [], categoriesWithTa
                                                                     </div>
                                                                     <input
                                                                         type="file"
-                                                                        accept=".pdf,.jpg,.jpeg,.png"
+                                                                        accept="image/jpeg,image/jpg,image/png"
                                                                         onChange={(e) => {
                                                                             if (e.target.files[0]) {
                                                                                 handleDocumentUpload('NIC_Front', e.target.files[0]);
@@ -331,7 +331,7 @@ export default function Progress({ student, categoryTasks = [], categoriesWithTa
                                                                     </div>
                                                                     <input
                                                                         type="file"
-                                                                        accept=".pdf,.jpg,.jpeg,.png"
+                                                                        accept="image/jpeg,image/jpg,image/png"
                                                                         onChange={(e) => {
                                                                             if (e.target.files[0]) {
                                                                                 handleDocumentUpload('NIC_Back', e.target.files[0]);
@@ -393,7 +393,7 @@ export default function Progress({ student, categoryTasks = [], categoriesWithTa
                                                                     </div>
                                                                     <input
                                                                         type="file"
-                                                                        accept=".pdf,.jpg,.jpeg,.png"
+                                                                        accept="image/jpeg,image/jpg,image/png"
                                                                         onChange={(e) => {
                                                                             if (e.target.files[0]) {
                                                                                 handleDocumentUpload('Medical', e.target.files[0]);
@@ -455,7 +455,7 @@ export default function Progress({ student, categoryTasks = [], categoriesWithTa
                                                                     </div>
                                                                     <input
                                                                         type="file"
-                                                                        accept=".pdf,.jpg,.jpeg,.png"
+                                                                        accept="image/jpeg,image/jpg,image/png"
                                                                         onChange={(e) => {
                                                                             if (e.target.files[0]) {
                                                                                 handleDocumentUpload('Application', e.target.files[0]);

@@ -47,14 +47,14 @@ class DocumentController extends Controller
             abort(403, 'You do not have permission to upload documents.');
         }
 
-        // Validate the request - Allow JPG, PNG, JPEG, PDF formats
+        // Validate the request - ONLY allow Image formats (JPG, PNG, JPEG) - NO PDFs
         $request->validate([
-            'document' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'], // Max 2MB (2048KB)
+            'document' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'], // Max 2MB (2048KB), Images only
             'document_type' => ['required', 'string', 'in:NIC,NIC_Front,NIC_Back,Medical,Application,Other'],
         ], [
             'document.required' => 'Please select a document to upload.',
-            'document.file' => 'The uploaded file is invalid.',
-            'document.mimes' => 'Document must be a JPG, JPEG, PNG, or PDF file.',
+            'document.image' => 'Document must be an image file (JPG, JPEG, or PNG).',
+            'document.mimes' => 'Document must be a JPG, JPEG, or PNG image file. PDF files are not allowed.',
             'document.max' => 'Document size cannot exceed 2MB (2048KB).',
             'document_type.required' => 'Document type is required.',
             'document_type.in' => 'Invalid document type selected.',
