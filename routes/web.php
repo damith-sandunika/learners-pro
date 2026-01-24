@@ -6,10 +6,12 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Models\LicenseCategory;
+use App\Models\Branch;
 
 Route::get('/', function () {
     return Inertia::render('Frontend/Home', [
-        'categories' => LicenseCategory::all(),
+        'categories' => LicenseCategory::all() ?? [],
+        'branches' => Branch::all() ?? [],
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
