@@ -3,105 +3,76 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment Receipt - {{ $appName }}</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Payment Receipt – {{ $appName }}</title>
 </head>
-<body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f3f4f6;">
-    <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #f3f4f6;">
+<body style="margin:0;padding:0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background-color:#f1f5f9;line-height:1.6;-webkit-font-smoothing:antialiased;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#f1f5f9;">
         <tr>
-            <td align="center" style="padding: 40px 20px;">
-                <table role="presentation" style="max-width: 600px; width: 100%; border-collapse: collapse; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
-                    <!-- Header -->
+            <td align="center" style="padding:32px 16px;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgba(15,23,42,0.08);">
                     <tr>
-                        <td style="padding: 40px 40px 30px; text-align: center; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 8px 8px 0 0;">
-                            <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 700;">Payment Receipt</h1>
-                            <p style="margin: 10px 0 0; color: #d1fae5; font-size: 16px;">Thank you for your payment!</p>
+                        <td style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);padding:36px 40px;text-align:center;">
+                            <span style="display:inline-block;font-size:26px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;">SISIRA DRIVING</span><br>
+                            <span style="display:inline-block;font-size:11px;font-weight:700;color:#f97316;letter-spacing:0.2em;margin-top:4px;">ACADEMY</span>
                         </td>
                     </tr>
-                    
-                    <!-- Content -->
                     <tr>
-                        <td style="padding: 40px;">
-                            <p style="margin: 0 0 20px; color: #374151; font-size: 16px; line-height: 1.6;">
-                                Dear <strong style="color: #1f2937;">{{ $student->full_name }}</strong>,
-                            </p>
-                            
-                            <p style="margin: 0 0 30px; color: #374151; font-size: 16px; line-height: 1.6;">
-                                This email confirms that we have received your payment. Please find the payment details below:
-                            </p>
-                            
-                            <!-- Payment Details Card -->
-                            <div style="background-color: #f9fafb; border-left: 4px solid #10b981; padding: 20px; margin: 30px 0; border-radius: 4px;">
-                                <h2 style="margin: 0 0 15px; color: #1f2937; font-size: 20px; font-weight: 600;">Payment Information</h2>
-                                <table role="presentation" style="width: 100%; border-collapse: collapse;">
-                                    <tr>
-                                        <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 40%;">Amount Paid:</td>
-                                        <td style="padding: 8px 0; color: #059669; font-size: 18px; font-weight: 700;">${{ number_format($payment->amount, 2) }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">Payment Date:</td>
-                                        <td style="padding: 8px 0; color: #1f2937; font-size: 14px; font-weight: 600;">{{ \Carbon\Carbon::parse($payment->payment_date)->format('F d, Y') }}</td>
-                                    </tr>
-                                    @if($payment->remarks)
-                                    <tr>
-                                        <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">Remarks:</td>
-                                        <td style="padding: 8px 0; color: #1f2937; font-size: 14px;">{{ $payment->remarks }}</td>
-                                    </tr>
-                                    @endif
-                                </table>
-                            </div>
-                            
-                            <!-- Balance Information Card -->
-                            <div style="background-color: #eff6ff; border-left: 4px solid #3b82f6; padding: 20px; margin: 30px 0; border-radius: 4px;">
-                                <h2 style="margin: 0 0 15px; color: #1f2937; font-size: 20px; font-weight: 600;">Account Summary</h2>
-                                <table role="presentation" style="width: 100%; border-collapse: collapse;">
-                                    <tr>
-                                        <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 40%;">Package Price:</td>
-                                        <td style="padding: 8px 0; color: #1f2937; font-size: 14px; font-weight: 600;">${{ number_format($student->package_price, 2) }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">Total Paid:</td>
-                                        <td style="padding: 8px 0; color: #059669; font-size: 14px; font-weight: 600;">${{ number_format($student->paid_amount, 2) }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">Remaining Balance:</td>
-                                        <td style="padding: 8px 0; color: {{ $student->balance > 0 ? '#dc2626' : '#059669' }}; font-size: 16px; font-weight: 700;">
-                                            ${{ number_format($student->balance, 2) }}
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                            
+                        <td style="background:linear-gradient(135deg,#059669 0%,#047857 100%);padding:28px 40px;text-align:center;">
+                            <h1 style="margin:0;font-size:24px;font-weight:700;color:#ffffff;">Payment Received</h1>
+                            <p style="margin:8px 0 0;font-size:15px;color:rgba(255,255,255,0.9);">Thank you for your payment</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:40px;">
+                            <p style="margin:0 0 16px;font-size:16px;color:#334155;">Dear <strong style="color:#0f172a;">{{ $student->full_name }}</strong>,</p>
+                            <p style="margin:0 0 28px;font-size:16px;color:#475569;">This email confirms that we have received your payment. Details are below.</p>
+
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#ecfdf5;border-radius:12px;border:1px solid #a7f3d0;margin-bottom:24px;">
+                                <tr>
+                                    <td style="padding:24px;border-left:4px solid #059669;">
+                                        <p style="margin:0 0 12px;font-size:13px;font-weight:700;color:#065f46;text-transform:uppercase;letter-spacing:0.05em;">Payment Information</p>
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                            <tr><td style="padding:8px 0;font-size:14px;color:#64748b;">Amount</td><td style="padding:8px 0;font-size:20px;font-weight:700;color:#059669;text-align:right;">LKR {{ number_format($payment->amount, 2) }}</td></tr>
+                                            <tr><td style="padding:8px 0;font-size:14px;color:#64748b;">Date</td><td style="padding:8px 0;font-size:14px;color:#0f172a;text-align:right;">{{ \Carbon\Carbon::parse($payment->payment_date)->format('F d, Y') }}</td></tr>
+                                            @if($payment->remarks)
+                                            <tr><td style="padding:8px 0;font-size:14px;color:#64748b;">Remarks</td><td style="padding:8px 0;font-size:14px;color:#0f172a;text-align:right;">{{ $payment->remarks }}</td></tr>
+                                            @endif
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:24px;">
+                                <tr>
+                                    <td style="padding:24px;border-left:4px solid #0f172a;">
+                                        <p style="margin:0 0 12px;font-size:13px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:0.05em;">Account Summary</p>
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                            <tr><td style="padding:8px 0;font-size:14px;color:#64748b;">Package Price</td><td style="padding:8px 0;font-size:14px;color:#0f172a;text-align:right;">LKR {{ number_format($student->package_price, 2) }}</td></tr>
+                                            <tr><td style="padding:8px 0;font-size:14px;color:#64748b;">Total Paid</td><td style="padding:8px 0;font-size:14px;color:#059669;font-weight:600;text-align:right;">LKR {{ number_format($student->paid_amount, 2) }}</td></tr>
+                                            <tr><td style="padding:12px 0 0;font-size:14px;color:#64748b;">Remaining Balance</td><td style="padding:12px 0 0;font-size:18px;font-weight:700;text-align:right;color:{{ $student->balance > 0 ? '#dc2626' : '#059669' }};">LKR {{ number_format($student->balance, 2) }}</td></tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+
                             @if($student->balance > 0)
-                            <div style="background-color: #fef3c7; border: 1px solid #fbbf24; padding: 15px; margin: 30px 0; border-radius: 4px;">
-                                <p style="margin: 0; color: #92400e; font-size: 14px; line-height: 1.6;">
-                                    <strong>Note:</strong> You have an outstanding balance of <strong>${{ number_format($student->balance, 2) }}</strong>. Please make arrangements to clear this balance to continue your lessons.
-                                </p>
-                            </div>
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#fef3c7;border-radius:12px;border:1px solid #fcd34d;margin-bottom:24px;">
+                                <tr><td style="padding:16px 20px;font-size:14px;color:#92400e;">You have an outstanding balance of <strong>LKR {{ number_format($student->balance, 2) }}</strong>. Please clear it to continue your lessons.</td></tr>
+                            </table>
                             @else
-                            <div style="background-color: #d1fae5; border: 1px solid #10b981; padding: 15px; margin: 30px 0; border-radius: 4px;">
-                                <p style="margin: 0; color: #065f46; font-size: 14px; line-height: 1.6;">
-                                    <strong>Great news!</strong> Your account is fully paid. Thank you for your prompt payment!
-                                </p>
-                            </div>
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#ecfdf5;border-radius:12px;border:1px solid #a7f3d0;margin-bottom:24px;">
+                                <tr><td style="padding:16px 20px;font-size:14px;color:#065f46;font-weight:600;">Your account is fully paid. Thank you!</td></tr>
+                            </table>
                             @endif
-                            
-                            <p style="margin: 30px 0 20px; color: #374151; font-size: 16px; line-height: 1.6;">
-                                If you have any questions about this payment or your account, please don't hesitate to contact us.
-                            </p>
-                            
-                            <p style="margin: 30px 0 20px; color: #374151; font-size: 16px; line-height: 1.6;">
-                                Best regards,<br>
-                                <strong style="color: #1f2937;">The {{ $appName }} Team</strong>
-                            </p>
+
+                            <p style="margin:0;font-size:15px;color:#475569;">If you have any questions about this payment, please contact us.</p>
+                            <p style="margin:28px 0 0;font-size:15px;color:#475569;">Best regards,<br><strong style="color:#0f172a;">The {{ $appName }} Team</strong></p>
                         </td>
                     </tr>
-                    
-                    <!-- Footer -->
                     <tr>
-                        <td style="padding: 30px 40px; text-align: center; background-color: #f9fafb; border-top: 1px solid #e5e7eb; border-radius: 0 0 8px 8px;">
-                            <p style="margin: 0; color: #6b7280; font-size: 14px;">
-                                This is an automated email from {{ $appName }}. Please do not reply to this email.
-                            </p>
+                        <td style="padding:24px 40px;text-align:center;background:#f8fafc;border-top:1px solid #e2e8f0;">
+                            <p style="margin:0;font-size:12px;color:#94a3b8;">Automated message from {{ $appName }}. Monaragala District, Sri Lanka.</p>
                         </td>
                     </tr>
                 </table>
@@ -110,4 +81,3 @@
     </table>
 </body>
 </html>
-

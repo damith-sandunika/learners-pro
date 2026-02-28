@@ -152,6 +152,8 @@ class HandleInertiaRequests extends Middleware
                 'generated_username' => $request->session()->get('generated_username'),
                 'generated_password' => $request->session()->get('generated_password'),
                 'generated_email' => $request->session()->get('generated_email'),
+                'new_payment_id' => $request->session()->get('new_payment_id'),
+                'print_payment_id' => $request->session()->get('print_payment_id'),
             ],
         ];
     }

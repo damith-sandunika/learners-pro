@@ -11,23 +11,40 @@ import { Head, useForm, Link } from '@inertiajs/react';
 import { User, ArrowLeft, Building2 } from 'lucide-react';
 
 export default function Edit({ user, branches }) {
-    const { data, setData, put, processing, errors } = useForm({
+    const { data, setData, post, processing, errors } = useForm({
         name: user.name || '',
         email: user.email || '',
         password: '',
         password_confirmation: '',
-        branch_id: user.branch_id || '',
+        branch_id: user.branch_id ?? '',
         role: user.role || 'instructor',
+        experience: user.experience || '',
+        bio: user.bio || '',
+        profile_photo: null,
     });
 
     /**
-     * Handle form submission
+     * Submit with forceFormData so the profile photo is sent; omit empty password so Laravel validation passes.
      */
     const handleSubmit = (e) => {
         e.preventDefault();
-        put(route('users.update', user.id), {
-            preserveScroll: true,
-        });
+        if (!data.password?.trim()) {
+            setData('password', undefined);
+            setData('password_confirmation', undefined);
+            setTimeout(() => {
+                post(route('users.update', user.id), {
+                    preserveScroll: true,
+                    forceFormData: true,
+                    _method: 'PUT',
+                });
+            }, 0);
+        } else {
+            post(route('users.update', user.id), {
+                preserveScroll: true,
+                forceFormData: true,
+                _method: 'PUT',
+            });
+        }
     };
 
     /**
@@ -199,6 +216,62 @@ export default function Edit({ user, branches }) {
                                     </p>
                                 </div>
                             )}
+
+                            {/* Profile Photo */}
+                            <div>
+                                <label htmlFor="profile_photo" className="block text-sm font-bold text-slate-900 mb-2">
+                                    Profile Photo
+                                </label>
+                                {user.profile_photo_path && (
+                                    <p className="text-sm text-slate-600 mb-2">Current photo is set. Upload a new file to replace.</p>
+                                )}
+                                <input
+                                    type="file"
+                                    id="profile_photo"
+                                    accept="image/*"
+                                    onChange={(e) => setData('profile_photo', e.target.files?.[0] ?? null)}
+                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none"
+                                />
+                                {errors.profile_photo && (
+                                    <p className="mt-1 text-sm text-red-600">{errors.profile_photo}</p>
+                                )}
+                            </div>
+
+                            {/* Experience */}
+                            <div>
+                                <label htmlFor="experience" className="block text-sm font-bold text-slate-900 mb-2">
+                                    Experience
+                                </label>
+                                <input
+                                    type="text"
+                                    id="experience"
+                                    value={data.experience}
+                                    onChange={(e) => setData('experience', e.target.value)}
+                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none"
+                                    placeholder="e.g. 10+ years"
+                                />
+                                {errors.experience && (
+                                    <p className="mt-1 text-sm text-red-600">{errors.experience}</p>
+                                )}
+                            </div>
+
+                            {/* Bio */}
+                            <div className="md:col-span-2">
+                                <label htmlFor="bio" className="block text-sm font-bold text-slate-900 mb-2">
+                                    Short Bio
+                                </label>
+                                <textarea
+                                    id="bio"
+                                    value={data.bio}
+                                    onChange={(e) => setData('bio', e.target.value)}
+                                    rows={2}
+                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none resize-none"
+                                    placeholder="Brief description for team display"
+                                />
+                                {errors.bio && (
+                                    <p className="mt-1 text-sm text-red-600">{errors.bio}</p>
+                                )}
+                            </div>
                         </div>
 
                         {/* Form Actions */}

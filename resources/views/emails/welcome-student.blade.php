@@ -5,79 +5,53 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Welcome to {{ $appName }}</title>
 </head>
-<body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f3f4f6;">
-    <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #f3f4f6;">
+<body style="margin:0;padding:0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background-color:#f1f5f9;line-height:1.6;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f1f5f9;">
         <tr>
-            <td align="center" style="padding: 40px 20px;">
-                <table role="presentation" style="max-width: 600px; width: 100%; border-collapse: collapse; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
-                    <!-- Header -->
+            <td align="center" style="padding:32px 16px;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgba(15,23,42,0.08);">
                     <tr>
-                        <td style="padding: 40px 40px 30px; text-align: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px 8px 0 0;">
-                            <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 700;">Welcome to {{ $appName }}!</h1>
+                        <td style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);padding:36px 40px;text-align:center;">
+                            <span style="font-size:26px;font-weight:800;color:#fff;letter-spacing:-0.5px;">SISIRA DRIVING</span><br>
+                            <span style="font-size:11px;font-weight:700;color:#f97316;letter-spacing:0.2em;">ACADEMY</span>
                         </td>
                     </tr>
-                    
-                    <!-- Content -->
                     <tr>
-                        <td style="padding: 40px;">
-                            <p style="margin: 0 0 20px; color: #374151; font-size: 16px; line-height: 1.6;">
-                                Dear <strong style="color: #1f2937;">{{ $student->full_name }}</strong>,
-                            </p>
-                            
-                            <p style="margin: 0 0 20px; color: #374151; font-size: 16px; line-height: 1.6;">
-                                We are thrilled to welcome you to {{ $appName }}! Your registration has been successfully completed.
-                            </p>
-                            
-                            <!-- Registration Details Card -->
-                            <div style="background-color: #f9fafb; border-left: 4px solid #3b82f6; padding: 20px; margin: 30px 0; border-radius: 4px;">
-                                <h2 style="margin: 0 0 15px; color: #1f2937; font-size: 20px; font-weight: 600;">Registration Details</h2>
-                                <table role="presentation" style="width: 100%; border-collapse: collapse;">
-                                    <tr>
-                                        <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 40%;">Full Name:</td>
-                                        <td style="padding: 8px 0; color: #1f2937; font-size: 14px; font-weight: 600;">{{ $student->full_name }}</td>
-                                    </tr>
-                                    @if($student->nic)
-                                    <tr>
-                                        <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">NIC Number:</td>
-                                        <td style="padding: 8px 0; color: #1f2937; font-size: 14px; font-weight: 600;">{{ $student->nic }}</td>
-                                    </tr>
-                                    @endif
-                                    @if($student->license_category)
-                                    <tr>
-                                        <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">License Category:</td>
-                                        <td style="padding: 8px 0; color: #1f2937; font-size: 14px; font-weight: 600;">{{ $student->license_category }}</td>
-                                    </tr>
-                                    @endif
-                                    @if($student->admission_date)
-                                    <tr>
-                                        <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">Admission Date:</td>
-                                        <td style="padding: 8px 0; color: #1f2937; font-size: 14px; font-weight: 600;">{{ \Carbon\Carbon::parse($student->admission_date)->format('F d, Y') }}</td>
-                                    </tr>
-                                    @endif
-                                </table>
-                            </div>
-                            
-                            <p style="margin: 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
-                                We are committed to providing you with the best driving education experience. Our team of experienced instructors is ready to guide you through your journey to becoming a confident and safe driver.
-                            </p>
-                            
-                            <p style="margin: 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
-                                If you have any questions or need assistance, please don't hesitate to contact us. We're here to help!
-                            </p>
-                            
-                            <p style="margin: 30px 0 20px; color: #374151; font-size: 16px; line-height: 1.6;">
-                                Best regards,<br>
-                                <strong style="color: #1f2937;">The {{ $appName }} Team</strong>
-                            </p>
+                        <td style="background:linear-gradient(135deg,#f97316 0%,#ea580c 100%);padding:28px 40px;text-align:center;">
+                            <h1 style="margin:0;font-size:24px;font-weight:700;color:#fff;">Welcome Aboard!</h1>
+                            <p style="margin:8px 0 0;font-size:15px;color:rgba(255,255,255,0.9);">Your registration is confirmed</p>
                         </td>
                     </tr>
-                    
-                    <!-- Footer -->
                     <tr>
-                        <td style="padding: 30px 40px; text-align: center; background-color: #f9fafb; border-top: 1px solid #e5e7eb; border-radius: 0 0 8px 8px;">
-                            <p style="margin: 0; color: #6b7280; font-size: 14px;">
-                                This is an automated email from {{ $appName }}. Please do not reply to this email.
-                            </p>
+                        <td style="padding:40px;">
+                            <p style="margin:0 0 16px;font-size:16px;color:#334155;">Dear <strong style="color:#0f172a;">{{ $student->full_name }}</strong>,</p>
+                            <p style="margin:0 0 24px;font-size:16px;color:#475569;">Thank you for choosing {{ $appName }}. Your registration is complete. We are excited to support you on your journey to becoming a safe, confident driver.</p>
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;">
+                                <tr>
+                                    <td style="padding:24px;border-left:4px solid #f97316;">
+                                        <p style="margin:0 0 16px;font-size:13px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:0.05em;">Registration Details</p>
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                            <tr><td style="padding:6px 0;font-size:14px;color:#64748b;">Full Name</td><td style="padding:6px 0;font-size:14px;color:#0f172a;font-weight:600;text-align:right;">{{ $student->full_name }}</td></tr>
+                                            @if($student->nic)
+                                            <tr><td style="padding:6px 0;font-size:14px;color:#64748b;">NIC</td><td style="padding:6px 0;font-size:14px;color:#0f172a;text-align:right;">{{ $student->nic }}</td></tr>
+                                            @endif
+                                            @if($student->license_category)
+                                            <tr><td style="padding:6px 0;font-size:14px;color:#64748b;">License Category</td><td style="padding:6px 0;font-size:14px;color:#0f172a;text-align:right;">{{ $student->license_category }}</td></tr>
+                                            @endif
+                                            @if($student->admission_date)
+                                            <tr><td style="padding:6px 0;font-size:14px;color:#64748b;">Admission Date</td><td style="padding:6px 0;font-size:14px;color:#0f172a;text-align:right;">{{ \Carbon\Carbon::parse($student->admission_date)->format('F d, Y') }}</td></tr>
+                                            @endif
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                            <p style="margin:24px 0 0;font-size:15px;color:#475569;">Our instructors are ready to guide you. If you have any questions, reach out—we are here to help.</p>
+                            <p style="margin:28px 0 0;font-size:15px;color:#475569;">Best regards,<br><strong style="color:#0f172a;">The {{ $appName }} Team</strong></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:24px 40px;text-align:center;background:#f8fafc;border-top:1px solid #e2e8f0;">
+                            <p style="margin:0;font-size:12px;color:#94a3b8;">Automated message from {{ $appName }}. Monaragala District, Sri Lanka.</p>
                         </td>
                     </tr>
                 </table>
@@ -86,4 +60,3 @@
     </table>
 </body>
 </html>
-

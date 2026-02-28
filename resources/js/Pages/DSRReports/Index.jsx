@@ -14,7 +14,7 @@ import { FileText, Download, Search, Calendar, Building2 } from 'lucide-react';
 export default function Index({ branches = null, filters: initialFilters = null, previewData = null }) {
     const page = usePage();
     const user = page?.props?.auth?.user || null;
-    
+
     // Ensure safe defaults for filters
     const safeFilters = initialFilters || {
         report_type: 'dsr-01',
@@ -26,7 +26,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
         index_number: '',
         nic: '',
     };
-    
+
     const [selectedReport, setSelectedReport] = useState(safeFilters.report_type || 'dsr-01');
     const [branchId, setBranchId] = useState(safeFilters.branch_id || '');
     const [dateFrom, setDateFrom] = useState(safeFilters.date_from || '');
@@ -127,6 +127,11 @@ export default function Index({ branches = null, filters: initialFilters = null,
             // DSR-01 and DSR-03: Always include date_from and date_to
             if (p.date_from) q.append('date_from', p.date_from);
             if (p.date_to) q.append('date_to', p.date_to);
+            // Fix: Pass index_number and nic for DSR-01 too if provided
+            if (reportType === 'dsr-01') {
+                if (p.index_number) q.append('index_number', p.index_number);
+                if (p.nic) q.append('nic', p.nic);
+            }
         }
         return q;
     };
@@ -135,7 +140,8 @@ export default function Index({ branches = null, filters: initialFilters = null,
         if (reportType === 'dsr-04' && !examDate && !(lastSearchParams?.exam_date)) return null;
         if (reportType === 'dsr-05' && !trialDate && !(lastSearchParams?.trial_date)) return null;
         if (reportType === 'dsr-02' && !indexNumber && !nic && !(lastSearchParams?.index_number || lastSearchParams?.nic)) return null;
-        if ((reportType === 'dsr-01' || reportType === 'dsr-03') && !dateFrom && !dateTo && !(lastSearchParams?.date_from && lastSearchParams?.date_to)) return null;
+        if (reportType === 'dsr-03' && !dateFrom && !dateTo && !(lastSearchParams?.date_from && lastSearchParams?.date_to)) return null;
+        if (reportType === 'dsr-01' && !dateFrom && !dateTo && !indexNumber && !nic && !(lastSearchParams?.date_from && lastSearchParams?.date_to || lastSearchParams?.index_number || lastSearchParams?.nic)) return null;
 
         const q = buildPrintParams(reportType);
         const base = route('dsr-reports.print', { type: reportType });
@@ -167,7 +173,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
         }
         const url = getPrintUrl(reportType);
         if (!url) return;
-        window.open(url, '_blank', 'noopener,noreferrer');
+        window.open(url, '_blank');
     };
 
     const dsrReports = [
@@ -194,7 +200,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                     {dsrReports.map((report) => (
                         <button
                             key={report.id}
-                                onClick={() => {
+                            onClick={() => {
                                 setSelectedReport(report.id);
                                 // Clear date fields when switching reports
                                 if (report.id !== 'dsr-04') {
@@ -208,19 +214,16 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                     setNic('');
                                 }
                             }}
-                            className={`p-6 rounded-2xl bg-white/60 backdrop-blur-xl border-2 transition-all duration-200 shadow-lg hover:shadow-xl ${
-                                selectedReport === report.id
-                                    ? 'border-indigo-500 bg-indigo-50/60'
-                                    : 'border-white/40 hover:border-indigo-300'
-                            }`}
+                            className={`p-6 rounded-2xl bg-white/60 backdrop-blur-xl border-2 transition-all duration-200 shadow-lg hover:shadow-xl ${selectedReport === report.id
+                                ? 'border-indigo-500 bg-indigo-50/60'
+                                : 'border-white/40 hover:border-indigo-300'
+                                }`}
                         >
                             <div className="flex flex-col items-center text-center space-y-2">
-                                <FileText className={`w-10 h-10 ${
-                                    selectedReport === report.id ? 'text-indigo-600' : 'text-slate-700'
-                                }`} />
-                                <h3 className={`text-lg font-bold ${
-                                    selectedReport === report.id ? 'text-indigo-900' : 'text-slate-900'
-                                }`}>
+                                <FileText className={`w-10 h-10 ${selectedReport === report.id ? 'text-indigo-600' : 'text-slate-700'
+                                    }`} />
+                                <h3 className={`text-lg font-bold ${selectedReport === report.id ? 'text-indigo-900' : 'text-slate-900'
+                                    }`}>
                                     {report.label}
                                 </h3>
                                 <p className="text-xs font-semibold text-slate-700">
@@ -235,10 +238,9 @@ export default function Index({ branches = null, filters: initialFilters = null,
                 {selectedReport && (
                     <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
                         <h3 className="text-lg font-bold text-slate-900 mb-4">Report Filters</h3>
-                        
-                        <div className={`grid grid-cols-1 gap-4 mb-4 ${
-                            isDsr04 || isDsr05 ? 'md:grid-cols-3' : 'md:grid-cols-4'
-                        }`}>
+
+                        <div className={`grid grid-cols-1 gap-4 mb-4 ${isDsr04 || isDsr05 ? 'md:grid-cols-3' : 'md:grid-cols-4'
+                            }`}>
                             {/* Branch Filter (Super Admin Only) */}
                             {isSuperAdmin && branches && (
                                 <div>
@@ -290,36 +292,36 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                         required
                                         className="w-full px-4 py-2 bg-white/40 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                                     />
+                                </div>
+                            ) : isDsr02 ? (
+                                /* DSR-02: Index Number or NIC */
+                                <>
+                                    <div>
+                                        <label className="block text-sm font-bold text-slate-900 mb-2">
+                                            Index Number
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={indexNumber}
+                                            onChange={(e) => setIndexNumber(e.target.value)}
+                                            placeholder="Enter Index Number"
+                                            className="w-full px-4 py-2 bg-white/40 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        />
                                     </div>
-                                ) : isDsr02 ? (
-                                    /* DSR-02: Index Number or NIC */
-                                    <>
-                                        <div>
-                                            <label className="block text-sm font-bold text-slate-900 mb-2">
-                                                Index Number
-                                            </label>
-                                            <input
-                                                type="text"
-                                                value={indexNumber}
-                                                onChange={(e) => setIndexNumber(e.target.value)}
-                                                placeholder="Enter Index Number"
-                                                className="w-full px-4 py-2 bg-white/40 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className="block text-sm font-bold text-slate-900 mb-2">
-                                                OR NIC Number
-                                            </label>
-                                            <input
-                                                type="text"
-                                                value={nic}
-                                                onChange={(e) => setNic(e.target.value)}
-                                                placeholder="Enter NIC Number"
-                                                className="w-full px-4 py-2 bg-white/40 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                            />
-                                        </div>
-                                    </>
-                                ) : (
+                                    <div>
+                                        <label className="block text-sm font-bold text-slate-900 mb-2">
+                                            OR NIC Number
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={nic}
+                                            onChange={(e) => setNic(e.target.value)}
+                                            placeholder="Enter NIC Number"
+                                            className="w-full px-4 py-2 bg-white/40 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        />
+                                    </div>
+                                </>
+                            ) : (
                                 <>
                                     {/* Date From */}
                                     <div>
@@ -497,7 +499,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                     }
                                 </p>
                             </div>
-                            
+
                             <div className="overflow-x-auto">
                                 <table className="min-w-full divide-y divide-slate-200">
                                     <thead className="bg-slate-200/50 backdrop-blur-sm">
@@ -521,10 +523,9 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                                 <th className="px-4 py-3 text-left text-xs font-bold text-slate-900 uppercase">Student Info</th>
                                                 <th className="px-4 py-3 text-left text-xs font-bold text-slate-900 uppercase">Birthday</th>
                                                 <th className="px-4 py-3 text-left text-xs font-bold text-slate-900 uppercase">Category</th>
-                                                <th className="px-4 py-3 text-left text-xs font-bold text-slate-900 uppercase">Medical #</th>
                                                 <th className="px-4 py-3 text-left text-xs font-bold text-slate-900 uppercase">BC #</th>
                                                 <th className="px-4 py-3 text-left text-xs font-bold text-slate-900 uppercase">Exam Date</th>
-                                                <th className="px-4 py-3 text-left text-xs font-bold text-slate-900 uppercase">Training Days</th>
+                                                <th className="px-4 py-3 text-left text-xs font-bold text-slate-900 uppercase">Training Dates</th>
                                                 <th className="px-4 py-3 text-left text-xs font-bold text-slate-900 uppercase">Trial Date</th>
                                                 <th className="px-4 py-3 text-left text-xs font-bold text-slate-900 uppercase">Trial Result</th>
                                             </tr>
@@ -585,7 +586,6 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                                         </td>
                                                         <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.birthday ?? '-'}</td>
                                                         <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.vehicle_categories ?? student.vehicle_category ?? '-'}</td>
-                                                        <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.medical_report_number ?? '-'}</td>
                                                         <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.bc_number ?? '-'}</td>
                                                         <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.exam_date ?? '-'}</td>
                                                         <td className="px-4 py-3 text-sm font-bold text-slate-900">{student.training_period ?? '-'}</td>

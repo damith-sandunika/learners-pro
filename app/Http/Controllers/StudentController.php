@@ -132,24 +132,30 @@ class StudentController extends Controller
 
         // Remove initial payment fields from student data
         unset($data['initial_payment'], $data['initial_payment_date'], $data['initial_payment_remarks']);
-
-        // Profile picture is now uploaded in Step 1 (Registration Tab), not during initial creation
-        // Remove profile_picture from data array if present
         unset($data['profile_picture']);
 
         try {
-            $student = $this->studentService->createStudent($data, $initialPayment);
+            return \DB::transaction(function () use ($data, $initialPayment) {
+                $student = $this->studentService->createStudent($data, $initialPayment);
 
-            // Reload student with user relationship to get login email
-            $student->refresh();
-            $student->load('user');
+                // Reload student with user relationship
+                $student->refresh();
+                $student->load('user');
 
-            // Get the login email (from user account or student email)
-            $loginEmail = $student->user->email ?? $student->email;
-            
-            return redirect()
-                ->route('students.show', $student->id)
-                ->with('success', 'Student registered successfully. User account created. Student can now log in with email: ' . $loginEmail);
+                $loginEmail = $student->user->email ?? $student->email;
+                
+                // If initial payment was made, flash payment ID for automatic receipt opening
+                if ($initialPayment && $initialPayment['amount'] > 0) {
+                    $latestPayment = $student->payments()->latest()->first();
+                    if ($latestPayment) {
+                        session()->flash('print_payment_id', $latestPayment->id);
+                    }
+                }
+                
+                return redirect()
+                    ->route('students.show', $student->id)
+                    ->with('success', 'Student registered successfully. User account created. Student can now log in with email: ' . $loginEmail);
+            });
         } catch (\Exception $e) {
             return redirect()
                 ->back()
@@ -425,19 +431,6 @@ class StudentController extends Controller
         }
 
         try {
-            // Handle profile picture upload
-            if ($request->hasFile('profile_picture')) {
-                $file = $request->file('profile_picture');
-                // Delete old profile picture if exists
-                if ($student->profile_picture) {
-                    \Storage::disk('public')->delete($student->profile_picture);
-                }
-                $filename = time() . '_profile_' . $student->id . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                $path = $file->storeAs('profile_pictures', $filename, 'public');
-                $student->profile_picture = $path;
-                $student->save();
-            }
-
             // Handle document uploads
             if ($request->hasFile('nic_copy')) {
                 $file = $request->file('nic_copy');
@@ -485,13 +478,8 @@ class StudentController extends Controller
                 $student->save();
             }
             
-            if ($request->has('profile_picture_verified')) {
-                $student->profile_picture_verified = $request->boolean('profile_picture_verified');
-                $student->save();
-            }
-            
-            // Auto-progress to Step 2 if all documents are verified (all five documents)
-            if ($student->nic_front_verified && $student->nic_back_verified && $student->medical_report_verified && $student->application_form_verified && $student->profile_picture_verified && $student->current_step === 'registration') {
+            // Auto-progress to Step 2 if all documents are verified (four documents)
+            if ($student->nic_front_verified && $student->nic_back_verified && $student->medical_report_verified && $student->application_form_verified && $student->current_step === 'registration') {
                 $student->current_step = 'written_exam';
                 $student->save();
             }

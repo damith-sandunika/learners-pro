@@ -224,7 +224,7 @@ class DashboardController extends Controller
                                 'is_super_admin' => false,
                                 'is_branch_manager' => false,
                             ] : null,
-                            'completed_at' => $latest ? $latest->date?->toISOString() : null,
+                            'completed_at' => $latest && $latest->date ? (is_string($latest->date) ? $latest->date : $latest->date->toISOString()) : null,
                             'instructor_notes' => $latest->notes ?? null,
                         ];
                     })->values()->all();
@@ -282,7 +282,7 @@ class DashboardController extends Controller
                                 'is_super_admin' => $studentTask->completedBy->isSuperAdmin(),
                                 'is_branch_manager' => $studentTask->completedBy->isBranchManager(),
                             ] : null,
-                            'completed_at' => $studentTask && $studentTask->is_completed ? $studentTask->completed_at?->toISOString() : null,
+                            'completed_at' => $studentTask && $studentTask->is_completed && $studentTask->completed_at ? (is_string($studentTask->completed_at) ? $studentTask->completed_at : $studentTask->completed_at->toISOString()) : null,
                             'instructor_notes' => $studentTask?->instructor_notes,
                         ];
                     })->sortBy('order')->values()->all();
@@ -293,8 +293,8 @@ class DashboardController extends Controller
                         'description' => $category->description,
                         'pivot' => $category->pivot ? [
                             'status' => $category->pivot->status,
-                            'result_date' => $category->pivot->result_date?->toISOString(),
-                            'retake_date' => $category->pivot->retake_date?->toISOString(),
+                            'result_date' => $category->pivot->result_date ? (is_string($category->pivot->result_date) ? $category->pivot->result_date : $category->pivot->result_date->toISOString()) : null,
+                            'retake_date' => $category->pivot->retake_date ? (is_string($category->pivot->retake_date) ? $category->pivot->retake_date : $category->pivot->retake_date->toISOString()) : null,
                         ] : null,
                         'tasks' => $tasks,
                     ];

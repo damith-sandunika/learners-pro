@@ -13,7 +13,7 @@ export async function registerServiceWorker() {
       const registration = await navigator.serviceWorker.register('/sw.js', {
         scope: '/'
       });
-      
+
       serviceWorkerRegistration = registration;
       console.log('Service Worker registered:', registration);
 
@@ -66,10 +66,14 @@ export async function requestNotificationPermission() {
 async function getVapidKey() {
   try {
     const response = await fetch('/api/push/vapid-key');
-    const data = await response.json();
-    return data.publicKey;
-  } catch (error) {
-    console.error('Failed to get VAPID key:', error);
+    if (!response.ok) return null;
+    const contentType = response.headers.get('content-type');
+    if (!contentType || !contentType.includes('application/json')) return null;
+    const text = await response.text();
+    if (!text || text.trim().startsWith('<')) return null;
+    const data = JSON.parse(text);
+    return data.publicKey || data.vapidKey || null;
+  } catch {
     return null;
   }
 }
@@ -130,22 +134,45 @@ function urlBase64ToUint8Array(base64String) {
 }
 
 /**
+ * Serialize PushSubscription for backend (keys must be base64 strings)
+ */
+function serializeSubscription(subscription) {
+  const p256dh = subscription.getKey && subscription.getKey('p256dh');
+  const auth = subscription.getKey && subscription.getKey('auth');
+  return {
+    endpoint: subscription.endpoint,
+    keys: {
+      p256dh: p256dh ? btoa(String.fromCharCode.apply(null, new Uint8Array(p256dh))) : '',
+      auth: auth ? btoa(String.fromCharCode.apply(null, new Uint8Array(auth))) : ''
+    }
+  };
+}
+
+/**
  * Save subscription to backend
  */
 async function saveSubscriptionToBackend(subscription) {
   try {
+    const payload = { subscription: serializeSubscription(subscription) };
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
     const response = await fetch('/api/push/subscribe', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': csrfToken,
+        'X-XSRF-TOKEN': csrfToken
       },
-      body: JSON.stringify({
-        subscription: subscription
-      })
+      body: JSON.stringify(payload),
+      credentials: 'same-origin'
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        return false; // Not logged in – skip silently
+      }
+      const errBody = await response.text();
+      console.warn('Push subscribe failed:', response.status, errBody);
       throw new Error('Failed to save subscription');
     }
 
@@ -169,7 +196,7 @@ export async function unsubscribeFromPushNotifications() {
     const subscription = await serviceWorkerRegistration.pushManager.getSubscription();
     if (subscription) {
       await subscription.unsubscribe();
-      
+
       // Remove from backend
       await fetch('/api/push/unsubscribe', {
         method: 'POST',
@@ -198,7 +225,7 @@ export function setupInstallPrompt() {
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    
+
     // Show install button/prompt
     const installEvent = new CustomEvent('pwa-install-available');
     window.dispatchEvent(installEvent);
@@ -220,7 +247,7 @@ export async function showInstallPrompt() {
 
   deferredPrompt.prompt();
   const { outcome } = await deferredPrompt.userChoice;
-  
+
   if (outcome === 'accepted') {
     console.log('User accepted install prompt');
   } else {
@@ -236,25 +263,26 @@ export async function showInstallPrompt() {
  */
 export function isAppInstalled() {
   return window.matchMedia('(display-mode: standalone)').matches ||
-         window.navigator.standalone === true ||
-         document.referrer.includes('android-app://');
+    window.navigator.standalone === true ||
+    document.referrer.includes('android-app://');
 }
 
 /**
  * Initialize PWA
+ * @param {{ isAuthenticated?: boolean }} options - Pass { isAuthenticated: true } when user is logged in so push subscribe can run.
  */
-export async function initializePWA() {
+export async function initializePWA(options = {}) {
   // Register service worker
   await registerServiceWorker();
 
   // Setup install prompt
   setupInstallPrompt();
 
-  // Auto-subscribe to push notifications if permission granted
-  if (Notification.permission === 'granted') {
+  // Auto-subscribe to push only when user is authenticated and permission already granted
+  if (options.isAuthenticated && Notification.permission === 'granted') {
     setTimeout(() => {
       subscribeToPushNotifications();
-    }, 2000); // Wait 2 seconds after page load
+    }, 2000);
   }
 }
 

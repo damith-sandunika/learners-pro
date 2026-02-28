@@ -3,17 +3,20 @@
 
 export const getFirebaseConfig = async () => {
     try {
-        // Fetch Firebase config from backend
         const response = await fetch('/api/firebase/config');
-        if (response.ok) {
-            const config = await response.json();
-            return config;
-        }
-    } catch (error) {
-        console.error('Failed to fetch Firebase config:', error);
+        if (!response.ok) return fallbackConfig();
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) return fallbackConfig();
+        const text = await response.text();
+        if (!text || text.trim().startsWith('<')) return fallbackConfig();
+        const config = JSON.parse(text);
+        return config && (config.apiKey || config.projectId) ? config : fallbackConfig();
+    } catch {
+        return fallbackConfig();
     }
+};
 
-    // Fallback to environment variables if backend endpoint doesn't exist
+function fallbackConfig() {
     return {
         apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
         authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',

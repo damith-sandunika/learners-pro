@@ -73,7 +73,7 @@
         .school-name {
             font-size: 16pt;
             font-weight: bold;
-            color: #000000;
+            color: #8B0000;
             font-family: 'DejaVu Sans', Arial, sans-serif;
             text-transform: uppercase;
             letter-spacing: 0.5pt;
@@ -82,11 +82,11 @@
             text-align: right;
         }
         
-        /* Red and Blue Separator Line */
+        /* Red Separator Line */
         .separator-line {
             height: 3mm;
             margin: 0;
-            background: linear-gradient(to right, #DC143C 0%, #DC143C 50%, #0000CD 50%, #0000CD 100%);
+            background-color: #8B0000;
             border: none;
         }
         
@@ -288,7 +288,7 @@
                 @endif
             </div>
             <div class="header-right">
-                <h1 class="school-name">SISIRA DRIVING TRAINING SCHOOL MONARAGALA</h1>
+                <h1 class="school-name">SISIRA DRIVING TRAINING SCHOOL</h1>
             </div>
         </div>
         <div class="separator-line"></div>

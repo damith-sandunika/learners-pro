@@ -8,6 +8,7 @@ use App\UserRole;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use App\Mail\NewStudentNotificationMail;
 use App\Mail\WelcomeStudentMail;
 
 /**
@@ -327,6 +328,23 @@ class StudentService extends BaseService
                         'student_id' => $student->id,
                         'email' => $student->email,
                     ]);
+                }
+            }
+
+            // Notify Super Admins of new registration
+            $student->load('branch');
+            $superAdmins = User::where('role', UserRole::SUPER_ADMIN->value)->get();
+            $branchName = $student->branch?->name ?? 'Unknown Branch';
+            foreach ($superAdmins as $admin) {
+                if (!empty($admin->email) && filter_var($admin->email, FILTER_VALIDATE_EMAIL)) {
+                    try {
+                        Mail::to($admin->email)->send(new NewStudentNotificationMail($student, $branchName));
+                    } catch (\Exception $e) {
+                        \Log::warning('Failed to send new-student notification to super admin: ' . $e->getMessage(), [
+                            'student_id' => $student->id,
+                            'admin_email' => $admin->email,
+                        ]);
+                    }
                 }
             }
 

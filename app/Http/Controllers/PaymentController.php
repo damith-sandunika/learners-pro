@@ -60,30 +60,17 @@ class PaymentController extends Controller
         ]);
     }
 
-    /**
-     * Store a newly created payment.
-     * 
-     * Creates payment and updates student balance.
-     * Uses database transaction to ensure data integrity.
-     * 
-     * @param StorePaymentRequest $request
-     * @return RedirectResponse
-     */
     public function store(StorePaymentRequest $request): RedirectResponse
     {
         try {
-            $payment = $this->paymentService->processPayment($request->validated());
+            return DB::transaction(function () use ($request) {
+                $payment = $this->paymentService->processPayment($request->validated());
 
-            return redirect()
-                ->back()
-                ->with('success', 'Payment recorded successfully.')
-                ->with('payment', [
-                    'id' => $payment->id,
-                    'amount' => $payment->amount,
-                    'payment_date' => $payment->payment_date,
-                    'payment_method' => $payment->payment_method ?? 'Cash',
-                    'remarks' => $payment->remarks,
-                ]);
+                return redirect()
+                    ->back()
+                    ->with('print_payment_id', $payment->id)
+                    ->with('success', 'Payment recorded successfully.');
+            });
         } catch (\Exception $e) {
             return redirect()
                 ->back()
@@ -155,5 +142,32 @@ class PaymentController extends Controller
                 ->back()
                 ->with('error', 'Failed to delete payment: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Print thermal receipt for payment.
+     * 
+     * @param int $id
+     * @return \Illuminate\View\View
+     */
+    public function printReceipt(int $id)
+    {
+        $payment = $this->paymentService->getPaymentById($id);
+        
+        if (!$payment) {
+            abort(404, 'Payment not found.');
+        }
+
+        $payment->load(['student.branch', 'student.licenseCategories']);
+        
+        // Calculate historical balance (Balance at the time of this payment)
+        $totalPaidUntilNow = $this->paymentService->calculateTotalPaidUntil($payment->id, $payment->student_id);
+        $historicalBalance = $payment->student->package_price - $totalPaidUntilNow;
+
+        return view('payments.print.receipt', [
+            'payment' => $payment,
+            'student' => $payment->student,
+            'new_balance' => $historicalBalance,
+        ]);
     }
 }

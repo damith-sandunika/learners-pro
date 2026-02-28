@@ -18,15 +18,19 @@ export default function Create({ branches }) {
         password_confirmation: '',
         branch_id: '',
         role: 'instructor',
+        profile_photo: null,
+        experience: '',
+        bio: '',
     });
 
     /**
-     * Handle form submission
+     * Submit with forceFormData so the profile photo is sent as multipart and received by Laravel.
      */
     const handleSubmit = (e) => {
         e.preventDefault();
         post(route('users.store'), {
             preserveScroll: true,
+            forceFormData: true,
         });
     };
 
@@ -201,6 +205,59 @@ export default function Create({ branches }) {
                                     </p>
                                 </div>
                             )}
+
+                            {/* Profile Photo (for Team display on frontend) */}
+                            <div>
+                                <label htmlFor="profile_photo" className="block text-sm font-bold text-slate-900 mb-2">
+                                    Profile Photo
+                                </label>
+                                <input
+                                    type="file"
+                                    id="profile_photo"
+                                    accept="image/*"
+                                    onChange={(e) => setData('profile_photo', e.target.files?.[0] ?? null)}
+                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none"
+                                />
+                                {errors.profile_photo && (
+                                    <p className="mt-1 text-sm text-red-600">{errors.profile_photo}</p>
+                                )}
+                            </div>
+
+                            {/* Experience (e.g. 10+ years) */}
+                            <div>
+                                <label htmlFor="experience" className="block text-sm font-bold text-slate-900 mb-2">
+                                    Experience
+                                </label>
+                                <input
+                                    type="text"
+                                    id="experience"
+                                    value={data.experience}
+                                    onChange={(e) => setData('experience', e.target.value)}
+                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none"
+                                    placeholder="e.g. 10+ years"
+                                />
+                                {errors.experience && (
+                                    <p className="mt-1 text-sm text-red-600">{errors.experience}</p>
+                                )}
+                            </div>
+
+                            {/* Bio / Description (for Team card) */}
+                            <div className="md:col-span-2">
+                                <label htmlFor="bio" className="block text-sm font-bold text-slate-900 mb-2">
+                                    Short Bio
+                                </label>
+                                <textarea
+                                    id="bio"
+                                    value={data.bio}
+                                    onChange={(e) => setData('bio', e.target.value)}
+                                    rows={2}
+                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none resize-none"
+                                    placeholder="Brief description for team display (max 500 chars)"
+                                />
+                                {errors.bio && (
+                                    <p className="mt-1 text-sm text-red-600">{errors.bio}</p>
+                                )}
+                            </div>
                         </div>
 
                         {/* Form Actions */}

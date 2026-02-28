@@ -4,25 +4,30 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use App\Models\LicenseCategory;
 use App\Models\Branch;
+use App\Models\User;
+use App\Models\Student;
+use App\UserRole;
 
-Route::get('/', function () {
-    return Inertia::render('Frontend/Home', [
-        'categories' => LicenseCategory::all() ?? [],
-        'branches' => Branch::all() ?? [],
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-        
-    ]);
-});
+// Language selector (popup) at root – then /en, /si, /ta for English, Sinhala, Tamil
+Route::get('/', [\App\Http\Controllers\HomeController::class, 'languageSelect'])->name('language.select');
+Route::get('/en', [\App\Http\Controllers\HomeController::class, 'en'])->name('home.en');
+Route::get('/si', [\App\Http\Controllers\HomeController::class, 'si'])->name('home.si');
+Route::get('/ta', [\App\Http\Controllers\HomeController::class, 'ta'])->name('home.ta');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
+
+    Route::get('/system/close/preview', [\App\Http\Controllers\SystemCloseController::class, 'preview'])
+        ->middleware(['auth', 'verified', 'role:branch_manager,super_admin'])
+        ->name('system.close.preview');
+    Route::post('/system/close', [\App\Http\Controllers\SystemCloseController::class, 'closeToday'])
+        ->middleware(['auth', 'verified', 'role:branch_manager,super_admin'])
+        ->name('system.close');
 
 Route::get('/student/dashboard', [DashboardController::class, 'studentDashboard'])
     ->middleware(['auth', 'verified'])
@@ -41,6 +46,15 @@ Route::middleware(['auth', 'verified', 'role:instructor'])->prefix('instructor')
     Route::get('/salaries', [\App\Http\Controllers\ExpenseController::class, 'instructorSalaries'])->name('salaries');
 });
 
+// Firebase config (public: client config and VAPID key are not secret)
+Route::prefix('api/firebase')->name('firebase.')->group(function () {
+    Route::get('/config', [\App\Http\Controllers\Api\FirebaseController::class, 'getConfig'])->name('config');
+    Route::get('/vapid-key', [\App\Http\Controllers\Api\FirebaseController::class, 'getVapidKey'])->name('vapid-key');
+});
+
+// Push VAPID public key (public; subscribe/unsubscribe stay protected)
+Route::get('/api/push/vapid-key', [\App\Http\Controllers\Api\PushNotificationController::class, 'getVapidKey'])->name('push.vapid-key.public');
+
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -51,17 +65,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('/notifications/{id}', [\App\Http\Controllers\NotificationController::class, 'destroy'])->name('notifications.destroy');
     Route::post('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.mark-read');
 
-    // Push Notification API routes
+    // Push Notification API routes (vapid-key is public above)
     Route::prefix('api/push')->name('push.')->group(function () {
-        Route::get('/vapid-key', [\App\Http\Controllers\Api\PushNotificationController::class, 'getVapidKey'])->name('vapid-key');
         Route::post('/subscribe', [\App\Http\Controllers\Api\PushNotificationController::class, 'subscribe'])->name('subscribe');
         Route::post('/unsubscribe', [\App\Http\Controllers\Api\PushNotificationController::class, 'unsubscribe'])->name('unsubscribe');
-    });
-
-    // Firebase API routes
-    Route::prefix('api/firebase')->name('firebase.')->group(function () {
-        Route::get('/config', [\App\Http\Controllers\Api\FirebaseController::class, 'getConfig'])->name('config');
-        Route::get('/vapid-key', [\App\Http\Controllers\Api\FirebaseController::class, 'getVapidKey'])->name('vapid-key');
     });
 
     // FCM Token API routes
@@ -102,6 +109,9 @@ Route::middleware('auth')->group(function () {
 
     // Payments routes - Admin/Manager only
     Route::resource('payments', \App\Http\Controllers\PaymentController::class)->except(['show', 'edit', 'update'])
+        ->middleware('role:super_admin,branch_manager');
+    Route::get('/payments/receipt/{id}', [\App\Http\Controllers\PaymentController::class, 'printReceipt'])
+        ->name('payments.receipt')
         ->middleware('role:super_admin,branch_manager');
 
     // Expenses routes - Admin/Manager only
@@ -172,12 +182,22 @@ Route::middleware('auth')->group(function () {
     });
 
     // Branch routes - Super admins can manage all branches
+    // Update accepts POST so form uploads with _method=PUT work (browsers don't send PUT multipart)
     Route::resource('branches', \App\Http\Controllers\BranchController::class)
+        ->except(['update'])
         ->middleware('super_admin');
+    Route::match(['put', 'patch', 'post'], 'branches/{branch}', [\App\Http\Controllers\BranchController::class, 'update'])
+        ->middleware('super_admin')
+        ->name('branches.update');
 
     // User/Staff routes - Super admins and branch managers can manage staff
+    // Update accepts POST so profile photo upload with _method=PUT works
     Route::resource('users', \App\Http\Controllers\UserController::class)
+        ->except(['update'])
         ->middleware('role:super_admin,branch_manager');
+    Route::match(['put', 'patch', 'post'], 'users/{user}', [\App\Http\Controllers\UserController::class, 'update'])
+        ->middleware('role:super_admin,branch_manager')
+        ->name('users.update');
 
     // License Categories routes - Super Admin only
     Route::resource('license-categories', \App\Http\Controllers\LicenseCategoryController::class)

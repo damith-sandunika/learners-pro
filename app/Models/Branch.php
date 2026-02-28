@@ -33,6 +33,8 @@ class Branch extends Model
         'address',
         'phone',
         'email',
+        'image',
+        'map_url',
     ];
 
     /**

@@ -25,6 +25,7 @@ class LicenseCategory extends Model
         'name',
         'description',
         'vehicle_list',
+        'image',
     ];
 
     /**

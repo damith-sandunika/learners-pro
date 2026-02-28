@@ -96,26 +96,22 @@ class UserController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'branch_id' => ['nullable', 'exists:branches,id'],
             'role' => ['required', 'string', 'in:super_admin,branch_manager,instructor,receptionist,student'],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
+            'experience' => ['nullable', 'string', 'max:100'],
+            'bio' => ['nullable', 'string', 'max:500'],
         ], [
             'name.required' => 'Name is required.',
             'email.required' => 'Email is required.',
-            'email.email' => 'Please provide a valid email address.',
-            'email.unique' => 'A user with this email already exists.',
-            'password.required' => 'Password is required.',
-            'password.min' => 'Password must be at least 8 characters.',
-            'password.confirmed' => 'Password confirmation does not match.',
-            'role.required' => 'Role is required.',
-            'role.in' => 'Invalid role selected.',
+            'profile_photo.image' => 'Profile photo must be an image file.',
         ]);
 
+        $data = $request->only(['name', 'email', 'password', 'branch_id', 'role', 'experience', 'bio']);
+        if ($request->hasFile('profile_photo')) {
+            $data['profile_photo_path'] = $request->file('profile_photo')->store('profiles', 'public');
+        }
+
         try {
-            $this->userService->createUser($request->only([
-                'name',
-                'email',
-                'password',
-                'branch_id',
-                'role',
-            ]));
+            $this->userService->createUser($data);
 
             return redirect()
                 ->route('users.index')
@@ -180,25 +176,22 @@ class UserController extends Controller
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'branch_id' => ['nullable', 'exists:branches,id'],
             'role' => ['required', 'string', 'in:super_admin,branch_manager,instructor,receptionist,student'],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
+            'experience' => ['nullable', 'string', 'max:100'],
+            'bio' => ['nullable', 'string', 'max:500'],
         ], [
             'name.required' => 'Name is required.',
             'email.required' => 'Email is required.',
-            'email.email' => 'Please provide a valid email address.',
-            'email.unique' => 'A user with this email already exists.',
-            'password.min' => 'Password must be at least 8 characters.',
-            'password.confirmed' => 'Password confirmation does not match.',
-            'role.required' => 'Role is required.',
-            'role.in' => 'Invalid role selected.',
+            'profile_photo.image' => 'Profile photo must be an image file.',
         ]);
 
+        $data = $request->only(['name', 'email', 'password', 'branch_id', 'role', 'experience', 'bio']);
+        if ($request->hasFile('profile_photo')) {
+            $data['profile_photo_path'] = $request->file('profile_photo')->store('profiles', 'public');
+        }
+
         try {
-            $this->userService->updateUser($id, $request->only([
-                'name',
-                'email',
-                'password',
-                'branch_id',
-                'role',
-            ]));
+            $this->userService->updateUser($id, $data);
 
             return redirect()
                 ->route('users.index')

@@ -14,6 +14,9 @@ import { AreaChart, Area, LineChart, Line, BarChart, Bar, XAxis, YAxis, Cartesia
 import { Building2, GraduationCap, DollarSign, UserPlus, Loader2, AlertTriangle, Car, TrendingUp, TrendingDown, Circle, Eye } from 'lucide-react';
 import { Link } from '@inertiajs/react';
 import VehicleAlertDetailModal from '@/Components/VehicleAlertDetailModal';
+import BranchCloseModal from '@/Components/BranchCloseModal';
+import { toast } from 'react-toastify';
+import axios from 'axios';
 
 export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7Days, recentActivity, monthlyRevenue, studentEnrollments, revenueChartData, enrollmentChartData, revenueTimeRange: initialRevenueTimeRange = 'last_week', enrollmentTimeRange: initialEnrollmentTimeRange = 'last_6_months', expiringVehicles = [] }) {
     // Fallback to studentEnrollments if enrollmentChartData is not provided (for backwards compatibility)
@@ -24,6 +27,13 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
     const [isLoadingEnrollment, setIsLoadingEnrollment] = useState(false);
     const [selectedAlert, setSelectedAlert] = useState(null);
     const [showAlertModal, setShowAlertModal] = useState(false);
+
+    // Branch Close Modal State
+    const [showCloseModal, setShowCloseModal] = useState(false);
+    const [closeData, setCloseData] = useState(null);
+    const [isLoadingCloseData, setIsLoadingCloseData] = useState(false);
+    const [isClosing, setIsClosing] = useState(false);
+
     const page = usePage();
     const user = page?.props?.auth?.user || null;
     const isAdmin = user?.is_super_admin || user?.is_branch_manager || false;
@@ -34,10 +44,10 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
     const handleRevenueTimeRangeChange = (e) => {
         const range = e.target.value;
         if (range === revenueTimeRange) return;
-        
+
         setIsLoadingRevenue(true);
         setRevenueTimeRange(range);
-        
+
         router.get(route('dashboard'), {
             revenue_time_range: range,
             enrollment_time_range: enrollmentTimeRange,
@@ -56,10 +66,10 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
     const handleEnrollmentTimeRangeChange = (e) => {
         const range = e.target.value;
         if (range === enrollmentTimeRange) return;
-        
+
         setIsLoadingEnrollment(true);
         setEnrollmentTimeRange(range);
-        
+
         router.get(route('dashboard'), {
             revenue_time_range: revenueTimeRange,
             enrollment_time_range: range,
@@ -107,6 +117,43 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
         }).format(amount);
     };
 
+    /**
+     * Handle branch system close preview
+     */
+    const handleSystemCloseClick = async () => {
+        setShowCloseModal(true);
+        setIsLoadingCloseData(true);
+        setCloseData(null);
+
+        try {
+            const response = await axios.get(route('system.close.preview'));
+            setCloseData(response.data);
+        } catch (error) {
+            console.error("Failed to fetch close data", error);
+            toast.error("Failed to fetch summary data.");
+        } finally {
+            setIsLoadingCloseData(false);
+        }
+    };
+
+    /**
+     * Handle confirm close branch
+     */
+    const handleConfirmClose = () => {
+        setIsClosing(true);
+        router.post(route('system.close'), {}, {
+            onSuccess: () => {
+                setIsClosing(false);
+                setShowCloseModal(false);
+                toast.success('Branch closed successfully. Summary emailed.');
+            },
+            onError: (errors) => {
+                setIsClosing(false);
+                toast.error('Failed to close branch. ' + (errors.error || ''));
+            }
+        });
+    };
+
     // Determine which stats to display
     const displayStats = isSuperAdmin ? {
         totalBranches: stats?.total_branches || 0,
@@ -126,7 +173,20 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
     };
 
     return (
-        <AuthenticatedLayout header={<h1 className="text-3xl font-bold text-slate-900">Dashboard Overview</h1>}>
+        <AuthenticatedLayout header={
+            <div className="flex items-center justify-between w-full">
+                <h1 className="text-3xl font-bold text-slate-900">Dashboard Overview</h1>
+                {!isSuperAdmin && userRole === 'branch_manager' && (
+                    <button
+                        onClick={handleSystemCloseClick}
+                        className="px-6 py-2 bg-gradient-to-r from-red-500 to-rose-600 text-white text-sm font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 hover:from-red-600 hover:to-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 flex items-center space-x-2"
+                    >
+                        <AlertTriangle className="w-4 h-4" />
+                        <span>Branch Close</span>
+                    </button>
+                )}
+            </div>
+        }>
             <Head title="Dashboard" />
 
             <div className="space-y-6">
@@ -151,7 +211,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                     const expiry = item.expiry_info[0];
                                     const days = expiry?.days_until_expiry || 0;
                                     let statusColor, statusIcon;
-                                    
+
                                     if (days <= 1) {
                                         statusColor = 'text-red-600';
                                         statusIcon = <Circle className="w-2 h-2 fill-red-600" />;
@@ -165,7 +225,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                         statusColor = 'text-blue-600';
                                         statusIcon = <Circle className="w-2 h-2 fill-blue-600" />;
                                     }
-                                    
+
                                     return (
                                         <div
                                             key={`${item.vehicle?.id || index}`}
@@ -344,28 +404,24 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                         </div>
 
                         {/* Net Profit Card */}
-                        <div className={`group relative overflow-hidden rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 ${
-                            displayStats.netProfit < 0 ? 'border-red-300' : 'border-green-300'
-                        }`}>
-                            <div className={`absolute inset-0 transition-opacity duration-300 ${
-                                displayStats.netProfit < 0 
-                                    ? 'bg-gradient-to-br from-red-500/10 to-rose-600/10 opacity-0 group-hover:opacity-100' 
-                                    : 'bg-gradient-to-br from-green-500/10 to-emerald-600/10 opacity-0 group-hover:opacity-100'
-                            }`} />
+                        <div className={`group relative overflow-hidden rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 ${displayStats.netProfit < 0 ? 'border-red-300' : 'border-green-300'
+                            }`}>
+                            <div className={`absolute inset-0 transition-opacity duration-300 ${displayStats.netProfit < 0
+                                ? 'bg-gradient-to-br from-red-500/10 to-rose-600/10 opacity-0 group-hover:opacity-100'
+                                : 'bg-gradient-to-br from-green-500/10 to-emerald-600/10 opacity-0 group-hover:opacity-100'
+                                }`} />
                             <div className="relative p-6">
                                 <div className="flex items-center justify-between mb-4">
-                                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-lg ${
-                                        displayStats.netProfit < 0
-                                            ? 'bg-gradient-to-br from-red-500 to-rose-600'
-                                            : 'bg-gradient-to-br from-green-500 to-emerald-600'
-                                    }`}>
+                                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-lg ${displayStats.netProfit < 0
+                                        ? 'bg-gradient-to-br from-red-500 to-rose-600'
+                                        : 'bg-gradient-to-br from-green-500 to-emerald-600'
+                                        }`}>
                                         <TrendingUp className="w-6 h-6 text-white" />
                                     </div>
                                 </div>
                                 <h3 className="text-sm font-medium text-slate-700 mb-1">Net Profit</h3>
-                                <p className={`text-3xl font-bold ${
-                                    displayStats.netProfit < 0 ? 'text-red-600' : 'text-green-600'
-                                }`}>
+                                <p className={`text-3xl font-bold ${displayStats.netProfit < 0 ? 'text-red-600' : 'text-green-600'
+                                    }`}>
                                     {formatCurrency(displayStats.netProfit)}
                                 </p>
                                 <p className="text-xs text-slate-600 mt-2">Revenue - Expenses</p>
@@ -380,7 +436,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                     <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
                         <div className="flex items-center justify-between mb-6">
                             <h2 className="text-xl font-bold text-slate-900">Revenue Chart</h2>
-                            
+
                             {/* Time Range Dropdown */}
                             <select
                                 value={revenueTimeRange}
@@ -395,7 +451,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                 <option value="last_year" className="bg-white text-slate-900">Last Year</option>
                             </select>
                         </div>
-                        
+
                         {/* Chart Container with Loading State */}
                         <div className={`relative transition-opacity duration-300 ${isLoadingRevenue ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
                             {isLoadingRevenue && (
@@ -457,7 +513,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                     <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
                         <div className="flex items-center justify-between mb-6">
                             <h2 className="text-xl font-bold text-slate-900">Student Enrollments</h2>
-                            
+
                             {/* Time Range Dropdown */}
                             <select
                                 value={enrollmentTimeRange}
@@ -472,7 +528,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                 <option value="last_year" className="bg-white text-slate-900">Last Year</option>
                             </select>
                         </div>
-                        
+
                         {/* Chart Container with Loading State */}
                         <div className={`relative transition-opacity duration-300 ${isLoadingEnrollment ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
                             {isLoadingEnrollment && (
@@ -562,6 +618,16 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                         </div>
                     </div>
                 )}
+
+                {/* Branch Close Preview Modal */}
+                <BranchCloseModal
+                    isOpen={showCloseModal}
+                    onClose={() => !isClosing && setShowCloseModal(false)}
+                    onConfirm={handleConfirmClose}
+                    isClosing={isClosing}
+                    isLoadingData={isLoadingCloseData}
+                    summaryData={closeData}
+                />
 
                 {/* Vehicle Alert Detail Modal */}
                 <VehicleAlertDetailModal

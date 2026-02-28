@@ -2,45 +2,55 @@
 
 @section('title', 'DSR-03: Training Attendance Report')
 
-@section('report_title')
-    <u>DSR - 03: Training Attendance Report</u>
-@endsection
+@section('report_title', 'DSR-03: Training Attendance Report')
 
 @section('content')
-    <div style="text-align: center; font-size: 7pt; margin-bottom: 2mm; color: #000000;">
-        Date Range: {{ \Carbon\Carbon::parse($date_from)->format('F d, Y') }} to {{ \Carbon\Carbon::parse($date_to)->format('F d, Y') }}
-        @if($branch)
-            | Branch: {{ is_object($branch) ? $branch->name : ($branch['name'] ?? 'N/A') }}
-        @endif
-        | Total Sessions: {{ $total_count ?? 0 }}
-        | Generated: {{ $generated_at->format('F d, Y h:i A') }}
-    </div>
+<div class="mb-4 text-xs text-black italic text-center">
+    Date Range: {{ $date_from }} to {{ $date_to }}
+</div>
 
-    @if($sessions && $sessions->count() > 0)
-        <table style="width: 100%; border-collapse: collapse;">
-            <thead>
-                <tr>
-                    <th style="width: 15%; font-weight: bold; border: 1px solid #000000; color: #000000;">Date</th>
-                    <th style="width: 20%; font-weight: bold; border: 1px solid #000000; color: #000000;">Index Number</th>
-                    <th style="width: 65%; font-weight: bold; border: 1px solid #000000; color: #000000;">Student Name</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($sessions as $session)
-                <tr>
-                    <td style="border: 1px solid #000000; color: #000000;">{{ $session['date'] ?? '-' }}</td>
-                    <td style="border: 1px solid #000000; color: #000000;">{{ $session['index_number'] ?? '-' }}</td>
-                    <td style="border: 1px solid #000000; color: #000000;">{{ $session['student_name'] ?? '-' }}</td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
-    @else
-        <div style="text-align: center; border: 1px solid #000000; padding: 30px; color: #000000;">
-            No attendance records found for the selected date range.
-        </div>
-    @endif
+<table class="min-w-full border-collapse border border-black text-black">
+    <thead>
+        <tr class="bg-white">
+            <th class="border border-black px-2 py-2 text-xs font-bold text-center w-12">No</th>
+            <th class="border border-black px-2 py-2 text-xs font-bold text-center w-32">Date</th>
+            <th class="border border-black px-2 py-2 text-xs font-bold text-center w-32">Index Number</th>
+            <th class="border border-black px-2 py-2 text-xs font-bold">Student Name</th>
+            <th class="border border-black px-2 py-2 text-xs font-bold text-center w-32">Signature</th>
+        </tr>
+    </thead>
+    <tbody>
+        @forelse($sessions as $index => $session)
+        <tr>
+            <td class="border border-black px-2 py-1 text-xs text-center">{{ $index + 1 }}</td>
+            <td class="border border-black px-2 py-1 text-xs text-center">{{ $session['date'] }}</td>
+            <td class="border border-black px-2 py-1 text-xs text-center font-bold">{{ $session['index_number'] }}</td>
+            <td class="border border-black px-2 py-1 text-xs uppercase">{{ $session['student_name'] }}</td>
+            <td class="border border-black px-2 py-1 text-xs h-8"></td>
+        </tr>
+        @empty
+        <tr>
+            <td colspan="5" class="border border-black px-2 py-8 text-center text-xs">No attendance records found for this period.</td>
+        </tr>
+        @endforelse
+    </tbody>
+</table>
+
+<div class="mt-8 flex justify-between px-4">
+    <div class="text-center">
+        <div class="w-48 border-b border-black h-8 mb-1"></div>
+        <p class="text-[10px] font-bold">Instructor Signature</p>
+    </div>
+    <div class="text-center">
+        <div class="w-48 border-b border-black h-8 mb-1"></div>
+        <p class="text-[10px] font-bold">Branch Manager / Supervisor</p>
+    </div>
+</div>
 @endsection
 
 @section('summary')
+<div class="mt-4 flex justify-between text-[10px] text-black italic">
+    <div>Total Present: {{ $total_count }}</div>
+    <div>Generated: {{ $generated_at->format('Y-m-d H:i') }} | {{ $branch->name ?? 'All Branches' }}</div>
+</div>
 @endsection

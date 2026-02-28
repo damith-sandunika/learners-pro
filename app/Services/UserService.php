@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Mail\WelcomeStaffMail;
 use App\Models\User;
 use App\UserRole;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * User Service
@@ -126,7 +128,24 @@ class UserService extends BaseService
             $data['role'] = UserRole::INSTRUCTOR->value;
         }
 
-        return User::create($data);
+        $user = User::create($data);
+
+        // Send welcome email to staff (not for super_admin or student)
+        $role = $data['role'] ?? $user->getRawOriginal('role');
+        if (!in_array($role, [UserRole::SUPER_ADMIN->value, UserRole::STUDENT->value], true)) {
+            if (!empty($user->email) && filter_var($user->email, FILTER_VALIDATE_EMAIL)) {
+                try {
+                    Mail::to($user->email)->send(new WelcomeStaffMail($user));
+                } catch (\Exception $e) {
+                    \Log::warning('Failed to send welcome email to staff: ' . $e->getMessage(), [
+                        'user_id' => $user->id,
+                        'email' => $user->email,
+                    ]);
+                }
+            }
+        }
+
+        return $user;
     }
 
     /**

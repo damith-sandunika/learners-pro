@@ -86,8 +86,9 @@ createInertiaApp({
 
         // Initialize PWA and Firebase after app is mounted
         if (typeof window !== 'undefined') {
-            initializePWA();
-            
+            const isAuthenticated = !!(props.initialPage?.props?.auth?.user);
+            initializePWA({ isAuthenticated });
+
             // Initialize Firebase Messaging
             initializeFirebaseMessaging().then(async (messaging) => {
                 if (messaging && props.initialPage?.props?.auth?.user?.id) {

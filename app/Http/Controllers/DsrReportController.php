@@ -6,7 +6,6 @@ use App\Models\Student;
 use App\Models\Branch;
 use App\Models\ExamAttempt;
 use App\Models\LicenseCategory;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Inertia\Inertia;
@@ -86,34 +85,9 @@ class DsrReportController extends Controller
      * @param Request $request
      * @return Response
      */
-    public function downloadDsr01(Request $request): Response
+    public function downloadDsr01(Request $request)
     {
-        $user = auth()->user();
-        
-        // Security: Only super admin can access all branches
-        $branchId = $request->get('branch_id');
-        if ($branchId && !$user->isSuperAdmin()) {
-            abort(403, 'Only Super Administrators can access reports for other branches.');
-        }
-        if (!$branchId && !$user->isSuperAdmin()) {
-            // Branch managers can only access their own branch
-            $branchId = $user->branch_id;
-        }
-        
-        $filters = [
-            'branch_id' => $branchId,
-            'date_from' => $request->get('date_from'),
-            'date_to' => $request->get('date_to'),
-        ];
-        
-        $data = $this->getDsr01Data($filters);
-        
-        $pdf = Pdf::loadView('reports.dsr-01', $data)
-            ->setPaper('a4', 'landscape');
-        
-        $filename = 'DSR-01-' . Carbon::parse($filters['date_from'])->format('Y-m-d') . '-' . Carbon::parse($filters['date_to'])->format('Y-m-d') . '.pdf';
-        
-        return $pdf->download($filename);
+        return redirect()->route('dsr-reports.print', array_merge($request->all(), ['type' => 'dsr-01']));
     }
 
     /**
@@ -122,32 +96,9 @@ class DsrReportController extends Controller
      * @param Request $request
      * @return Response
      */
-    public function downloadDsr02(Request $request): Response
+    public function downloadDsr02(Request $request)
     {
-        $user = auth()->user();
-        
-        // Security: Branch managers can only access their own branch's students
-        // This is enforced in getDsr02Data method
-        
-        $indexNumber = $request->get('index_number');
-        $nic = $request->get('nic');
-        
-        if (!$indexNumber && !$nic) {
-            abort(400, 'Student Index Number or NIC is required for DSR-02 report.');
-        }
-        
-        $data = $this->getDsr02Data($indexNumber, $nic);
-        
-        if (!$data['student']) {
-            abort(404, 'Student not found with the provided Index Number or NIC.');
-        }
-        
-        $pdf = Pdf::loadView('reports.dsr-02', $data)
-            ->setPaper('a4', 'portrait');
-        
-        $filename = 'DSR-02-' . ($data['student']->index_number ?? 'Student') . '-' . Carbon::now()->format('Y-m-d') . '.pdf';
-        
-        return $pdf->download($filename);
+        return redirect()->route('dsr-reports.print', array_merge($request->all(), ['type' => 'dsr-02']));
     }
 
     /**
@@ -156,38 +107,9 @@ class DsrReportController extends Controller
      * @param Request $request
      * @return Response
      */
-    public function downloadDsr03(Request $request): Response
+    public function downloadDsr03(Request $request)
     {
-        $user = auth()->user();
-        
-        // Security: Only super admin can access all branches
-        $branchId = $request->get('branch_id');
-        if ($branchId && !$user->isSuperAdmin()) {
-            abort(403, 'Only Super Administrators can access reports for other branches.');
-        }
-        if (!$branchId && !$user->isSuperAdmin()) {
-            // Branch managers can only access their own branch
-            $branchId = $user->branch_id;
-        }
-        
-        $filters = [
-            'branch_id' => $branchId,
-            'date_from' => $request->get('date_from'),
-            'date_to' => $request->get('date_to'),
-        ];
-        
-        if (!$filters['date_from'] || !$filters['date_to']) {
-            abort(400, 'Date range is required for DSR-03 report.');
-        }
-        
-        $data = $this->getDsr03Data($filters);
-        
-        $pdf = Pdf::loadView('reports.dsr-03', $data)
-            ->setPaper('a4', 'portrait');
-        
-        $filename = 'DSR-03-Attendance-' . Carbon::parse($filters['date_from'])->format('Y-m-d') . '-' . Carbon::parse($filters['date_to'])->format('Y-m-d') . '.pdf';
-        
-        return $pdf->download($filename);
+        return redirect()->route('dsr-reports.print', array_merge($request->all(), ['type' => 'dsr-03']));
     }
 
     /**
@@ -196,37 +118,9 @@ class DsrReportController extends Controller
      * @param Request $request
      * @return Response
      */
-    public function downloadDsr04(Request $request): Response
+    public function downloadDsr04(Request $request)
     {
-        $user = auth()->user();
-        
-        // Security: Only super admin can access all branches
-        $branchId = $request->get('branch_id');
-        if ($branchId && !$user->isSuperAdmin()) {
-            abort(403, 'Only Super Administrators can access reports for other branches.');
-        }
-        if (!$branchId && !$user->isSuperAdmin()) {
-            // Branch managers can only access their own branch
-            $branchId = $user->branch_id;
-        }
-        
-        $filters = [
-            'branch_id' => $branchId,
-            'exam_date' => $request->get('exam_date'),
-        ];
-        
-        if (!$filters['exam_date']) {
-            abort(400, 'Exam date is required for DSR-04 report.');
-        }
-        
-        $data = $this->getDsr04Data($filters);
-        
-        $pdf = Pdf::loadView('reports.dsr-04', $data)
-            ->setPaper('a4', 'portrait');
-        
-        $filename = 'DSR-04-Exam-Performance-' . Carbon::parse($filters['exam_date'])->format('Y-m-d') . '.pdf';
-        
-        return $pdf->download($filename);
+        return redirect()->route('dsr-reports.print', array_merge($request->all(), ['type' => 'dsr-04']));
     }
 
     /**
@@ -235,37 +129,9 @@ class DsrReportController extends Controller
      * @param Request $request
      * @return Response
      */
-    public function downloadDsr05(Request $request): Response
+    public function downloadDsr05(Request $request)
     {
-        $user = auth()->user();
-        
-        // Security: Only super admin can access all branches
-        $branchId = $request->get('branch_id');
-        if ($branchId && !$user->isSuperAdmin()) {
-            abort(403, 'Only Super Administrators can access reports for other branches.');
-        }
-        if (!$branchId && !$user->isSuperAdmin()) {
-            // Branch managers can only access their own branch
-            $branchId = $user->branch_id;
-        }
-        
-        $filters = [
-            'branch_id' => $branchId,
-            'trial_date' => $request->get('trial_date'),
-        ];
-        
-        if (!$filters['trial_date']) {
-            abort(400, 'Trial date is required for DSR-05 report.');
-        }
-        
-        $data = $this->getDsr05Data($filters);
-        
-        $pdf = Pdf::loadView('reports.dsr-05', $data)
-            ->setPaper('a4', 'portrait');
-        
-        $filename = 'DSR-05-Category-Performance-' . Carbon::parse($filters['trial_date'])->format('Y-m-d') . '.pdf';
-        
-        return $pdf->download($filename);
+        return redirect()->route('dsr-reports.print', array_merge($request->all(), ['type' => 'dsr-05']));
     }
 
     /**
@@ -287,9 +153,12 @@ class DsrReportController extends Controller
         }
 
         $branchId = $request->query('branch_id');
-        if ($branchId && !$user->isSuperAdmin()) {
-            abort(403, 'Only Super Administrators can access reports for other branches.');
+        // If branch_id is provided, check if user has permission
+        if ($branchId && !$user->isSuperAdmin() && $branchId != $user->branch_id) {
+            abort(403, 'You do not have permission to access reports for this branch.');
         }
+        
+        // If no branch_id provided and not super admin, default to user's branch
         if (!$branchId && !$user->isSuperAdmin()) {
             $branchId = $user->branch_id;
         }
@@ -299,15 +168,24 @@ class DsrReportController extends Controller
 
         switch ($type) {
             case 'dsr-01':
+                // Only apply date defaults if no search filters (index_number, nic) are provided
+                $indexNumber = $request->query('index_number');
+                $nic = $request->query('nic');
+                
                 $dateFrom = $request->query('date_from') ?: $request->query('start_date');
                 $dateTo = $request->query('date_to') ?: $request->query('end_date');
-                if (!$dateFrom || !$dateTo) {
-                    abort(400, 'Date range (date_from, date_to) is required for DSR-01. Use the same filters as Preview.');
+                
+                if (!$dateFrom && !$dateTo && !$indexNumber && !$nic) {
+                    $dateFrom = now()->startOfMonth()->toDateString();
+                    $dateTo = now()->endOfMonth()->toDateString();
                 }
+
                 $filters = [
                     'branch_id' => $branchId,
                     'date_from' => $dateFrom,
                     'date_to' => $dateTo,
+                    'index_number' => $indexNumber,
+                    'nic' => $nic,
                 ];
                 $data = $this->getDsr01Data($filters, false);
                 $viewName = 'reports.print.dsr-01';
@@ -329,9 +207,12 @@ class DsrReportController extends Controller
             case 'dsr-03':
                 $dateFrom = $request->query('date_from') ?: $request->query('start_date');
                 $dateTo = $request->query('date_to') ?: $request->query('end_date');
-                if (!$dateFrom || !$dateTo) {
-                    abort(400, 'Date range (date_from, date_to) is required for DSR-03.');
+                
+                if (!$dateFrom && !$dateTo) {
+                    $dateFrom = now()->startOfMonth()->toDateString();
+                    $dateTo = now()->endOfMonth()->toDateString();
                 }
+
                 $filters = [
                     'branch_id' => $branchId,
                     'date_from' => $dateFrom,
@@ -434,18 +315,21 @@ class DsrReportController extends Controller
             });
         }
 
+        if (!empty($filters['index_number'])) {
+            $query->where('index_number', 'like', '%' . $filters['index_number'] . '%');
+        }
+
+        if (!empty($filters['nic'])) {
+            $query->where('nic', 'like', '%' . $filters['nic'] . '%');
+        }
+
         $students = $query->with([
-            'licenseCategories:id,letter,name',
+            'licenseCategories',
             'examAttempts' => fn ($q) => $q->orderBy('exam_date', 'asc'),
         ])->orderBy('admission_date', 'desc')->get();
 
         if ($preview) {
             $students = $students->take(10)->values();
-        }
-
-        foreach ($students as $student) {
-            $student->refresh();
-            $student->load(['licenseCategories', 'examAttempts']);
         }
 
         $tableData = $students->map(function ($student) {
@@ -485,19 +369,25 @@ class DsrReportController extends Controller
 
             return [
                 'registration_date' => $student->admission_date ? Carbon::parse($student->admission_date)->format('Y-m-d') : '-',
+                'date' => $student->admission_date ? Carbon::parse($student->admission_date)->format('Y-m-d') : '-',
                 'index_number' => $student->index_number ?? '-',
                 'full_name' => $student->full_name ?? '-',
+                'name' => $student->full_name ?? '-',
                 'address' => $student->address ?? '-',
+                'nic' => $student->nic ?? '-',
                 'id_number' => $student->nic ?? '-',
                 'birthday' => $student->date_of_birth ? Carbon::parse($student->date_of_birth)->format('Y-m-d') : '-',
+                'vehicle_category' => $categoryLetters,
                 'vehicle_categories' => $categoryLetters,
                 'medical_report_number' => $student->medical_report_number ?? '-',
-                'license_number' => $student->license_number ?? '-',
                 'bc_number' => $student->bc_number ?? '-',
                 'exam_date' => $examDate,
                 'training_period' => (int) ($student->training_time_period ?? 0),
                 'trial_date' => $trialDate,
+                'trial_result' => $finalStatus,
                 'final_status' => $finalStatus,
+                'license_number' => $student->license_number ?? '-',
+                'license_date' => $student->license_issued_date ? Carbon::parse($student->license_issued_date)->format('Y-m-d') : '-',
                 'officer_signature' => '',
             ];
         });
@@ -542,17 +432,7 @@ class DsrReportController extends Controller
         
         // CRITICAL: Eager load student relationship with all required fields
         // Refresh to ensure latest attendance data is pulled
-        $sessions = $query->with([
-            'student:id,full_name,index_number,branch_id',
-        ])->get();
-        
-        // Refresh each session and its student to ensure latest data
-        foreach ($sessions as $session) {
-            $session->refresh();
-            if ($session->student) {
-                $session->student->refresh();
-            }
-        }
+        $sessions = $query->with(['student'])->get();
         
         // Get branch info
         $branch = null;
@@ -630,9 +510,7 @@ class DsrReportController extends Controller
         // Query exam attempts for the specific date
         // Eager load student relationship, including soft-deleted students if needed
         $query = ExamAttempt::whereDate('exam_date', $filters['exam_date'])
-            ->with(['student' => function ($query) {
-                $query->select('id', 'index_number', 'full_name', 'branch_id');
-            }]);
+            ->with(['student']);
         
         // Apply branch filter via student relationship
         if ($filters['branch_id']) {
@@ -648,14 +526,6 @@ class DsrReportController extends Controller
         
         // CRITICAL: Refresh to ensure latest exam attempt data is pulled
         $examAttempts = $query->get();
-        
-        // Refresh each attempt and its student to ensure latest data
-        foreach ($examAttempts as $attempt) {
-            $attempt->refresh();
-            if ($attempt->student) {
-                $attempt->student->refresh();
-            }
-        }
         
         // CRITICAL: Filter out attempts without valid students and calculate statistics
         // Use the EXACT same dataset for both table and summary
@@ -751,11 +621,6 @@ class DsrReportController extends Controller
         }
 
         $students = $query->with(['licenseCategories' => $categoryFilter])->get();
-
-        foreach ($students as $student) {
-            $student->refresh();
-            $student->load(['licenseCategories' => $categoryFilter]);
-        }
 
         $tableData = [];
         $byCategory = [];
@@ -872,16 +737,14 @@ class DsrReportController extends Controller
             ];
         }
         
-        // CRITICAL: Query fresh data to ensure latest task completion dates
-        // Eager load ALL relationships needed exactly as specified
-        // 1. licenseCategories with their tasks (master list)
-        // 2. taskCompletions (actual completion records) with studentTask relationship
         $student = $query->with([
             'examTaskCompletions' => function ($q) {
                 $q->with(['examTask', 'instructor:id,name'])->orderBy('date', 'asc')->orderBy('start_time', 'asc');
             },
+            'tasks.completedBy' => function ($q) {
+                $q->select('id', 'name');
+            },
             'taskCompletions.studentTask' => function ($q) {
-                // CRITICAL: Load studentTask with license_category_id and task_name
                 $q->select('id', 'student_id', 'license_category_id', 'task_name');
             },
             'taskCompletions.vehicle' => function ($q) {
@@ -891,7 +754,6 @@ class DsrReportController extends Controller
                 $q->select('id', 'name');
             },
             'licenseCategories.tasks' => function ($q) {
-                // Eager load tasks for each category (master list from category_tasks table)
                 $q->orderBy('order')->orderBy('id');
             },
             'branch',
@@ -910,52 +772,70 @@ class DsrReportController extends Controller
             ];
         }
         
-        // Get ALL exam tasks (master list) - show ALL tasks, fill data only for completed ones
+        // Get ALL active exam tasks
         $allExamTasks = \App\Models\ExamTask::where('is_active', true)
             ->orderBy('order')
             ->orderBy('id')
             ->get();
         
-        // Map exam tasks with completion data - SHOW ALL TASKS (completed or not)
+        // Map exam tasks with completion data
         $examTasksWithData = $allExamTasks->map(function ($examTask) use ($student) {
-            // Find all completion sessions for this exam task
             $completions = $student->examTaskCompletions->where('exam_task_id', $examTask->id);
-            
-            if ($completions->isEmpty()) {
-                // No completions - STILL SHOW THE TASK but with blank fields
-                return [
-                    'task_name' => $examTask->task_name,
-                    'date' => '',
-                    'start_time' => '',
-                    'end_time' => '',
-                    'instructor_name' => '',
-                ];
-            }
-            
-            // Use the first completion (earliest date/time)
             $completion = $completions->first();
             
             return [
                 'task_name' => $examTask->task_name,
-                'date' => $completion->date->format('Y-m-d'),
+                'date' => $completion ? $completion->date->format('Y-m-d') : '',
                 'start_time' => $completion->start_time ?? '',
                 'end_time' => $completion->end_time ?? '',
                 'instructor_name' => $completion->instructor->name ?? '',
             ];
         });
+
+        // Practical tasks grouped by license category
+        $practicalTasksByCategory = [];
+        foreach ($student->licenseCategories as $category) {
+            // Get all tasks for this category from the master list
+            $categoryTasks = $category->tasks;
+            
+            $tasksWithData = $categoryTasks->map(function ($catTask) use ($student, $category) {
+                // PRIMARY: Check StudentTasks (simple completion status)
+                // This handles cases where instructors mark "Done" without a specific session record
+                $studentTask = $student->tasks->first(function ($task) use ($catTask, $category) {
+                    return $task->task_name === $catTask->task_name && 
+                           $task->license_category_id === $category->id;
+                });
+
+                if ($studentTask && $studentTask->is_completed) {
+                     return [
+                        'task_name' => $catTask->task_name,
+                        'date' => $studentTask->completed_at ? $studentTask->completed_at->format('Y-m-d') : '-',
+                        'start_time' => '', // Not applicable for simple task completion
+                        'end_time' => '',
+                        'instructor_name' => $studentTask->completedBy ? $studentTask->completedBy->name : '-',
+                     ];
+                }
+
+                // SECONDARY: Check taskCompletions (legacy/session based)
+                $completion = $student->taskCompletions->filter(function ($comp) use ($catTask, $category) {
+                    return $comp->studentTask 
+                        && $comp->studentTask->task_name === $catTask->task_name
+                        && $comp->studentTask->license_category_id === $category->id;
+                })->first();
+
+                return [
+                    'task_name' => $catTask->task_name,
+                    'date' => $completion && $completion->date ? $completion->date->format('Y-m-d') : '',
+                    'instructor_name' => $completion && $completion->instructor ? $completion->instructor->name : '',
+                ];
+            });
+
+            $practicalTasksByCategory[] = [
+                'category_name' => $category->name . ' (' . $category->letter . ')',
+                'tasks' => $tasksWithData
+            ];
+        }
         
-        // CRITICAL: Ensure relationships are loaded even if not initially eager loaded
-        // Force reload to ensure data is available in Blade template
-        // Use fresh() to ensure latest task completion dates are loaded
-        $student->refresh();
-        $student->loadMissing([
-            'licenseCategories.tasks',
-            'taskCompletions.studentTask',
-            'taskCompletions.vehicle',
-            'taskCompletions.instructor',
-        ]);
-        
-        // For preview, return limited data
         if ($preview) {
             return [
                 'student' => [
@@ -968,15 +848,12 @@ class DsrReportController extends Controller
             ];
         }
         
-        // For PDF/Print, return full student model with all relationships loaded
-        // The Blade template will access:
-        // - $student->licenseCategories (with ->tasks relationship)
-        // - $student->taskCompletions (with ->studentTask relationship)
         $student->load('branch');
         
         return [
-            'student' => $student, // Full student model with all relationships
-            'examTaskCompletions' => $examTasksWithData, // ALL exam tasks with completion data (completed or blank)
+            'student' => $student,
+            'examTaskCompletions' => $examTasksWithData,
+            'practicalTasksByCategory' => $practicalTasksByCategory,
             'generated_at' => now(),
         ];
     }

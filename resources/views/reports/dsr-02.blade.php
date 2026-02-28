@@ -1,146 +1,96 @@
-@extends('reports.layout')
+@extends('reports.print_layout')
 
 @section('title', 'DSR-02: Individual Training Log')
 
-@section('report_title')
-    <u>DSR - 02: Individual Training Log</u>
-@endsection
+@section('report_title', 'DSR-02: Individual Training Log')
 
 @section('content')
-    <!-- Student Name and Index Number Header -->
-    @if(isset($student) && $student)
-    <div style="margin: 0 0 3mm 0; font-size: 10pt; font-weight: bold; color: #000000;">
-        Student Name: {{ is_object($student) ? $student->full_name : ($student['full_name'] ?? 'N/A') }}
-        @if(is_object($student) && $student->index_number)
-            | Index Number: {{ $student->index_number }}
-        @elseif(isset($student['index_number']))
-            | Index Number: {{ $student['index_number'] }}
-        @endif
+@if($student)
+<div class="mb-4 border border-black p-2 text-black">
+    <div class="grid grid-cols-2 gap-4">
+        <div>
+            <span class="font-bold">Student Name:</span> {{ $student->full_name }}
+        </div>
+        <div>
+            <span class="font-bold">Index Number:</span> {{ $student->index_number }}
+        </div>
+        <div>
+            <span class="font-bold">NIC Number:</span> {{ $student->nic }}
+        </div>
+        <div>
+            <span class="font-bold">Admission Date:</span> {{ $student->admission_date ? \Carbon\Carbon::parse($student->admission_date)->format('Y-m-d') : '-' }}
+        </div>
     </div>
-    @endif
+</div>
 
-    <!-- Table 1: Theory/Exam Lessons -->
-    <div style="margin-top: 3mm; margin-bottom: 2mm; font-size: 9pt; font-weight: bold; color: #000000; border-bottom: 1px solid #000000; padding-bottom: 1mm;">
-        Theory / Lessons
-    </div>
-    <table style="width: 100%;">
+<!-- Theory Section -->
+<div class="mb-4">
+    <h3 class="bg-black text-white px-2 py-1 text-sm font-bold uppercase mb-2">Theory / Exam Lessons</h3>
+    <table class="min-w-full border-collapse border border-black text-black">
         <thead>
-            <tr>
-                <th style="width: 15%; font-weight: bold; color: #000000;">Date</th>
-                <th style="width: 30%; font-weight: bold; color: #000000;">Lesson Title</th>
-                <th style="width: 15%; font-weight: bold; color: #000000;">Start Time</th>
-                <th style="width: 15%; font-weight: bold; color: #000000;">End Time</th>
-                <th style="width: 25%; font-weight: bold; color: #000000;">Instructor Name</th>
+            <tr class="bg-gray-100">
+                <th class="border border-black px-2 py-1 text-xs font-bold text-center w-24">Date</th>
+                <th class="border border-black px-2 py-1 text-xs font-bold">Lesson Title</th>
+                <th class="border border-black px-2 py-1 text-xs font-bold text-center w-20">Start</th>
+                <th class="border border-black px-2 py-1 text-xs font-bold text-center w-20">End</th>
+                <th class="border border-black px-2 py-1 text-xs font-bold">Instructor</th>
             </tr>
         </thead>
         <tbody>
-            @php
-                $completions = $examTaskCompletions ?? collect([]);
-            @endphp
-            @forelse($completions as $completion)
-                <tr>
-                    <td style="color: #000000;">{{ is_array($completion) ? ($completion['date'] ?? '') : ($completion->date ?? '') }}</td>
-                    <td style="color: #000000;">{{ is_array($completion) ? ($completion['task_name'] ?? '') : ($completion['task_name'] ?? ($completion->examTask->task_name ?? '')) }}</td>
-                    <td style="color: #000000;">{{ is_array($completion) ? ($completion['start_time'] ?? '') : ($completion->start_time ?? '') }}</td>
-                    <td style="color: #000000;">{{ is_array($completion) ? ($completion['end_time'] ?? '') : ($completion->end_time ?? '') }}</td>
-                    <td style="color: #000000;">{{ is_array($completion) ? ($completion['instructor_name'] ?? '') : ($completion->instructor->name ?? ($completion['instructor_name'] ?? '')) }}</td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="5" class="text-center" style="padding: 15px; color: #000000;">
-                        No theory tasks defined.
-                    </td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
-
-    <!-- Table 2: Practical Training Log -->
-    <div style="margin-top: 5mm; margin-bottom: 2mm; font-size: 9pt; font-weight: bold; color: #000000; border-bottom: 1px solid #000000; padding-bottom: 1mm;">
-        Practical Training
-    </div>
-    <table style="width: 100%;">
-        <thead>
+            @foreach($examTaskCompletions as $task)
             <tr>
-                <th style="width: 18%; font-weight: bold; color: #000000;">Practical Task</th>
-                <th style="width: 12%; font-weight: bold; color: #000000;">Date</th>
-                <th style="width: 12%; font-weight: bold; color: #000000;">Start Time</th>
-                <th style="width: 12%; font-weight: bold; color: #000000;">End Time</th>
-                <th style="width: 10%; font-weight: bold; color: #000000;">Driven KM</th>
-                <th style="width: 18%; font-weight: bold; color: #000000;">Vehicle (Cat & No)</th>
-                <th style="width: 18%; font-weight: bold; color: #000000;">Instructor Name</th>
+                <td class="border border-black px-2 py-1 text-xs text-center">{{ $task['date'] ?: '-' }}</td>
+                <td class="border border-black px-2 py-1 text-xs">{{ $task['task_name'] }}</td>
+                <td class="border border-black px-2 py-1 text-xs text-center">{{ $task['start_time'] ?: '-' }}</td>
+                <td class="border border-black px-2 py-1 text-xs text-center">{{ $task['end_time'] ?: '-' }}</td>
+                <td class="border border-black px-2 py-1 text-xs">{{ $task['instructor_name'] ?: '-' }}</td>
             </tr>
-        </thead>
-        <tbody>
-            @php
-                // CRITICAL: Loop through student's licenseCategories, then through each category's tasks
-                // Match each task with taskCompletions by task_id AND license_category_id
-                $practicalTasks = collect([]);
-                
-                if (isset($student) && is_object($student) && $student->licenseCategories) {
-                    foreach ($student->licenseCategories as $category) {
-                        if ($category->tasks) {
-                            foreach ($category->tasks as $task) {
-                                // Find matching completion: must match task_id AND license_category_id
-                                $completion = $student->taskCompletions->first(function ($tc) use ($task, $category) {
-                                    $studentTask = $tc->studentTask ?? null;
-                                    if (!$studentTask) return false;
-                                    return $studentTask->task_name === $task->task_name 
-                                        && $studentTask->license_category_id == $category->id;
-                                });
-                                
-                                // Build task row data
-                                $taskData = [
-                                    'task_name' => $task->task_name ?? '',
-                                    'date' => '',
-                                    'start_time' => '',
-                                    'end_time' => '',
-                                    'driven_km' => '',
-                                    'vehicle_info' => '',
-                                    'instructor_name' => '',
-                                ];
-                                
-                                if ($completion) {
-                                    $taskData['date'] = $completion->date ? \Carbon\Carbon::parse($completion->date)->format('Y-m-d') : '';
-                                    $taskData['start_time'] = $completion->start_time ?? '';
-                                    $taskData['end_time'] = $completion->end_time ?? '';
-                                    $taskData['driven_km'] = isset($completion->driven_km) ? number_format($completion->driven_km, 2) : '';
-                                    
-                                    if ($completion->vehicle) {
-                                        $taskData['vehicle_info'] = ($completion->vehicle->license_category ?? '') . ' - ' . ($completion->vehicle->vehicle_number ?? '');
-                                    }
-                                    
-                                    if ($completion->instructor) {
-                                        $taskData['instructor_name'] = $completion->instructor->name ?? '';
-                                    }
-                                }
-                                
-                                $practicalTasks->push($taskData);
-                            }
-                        }
-                    }
-                }
-            @endphp
-            @forelse($practicalTasks as $task)
-                <tr>
-                    <td style="color: #000000;">{{ $task['task_name'] }}</td>
-                    <td style="color: #000000;">{{ $task['date'] }}</td>
-                    <td style="color: #000000;">{{ $task['start_time'] }}</td>
-                    <td style="color: #000000;">{{ $task['end_time'] }}</td>
-                    <td class="text-right" style="color: #000000;">{{ $task['driven_km'] }}</td>
-                    <td style="color: #000000;">{{ $task['vehicle_info'] }}</td>
-                    <td style="color: #000000;">{{ $task['instructor_name'] }}</td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="7" class="text-center" style="padding: 15px; color: #000000;">
-                        No practical tasks defined.
-                    </td>
-                </tr>
-            @endforelse
+            @endforeach
         </tbody>
     </table>
+</div>
+
+<!-- Practical Section -->
+<div>
+    <h3 class="bg-black text-white px-2 py-1 text-sm font-bold uppercase mb-2">Practical Training Sessions</h3>
+    
+    @foreach($practicalTasksByCategory as $category)
+    <div class="mb-6 avoid-break">
+        <h4 class="font-bold text-xs border-b border-black mb-1">Category: {{ $category['category_name'] }}</h4>
+        <table class="min-w-full border-collapse border border-black text-black">
+            <thead>
+                <tr class="bg-gray-50">
+                    <th class="border border-black px-2 py-1 text-xs font-bold">Practical Task</th>
+                    <th class="border border-black px-2 py-1 text-xs font-bold text-center w-24">Date</th>
+                    <th class="border border-black px-2 py-1 text-xs font-bold">Instructor</th>
+                    <th class="border border-black px-2 py-1 text-xs font-bold text-center w-32">Student Signature</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($category['tasks'] as $task)
+                <tr>
+                    <td class="border border-black px-2 py-1 text-xs">{{ $task['task_name'] }}</td>
+                    <td class="border border-black px-2 py-1 text-xs text-center">{{ $task['date'] ?: '-' }}</td>
+                    <td class="border border-black px-2 py-1 text-xs">{{ $task['instructor_name'] ?: '-' }}</td>
+                    <td class="border border-black px-2 py-1 text-xs h-8"></td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+    @endforeach
+</div>
+@else
+<div class="text-center p-8 border border-red-500 text-red-600 font-bold">
+    Student data not found.
+</div>
+@endif
 @endsection
 
-@section('summary')
+@section('styles')
+<style>
+    .avoid-break {
+        page-break-inside: avoid;
+    }
+</style>
 @endsection

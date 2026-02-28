@@ -35,6 +35,9 @@ class User extends Authenticatable
         'password',
         'branch_id',
         'role',
+        'profile_photo_path',
+        'experience',
+        'bio',
     ];
 
     /**

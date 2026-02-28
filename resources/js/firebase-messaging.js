@@ -23,7 +23,9 @@ export async function initializeFirebaseMessaging() {
         const config = await getFirebaseConfig();
 
         if (!config.apiKey || !config.projectId) {
-            console.warn('Firebase configuration is missing');
+            if (import.meta.env?.DEV) {
+                console.debug('Firebase configuration is missing – push uses Web Push API instead.');
+            }
             return null;
         }
 
@@ -161,7 +163,7 @@ async function getVapidKey() {
         const response = await fetch('/api/firebase/vapid-key');
         if (response.ok) {
             const data = await response.json();
-            return data.vapidKey;
+            return data.vapidKey || null;
         }
     } catch (error) {
         console.error('Failed to get VAPID key:', error);
@@ -198,15 +200,15 @@ async function saveTokenToBackend(token, userId) {
  */
 function getDeviceType() {
     const userAgent = navigator.userAgent || navigator.vendor || window.opera;
-    
+
     if (/android/i.test(userAgent)) {
         return 'android';
     }
-    
+
     if (/iPad|iPhone|iPod/.test(userAgent) && !window.MSStream) {
         return 'ios';
     }
-    
+
     return 'web';
 }
 

@@ -166,5 +166,21 @@ class PaymentService extends BaseService
             ->orderBy('payment_date', 'desc')
             ->get();
     }
+
+    /**
+     * Calculate total paid amount by a student up to a specific payment.
+     * 
+     * useful for generating historical receipts.
+     * 
+     * @param int $paymentId
+     * @param int $studentId
+     * @return float
+     */
+    public function calculateTotalPaidUntil(int $paymentId, int $studentId): float
+    {
+        return Payment::where('student_id', $studentId)
+            ->where('id', '<=', $paymentId)
+            ->sum('amount');
+    }
 }
 

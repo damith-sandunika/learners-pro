@@ -36,8 +36,9 @@ class FirebaseController extends Controller
         
         if (!$vapidKey) {
             return response()->json([
+                'success' => false,
                 'error' => 'VAPID key not configured'
-            ], 500);
+            ]);
         }
 
         return response()->json([

@@ -64,7 +64,6 @@ class UpdateStudentRequest extends FormRequest
             'license_pickup_date' => ['nullable', 'date'],
             'license_categories' => ['nullable', 'array'],
             'license_categories.*' => ['integer', 'exists:license_categories,id'],
-            'profile_picture' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ];
     }
 

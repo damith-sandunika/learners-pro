@@ -28,8 +28,9 @@ class PushNotificationController extends Controller
         
         if (!$publicKey) {
             return response()->json([
+                'success' => false,
                 'error' => 'VAPID public key not configured'
-            ], 500);
+            ]);
         }
 
         return response()->json([

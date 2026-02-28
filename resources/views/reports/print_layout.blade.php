@@ -4,6 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Report')</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'school-red': '#8B0000',
+                    }
+                }
+            }
+        }
+    </script>
     <style>
         @page {
             margin: 1cm;
@@ -62,6 +74,8 @@
                 padding: 0 !important;
                 box-shadow: none !important;
                 background: white !important;
+                max-width: none !important;
+                width: 100% !important;
             }
             
             .school-header {
@@ -125,13 +139,43 @@
         
         /* School Name Header - Dark Bold Red, Centered */
         .school-header {
-            text-align: center;
-            font-size: 18pt;
-            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             color: #8B0000;
             margin: 0;
-            padding: 5mm 0 2mm 0;
-            border-bottom: 2px solid #8B0000;
+            padding: 5mm 0 3mm 0;
+            border-bottom: 3px solid #8B0000;
+            gap: 2px;
+        }
+
+        .school-logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 5px;
+        }
+
+        .school-logo {
+            max-height: 80px;
+            width: auto;
+        }
+
+        .school-name {
+            font-size: 22pt;
+            font-weight: bold;
+            margin: 0;
+            text-transform: uppercase;
+            line-height: 1;
+        }
+
+        .branch-info {
+            font-size: 10pt;
+            color: #000000;
+            font-weight: bold;
+            margin-top: 2px;
         }
         
         .content {
@@ -184,14 +228,28 @@
         <button onclick="window.print()" style="padding: 10px 20px; background: #4F46E5; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; margin-right: 10px;">
             🖨️ Print / Save as PDF
         </button>
-        <button onclick="window.close()" style="padding: 10px 20px; background: #6B7280; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">
+        <button onclick="window.open('', '_self', ''); window.close();" style="padding: 10px 20px; background: #6B7280; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">
             ✕ Close
         </button>
     </div>
     
-    <!-- School Name Header - Dark Bold Red, Centered -->
-    <div class="school-header" style="text-align: center; font-size: 18pt; font-weight: bold; color: #8B0000; margin: 0; padding: 5mm 0 2mm 0; border-bottom: 2px solid #8B0000;">
-        SISIRA DRIVING TRAINING SCHOOL MONARAGALA
+    <!-- School Name Header -->
+    <div class="school-header">
+        <div class="school-logo-container">
+            @if(file_exists(public_path('images/logo.png')))
+                <img src="{{ asset('images/logo.png') }}" class="school-logo" alt="Logo">
+            @endif
+            <h1 class="school-name">SISIRA DRIVING TRAINING SCHOOL</h1>
+        </div>
+        @if(isset($branch))
+            <div class="branch-info">
+                {{ $branch->address ?? '' }} @if(($branch->address ?? '') && ($branch->phone ?? '')) | @endif Phone: {{ $branch->phone ?? '' }}
+            </div>
+        @elseif(isset($student) && ($student instanceof \App\Models\Student) && $student->branch)
+            <div class="branch-info">
+                {{ $student->branch->address ?? '' }} @if(($student->branch->address ?? '') && ($student->branch->phone ?? '')) | @endif Phone: {{ $student->branch->phone ?? '' }}
+            </div>
+        @endif
     </div>
     
     <!-- Main Content -->

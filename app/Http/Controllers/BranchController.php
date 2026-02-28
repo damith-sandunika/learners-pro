@@ -81,17 +81,20 @@ class BranchController extends Controller
             'address' => ['nullable', 'string', 'max:500'],
             'phone' => ['nullable', 'string', 'max:20'],
             'email' => ['nullable', 'email', 'max:255'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:5120'],
+            'map_url' => ['nullable', 'string', 'max:500'],
         ], [
             'name.required' => 'Branch name is required.',
-            'name.max' => 'Branch name cannot exceed 255 characters.',
-            'address.max' => 'Address cannot exceed 500 characters.',
-            'phone.max' => 'Phone number cannot exceed 20 characters.',
-            'email.email' => 'Please provide a valid email address.',
-            'email.max' => 'Email cannot exceed 255 characters.',
+            'image.image' => 'Branch image must be an image file.',
         ]);
 
+        $data = $request->only(['name', 'address', 'phone', 'email', 'map_url']);
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('branches', 'public');
+        }
+
         try {
-            $this->branchService->createBranch($request->only(['name', 'address', 'phone', 'email']));
+            $this->branchService->createBranch($data);
 
             return redirect()->route('branches.index')
                 ->with('success', 'Branch created successfully.');
@@ -104,13 +107,16 @@ class BranchController extends Controller
 
     /**
      * Display the specified branch with all related data.
-     * 
-     * @param int $id
+     *
+     * @param int|string $id Branch ID (route may pass string from URL; non-numeric values 404).
      * @return Response
      */
-    public function show(int $id): Response
+    public function show(int|string $id): Response
     {
-        $branch = $this->branchService->getBranchWithDetails($id);
+        if (!is_numeric($id) || (int) $id < 1) {
+            abort(404);
+        }
+        $branch = $this->branchService->getBranchWithDetails((int) $id);
 
         return Inertia::render('Branches/Show', [
             'branch' => $branch,
@@ -119,16 +125,19 @@ class BranchController extends Controller
 
     /**
      * Show the form for editing the specified branch.
-     * 
+     *
      * Only super admins can edit branches.
      * Middleware ensures access control.
-     * 
-     * @param int $id
+     *
+     * @param int|string $id Branch ID (route may pass string from URL; non-numeric values 404).
      * @return Response
      */
-    public function edit(int $id): Response
+    public function edit(int|string $id): Response
     {
-        $branch = $this->branchService->getBranchWithDetails($id);
+        if (!is_numeric($id) || (int) $id < 1) {
+            abort(404);
+        }
+        $branch = $this->branchService->getBranchWithDetails((int) $id);
 
         return Inertia::render('Branches/Edit', [
             'branch' => $branch,
@@ -137,32 +146,39 @@ class BranchController extends Controller
 
     /**
      * Update the specified branch.
-     * 
+     *
      * Only super admins can update branches.
      * Middleware ensures access control.
-     * 
+     *
      * @param Request $request
-     * @param int $id
+     * @param int|string $id Branch ID (route may pass string from URL; non-numeric values 404).
      * @return RedirectResponse
      */
-    public function update(Request $request, int $id): RedirectResponse
+    public function update(Request $request, int|string $id): RedirectResponse
     {
+        if (!is_numeric($id) || (int) $id < 1) {
+            abort(404);
+        }
+        $id = (int) $id;
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'address' => ['nullable', 'string', 'max:500'],
             'phone' => ['nullable', 'string', 'max:20'],
             'email' => ['nullable', 'email', 'max:255'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:5120'],
+            'map_url' => ['nullable', 'string', 'max:500'],
         ], [
             'name.required' => 'Branch name is required.',
-            'name.max' => 'Branch name cannot exceed 255 characters.',
-            'address.max' => 'Address cannot exceed 500 characters.',
-            'phone.max' => 'Phone number cannot exceed 20 characters.',
-            'email.email' => 'Please provide a valid email address.',
-            'email.max' => 'Email cannot exceed 255 characters.',
+            'image.image' => 'Branch image must be an image file.',
         ]);
 
+        $data = $request->only(['name', 'address', 'phone', 'email', 'map_url']);
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('branches', 'public');
+        }
+
         try {
-            $this->branchService->updateBranch($id, $request->only(['name', 'address', 'phone', 'email']));
+            $this->branchService->updateBranch($id, $data);
 
             return redirect()->route('branches.show', $id)
                 ->with('success', 'Branch updated successfully.');
@@ -175,12 +191,16 @@ class BranchController extends Controller
 
     /**
      * Remove the specified branch.
-     * 
-     * @param int $id
+     *
+     * @param int|string $id Branch ID (route may pass string from URL; non-numeric values 404).
      * @return RedirectResponse
      */
-    public function destroy(int $id): RedirectResponse
+    public function destroy(int|string $id): RedirectResponse
     {
+        if (!is_numeric($id) || (int) $id < 1) {
+            abort(404);
+        }
+        $id = (int) $id;
         try {
             $this->branchService->deleteBranch($id);
 

@@ -141,11 +141,10 @@ function NotificationDropdown({ notifications = [], user, onReload }) {
                                     {notifications.map((notification) => (
                                         <div
                                             key={notification.id}
-                                            className={`p-4 transition-all hover:bg-white/70 ${
-                                                !notification.is_read
+                                            className={`p-4 transition-all hover:bg-white/70 ${!notification.is_read
                                                     ? 'bg-blue-50/60 border-l-4 border-blue-600'
                                                     : 'bg-white/40'
-                                            }`}
+                                                }`}
                                         >
                                             <div className="flex items-start space-x-3">
                                                 {/* Unread Indicator */}
@@ -183,11 +182,10 @@ function NotificationDropdown({ notifications = [], user, onReload }) {
                                                     </p>
                                                     <button
                                                         onClick={() => handleViewNotification(notification)}
-                                                        className={`mt-2 px-3 py-1 text-xs font-bold rounded-lg transition-all ${
-                                                            !notification.is_read
+                                                        className={`mt-2 px-3 py-1 text-xs font-bold rounded-lg transition-all ${!notification.is_read
                                                                 ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
                                                                 : 'bg-indigo-600/70 hover:bg-indigo-700/80 text-white/90'
-                                                        }`}
+                                                            }`}
                                                     >
                                                         View
                                                     </button>
@@ -298,7 +296,7 @@ function UserProfileDropdown({ user }) {
                                 {user?.email || ''}
                             </p>
                         </div>
-                        
+
                         <Link
                             href={typeof route === 'function' ? route('profile.edit') : '/profile'}
                             onClick={() => setDropdownOpen(false)}
@@ -378,18 +376,7 @@ export default function AuthenticatedLayout({ header, children }) {
      */
     const getNavigationItems = () => {
         const userRole = user?.role;
-        
-        // Debug logging (remove in production)
-        if (process.env.NODE_ENV === 'development') {
-            console.log('Navigation Debug:', {
-                user: user ? { id: user.id, name: user.name, role: userRole } : null,
-                is_super_admin: user?.is_super_admin,
-                is_branch_manager: user?.is_branch_manager,
-                is_instructor: user?.is_instructor,
-                is_student: user?.is_student,
-            });
-        }
-        
+
         // Helper function to safely get route
         const getRoute = (routeName) => {
             try {
@@ -507,9 +494,8 @@ export default function AuthenticatedLayout({ header, children }) {
 
             {/* Sidebar */}
             <aside
-                className={`fixed top-0 left-0 z-50 h-full w-64 bg-white/60 backdrop-blur-xl border-r border-white/40 shadow-lg transition-transform duration-300 ease-in-out ${
-                    sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-                }`}
+                className={`fixed top-0 left-0 z-50 h-full w-64 bg-white/60 backdrop-blur-xl border-r border-white/40 shadow-lg transition-transform duration-300 ease-in-out ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+                    }`}
             >
                 <div className="flex flex-col h-full">
                     {/* Logo/Brand */}
@@ -524,10 +510,10 @@ export default function AuthenticatedLayout({ header, children }) {
                                     Sisira Driving Training School
                                 </h1>
                                 <p className="text-[9px] sm:text-xs text-slate-900 font-semibold hidden sm:block mt-0.5">
-                                    {user?.is_super_admin ? 'Super Admin' : 
-                                     user?.is_branch_manager ? 'Branch Manager' :
-                                     user?.is_instructor ? 'Instructor' :
-                                     user?.is_student ? 'Student Portal' : 'User'}
+                                    {user?.is_super_admin ? 'Super Admin' :
+                                        user?.is_branch_manager ? 'Branch Manager' :
+                                            user?.is_instructor ? 'Instructor' :
+                                                user?.is_student ? 'Student Portal' : 'User'}
                                 </p>
                             </div>
                         </div>
@@ -551,11 +537,10 @@ export default function AuthenticatedLayout({ header, children }) {
                                 <Link
                                     key={item.name}
                                     href={item.href}
-                                    className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
-                                        isActive
+                                    className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${isActive
                                             ? 'bg-slate-900 text-white shadow-md border-2 border-slate-700'
                                             : 'text-slate-900 hover:bg-white/70 hover:border hover:border-slate-300'
-                                    }`}
+                                        }`}
                                     onClick={() => setSidebarOpen(false)}
                                 >
                                     <Icon className={`w-5 h-5 flex-shrink-0 ${isActive ? 'text-white' : 'text-slate-900'}`} />
@@ -615,8 +600,8 @@ export default function AuthenticatedLayout({ header, children }) {
 
                         {/* Right Side: Notifications & User Profile - Far Top Right */}
                         <div className="flex items-center space-x-4 justify-end flex-shrink-0">
-                            <NotificationDropdown 
-                                notifications={latestNotifications} 
+                            <NotificationDropdown
+                                notifications={latestNotifications}
                                 user={user}
                                 onReload={() => router.reload({ only: ['latestNotifications'] })}
                             />
@@ -651,7 +636,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 pauseOnHover
                 theme="light"
             />
-            
+
             {/* Maintenance Alerts Popup - Only for Super Admin and Branch Managers */}
             {user && (user.is_super_admin || user.is_branch_manager) && (
                 <MaintenancePopup alerts={page?.props?.maintenanceAlerts || []} />

@@ -8,24 +8,28 @@
  */
 
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, useForm, Link } from '@inertiajs/react';
+import { Head, useForm, Link, usePage } from '@inertiajs/react';
 import { Building2, ArrowLeft } from 'lucide-react';
 
 export default function Edit({ branch }) {
-    const { data, setData, put, processing, errors } = useForm({
+    const { data, setData, post, processing, errors } = useForm({
         name: branch.name || '',
         address: branch.address || '',
         phone: branch.phone || '',
         email: branch.email || '',
+        map_url: branch.map_url || '',
+        image: null,
     });
 
     /**
-     * Handle form submission
+     * Submit with forceFormData so the file is sent as multipart; _method=PUT for Laravel method spoofing.
      */
     const handleSubmit = (e) => {
         e.preventDefault();
-        put(route('branches.update', branch.id), {
+        post(route('branches.update', branch.id), {
             preserveScroll: true,
+            forceFormData: true,
+            _method: 'PUT',
         });
     };
 
@@ -131,6 +135,44 @@ export default function Edit({ branch }) {
                                 />
                                 {errors.email && (
                                     <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+                                )}
+                            </div>
+
+                            {/* Map URL */}
+                            <div>
+                                <label htmlFor="map_url" className="block text-sm font-medium text-slate-900 mb-2">
+                                    Map / Directions URL
+                                </label>
+                                <input
+                                    id="map_url"
+                                    type="url"
+                                    value={data.map_url}
+                                    onChange={(e) => setData('map_url', e.target.value)}
+                                    className="w-full px-4 py-3 bg-white/40 backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                                    placeholder="https://maps.google.com/..."
+                                />
+                                {errors.map_url && (
+                                    <p className="mt-1 text-sm text-red-600">{errors.map_url}</p>
+                                )}
+                            </div>
+
+                            {/* Branch Image */}
+                            <div>
+                                <label htmlFor="image" className="block text-sm font-medium text-slate-900 mb-2">
+                                    Branch Image
+                                </label>
+                                {branch.image && (
+                                    <p className="text-sm text-slate-600 mb-2">Current image is set. Upload a new file to replace.</p>
+                                )}
+                                <input
+                                    id="image"
+                                    type="file"
+                                    accept="image/*"
+                                    className="w-full px-4 py-3 bg-white/40 backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                    onChange={(e) => setData('image', e.target.files?.[0] ?? null)}
+                                />
+                                {errors.image && (
+                                    <p className="mt-1 text-sm text-red-600">{errors.image}</p>
                                 )}
                             </div>
 

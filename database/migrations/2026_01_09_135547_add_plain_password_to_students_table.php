@@ -12,7 +12,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('students', function (Blueprint $table) {
-            $table->string('plain_password', 255)->nullable()->after('raw_password')->comment('Plain text password for admin reference');
+            if (!Schema::hasColumn('students', 'raw_password')) {
+                $table->string('plain_password', 255)->nullable()->comment('Plain text password for admin reference');
+            } else {
+                $table->string('plain_password', 255)->nullable()->after('raw_password')->comment('Plain text password for admin reference');
+            }
         });
     }
 

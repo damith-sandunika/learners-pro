@@ -14,7 +14,7 @@ import { X } from 'lucide-react';
 export default function PaymentModal({ student, onClose }) {
     const [showReceipt, setShowReceipt] = useState(false);
     const [paymentData, setPaymentData] = useState(null);
-    
+
     const { data, setData, post, processing, errors, reset } = useForm({
         student_id: student.id,
         amount: '',
@@ -40,20 +40,34 @@ export default function PaymentModal({ student, onClose }) {
      */
     const handleSubmit = (e) => {
         e.preventDefault();
+
+        // 1. Pre-open window immediately (Synchronous - prevents blocking)
+        const printWindow = window.open('', '_blank');
+        if (printWindow) {
+            printWindow.document.write('<html><body style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;"><h3>Processing Payment...</h3></body></html>');
+        }
+
         post(route('payments.store'), {
             preserveScroll: true,
             onSuccess: (page) => {
-                // Get the payment data from the response
-                const payment = page.props.flash?.payment;
-                if (payment) {
-                    setPaymentData(payment);
-                    setShowReceipt(true);
-                } else {
-                    reset();
-                    onClose();
-                    router.reload();
+                const paymentId = page.props.flash?.print_payment_id;
+
+                if (paymentId && printWindow) {
+                    // 2. Redirect the pre-opened window to the receipt
+                    printWindow.location.href = route('payments.receipt', paymentId);
+                } else if (printWindow) {
+                    // Close if no payment ID returned
+                    printWindow.close();
                 }
+
+                reset();
+                onClose();
+                router.reload({ preserveScroll: true });
             },
+            onError: () => {
+                // 3. Close window on error
+                if (printWindow) printWindow.close();
+            }
         });
     };
 
@@ -103,9 +117,8 @@ export default function PaymentModal({ student, onClose }) {
                             <div className="mb-6 p-4 bg-white/40 rounded-lg border border-white/40">
                                 <p className="text-sm text-slate-700">Student: <span className="font-semibold text-slate-900">{student.full_name}</span></p>
                                 <p className="text-sm text-slate-700 mt-2">
-                                    Current Balance: <span className={`font-semibold ${
-                                        student.balance > 0 ? 'text-red-600' : 'text-green-600'
-                                    }`}>
+                                    Current Balance: <span className={`font-semibold ${student.balance > 0 ? 'text-red-600' : 'text-green-600'
+                                        }`}>
                                         {formatCurrency(student.balance)}
                                     </span>
                                 </p>

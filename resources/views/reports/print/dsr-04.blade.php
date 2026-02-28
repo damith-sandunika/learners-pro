@@ -2,77 +2,67 @@
 
 @section('title', 'DSR-04: Exam Performance Report')
 
-@section('report_title')
-    <u>DSR - 04: Exam Performance Report</u>
-@endsection
+@section('report_title', 'DSR-04: Exam Performance Report')
 
 @section('content')
-    <div style="text-align: center; font-size: 7pt; margin-bottom: 2mm; color: #000000;">
-        Exam Date: {{ \Carbon\Carbon::parse($exam_date)->format('F d, Y') }}
-        @if($branch)
-            | Branch: {{ is_object($branch) ? $branch->name : ($branch['name'] ?? 'N/A') }}
-        @endif
-        | Generated: {{ \Carbon\Carbon::parse($generated_at)->format('M d, Y h:i A') }}
-    </div>
+<div class="mb-4 text-xs text-black italic text-center">
+    Exam Date: {{ $exam_date }}
+</div>
 
-    <table style="width: 100%; border-collapse: collapse;">
-        <thead>
-            <tr>
-                <th style="width: 15%; font-weight: bold; border: 1px solid #000000; color: #000000;">Index Number</th>
-                <th style="width: 50%; font-weight: bold; border: 1px solid #000000; color: #000000;">Full Name</th>
-                <th style="width: 35%; font-weight: bold; border: 1px solid #000000; color: #000000;">Result</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($students as $student)
-                <tr>
-                    <td style="border: 1px solid #000000; color: #000000;">{{ $student['index_number'] ?? '-' }}</td>
-                    <td style="border: 1px solid #000000; color: #000000;">{{ $student['full_name'] ?? '-' }}</td>
-                    <td style="border: 1px solid #000000; color: #000000;">
-                        @if(isset($student['result']) && $student['result'] === 'Passed')
-                            Pass
-                        @elseif(isset($student['result']) && $student['result'] === 'Failed')
-                            Fail
-                        @else
-                            {{ $student['result'] ?? 'Pending' }}
-                        @endif
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="3" style="text-align: center; border: 1px solid #000000; padding: 30px; color: #000000;">
-                        No exam attempts found for the selected date.
-                    </td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
-@endsection
-
-@section('summary')
-    @if(isset($summary))
-    <div style="margin-top: 10px; page-break-inside: avoid;">
-        <table style="width: 100%; border-collapse: collapse; page-break-inside: avoid;">
+<div class="grid grid-cols-2 gap-8 mb-6">
+    <div>
+        <table class="min-w-full border-collapse border border-black text-black text-xs">
             <thead>
-                <tr>
-                    <th colspan="2" style="font-weight: bold; border: 1px solid #000000; font-size: 7pt; color: #000000;">Summary Statistics</th>
+                <tr class="bg-gray-100">
+                    <th class="border border-black px-2 py-1 font-bold text-center w-12">No</th>
+                    <th class="border border-black px-2 py-1 font-bold">Index No</th>
+                    <th class="border border-black px-2 py-1 font-bold">Student Name</th>
+                    <th class="border border-black px-2 py-1 font-bold text-center">Result</th>
                 </tr>
             </thead>
             <tbody>
+                @foreach($students as $index => $student)
                 <tr>
-                    <td style="border: 1px solid #000000; text-align: left; padding-left: 5mm; font-size: 7pt; color: #000000;">Passed Students:</td>
-                    <td style="border: 1px solid #000000; font-size: 7pt; color: #000000;">{{ $summary['pass_count'] ?? 0 }} | {{ number_format($summary['pass_percentage'] ?? 0, 2) }}%</td>
+                    <td class="border border-black px-2 py-1 text-center">{{ $index + 1 }}</td>
+                    <td class="border border-black px-2 py-1 font-bold">{{ $student['index_number'] }}</td>
+                    <td class="border border-black px-2 py-1 uppercase">{{ $student['full_name'] }}</td>
+                    <td class="border border-black px-2 py-1 text-center font-bold {{ $student['result'] === 'Passed' ? 'text-green-800' : 'text-red-800' }}">
+                        {{ $student['result'] }}
+                    </td>
                 </tr>
-                <tr>
-                    <td style="border: 1px solid #000000; text-align: left; padding-left: 5mm; font-size: 7pt; color: #000000;">Failed Students:</td>
-                    <td style="border: 1px solid #000000; font-size: 7pt; color: #000000;">{{ $summary['fail_count'] ?? 0 }} | {{ number_format($summary['fail_percentage'] ?? 0, 2) }}%</td>
-                </tr>
-                <tr>
-                    <td style="border: 1px solid #000000; text-align: left; padding-left: 5mm; font-weight: bold; font-size: 7pt; color: #000000;">Total Candidates:</td>
-                    <td style="border: 1px solid #000000; font-weight: bold; font-size: 7pt; color: #000000;">{{ $summary['total_candidates'] ?? 0 }}</td>
-                </tr>
+                @endforeach
             </tbody>
         </table>
     </div>
-    @endif
+
+    <div>
+        <div class="border border-black p-4 bg-gray-50 h-fit">
+            <h3 class="font-bold text-sm border-b border-black mb-3 pb-1">Performance Summary</h3>
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between">
+                    <span>Total Candidates:</span>
+                    <span class="font-bold">{{ $summary['total_candidates'] }}</span>
+                </div>
+                <div class="flex justify-between text-green-800">
+                    <span>Passed:</span>
+                    <span class="font-bold">{{ $summary['pass_count'] }} ({{ $summary['pass_percentage'] }}%)</span>
+                </div>
+                <div class="flex justify-between text-red-800">
+                    <span>Failed:</span>
+                    <span class="font-bold">{{ $summary['fail_count'] }} ({{ $summary['fail_percentage'] }}%)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@section('summary')
+<div class="mt-8 flex justify-between text-[10px] text-black italic">
+    <div>Generated: {{ $generated_at->format('Y-m-d H:i') }} | {{ $branch->name ?? 'All Branches' }}</div>
+    <div class="text-right">
+        <div class="w-48 border-b border-black h-8 mb-1 ml-auto"></div>
+        <p class="font-bold">Authorized Officer Signature</p>
+    </div>
+</div>
 @endsection
