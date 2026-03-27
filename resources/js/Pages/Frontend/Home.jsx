@@ -566,24 +566,24 @@ export default function Home(props) {
             </section>
 
             {/* --- TECHNOLOGY --- */}
-            <section className="py-32 px-6 bg-orange-50 overflow-hidden">
-                <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-20">
-                    <div className="lg:w-1/2 flex justify-center order-2 lg:order-1">
+            <section className="py-16 md:py-32 px-6 bg-orange-50 overflow-hidden">
+                <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-12 md:gap-20">
+                    <div className="lg:w-1/2 flex justify-center order-2 lg:order-1 pt-4 md:pt-0">
                         <div className="relative w-full max-w-md">
                             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-orange-400/20 blur-[80px] rounded-full" />
                             <div className="relative z-10 grid grid-cols-2 gap-4">
-                                <div className="rounded-2xl overflow-hidden shadow-xl border-4 border-white aspect-square">
+                                <div className="rounded-2xl overflow-hidden shadow-xl border-4 border-white aspect-square mt-8">
                                     <img src="https://images.unsplash.com/photo-1512428559087-560fa5ceab42?q=80&w=400" className="w-full h-full object-cover" alt="Sisira Driving School student app and digital learning" />
                                 </div>
-                                <div className="rounded-2xl overflow-hidden shadow-xl border-4 border-white aspect-square mt-8">
+                                <div className="rounded-2xl overflow-hidden shadow-xl border-4 border-white aspect-square">
                                     <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?q=80&w=400" className="w-full h-full object-cover" alt="Driving school management and progress dashboard" />
                                 </div>
                             </div>
-                            <div className="absolute -bottom-4 -right-4 bg-white rounded-2xl shadow-2xl p-4 border border-orange-100 flex items-center gap-3">
-                                <div className="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center text-white"><Shield size={24} /></div>
+                            <div className="absolute -top-4 md:-top-6 -left-2 md:-left-6 z-20 bg-white rounded-2xl shadow-2xl p-3 md:p-4 border border-orange-100 flex items-center gap-3">
+                                <div className="w-10 h-10 md:w-12 md:h-12 bg-orange-500 rounded-xl flex items-center justify-center text-white"><Shield className="w-5 h-5 md:w-6 md:h-6" /></div>
                                 <div>
-                                    <div className="font-bold text-slate-900 text-sm">Secure & Modern</div>
-                                    <div className="text-xs text-slate-500">Digital-first learning</div>
+                                    <div className="font-bold text-slate-900 text-[11px] md:text-sm">Secure & Modern</div>
+                                    <div className="text-[10px] md:text-xs text-slate-500">Digital-first learning</div>
                                 </div>
                             </div>
                         </div>
