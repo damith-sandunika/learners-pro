@@ -345,7 +345,7 @@ export default function Home(props) {
                         </div>
                         <Link
                             href="/register"
-                            className="bg-orange-500 text-white px-7 py-3 rounded-full font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-200 uppercase tracking-wider"
+                            className="hidden md:inline-flex bg-orange-500 text-white px-7 py-3 rounded-full font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-200 uppercase tracking-wider items-center justify-center"
                         >
                             {t.getStarted}
                         </Link>
@@ -405,7 +405,7 @@ export default function Home(props) {
             </div>
 
             {/* --- HERO SECTION --- */}
-            <section id="home" className="relative pt-20 pb-32 px-6 overflow-hidden bg-gradient-to-br from-white to-slate-50">
+            <section id="home" className="relative pt-8 md:pt-20 pb-20 md:pb-32 px-6 overflow-hidden bg-gradient-to-br from-white to-slate-50">
                 <div className="absolute top-0 right-0 w-1/2 h-full bg-slate-100 skew-x-12 translate-x-32 -z-10 rounded-l-[10rem] hidden lg:block"></div>
                 <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
                     <div className="relative z-10">
@@ -450,20 +450,20 @@ export default function Home(props) {
             </section>
 
             {/* --- STATS CARDS (Students, Instructors, Branches) — centered --- */}
-            <div className="py-10 md:py-16 px-6 bg-gradient-to-b from-white to-slate-50/50">
+            <div className="py-6 md:py-16 px-4 md:px-6 bg-gradient-to-b from-white to-slate-50/50">
                 <div className="max-w-4xl mx-auto">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-8 justify-items-center">
-                        <div className="w-full max-w-xs bg-white rounded-2xl border border-slate-100 p-8 shadow-lg hover:shadow-xl hover:border-orange-100 transition-all duration-300 text-center">
-                            <div className="text-4xl md:text-5xl font-extrabold text-orange-500 leading-none">{displayStats.students}+</div>
-                            <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-3">{t.students}</div>
+                    <div className="grid grid-cols-3 gap-2 sm:gap-6 md:gap-8 justify-items-center">
+                        <div className="w-full bg-white rounded-xl md:rounded-2xl border border-slate-100 p-3 py-6 md:p-8 shadow-lg hover:shadow-xl hover:border-orange-100 transition-all duration-300 text-center">
+                            <div className="text-xl md:text-5xl font-extrabold text-orange-500 leading-none">{displayStats.students}+</div>
+                            <div className="text-[7px] md:text-xs font-bold text-slate-500 uppercase tracking-[0.1em] md:tracking-widest mt-2 md:mt-3 line-clamp-1">{t.students}</div>
                         </div>
-                        <div className="w-full max-w-xs bg-white rounded-2xl border border-slate-100 p-8 shadow-lg hover:shadow-xl hover:border-orange-100 transition-all duration-300 text-center">
-                            <div className="text-4xl md:text-5xl font-extrabold text-slate-900 leading-none">{displayStats.instructors}+</div>
-                            <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-3">{t.instructors}</div>
+                        <div className="w-full bg-white rounded-xl md:rounded-2xl border border-slate-100 p-3 py-6 md:p-8 shadow-lg hover:shadow-xl hover:border-orange-100 transition-all duration-300 text-center">
+                            <div className="text-xl md:text-5xl font-extrabold text-slate-900 leading-none">{displayStats.instructors}+</div>
+                            <div className="text-[7px] md:text-xs font-bold text-slate-500 uppercase tracking-[0.1em] md:tracking-widest mt-2 md:mt-3 line-clamp-1">{t.instructors}</div>
                         </div>
-                        <div className="w-full max-w-xs bg-white rounded-2xl border border-slate-100 p-8 shadow-lg hover:shadow-xl hover:border-orange-100 transition-all duration-300 text-center">
-                            <div className="text-4xl md:text-5xl font-extrabold text-slate-900 leading-none">{displayStats.branches}+</div>
-                            <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-3">{t.branchesLabel}</div>
+                        <div className="w-full bg-white rounded-xl md:rounded-2xl border border-slate-100 p-3 py-6 md:p-8 shadow-lg hover:shadow-xl hover:border-orange-100 transition-all duration-300 text-center">
+                            <div className="text-xl md:text-5xl font-extrabold text-slate-900 leading-none">{displayStats.branches}+</div>
+                            <div className="text-[7px] md:text-xs font-bold text-slate-500 uppercase tracking-[0.1em] md:tracking-widest mt-2 md:mt-3 line-clamp-1">{t.branchesLabel}</div>
                         </div>
                     </div>
                 </div>
@@ -718,7 +718,7 @@ export default function Home(props) {
             </section>
 
             {/* --- CONTACT US --- */}
-            <section id="contact" className="py-24 px-6 bg-white scroll-mt-24" aria-labelledby="contact-heading">
+            <section id="contact" className="py-12 md:py-24 px-6 bg-white scroll-mt-24" aria-labelledby="contact-heading">
                 <div className="max-w-4xl mx-auto text-center">
                     <span className="text-orange-500 font-bold text-sm uppercase tracking-[0.3em] mb-4 block">{t.getInTouch}</span>
                     <h2 id="contact-heading" className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6">{t.contactUs}</h2>
@@ -744,60 +744,63 @@ export default function Home(props) {
             </section>
 
             {/* --- FOOTER --- */}
-            <footer className="bg-slate-950 text-white pt-32 pb-12 px-6 rounded-t-[5rem]">
-                <div className="max-w-7xl mx-auto grid lg:grid-cols-4 gap-16 mb-24">
+            <footer className="bg-slate-950 text-white pt-16 md:pt-32 pb-8 md:pb-12 px-6 rounded-t-3xl md:rounded-t-[5rem]">
+                <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 md:gap-16 mb-12 md:mb-24">
                     <div className="lg:col-span-1">
-                        <div className="flex items-center gap-3 mb-10">
-                            <img src="/images/logo.png" className="h-14 w-auto" alt="Sisira Driving Training School Logo" />
+                        <div className="flex items-center gap-3 mb-6 md:mb-10">
+                            <img src="/images/logo.png" className="h-10 w-auto md:h-14" alt="Sisira Driving Training School Logo" />
                             <div className="flex flex-col">
-                                <span className="font-extrabold text-2xl tracking-tight leading-none text-white uppercase">Sisira Driving</span>
-                                <span className="text-xs font-bold text-orange-500 tracking-[0.2em] uppercase">Academy</span>
+                                <span className="font-extrabold text-xl md:text-2xl tracking-tight leading-none text-white uppercase">Sisira Driving</span>
+                                <span className="text-[10px] md:text-xs font-bold text-orange-500 tracking-[0.2em] uppercase">Academy</span>
                             </div>
                         </div>
-                        <div className="text-slate-400 text-sm leading-relaxed space-y-3 mb-10">
+                        <div className="text-slate-400 text-[11px] md:text-sm leading-relaxed space-y-3 mb-8 md:mb-10">
                             <p className="flex items-start gap-2">
-                                <MapPin size={16} className="shrink-0 mt-0.5 text-orange-500" />
+                                <MapPin className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0 mt-0.5 text-orange-500" />
                                 Monaragala District, Sri Lanka
                             </p>
                             <p className="flex items-center gap-2">
-                                <Phone size={16} className="shrink-0 text-orange-500" />
+                                <Phone className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0 text-orange-500" />
                                 <a href="tel:+94766994965" className="hover:text-orange-500 transition-colors">+94 76 699 4965</a>
                             </p>
                             <p className="flex items-center gap-2">
-                                <Mail size={16} className="shrink-0 text-orange-500" />
+                                <Mail className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0 text-orange-500" />
                                 <a href="mailto:info@sisiradriving.lk" className="hover:text-orange-500 transition-colors">info@sisiradriving.lk</a>
                             </p>
-                            <p className="text-slate-500 text-xs pt-1">Monday – Saturday, 8:00 AM – 6:00 PM</p>
+                            <p className="text-slate-500 text-[10px] md:text-xs pt-1">Monday – Saturday, 8:00 AM – 6:00 PM</p>
                         </div>
-                        <div className="flex gap-4">
-                            <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" className="w-12 h-12 rounded-full border border-slate-800 flex items-center justify-center hover:bg-orange-500 hover:border-orange-500 transition-all" aria-label="Facebook"><Facebook size={18} /></a>
-                            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="w-12 h-12 rounded-full border border-slate-800 flex items-center justify-center hover:bg-orange-500 hover:border-orange-500 transition-all" aria-label="Twitter"><Twitter size={18} /></a>
-                            <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" className="w-12 h-12 rounded-full border border-slate-800 flex items-center justify-center hover:bg-orange-500 hover:border-orange-500 transition-all" aria-label="Instagram"><Instagram size={18} /></a>
+                        <div className="flex gap-3 md:gap-4">
+                            <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-slate-800 flex items-center justify-center hover:bg-orange-500 hover:border-orange-500 transition-all" aria-label="Facebook"><Facebook className="w-4 h-4 md:w-5 md:h-5" /></a>
+                            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-slate-800 flex items-center justify-center hover:bg-orange-500 hover:border-orange-500 transition-all" aria-label="Twitter"><Twitter className="w-4 h-4 md:w-5 md:h-5" /></a>
+                            <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-slate-800 flex items-center justify-center hover:bg-orange-500 hover:border-orange-500 transition-all" aria-label="Instagram"><Instagram className="w-4 h-4 md:w-5 md:h-5" /></a>
                         </div>
                     </div>
-                    <div>
-                        <h4 className="font-bold text-lg mb-10">{t.quickLinks}</h4>
-                        <ul className="space-y-4">
-                            <li><a href="#about" className="text-slate-500 hover:text-orange-500 transition-colors">{t.about}</a></li>
-                            <li><a href="#courses" className="text-slate-500 hover:text-orange-500 transition-colors">{t.courses}</a></li>
-                            <li><a href="#branches" className="text-slate-500 hover:text-orange-500 transition-colors">{t.branches}</a></li>
-                            <li><a href="#contact" className="text-slate-500 hover:text-orange-500 transition-colors">{t.contactUs}</a></li>
-                        </ul>
+                    
+                    <div className="grid grid-cols-2 lg:col-span-2 gap-8 md:gap-16">
+                        <div>
+                            <h4 className="font-bold text-base md:text-lg mb-6 md:mb-10">{t.quickLinks}</h4>
+                            <ul className="space-y-3 md:space-y-4 text-sm md:text-base">
+                                <li><a href="#about" className="text-slate-500 hover:text-orange-500 transition-colors">{t.about}</a></li>
+                                <li><a href="#courses" className="text-slate-500 hover:text-orange-500 transition-colors">{t.courses}</a></li>
+                                <li><a href="#branches" className="text-slate-500 hover:text-orange-500 transition-colors">{t.branches}</a></li>
+                                <li><a href="#contact" className="text-slate-500 hover:text-orange-500 transition-colors">{t.contactUs}</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 className="font-bold text-base md:text-lg mb-6 md:mb-10">{t.support}</h4>
+                            <ul className="space-y-3 md:space-y-4 text-sm md:text-base">
+                                <li><a href="#contact" className="text-slate-500 hover:text-orange-500 transition-colors">{t.contactUs}</a></li>
+                                <li><a href="/register" className="text-slate-500 hover:text-orange-500 transition-colors">{t.getStarted}</a></li>
+                            </ul>
+                        </div>
                     </div>
-                    <div>
-                        <h4 className="font-bold text-lg mb-10">{t.support}</h4>
-                        <ul className="space-y-4">
-                            <li><a href="#contact" className="text-slate-500 hover:text-orange-500 transition-colors">{t.contactUs}</a></li>
-                            <li><a href="/register" className="text-slate-500 hover:text-orange-500 transition-colors">{t.getStarted}</a></li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 className="font-bold text-lg mb-10">{t.newsletter}</h4>
-                        <p className="text-slate-500 mb-8 text-sm">Subscribe for updates and offers.</p>
+                    <div className="lg:col-span-1">
+                        <h4 className="font-bold text-base md:text-lg mb-6 md:mb-10">{t.newsletter}</h4>
+                        <p className="text-slate-500 mb-6 md:mb-8 text-xs md:text-sm">Subscribe for updates and offers.</p>
                         <div className="flex bg-slate-900 border border-slate-800 rounded-full overflow-hidden p-1">
-                            <input type="email" placeholder="Email" className="bg-transparent border-none focus:ring-0 text-sm px-6 w-full text-white placeholder-slate-600" />
-                            <button type="button" className="bg-orange-500 text-white p-3 rounded-full hover:bg-orange-600 transition-colors">
-                                <ArrowRight size={20} />
+                            <input type="email" placeholder="Email" className="bg-transparent border-none focus:ring-0 text-sm px-4 md:px-6 w-full text-white placeholder-slate-600 outline-none" />
+                            <button type="button" className="bg-orange-500 text-white p-2 md:p-3 rounded-full hover:bg-orange-600 transition-colors shrink-0">
+                                <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
                             </button>
                         </div>
                     </div>
