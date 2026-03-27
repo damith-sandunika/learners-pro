@@ -412,20 +412,20 @@ export default function Home(props) {
                         <div className="inline-flex items-center gap-2 px-4 py-2 bg-orange-50 text-orange-600 rounded-full text-xs font-bold mb-8 border border-orange-100 uppercase tracking-widest">
                             <span className="w-2 h-2 bg-orange-500 rounded-full animate-ping"></span> {t.heroBadge}
                         </div>
-                        <h1 className={`font-extrabold text-slate-900 leading-[1.1] mb-8 tracking-tight ${contentLang === 'ta' ? 'text-3xl md:text-5xl' : 'text-5xl md:text-7xl'}`}>
-                            {t.heroTitle1} <br />
-                            <span className="text-orange-500">{t.heroTitle2}</span> <br />
+                        <h1 className={`font-extrabold text-slate-900 leading-[1.1] mb-6 md:mb-8 tracking-tight ${contentLang === 'ta' ? 'text-3xl md:text-5xl' : 'text-4xl sm:text-5xl md:text-6xl lg:text-7xl'}`}>
+                            {t.heroTitle1} <br className="hidden md:block" />
+                            <span className="text-orange-500">{t.heroTitle2}</span> <br className="hidden md:block" />
                             {t.heroTitle3}
                         </h1>
                         <p className="text-lg text-slate-600 mb-10 leading-relaxed max-w-lg font-medium">
                             {t.heroSubtitle}
                         </p>
-                        <div className="flex flex-wrap gap-5">
-                            <button className="bg-orange-500 text-white px-9 py-5 rounded-full font-bold shadow-2xl shadow-orange-200 hover:bg-orange-600 transition-all uppercase tracking-widest flex items-center gap-3 group">
-                                {t.discoverMore} <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+                        <div className="flex flex-row flex-wrap gap-3 md:gap-5">
+                            <button className="bg-orange-500 text-white flex-1 sm:flex-none px-3 py-3 md:px-9 md:py-5 text-[10px] sm:text-sm md:text-base rounded-full font-bold shadow-2xl shadow-orange-200 hover:bg-orange-600 transition-all uppercase tracking-wider md:tracking-widest flex items-center justify-center gap-2 md:gap-3 group">
+                                {t.discoverMore} <ArrowRight className="w-4 h-4 md:w-5 md:h-5 group-hover:translate-x-1 transition-transform" />
                             </button>
-                            <button className="bg-white text-slate-900 px-9 py-5 rounded-full font-bold shadow-xl hover:shadow-2xl transition-all uppercase tracking-widest border border-slate-100 flex items-center gap-3">
-                                <Play size={20} className="fill-orange-500 text-orange-500" /> {t.watchVideo}
+                            <button className="bg-white text-slate-900 flex-1 sm:flex-none px-3 py-3 md:px-9 md:py-5 text-[10px] sm:text-sm md:text-base rounded-full font-bold shadow-xl hover:shadow-2xl transition-all uppercase tracking-wider md:tracking-widest border border-slate-100 flex items-center justify-center gap-2 md:gap-3">
+                                <Play className="w-4 h-4 md:w-5 md:h-5 fill-orange-500 text-orange-500" /> {t.watchVideo}
                             </button>
                         </div>
                     </div>
@@ -436,13 +436,13 @@ export default function Home(props) {
                             className="relative z-10 w-full h-auto object-cover rounded-[3rem] shadow-2xl border-[12px] border-white"
                             alt="Sisira Driving Training School - Student learning to drive with a professional instructor in Monaragala"
                         />
-                        <div className="absolute -bottom-10 left-4 md:left-6 lg:-left-10 mt-8 md:mt-10 lg:mt-0 bg-white pt-8 px-8 pb-8 lg:p-8 rounded-[2.5rem] shadow-2xl z-20 flex items-center gap-6 border border-slate-50">
-                            <div className="bg-orange-500 w-16 h-16 rounded-2xl flex items-center justify-center text-white">
-                                <Award size={32} />
+                        <div className="absolute -bottom-6 md:-bottom-10 right-4 md:right-auto md:left-6 lg:-left-10 mt-0 bg-white p-3 pr-6 md:p-8 rounded-full md:rounded-[2.5rem] shadow-2xl z-20 flex items-center gap-3 md:gap-6 border border-slate-50">
+                            <div className="bg-orange-500 w-10 h-10 md:w-16 md:h-16 rounded-full md:rounded-2xl flex items-center justify-center text-white shrink-0">
+                                <Award className="w-5 h-5 md:w-8 md:h-8" />
                             </div>
                             <div>
-                                <div className="text-3xl font-extrabold text-slate-900 tracking-tighter">25+</div>
-                                <div className="text-xs font-bold text-slate-500 uppercase tracking-widest">Years Experience</div>
+                                <div className="text-xl md:text-3xl font-extrabold text-slate-900 tracking-tighter">25+</div>
+                                <div className="text-[8px] md:text-xs font-bold text-slate-500 uppercase tracking-widest leading-none mt-0.5 md:mt-0">Years Exp.</div>
                             </div>
                         </div>
                     </div>
@@ -450,7 +450,7 @@ export default function Home(props) {
             </section>
 
             {/* --- STATS CARDS (Students, Instructors, Branches) — centered --- */}
-            <div className="py-16 px-6 bg-gradient-to-b from-white to-slate-50/50">
+            <div className="py-10 md:py-16 px-6 bg-gradient-to-b from-white to-slate-50/50">
                 <div className="max-w-4xl mx-auto">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-8 justify-items-center">
                         <div className="w-full max-w-xs bg-white rounded-2xl border border-slate-100 p-8 shadow-lg hover:shadow-xl hover:border-orange-100 transition-all duration-300 text-center">
@@ -470,8 +470,8 @@ export default function Home(props) {
             </div>
 
             {/* --- ABOUT (Why Choose Us) --- */}
-            <section id="about" className="py-32 bg-slate-950 text-white rounded-[4rem] mx-6 overflow-hidden">
-                <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-24 items-center">
+            <section id="about" className="py-12 md:py-32 bg-slate-950 text-white rounded-3xl md:rounded-[4rem] mx-4 md:mx-6 overflow-hidden">
+                <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-10 lg:gap-24 items-center">
                     <div className="relative order-2 lg:order-1">
                         <div className="relative rounded-[3rem] overflow-hidden aspect-[4/3] max-h-[480px]">
                             <img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?q=80&w=800" className="w-full h-full object-cover" alt="Why choose Sisira Driving School - professional driving training and modern vehicles" />
@@ -487,28 +487,28 @@ export default function Home(props) {
                     </div>
                     <div className="order-1 lg:order-2">
                         <span className="text-orange-500 font-bold text-sm uppercase tracking-[0.3em] mb-6 block">{t.whyChooseUs}</span>
-                        <h2 className="text-4xl md:text-5xl font-extrabold leading-tight mb-8">
+                        <h2 className="text-3xl md:text-5xl font-extrabold leading-tight mb-6 md:mb-8">
                             {t.aboutTitle}
                         </h2>
-                        <p className="text-slate-400 text-lg leading-relaxed mb-10">
+                        <p className="text-slate-400 text-sm md:text-lg leading-relaxed mb-8 md:mb-10">
                             {t.aboutText}
                         </p>
-                        <ul className="space-y-6 mb-12">
+                        <ul className="space-y-4 md:space-y-6 mb-8 md:mb-12">
                             {[
                                 "Smart Training Modules",
                                 "Expert & Certified Instructors",
                                 "Flexible Scheduling for Busy People",
                                 "High Success Rate in All Exams"
                             ].map((item, i) => (
-                                <li key={i} className="flex items-center gap-4 group">
-                                    <div className="bg-orange-600/20 text-orange-500 p-1.5 rounded-full group-hover:bg-orange-500 group-hover:text-white transition-colors">
-                                        <CheckCircle2 size={18} />
+                                <li key={i} className="flex items-center gap-3 md:gap-4 group">
+                                    <div className="bg-orange-600/20 text-orange-500 p-1 md:p-1.5 rounded-full group-hover:bg-orange-500 group-hover:text-white transition-colors shrink-0">
+                                        <CheckCircle2 className="w-4 h-4 md:w-5 md:h-5" />
                                     </div>
-                                    <span className="font-semibold text-slate-200">{item}</span>
+                                    <span className="font-semibold text-slate-200 text-sm md:text-base leading-tight">{item}</span>
                                 </li>
                             ))}
                         </ul>
-                        <button className="bg-orange-500 text-white px-10 py-5 rounded-full font-bold shadow-xl hover:bg-orange-600 transition-all uppercase tracking-widest">
+                        <button className="bg-orange-500 text-white px-8 py-4 md:px-10 md:py-5 text-sm md:text-base rounded-full font-bold shadow-xl hover:bg-orange-600 transition-all uppercase tracking-widest w-full sm:w-auto">
                             Learn More
                         </button>
                     </div>
@@ -520,11 +520,11 @@ export default function Home(props) {
                 <div className="max-w-7xl mx-auto">
                     <div className="text-center max-w-2xl mx-auto mb-20">
                         <span className="text-orange-500 font-bold text-sm uppercase tracking-[0.3em] mb-4 block">{t.education}</span>
-                        <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6">{t.coursesTitle}</h2>
-                        <p className="text-slate-500">{t.coursesSub}</p>
+                        <h2 className="text-3xl md:text-5xl font-extrabold text-slate-900 mb-4 md:mb-6">{t.coursesTitle}</h2>
+                        <p className="text-slate-500 text-sm md:text-base px-4 md:px-0">{t.coursesSub}</p>
                     </div>
 
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div className="flex flex-wrap justify-center gap-3 md:gap-8">
                         {(categories.length > 0 ? categories : [
                             { name: "Motorcycle Training", letter: "A", description: "Full training for light and heavy motor cycles.", image: null },
                             { name: "Manual Car Driving", letter: "B", description: "Master the art of manual transmission with experts.", image: null },
@@ -533,29 +533,29 @@ export default function Home(props) {
                             { name: "Dual Purpose Training", letter: "B1", description: "Get licensed for both private and dual purpose vehicles.", image: null },
                             { name: "Private Pack", letter: "P", description: "Personalized one-on-one sessions for faster learning.", image: null }
                         ]).map((c, i) => (
-                            <div key={c.id ?? i} className="group overflow-hidden rounded-[2.5rem] bg-white border border-slate-100 shadow-lg hover:shadow-2xl transition-all duration-500">
-                                <div className="relative h-64 bg-slate-100 overflow-hidden flex items-center justify-center">
+                            <div key={c.id ?? i} className="group overflow-hidden w-[calc(50%-0.375rem)] md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.33rem)] rounded-2xl md:rounded-[2.5rem] bg-white border border-slate-100 shadow-lg hover:shadow-2xl transition-all duration-500 flex flex-col">
+                                <div className="relative h-28 md:h-64 bg-slate-100 overflow-hidden flex items-center justify-center shrink-0">
                                     {c.image ? (
                                         <img src={c.image} alt={c.name} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                                     ) : null}
                                     <div className="absolute inset-0 bg-gradient-to-br from-orange-500/20 to-slate-900/30" />
-                                    <h4 className="relative z-10 text-7xl md:text-8xl font-black text-white/30 select-none drop-shadow-lg">{c.letter}</h4>
-                                    <div className="absolute top-6 right-6 bg-orange-500 text-white px-4 py-2 rounded-full font-bold text-xs uppercase tracking-widest shadow-lg z-10">
-                                        Category {c.letter}
+                                    <h4 className="relative z-10 text-5xl md:text-8xl font-black text-white/30 select-none drop-shadow-lg">{c.letter}</h4>
+                                    <div className="absolute top-2 right-2 md:top-6 md:right-6 bg-orange-500 text-white px-2 py-1 md:px-4 md:py-2 rounded-full font-bold text-[8px] md:text-xs uppercase tracking-widest shadow-lg z-10">
+                                        <span className="hidden md:inline">Category </span>{c.letter}
                                     </div>
                                 </div>
-                                <div className="p-8">
-                                    <h3 className="text-xl font-bold text-slate-900 mb-4 group-hover:text-orange-500 transition-colors">{c.name}</h3>
-                                    <p className="text-slate-500 text-sm leading-relaxed mb-8 line-clamp-2">
+                                <div className="p-3 md:p-8 flex flex-col flex-1">
+                                    <h3 className="text-[12px] md:text-xl font-bold text-slate-900 mb-2 md:mb-4 group-hover:text-orange-500 transition-colors leading-tight">{c.name}</h3>
+                                    <p className="text-slate-500 text-[9px] md:text-sm leading-relaxed mb-auto line-clamp-2 md:line-clamp-3">
                                         {c.description || "Comprehensive professional training with guaranteed success in trial and theoretical exams."}
                                     </p>
-                                    <div className="flex items-center justify-between pt-6 border-t border-slate-50">
+                                    <div className="flex items-center justify-between pt-2 md:pt-6 border-t border-slate-50 mt-2 md:mt-auto">
                                         <div className="flex flex-col">
-                                            <span className="text-[10px] uppercase font-bold text-slate-400 tracking-widest leading-none mb-1">Duration</span>
-                                            <span className="text-sm font-bold text-slate-900">Flexible Hours</span>
+                                            <span className="text-[7px] md:text-[10px] uppercase font-bold text-slate-400 tracking-widest leading-none mb-0.5 md:mb-1">Duration</span>
+                                            <span className="text-[9px] md:text-sm font-bold text-slate-900">Flexible</span>
                                         </div>
-                                        <a href="#contact" className="bg-slate-950 text-white px-6 py-3 rounded-xl hover:bg-orange-500 transition-colors text-xs font-bold uppercase tracking-widest">
-                                            View Details
+                                        <a href="#contact" className="hidden md:inline-block bg-slate-950 text-white px-6 py-3 rounded-xl hover:bg-orange-500 transition-colors text-xs font-bold uppercase tracking-widest">
+                                            View
                                         </a>
                                     </div>
                                 </div>
@@ -590,22 +590,22 @@ export default function Home(props) {
                     </div>
                     <div className="lg:w-1/2 order-1 lg:order-2">
                         <span className="text-orange-500 font-bold text-sm uppercase tracking-[0.3em] mb-6 block">Our Technology</span>
-                        <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 leading-tight mb-8">
+                        <h2 className="text-3xl md:text-5xl font-extrabold text-slate-900 leading-tight mb-6 md:mb-8">
                             Digital Technology Boost Modern Driving.
                         </h2>
-                        <div className="space-y-8">
+                        <div className="space-y-5 md:space-y-8">
                             {[
                                 { title: "Student Portal", desc: "Access your lessons, progress and payments in one place.", icon: <Users /> },
                                 { title: "Online Exams", desc: "Practice with our massive database of questions.", icon: <Shield /> },
                                 { title: "Instructor Tracking", desc: "Know exactly who and where your instructor is.", icon: <MapPin /> }
                             ].map((tech, i) => (
-                                <div key={i} className="flex gap-6 group">
-                                    <div className="bg-white p-4 rounded-2xl shadow-xl text-orange-500 group-hover:bg-orange-500 group-hover:text-white transition-all h-fit">
-                                        {React.cloneElement(tech.icon, { size: 24 })}
+                                <div key={i} className="flex gap-4 md:gap-6 group">
+                                    <div className="bg-white p-3 md:p-4 rounded-xl md:rounded-2xl shadow-xl text-orange-500 group-hover:bg-orange-500 group-hover:text-white transition-all h-fit shrink-0">
+                                        {React.cloneElement(tech.icon, { className: "w-5 h-5 md:w-6 md:h-6" })}
                                     </div>
                                     <div>
-                                        <h3 className="text-xl font-bold text-slate-900 mb-2">{tech.title}</h3>
-                                        <p className="text-slate-500 leading-relaxed">{tech.desc}</p>
+                                        <h3 className="text-lg md:text-xl font-bold text-slate-900 mb-1 leading-tight">{tech.title}</h3>
+                                        <p className="text-slate-500 text-xs md:text-sm leading-relaxed">{tech.desc}</p>
                                     </div>
                                 </div>
                             ))}
@@ -661,19 +661,19 @@ export default function Home(props) {
                     <div className="flex flex-col md:flex-row items-center justify-between mb-20 gap-8">
                         <div>
                             <span className="text-orange-500 font-bold text-sm uppercase tracking-[0.3em] mb-4 block">{t.accessUs}</span>
-                            <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight">{t.branchesTitle}</h2>
+                            <h2 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">{t.branchesTitle}</h2>
                         </div>
-                        <p className="text-slate-500 max-w-sm">We are conveniently located across the region. Find your nearest training center and get directions or contact us directly.</p>
+                        <p className="text-slate-500 max-w-sm text-sm md:text-base">We are conveniently located across the region. Find your nearest training center and get directions or contact us directly.</p>
                     </div>
 
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div className="flex flex-wrap justify-center gap-3 md:gap-8">
                         {(branches.length > 0 ? branches : [
                             { name: "Monaragala Head Office", address: "Main Street, Monaragala", phone: "+94766994965", email: "monaragala@sisiradriving.lk", image: null, map_url: null },
                             { name: "Buttala Branch", address: "Library Road, Buttala", phone: "+94761234567", email: "buttala@sisiradriving.lk", image: null, map_url: null },
                             { name: "Wellawaya Branch", address: "Highroad, Wellawaya", phone: "+94769876543", email: "wellawaya@sisiradriving.lk", image: null, map_url: null }
                         ]).map((b, i) => (
-                            <div key={b.id ?? i} className="bg-white rounded-[2.5rem] border border-slate-100 overflow-hidden hover:border-orange-200 hover:shadow-2xl transition-all duration-500 group">
-                                <div className="h-48 bg-slate-100 overflow-hidden">
+                            <div key={b.id ?? i} className="bg-white w-[calc(50%-0.375rem)] md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.33rem)] rounded-2xl md:rounded-[2.5rem] border border-slate-100 overflow-hidden flex flex-col hover:border-orange-200 hover:shadow-2xl transition-all duration-500 group">
+                                <div className="h-24 md:h-48 bg-slate-100 overflow-hidden shrink-0">
                                     <img
                                         src={b.image || 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?q=80&w=600'}
                                         alt={b.name}
@@ -681,33 +681,33 @@ export default function Home(props) {
                                         onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?q=80&w=600'; e.target.onerror = null; }}
                                     />
                                 </div>
-                                <div className="p-8">
-                                    <h3 className="text-2xl font-bold text-slate-900 mb-6">{b.name}</h3>
-                                    <div className="space-y-4 mb-8">
-                                        <div className="flex items-start gap-3">
-                                            <div className="mt-1 text-orange-500 shrink-0"><MapPin size={16} /></div>
-                                            <span className="text-slate-500 text-sm">{b.address}</span>
+                                <div className="p-3 md:p-8 flex flex-col flex-1">
+                                    <h3 className="text-[12px] md:text-2xl font-bold text-slate-900 mb-2 md:mb-6 leading-tight">{b.name}</h3>
+                                    <div className="space-y-1.5 md:space-y-4 mb-4 md:mb-8">
+                                        <div className="flex items-start gap-1.5 md:gap-3">
+                                            <div className="mt-0.5 md:mt-1 text-orange-500 shrink-0"><MapPin className="w-3 h-3 md:w-4 md:h-4" /></div>
+                                            <span className="text-slate-500 text-[9px] md:text-sm leading-tight">{b.address}</span>
                                         </div>
                                         {b.phone && (
-                                            <div className="flex items-center gap-3">
-                                                <div className="text-orange-500"><Phone size={16} /></div>
-                                                <span className="text-slate-500 text-sm">{b.phone}</span>
+                                            <div className="flex items-center gap-1.5 md:gap-3">
+                                                <div className="text-orange-500 shrink-0"><Phone className="w-3 h-3 md:w-4 md:h-4" /></div>
+                                                <span className="text-slate-500 text-[9px] md:text-sm">{b.phone}</span>
                                             </div>
                                         )}
                                     </div>
-                                    <div className="flex gap-3">
+                                    <div className="flex gap-1.5 md:gap-3 mt-auto">
                                         {b.map_url && (
-                                            <a href={b.map_url} target="_blank" rel="noopener noreferrer" className="flex-1 py-3 rounded-2xl bg-slate-50 text-slate-900 group-hover:bg-orange-500 group-hover:text-white transition-all font-bold text-sm border border-slate-100 group-hover:border-orange-500 text-center">
-                                                Get Directions
+                                            <a href={b.map_url} target="_blank" rel="noopener noreferrer" className="flex-1 py-1.5 md:py-3 rounded-lg md:rounded-2xl bg-slate-50 text-slate-900 group-hover:bg-orange-500 group-hover:text-white transition-all font-bold text-[8px] md:text-sm border border-slate-100 group-hover:border-orange-500 text-center flex items-center justify-center border-none">
+                                                Direction
                                             </a>
                                         )}
                                         {b.phone && (
-                                            <a href={`tel:${b.phone.replace(/\s/g, '')}`} className="flex-1 py-3 rounded-2xl bg-orange-500 text-white hover:bg-orange-600 transition-all font-bold text-sm text-center">
-                                                Contact
+                                            <a href={`tel:${b.phone.replace(/\s/g, '')}`} className="flex-1 py-1.5 md:py-3 rounded-lg md:rounded-2xl bg-orange-500 text-white hover:bg-orange-600 transition-all font-bold text-[8px] md:text-sm text-center flex items-center justify-center">
+                                                Call
                                             </a>
                                         )}
                                         {!b.map_url && !b.phone && (
-                                            <span className="py-3 text-slate-400 text-sm">—</span>
+                                            <span className="py-1.5 md:py-3 text-slate-400 text-[8px] md:text-sm text-center">—</span>
                                         )}
                                     </div>
                                 </div>
@@ -723,7 +723,7 @@ export default function Home(props) {
                     <span className="text-orange-500 font-bold text-sm uppercase tracking-[0.3em] mb-4 block">{t.getInTouch}</span>
                     <h2 id="contact-heading" className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6">{t.contactUs}</h2>
                     <p className="text-slate-500 mb-8 font-medium">Monday – Saturday, 8:00 AM – 6:00 PM</p>
-                    <div className="flex flex-wrap justify-center items-center gap-4">
+                    <div className="flex flex-wrap justify-center items-stretch gap-3 md:gap-4">
                         {(branches.length > 0 ? branches : [
                             { name: "Monaragala Head Office", phone: "+94766994965" },
                             { name: "Buttala Branch", phone: "+94761234567" },
@@ -731,11 +731,11 @@ export default function Home(props) {
                         ])
                             .filter((b) => b.phone)
                             .map((b, i) => (
-                                <a key={b.id ?? i} href={`tel:${String(b.phone).replace(/\s/g, '')}`} className="inline-flex items-center gap-3 bg-slate-50 px-6 py-4 rounded-2xl font-bold text-slate-900 hover:bg-orange-500 hover:text-white transition-all shrink-0">
-                                    <Phone size={24} className="text-orange-500 shrink-0" aria-hidden />
-                                    <span className="text-left">
-                                        <span className="block text-sm font-semibold text-slate-600 mb-0.5">{b.name}</span>
-                                        <span>{b.phone}</span>
+                                <a key={b.id ?? i} href={`tel:${String(b.phone).replace(/\s/g, '')}`} className="w-[calc(50%-0.375rem)] md:w-auto flex flex-col md:flex-row items-center justify-center md:justify-start text-center md:text-left gap-1 md:gap-3 bg-slate-50 p-3 md:px-6 md:py-4 rounded-xl md:rounded-2xl font-bold text-slate-900 hover:bg-orange-500 hover:text-white transition-all shrink-0">
+                                    <Phone className="w-5 h-5 md:w-6 md:h-6 text-orange-500 shrink-0" aria-hidden />
+                                    <span>
+                                        <span className="block text-[9px] md:text-sm font-semibold text-slate-600 mb-0.5 md:mb-0.5 leading-tight">{b.name}</span>
+                                        <span className="text-xs md:text-base leading-none">{b.phone}</span>
                                     </span>
                                 </a>
                             ))}
