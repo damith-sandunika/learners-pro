@@ -13,6 +13,7 @@
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
         <meta name="apple-mobile-web-app-title" content="Sisira DTS">
         <link rel="manifest" href="{{ asset('manifest.json') }}">
+        <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
         <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
 
         <!-- Fonts -->
