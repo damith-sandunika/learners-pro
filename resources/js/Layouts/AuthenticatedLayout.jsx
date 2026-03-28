@@ -142,8 +142,8 @@ function NotificationDropdown({ notifications = [], user, onReload }) {
                                         <div
                                             key={notification.id}
                                             className={`p-4 transition-all hover:bg-white/70 ${!notification.is_read
-                                                    ? 'bg-blue-50/60 border-l-4 border-blue-600'
-                                                    : 'bg-white/40'
+                                                ? 'bg-blue-50/60 border-l-4 border-blue-600'
+                                                : 'bg-white/40'
                                                 }`}
                                         >
                                             <div className="flex items-start space-x-3">
@@ -183,8 +183,8 @@ function NotificationDropdown({ notifications = [], user, onReload }) {
                                                     <button
                                                         onClick={() => handleViewNotification(notification)}
                                                         className={`mt-2 px-3 py-1 text-xs font-bold rounded-lg transition-all ${!notification.is_read
-                                                                ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
-                                                                : 'bg-indigo-600/70 hover:bg-indigo-700/80 text-white/90'
+                                                            ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                                                            : 'bg-indigo-600/70 hover:bg-indigo-700/80 text-white/90'
                                                             }`}
                                                     >
                                                         View
@@ -538,8 +538,8 @@ export default function AuthenticatedLayout({ header, children }) {
                                     key={item.name}
                                     href={item.href}
                                     className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${isActive
-                                            ? 'bg-slate-900 text-white shadow-md border-2 border-slate-700'
-                                            : 'text-slate-900 hover:bg-white/70 hover:border hover:border-slate-300'
+                                        ? 'bg-slate-900 text-white shadow-md border-2 border-slate-700'
+                                        : 'text-slate-900 hover:bg-white/70 hover:border hover:border-slate-300'
                                         }`}
                                     onClick={() => setSidebarOpen(false)}
                                 >

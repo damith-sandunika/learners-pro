@@ -17,7 +17,9 @@ import {
     Facebook,
     Twitter,
     Instagram,
-    Youtube
+    Youtube,
+    Globe,
+    Languages
 } from 'lucide-react';
 
 const NavLink = ({ href, children, scrolled }) => (
@@ -243,6 +245,52 @@ const TRANSLATIONS = {
     },
 };
 
+const LanguageModal = ({ isOpen, onClose, currentLang }) => {
+    if (!isOpen) return null;
+    const langs = [
+        { code: 'en', label: 'English', native: 'English', desc: 'Standard' },
+        { code: 'si', label: 'Sinhala', native: 'සිංහල', desc: 'Native' },
+        { code: 'ta', label: 'Tamil', native: 'தமிழ்', desc: 'Local' },
+    ];
+    return (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
+            <div className="absolute inset-0 bg-brand-navy/60 backdrop-blur-2xl animate-in fade-in duration-500" onClick={onClose}></div>
+            <div className="relative bg-white w-full max-w-xl rounded-[3rem] overflow-hidden shadow-2xl border-4 border-brand-maroon-soft animate-in zoom-in-95 slide-in-from-bottom-10 duration-500">
+                <div className="bg-brand-navy p-10 text-center relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-brand-maroon/20 blur-[100px] rounded-full -translate-y-1/2 translate-x-1/2"></div>
+                    <div className="relative z-10 inline-flex items-center justify-center w-20 h-20 bg-brand-maroon-soft rounded-[1.8rem] mb-6 shadow-2xl border-4 border-white/10 transform -rotate-12 group">
+                        <Globe size={40} className="text-brand-maroon" />
+                    </div>
+                    <h2 className="relative z-10 text-3xl font-black text-white uppercase tracking-tighter leading-none mb-2">Select Language</h2>
+                    <p className="relative z-10 text-brand-maroon-light text-[10px] font-black uppercase tracking-[0.4em]">Sisira Driving Academy</p>
+                </div>
+                <div className="p-8 grid gap-4">
+                    {langs.map((l) => (
+                        <Link
+                            key={l.code}
+                            href={`/${l.code}`}
+                            className={`group flex items-center justify-between p-6 rounded-[2rem] border-2 transition-all ${currentLang === l.code ? 'border-brand-maroon bg-brand-maroon-soft' : 'border-slate-50 bg-slate-50 hover:border-brand-navy hover:bg-white'}`}
+                            onClick={onClose}
+                        >
+                            <div className="flex items-center gap-6">
+                                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-2xl border-2 transition-all ${currentLang === l.code ? 'bg-brand-maroon text-white border-white/20' : 'bg-white text-brand-navy border-slate-100 group-hover:bg-brand-navy group-hover:text-white'}`}>
+                                    {l.native.charAt(0)}
+                                </div>
+                                <div className="flex flex-col text-left">
+                                    <span className={`text-2xl font-black tracking-tighter leading-none ${currentLang === l.code ? 'text-brand-maroon' : 'text-brand-navy'}`}>{l.native}</span>
+                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1.5">{l.label}</span>
+                                </div>
+                            </div>
+                            <ChevronRight size={20} className={currentLang === l.code ? 'text-brand-maroon' : 'text-slate-300'} />
+                        </Link>
+                    ))}
+                </div>
+                <button onClick={onClose} className="absolute top-8 right-8 text-white/30 hover:text-white p-2"><X size={28} /></button>
+            </div>
+        </div>
+    );
+};
+
 export default function Home(props) {
     const page = usePage();
     const pageProps = page?.props ?? props ?? {};
@@ -258,6 +306,7 @@ export default function Home(props) {
     const [scrolled, setScrolled] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [activeHeroImg, setActiveHeroImg] = useState(0);
+    const [isLangModalOpen, setIsLangModalOpen] = useState(false);
 
     useEffect(() => {
         const timer = setInterval(() => {
@@ -308,7 +357,7 @@ export default function Home(props) {
             <div className="absolute top-[-5%] left-[-5%] w-[50%] h-[50%] bg-brand-navy/[0.08] rounded-full blur-[120px] animate-pulse"></div>
             <div className="absolute bottom-[-5%] right-[-5%] w-[50%] h-[50%] bg-brand-maroon/[0.08] rounded-full blur-[120px] animate-pulse"></div>
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-grid-white opacity-20"></div>
-            
+
             <div className="relative flex flex-col items-center">
                 {/* Floating Shield Icon */}
                 <div className="mb-10 p-5 bg-brand-maroon-soft rounded-full animate-bounce shadow-xl">
@@ -320,9 +369,9 @@ export default function Home(props) {
                     {/* Logo inside a Circle badge */}
                     <div className="relative z-10 w-32 h-32 md:w-44 md:h-44 bg-slate-50 rounded-full flex items-center justify-center border-4 border-brand-maroon-soft shadow-[0_20px_50px_rgba(3,43,86,0.1)] p-6 md:p-8 overflow-hidden group">
                         <div className="absolute inset-0 bg-gradient-to-tr from-brand-maroon/5 to-transparent"></div>
-                        <img 
-                            src="/images/logo.png" 
-                            className="w-full h-auto relative z-10 animate-[pulse_3s_ease-in-out_infinite]" 
+                        <img
+                            src="/images/logo.png"
+                            className="w-full h-auto relative z-10 animate-[pulse_3s_ease-in-out_infinite]"
                             alt="Loading..."
                         />
                     </div>
@@ -334,15 +383,15 @@ export default function Home(props) {
                         <span className="text-[10px] md:text-xs font-black text-brand-maroon">{progress}%</span>
                     </div>
                     <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden relative shadow-inner">
-                        <div 
-                            className="absolute inset-y-0 left-0 bg-brand-maroon shadow-[0_0_10px_rgba(147,3,2,0.4)] transition-all duration-300 ease-out" 
+                        <div
+                            className="absolute inset-y-0 left-0 bg-brand-maroon shadow-[0_0_10px_rgba(147,3,2,0.4)] transition-all duration-300 ease-out"
                             style={{ width: `${progress}%` }}
                         />
                     </div>
                 </div>
 
                 <div className="mt-16 text-brand-navy/60 text-[9px] md:text-[11px] uppercase tracking-[0.5em] font-black text-center w-max flex items-center gap-3">
-                    Sisira Driving Academy 
+                    Sisira Driving Academy
                     <span className="w-1.5 h-1.5 bg-brand-maroon rounded-full animate-pulse"></span>
                     Premium Training
                 </div>
@@ -406,7 +455,7 @@ export default function Home(props) {
                     }
                 `}
             </style>
-            
+
             <LoadingScreen />
 
             <Head>
@@ -427,13 +476,14 @@ export default function Home(props) {
                         <span className="flex items-center gap-2 text-slate-300"><Mail size={14} className="text-brand-maroon-light" /> info@sisiradriving.lk</span>
                     </div>
                     <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-2 border-r border-slate-700 pr-4 mr-2">
-                            <Link href="/en" className={`hover:text-brand-maroon transition-colors ${contentLang === 'en' ? 'text-brand-maroon font-bold' : ''}`}>EN</Link>
-                            <span className="text-slate-700">|</span>
-                            <Link href="/si" className={`hover:text-brand-maroon transition-colors ${contentLang === 'si' ? 'text-brand-maroon font-bold' : ''}`}>SI</Link>
-                            <span className="text-slate-700">|</span>
-                            <Link href="/ta" className={`hover:text-brand-maroon transition-colors ${contentLang === 'ta' ? 'text-brand-maroon font-bold' : ''}`}>TA</Link>
-                        </div>
+                        <button
+                            onClick={() => setIsLangModalOpen(true)}
+                            className="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-brand-navy/50 border border-slate-700 hover:border-brand-maroon transition-all group"
+                        >
+                            <Languages size={14} className="text-brand-maroon" />
+                            <span className="uppercase tracking-[0.2em] text-[10px] font-black">{contentLang}</span>
+                            <ChevronRight size={12} className="text-slate-500 group-hover:translate-x-1 transition-transform" />
+                        </button>
                         <Facebook size={14} className="hover:text-brand-maroon-light cursor-pointer transition-colors text-slate-300" />
                         <Twitter size={14} className="hover:text-brand-maroon-light cursor-pointer transition-colors text-slate-300" />
                         <Instagram size={14} className="hover:text-brand-maroon-light cursor-pointer transition-colors text-slate-300" />
@@ -525,7 +575,17 @@ export default function Home(props) {
                         ))}
                     </div>
 
-                    <div className="pt-8 border-t border-slate-100">
+                    <div className="pt-8 border-t border-slate-100 space-y-4">
+                        <button
+                            onClick={() => { setMobileMenuOpen(false); setIsLangModalOpen(true); }}
+                            className="w-full flex items-center justify-between p-5 bg-slate-50 rounded-2xl border border-slate-100"
+                        >
+                            <div className="flex items-center gap-3">
+                                <Languages className="text-brand-maroon" size={20} />
+                                <span className="font-bold text-brand-navy">Change Language</span>
+                            </div>
+                            <span className="text-[10px] font-black text-brand-maroon uppercase bg-brand-maroon-soft px-3 py-1.5 rounded-lg border border-brand-maroon/10">{contentLang}</span>
+                        </button>
                         <Link
                             href="/register"
                             className="w-full bg-brand-maroon text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-3 shadow-lg shadow-brand-maroon-soft"
@@ -541,11 +601,11 @@ export default function Home(props) {
                 {/* Floating Shapes for Hero */}
                 <div className="absolute top-[10%] left-[5%] w-24 h-24 bg-brand-maroon/5 rounded-full blur-xl animate-bounce -z-10"></div>
                 <div className="absolute bottom-[20%] right-[10%] w-32 h-32 bg-brand-navy/5 rounded-full blur-2xl animate-pulse -z-10"></div>
-                
+
                 {/* Glow Orbs - Balanced */}
                 <div className="absolute top-[10%] right-[-20%] w-[70%] h-[70%] bg-brand-navy/[0.08] rounded-full blur-[180px] -z-10"></div>
                 <div className="absolute bottom-[-10%] left-[-20%] w-[70%] h-[70%] bg-brand-maroon/[0.08] rounded-full blur-[180px] -z-10 animate-pulse"></div>
-                
+
                 <div className="absolute top-0 right-0 w-1/2 h-full bg-slate-50 skew-x-12 translate-x-32 -z-10 rounded-l-[10rem] hidden lg:block border-l-4 border-brand-maroon/20 shadow-[-20px_0_50px_rgba(147,3,2,0.1)]"></div>
                 <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
                     <div className="relative z-10">
@@ -571,9 +631,9 @@ export default function Home(props) {
                     </div>
                     <div className="relative lg:h-[520px] flex items-center justify-center">
                         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-brand-maroon-soft blur-[120px] rounded-full"></div>
-                        
+
                         <div className="relative z-10 w-full h-auto aspect-video md:aspect-auto md:h-[420px] lg:h-full overflow-hidden rounded-[3rem] shadow-2xl border-[12px] border-white bg-slate-100">
-                             {[
+                            {[
                                 "/images/new.jpg",
                                 "/images/img.png",
                                 "/images/img copy.png",
@@ -591,9 +651,9 @@ export default function Home(props) {
                                     />
                                 </div>
                             ))}
-                            
+
                             <div className="absolute inset-x-0 bottom-4 flex justify-center gap-2 z-20">
-                                {[0,1,2,3,4].map((dot) => (
+                                {[0, 1, 2, 3, 4].map((dot) => (
                                     <div key={dot} className={`w-2 h-2 rounded-full transition-all ${dot === activeHeroImg ? 'bg-white w-6' : 'bg-white/50'}`} />
                                 ))}
                             </div>
@@ -611,15 +671,15 @@ export default function Home(props) {
                     </div>
                 </div>
             </section>
-            
-            <div className="relative h-24 md:h-32 -mt-1 -z-10 bg-slate-50">
+
+            <div className="relative h-12 md:h-32 -mt-1 -z-10 bg-slate-50">
                 <svg className="absolute bottom-0 w-full h-full fill-white drop-shadow-[-20px_0_30px_rgba(147,3,2,0.1)]" viewBox="0 0 1440 100" preserveAspectRatio="none">
                     <path d="M0,32L60,42.7C120,53,240,75,360,74.7C480,75,600,53,720,42.7C840,32,960,32,1080,42.7C1200,53,1320,75,1380,85.3L1440,96L1440,100L1380,100C1320,100,1200,100,1080,100C960,100,840,100,720,100C600,100,480,100,360,100C240,100,120,100,60,100L0,100Z"></path>
                 </svg>
             </div>
 
             {/* --- STATS CARDS (Students, Instructors, Branches) — centered --- */}
-            <div className="py-6 md:py-16 px-4 md:px-6 bg-gradient-to-b from-white to-slate-50/50 reveal">
+            <div className="py-4 md:py-16 px-4 md:px-6 bg-gradient-to-b from-white to-slate-50/50 reveal">
                 <div className="max-w-4xl mx-auto">
                     <div className="grid grid-cols-3 gap-2 sm:gap-6 md:gap-8 justify-items-center">
                         <div className="w-full bg-white rounded-xl md:rounded-2xl border border-slate-100 p-3 py-6 md:p-8 shadow-lg hover:shadow-xl hover:border-brand-maroon-soft transition-all duration-300 text-center">
@@ -687,16 +747,16 @@ export default function Home(props) {
             </section>
 
             {/* --- COURSES --- */}
-            <section id="courses" className="py-32 px-6 reveal relative overflow-hidden bg-white bg-dot-pattern">
+            <section id="courses" className="pt-16 pb-10 md:py-32 px-6 reveal relative overflow-hidden bg-white bg-dot-pattern">
                 {/* Background Steering Wheel Watermark */}
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -z-10 opacity-[0.03] rotate-12 scale-[3]">
                     <Shield size={400} className="text-brand-navy" />
                 </div>
-                
+
                 {/* Glow Orbs for Courses - Soft Vivid */}
                 <div className="absolute top-[5%] left-[-30%] w-[80%] h-[80%] bg-brand-maroon/[0.06] rounded-full blur-[200px] -z-10 animate-pulse"></div>
                 <div className="absolute bottom-[5%] right-[-30%] w-[80%] h-[80%] bg-brand-navy/[0.06] rounded-full blur-[200px] -z-10"></div>
-                
+
                 <div className="max-w-7xl mx-auto relative z-10">
                     <div className="text-center max-w-2xl mx-auto mb-20">
                         <span className="text-brand-maroon font-bold text-sm uppercase tracking-[0.3em] mb-4 block">{t.education}</span>
@@ -714,21 +774,21 @@ export default function Home(props) {
                             { name: "Private Sessions", letter: "P", vehicle_list: "One-on-One, Mock Trials", description: "Personalized one-on-one sessions for faster learning." }
                         ]).map((c, i) => {
                             // Parse vehicle_list from backend (expected comma-separated)
-                            const vehicles = c.vehicle_list 
+                            const vehicles = c.vehicle_list
                                 ? c.vehicle_list.split(',').map(v => v.trim()).filter(Boolean)
                                 : [];
 
                             return (
                                 <div key={c.id ?? i} className="group overflow-hidden w-[calc(50%-0.375rem)] md:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1.5rem)] rounded-[2rem] md:rounded-[3rem] bg-white border border-slate-100 shadow-sm hover:shadow-premium transition-all duration-500 flex flex-col items-center p-4 md:p-10 cursor-pointer relative">
                                     <div className="absolute top-0 left-0 w-1 md:w-2 h-full bg-brand-maroon-soft group-hover:bg-brand-maroon transition-colors" />
-                                    
+
                                     <div className="w-16 h-16 md:w-32 md:h-32 rounded-full bg-brand-maroon-soft border-[3px] md:border-4 border-white shadow-lg md:shadow-xl flex items-center justify-center mb-4 md:mb-8 group-hover:bg-brand-maroon transition-all duration-500 transform group-hover:rotate-[360deg]">
                                         <span className="text-2xl md:text-5xl font-black text-brand-maroon group-hover:text-white transition-colors tracking-tighter">{c.letter}</span>
                                     </div>
 
                                     <div className="text-center w-full">
                                         <h3 className="text-[10px] md:text-lg font-black text-brand-navy mb-4 md:mb-6 group-hover:text-brand-maroon transition-colors uppercase tracking-tighter leading-none">{c.name}</h3>
-                                        
+
                                         <div className="space-y-1.5 md:space-y-2 mb-4 md:mb-8 min-h-[40px] md:min-h-[60px]">
                                             {vehicles.length > 0 ? vehicles.map((v, vid) => (
                                                 <div key={vid} className="flex items-center justify-center gap-1.5 md:gap-2 text-[7px] md:text-[10px] font-bold text-slate-400 uppercase tracking-widest group-hover:text-slate-600">
@@ -756,7 +816,7 @@ export default function Home(props) {
             </section>
 
             {/* --- TECHNOLOGY --- */}
-            <section className="py-16 md:py-32 px-6 bg-brand-maroon-soft/30 overflow-hidden reveal">
+            <section className="py-10 md:py-32 px-6 bg-brand-maroon-soft/30 overflow-hidden reveal">
                 <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-12 md:gap-20">
                     <div className="lg:w-1/2 flex justify-center order-2 lg:order-1 pt-4 md:pt-0">
                         <div className="relative w-full max-w-md">
@@ -846,7 +906,7 @@ export default function Home(props) {
             </section>
 
             {/* --- OUR LOCAL BRANCHES (image, Get direction, Contact tel) --- */}
-            <section id="branches" className="py-32 px-6 reveal">
+            <section id="branches" className="pt-16 pb-10 md:py-32 px-6 reveal">
                 <div className="max-w-7xl mx-auto">
                     <div className="flex flex-col md:flex-row items-center justify-between mb-20 gap-8">
                         <div>
@@ -908,7 +968,7 @@ export default function Home(props) {
             </section>
 
             {/* --- CONTACT US --- */}
-            <section id="contact" className="py-12 md:py-32 px-6 bg-white reveal relative overflow-hidden bg-grid-white">
+            <section id="contact" className="py-10 md:py-32 px-6 bg-white reveal relative overflow-hidden bg-grid-white">
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-brand-maroon/[0.01] blur-[100px] -z-10"></div>
                 <div className="max-w-4xl mx-auto text-center relative z-10">
                     <span className="text-brand-maroon font-bold text-sm uppercase tracking-[0.3em] mb-4 block">{t.getInTouch}</span>
@@ -966,7 +1026,7 @@ export default function Home(props) {
                             <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-slate-800 flex items-center justify-center hover:bg-brand-maroon hover:border-brand-maroon-soft0 transition-all" aria-label="Instagram"><Instagram className="w-4 h-4 md:w-5 md:h-5" /></a>
                         </div>
                     </div>
-                    
+
                     <div className="grid grid-cols-2 lg:col-span-2 gap-8 md:gap-16">
                         <div>
                             <h4 className="font-bold text-base md:text-lg mb-6 md:mb-10">{t.quickLinks}</h4>
@@ -1004,6 +1064,7 @@ export default function Home(props) {
                     </div>
                 </div>
             </footer>
+            <LanguageModal isOpen={isLangModalOpen} onClose={() => setIsLangModalOpen(false)} currentLang={contentLang} />
         </div>
     );
 }
