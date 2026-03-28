@@ -23,7 +23,7 @@ import {
 const NavLink = ({ href, children, scrolled }) => (
     <a
         href={href}
-        className={`text-sm font-semibold transition-colors hover:text-orange-500 ${scrolled ? 'text-slate-900' : 'text-slate-700'}`}
+        className={`text-sm font-semibold transition-colors hover:text-brand-maroon ${scrolled ? 'text-brand-navy' : 'text-slate-700'}`}
     >
         {children}
     </a>
@@ -39,7 +39,7 @@ function chunkBy(arr, size) {
 
 function TeamCard({ member, placeholderAvatar }) {
     return (
-        <div className="group bg-white rounded-2xl border-2 border-slate-200 overflow-hidden shadow-[inset_0_0_24px_rgba(0,0,0,0.04)] hover:shadow-[inset_0_0_32px_rgba(251,146,60,0.12)] hover:border-orange-300 transition-all duration-300 h-full flex flex-col text-left">
+        <div className="group bg-white rounded-2xl border-2 border-slate-200 overflow-hidden shadow-[inset_0_0_24px_rgba(0,0,0,0.04)] hover:shadow-premium hover:border-brand-maroon transition-all duration-300 h-full flex flex-col text-center">
             <div className="aspect-[4/3] overflow-hidden bg-slate-100 shrink-0">
                 <img
                     src={member.profile_photo_url || placeholderAvatar}
@@ -48,14 +48,17 @@ function TeamCard({ member, placeholderAvatar }) {
                     onError={(e) => { e.target.src = placeholderAvatar; e.target.onerror = null; }}
                 />
             </div>
-            <div className="p-5 md:p-6 flex-1 flex flex-col text-left">
-                <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-700 mb-2 w-fit">
+            <div className="p-5 md:p-8 flex-1 flex flex-col items-center">
+                <span className="inline-block px-4 py-1.5 rounded-full text-[10px] font-bold bg-brand-maroon-soft text-brand-maroon-light mb-3 tracking-widest uppercase">
                     {member.role_label}
                 </span>
-                <h4 className="text-lg font-bold text-slate-900 mb-1">{member.name}</h4>
-                {member.branch_name && <p className="text-sm text-slate-500 flex items-center gap-1.5 mb-1"><MapPin size={14} className="shrink-0 text-orange-500" />{member.branch_name}</p>}
-                {member.experience && <p className="text-xs text-slate-400 mb-1">{member.experience}</p>}
-                {member.bio && <p className="text-slate-600 text-sm leading-relaxed line-clamp-3">{member.bio}</p>}
+                <h4 className="text-xl font-black text-brand-navy mb-2 tracking-tight">{member.name}</h4>
+                {member.branch_name && (
+                    <div className="flex items-center justify-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-widest">
+                        <MapPin size={14} className="text-brand-maroon" />
+                        {member.branch_name}
+                    </div>
+                )}
             </div>
         </div>
     );
@@ -143,7 +146,7 @@ function TeamSlider({ members, placeholderAvatar }) {
                     <button
                         type="button"
                         onClick={handlePrev}
-                        className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1 md:-translate-x-3 z-20 w-11 h-11 md:w-12 md:h-12 rounded-full bg-white border-2 border-slate-200 shadow-xl flex items-center justify-center text-slate-700 hover:bg-orange-500 hover:text-white hover:border-orange-500 transition-all"
+                        className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1 md:-translate-x-3 z-20 w-11 h-11 md:w-12 md:h-12 rounded-full bg-white border-2 border-slate-200 shadow-xl flex items-center justify-center text-slate-700 hover:bg-brand-maroon hover:text-white hover:border-brand-maroon transition-all"
                         aria-label="Previous slide"
                     >
                         <ChevronLeft size={24} />
@@ -151,7 +154,7 @@ function TeamSlider({ members, placeholderAvatar }) {
                     <button
                         type="button"
                         onClick={handleNext}
-                        className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1 md:translate-x-3 z-20 w-11 h-11 md:w-12 md:h-12 rounded-full bg-white border-2 border-slate-200 shadow-xl flex items-center justify-center text-slate-700 hover:bg-orange-500 hover:text-white hover:border-orange-500 transition-all"
+                        className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1 md:translate-x-3 z-20 w-11 h-11 md:w-12 md:h-12 rounded-full bg-white border-2 border-slate-200 shadow-xl flex items-center justify-center text-slate-700 hover:bg-brand-maroon hover:text-white hover:border-brand-maroon transition-all"
                         aria-label="Next slide"
                     >
                         <ChevronRight size={24} />
@@ -162,7 +165,7 @@ function TeamSlider({ members, placeholderAvatar }) {
                                 key={i}
                                 type="button"
                                 onClick={() => { setSlide(i); startTimer(); }}
-                                className={`h-2.5 rounded-full transition-all flex-shrink-0 ${i === slide ? 'bg-orange-500 w-8' : 'bg-slate-300 w-2.5 hover:bg-slate-400'}`}
+                                className={`h-2.5 rounded-full transition-all flex-shrink-0 ${i === slide ? 'bg-brand-maroon w-8' : 'bg-slate-300 w-2.5 hover:bg-slate-400'}`}
                                 aria-label={`Go to slide ${i + 1}`}
                             />
                         ))}
@@ -254,6 +257,14 @@ export default function Home(props) {
 
     const [scrolled, setScrolled] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [activeHeroImg, setActiveHeroImg] = useState(0);
+
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setActiveHeroImg(prev => (prev + 1) % 5);
+        }, 4000);
+        return () => clearInterval(timer);
+    }, []);
 
     const displayStats = {
         students: stats.students ?? 1000,
@@ -275,8 +286,129 @@ export default function Home(props) {
         router.reload({ only: ['teamCeos', 'teamBranchManagers', 'teamInstructors', 'stats'] });
     }, [teamCeos.length, teamBranchManagers.length, teamInstructors.length]);
 
+    const [isLoading, setIsLoading] = useState(true);
+    const [progress, setProgress] = useState(0);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setProgress(prev => (prev >= 100 ? 100 : prev + 1));
+        }, 20); // Fast simulation
+        const timer = setTimeout(() => {
+            setIsLoading(false);
+        }, 2500);
+        return () => {
+            clearInterval(interval);
+            clearTimeout(timer);
+        };
+    }, []);
+
+    const LoadingScreen = () => (
+        <div className={`fixed inset-0 z-[100] bg-white flex flex-col items-center justify-center transition-all duration-1000 ${isLoading ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            {/* Background Decorative Elements - High Contrast */}
+            <div className="absolute top-[-5%] left-[-5%] w-[50%] h-[50%] bg-brand-navy/[0.08] rounded-full blur-[120px] animate-pulse"></div>
+            <div className="absolute bottom-[-5%] right-[-5%] w-[50%] h-[50%] bg-brand-maroon/[0.08] rounded-full blur-[120px] animate-pulse"></div>
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-grid-white opacity-20"></div>
+            
+            <div className="relative flex flex-col items-center">
+                {/* Floating Shield Icon */}
+                <div className="mb-10 p-5 bg-brand-maroon-soft rounded-full animate-bounce shadow-xl">
+                    <Shield size={36} className="text-brand-maroon" />
+                </div>
+
+                <div className="relative mb-12">
+                    <div className="absolute inset-0 bg-brand-maroon/10 blur-3xl rounded-full animate-pulse"></div>
+                    {/* Logo inside a Circle badge */}
+                    <div className="relative z-10 w-32 h-32 md:w-44 md:h-44 bg-slate-50 rounded-full flex items-center justify-center border-4 border-brand-maroon-soft shadow-[0_20px_50px_rgba(3,43,86,0.1)] p-6 md:p-8 overflow-hidden group">
+                        <div className="absolute inset-0 bg-gradient-to-tr from-brand-maroon/5 to-transparent"></div>
+                        <img 
+                            src="/images/logo.png" 
+                            className="w-full h-auto relative z-10 animate-[pulse_3s_ease-in-out_infinite]" 
+                            alt="Loading..."
+                        />
+                    </div>
+                </div>
+
+                <div className="flex flex-col items-center max-w-[240px] w-full px-6">
+                    <div className="flex justify-between w-full mb-4">
+                        <span className="text-[10px] md:text-xs font-black text-brand-navy uppercase tracking-[0.3em]">Accessing</span>
+                        <span className="text-[10px] md:text-xs font-black text-brand-maroon">{progress}%</span>
+                    </div>
+                    <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden relative shadow-inner">
+                        <div 
+                            className="absolute inset-y-0 left-0 bg-brand-maroon shadow-[0_0_10px_rgba(147,3,2,0.4)] transition-all duration-300 ease-out" 
+                            style={{ width: `${progress}%` }}
+                        />
+                    </div>
+                </div>
+
+                <div className="mt-16 text-brand-navy/60 text-[9px] md:text-[11px] uppercase tracking-[0.5em] font-black text-center w-max flex items-center gap-3">
+                    Sisira Driving Academy 
+                    <span className="w-1.5 h-1.5 bg-brand-maroon rounded-full animate-pulse"></span>
+                    Premium Training
+                </div>
+            </div>
+        </div>
+    );
+
+    // Scroll reveal logic
+    useEffect(() => {
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('reveal-visible');
+                    // Once revealed, no need to keep observing if you want it to stay
+                    // observer.unobserve(entry.target); 
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        return () => observer.disconnect();
+    }, [isLoading]);
+
     return (
-        <div className="min-h-screen bg-white font-sans selection:bg-orange-100 selection:text-orange-900 scroll-smooth">
+        <div className="min-h-screen bg-white font-sans selection:bg-brand-maroon-soft selection:text-brand-maroon-dark scroll-smooth overflow-x-hidden">
+            <style>
+                {`
+                    @keyframes loading {
+                        0% { transform: scaleX(0); }
+                        50% { transform: scaleX(0.7); }
+                        100% { transform: scaleX(1); }
+                    }
+                    @keyframes moveTexture {
+                        0% { background-position: 0 0; }
+                        100% { background-position: 50px 50px; }
+                    }
+                    .reveal {
+                        opacity: 0;
+                        transform: translateY(30px);
+                        transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+                    }
+                    .reveal-visible {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                    .bg-dot-pattern {
+                        background-image: radial-gradient(#032b5618 1.5px, transparent 1.5px);
+                        background-size: 40px 40px;
+                        animation: moveTexture 30s linear infinite;
+                    }
+                    .bg-grid-white {
+                        background-image: linear-gradient(to right, #032b5608 1.5px, transparent 1.5px),
+                                          linear-gradient(to bottom, #032b5608 1.5px, transparent 1.5px);
+                        background-size: 80px 80px;
+                        animation: moveTexture 40s linear infinite reverse;
+                    }
+                `}
+            </style>
+            
+            <LoadingScreen />
+
             <Head>
                 <title>Sisira Driving Training School | Professional Driving Lessons in Monaragala, Sri Lanka</title>
                 <meta name="description" content="Sisira Driving Training School offers professional driving lessons, license training, and road safety education in Monaragala District, Sri Lanka. Expert instructors, multiple branches. Enroll today." />
@@ -288,24 +420,24 @@ export default function Home(props) {
             </Head>
 
             {/* --- TOP BAR --- */}
-            <div className="bg-slate-900 text-white py-2 px-6 hidden md:block">
+            <div className="bg-brand-navy text-white py-2 px-6 hidden md:block">
                 <div className="max-w-7xl mx-auto flex justify-between items-center text-xs font-medium">
                     <div className="flex items-center gap-6">
-                        <span className="flex items-center gap-2"><MapPin size={14} className="text-orange-500" /> Monaragala District, Sri Lanka</span>
-                        <span className="flex items-center gap-2"><Mail size={14} className="text-orange-500" /> info@sisiradriving.lk</span>
+                        <span className="flex items-center gap-2 text-slate-300"><MapPin size={14} className="text-brand-maroon-light" /> Monaragala District, Sri Lanka</span>
+                        <span className="flex items-center gap-2 text-slate-300"><Mail size={14} className="text-brand-maroon-light" /> info@sisiradriving.lk</span>
                     </div>
                     <div className="flex items-center gap-4">
                         <div className="flex items-center gap-2 border-r border-slate-700 pr-4 mr-2">
-                            <Link href="/en" className={`hover:text-orange-500 transition-colors ${contentLang === 'en' ? 'text-orange-500 font-bold' : ''}`}>EN</Link>
+                            <Link href="/en" className={`hover:text-brand-maroon transition-colors ${contentLang === 'en' ? 'text-brand-maroon font-bold' : ''}`}>EN</Link>
                             <span className="text-slate-700">|</span>
-                            <Link href="/si" className={`hover:text-orange-500 transition-colors ${contentLang === 'si' ? 'text-orange-500 font-bold' : ''}`}>SI</Link>
+                            <Link href="/si" className={`hover:text-brand-maroon transition-colors ${contentLang === 'si' ? 'text-brand-maroon font-bold' : ''}`}>SI</Link>
                             <span className="text-slate-700">|</span>
-                            <Link href="/ta" className={`hover:text-orange-500 transition-colors ${contentLang === 'ta' ? 'text-orange-500 font-bold' : ''}`}>TA</Link>
+                            <Link href="/ta" className={`hover:text-brand-maroon transition-colors ${contentLang === 'ta' ? 'text-brand-maroon font-bold' : ''}`}>TA</Link>
                         </div>
-                        <Facebook size={14} className="hover:text-orange-500 cursor-pointer transition-colors" />
-                        <Twitter size={14} className="hover:text-orange-500 cursor-pointer transition-colors" />
-                        <Instagram size={14} className="hover:text-orange-500 cursor-pointer transition-colors" />
-                        <Youtube size={14} className="hover:text-orange-500 cursor-pointer transition-colors" />
+                        <Facebook size={14} className="hover:text-brand-maroon-light cursor-pointer transition-colors text-slate-300" />
+                        <Twitter size={14} className="hover:text-brand-maroon-light cursor-pointer transition-colors text-slate-300" />
+                        <Instagram size={14} className="hover:text-brand-maroon-light cursor-pointer transition-colors text-slate-300" />
+                        <Youtube size={14} className="hover:text-brand-maroon-light cursor-pointer transition-colors text-slate-300" />
                     </div>
                 </div>
             </div>
@@ -320,8 +452,8 @@ export default function Home(props) {
                             alt="Sisira Driving School Logo"
                         />
                         <div className="flex flex-col">
-                            <span className="font-extrabold text-xl tracking-tight leading-none text-slate-900 uppercase">Sisira Driving</span>
-                            <span className="text-[10px] font-bold text-orange-500 tracking-[0.2em] uppercase leading-none mt-1">Academy</span>
+                            <span className="font-extrabold text-xl tracking-tight leading-none text-brand-navy uppercase">Sisira Driving</span>
+                            <span className="text-[10px] font-bold text-brand-maroon tracking-[0.2em] uppercase leading-none mt-1">Academy</span>
                         </div>
                     </Link>
 
@@ -335,17 +467,17 @@ export default function Home(props) {
 
                     <div className="flex items-center gap-6">
                         <div className="hidden xl:flex items-center gap-3">
-                            <div className="bg-orange-100 p-2.5 rounded-full text-orange-600">
+                            <div className="bg-brand-maroon-soft p-2.5 rounded-full text-brand-maroon-light">
                                 <Phone size={18} />
                             </div>
                             <div className="flex flex-col">
                                 <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Call Experts</span>
-                                <span className="text-sm font-bold text-slate-900">+94 76 699 4965</span>
+                                <span className="text-sm font-bold text-brand-navy">+94 76 699 4965</span>
                             </div>
                         </div>
                         <Link
                             href="/register"
-                            className="hidden md:inline-flex bg-orange-500 text-white px-7 py-3 rounded-full font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-200 uppercase tracking-wider items-center justify-center"
+                            className="hidden md:inline-flex bg-brand-maroon text-white px-7 py-3 rounded-full font-bold text-sm hover:bg-brand-maroon-light transition-all shadow-lg shadow-brand-maroon-soft uppercase tracking-wider items-center justify-center"
                         >
                             {t.getStarted}
                         </Link>
@@ -359,14 +491,14 @@ export default function Home(props) {
             {/* --- MOBILE MENU PANEL --- */}
             <div className={`fixed inset-0 z-[60] lg:hidden transition-all duration-500 ${mobileMenuOpen ? 'visible' : 'invisible'}`}>
                 <div
-                    className={`absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity duration-500 ${mobileMenuOpen ? 'opacity-100' : 'opacity-0'}`}
+                    className={`absolute inset-0 bg-brand-navy/60 backdrop-blur-sm transition-opacity duration-500 ${mobileMenuOpen ? 'opacity-100' : 'opacity-0'}`}
                     onClick={() => setMobileMenuOpen(false)}
                 ></div>
                 <div className={`absolute right-0 top-0 bottom-0 w-[80%] max-w-sm bg-white shadow-2xl transition-transform duration-500 ease-out p-8 flex flex-col ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
                     <div className="flex justify-between items-center mb-12">
                         <div className="flex items-center gap-2">
                             <img src="/images/logo.png" className="h-8 w-auto" alt="Sisira Driving Training School" />
-                            <span className="font-bold text-slate-900 uppercase tracking-tighter">Sisira Academy</span>
+                            <span className="font-bold text-brand-navy uppercase tracking-tighter">Sisira Academy</span>
                         </div>
                         <button onClick={() => setMobileMenuOpen(false)} className="p-2 bg-slate-100 rounded-full text-slate-500">
                             <X size={24} />
@@ -385,10 +517,10 @@ export default function Home(props) {
                                 key={item.href}
                                 href={item.href}
                                 onClick={() => setMobileMenuOpen(false)}
-                                className="text-xl font-bold text-slate-900 capitalize hover:text-orange-500 transition-colors flex items-center justify-between group"
+                                className="text-xl font-bold text-brand-navy capitalize hover:text-brand-maroon transition-colors flex items-center justify-between group"
                             >
                                 {item.label}
-                                <ChevronRight size={20} className="text-slate-300 group-hover:text-orange-500" />
+                                <ChevronRight size={20} className="text-slate-300 group-hover:text-brand-maroon" />
                             </a>
                         ))}
                     </div>
@@ -396,7 +528,7 @@ export default function Home(props) {
                     <div className="pt-8 border-t border-slate-100">
                         <Link
                             href="/register"
-                            className="w-full bg-orange-500 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-3 shadow-lg shadow-orange-100"
+                            className="w-full bg-brand-maroon text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-3 shadow-lg shadow-brand-maroon-soft"
                         >
                             {t.getStarted} <ArrowRight size={20} />
                         </Link>
@@ -405,64 +537,101 @@ export default function Home(props) {
             </div>
 
             {/* --- HERO SECTION --- */}
-            <section id="home" className="relative pt-8 md:pt-20 pb-20 md:pb-32 px-6 overflow-hidden bg-gradient-to-br from-white to-slate-50">
-                <div className="absolute top-0 right-0 w-1/2 h-full bg-slate-100 skew-x-12 translate-x-32 -z-10 rounded-l-[10rem] hidden lg:block"></div>
+            <section id="home" className="relative pt-2 md:pt-4 pb-20 md:pb-32 px-6 overflow-hidden bg-white bg-dot-pattern relative">
+                {/* Floating Shapes for Hero */}
+                <div className="absolute top-[10%] left-[5%] w-24 h-24 bg-brand-maroon/5 rounded-full blur-xl animate-bounce -z-10"></div>
+                <div className="absolute bottom-[20%] right-[10%] w-32 h-32 bg-brand-navy/5 rounded-full blur-2xl animate-pulse -z-10"></div>
+                
+                {/* Glow Orbs - Balanced */}
+                <div className="absolute top-[10%] right-[-20%] w-[70%] h-[70%] bg-brand-navy/[0.08] rounded-full blur-[180px] -z-10"></div>
+                <div className="absolute bottom-[-10%] left-[-20%] w-[70%] h-[70%] bg-brand-maroon/[0.08] rounded-full blur-[180px] -z-10 animate-pulse"></div>
+                
+                <div className="absolute top-0 right-0 w-1/2 h-full bg-slate-50 skew-x-12 translate-x-32 -z-10 rounded-l-[10rem] hidden lg:block border-l-4 border-brand-maroon/20 shadow-[-20px_0_50px_rgba(147,3,2,0.1)]"></div>
                 <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
                     <div className="relative z-10">
-                        <div className="inline-flex items-center gap-2 px-4 py-2 bg-orange-50 text-orange-600 rounded-full text-xs font-bold mb-8 border border-orange-100 uppercase tracking-widest">
-                            <span className="w-2 h-2 bg-orange-500 rounded-full animate-ping"></span> {t.heroBadge}
+                        <div className="inline-flex items-center gap-2 px-4 py-2 bg-brand-maroon-soft text-brand-maroon-light rounded-full text-xs font-bold mb-8 border border-brand-maroon-soft uppercase tracking-widest">
+                            <span className="w-2 h-2 bg-brand-maroon rounded-full animate-ping"></span> {t.heroBadge}
                         </div>
-                        <h1 className={`font-extrabold text-slate-900 leading-[1.1] mb-6 md:mb-8 tracking-tight ${contentLang === 'ta' ? 'text-3xl md:text-5xl' : 'text-4xl sm:text-5xl md:text-6xl lg:text-7xl'}`}>
+                        <h1 className={`font-extrabold text-brand-navy leading-[1.1] mb-6 md:mb-8 tracking-tight ${contentLang === 'ta' ? 'text-3xl md:text-5xl' : 'text-4xl sm:text-5xl md:text-6xl lg:text-7xl'}`}>
                             {t.heroTitle1} <br className="hidden md:block" />
-                            <span className="text-orange-500">{t.heroTitle2}</span> <br className="hidden md:block" />
+                            <span className="text-brand-maroon">{t.heroTitle2}</span> <br className="hidden md:block" />
                             {t.heroTitle3}
                         </h1>
                         <p className="text-lg text-slate-600 mb-10 leading-relaxed max-w-lg font-medium">
                             {t.heroSubtitle}
                         </p>
                         <div className="flex flex-row flex-wrap gap-3 md:gap-5">
-                            <button className="bg-orange-500 text-white flex-1 sm:flex-none px-3 py-3 md:px-9 md:py-5 text-[10px] sm:text-sm md:text-base rounded-full font-bold shadow-2xl shadow-orange-200 hover:bg-orange-600 transition-all uppercase tracking-wider md:tracking-widest flex items-center justify-center gap-2 md:gap-3 group">
+                            <button className="bg-brand-maroon text-white flex-1 sm:flex-none px-3 py-3 md:px-9 md:py-5 text-[10px] sm:text-sm md:text-base rounded-full font-bold shadow-2xl shadow-brand-maroon-soft hover:bg-brand-maroon-light transition-all uppercase tracking-wider md:tracking-widest flex items-center justify-center gap-2 md:gap-3 group">
                                 {t.discoverMore} <ArrowRight className="w-4 h-4 md:w-5 md:h-5 group-hover:translate-x-1 transition-transform" />
                             </button>
-                            <button className="bg-white text-slate-900 flex-1 sm:flex-none px-3 py-3 md:px-9 md:py-5 text-[10px] sm:text-sm md:text-base rounded-full font-bold shadow-xl hover:shadow-2xl transition-all uppercase tracking-wider md:tracking-widest border border-slate-100 flex items-center justify-center gap-2 md:gap-3">
-                                <Play className="w-4 h-4 md:w-5 md:h-5 fill-orange-500 text-orange-500" /> {t.watchVideo}
+                            <button className="bg-white text-brand-navy flex-1 sm:flex-none px-3 py-3 md:px-9 md:py-5 text-[10px] sm:text-sm md:text-base rounded-full font-bold shadow-xl hover:shadow-2xl transition-all uppercase tracking-wider md:tracking-widest border border-slate-100 flex items-center justify-center gap-2 md:gap-3">
+                                <Play className="w-4 h-4 md:w-5 md:h-5 fill-brand-maroon text-brand-maroon" /> {t.watchVideo}
                             </button>
                         </div>
                     </div>
-                    <div className="relative lg:h-[700px] flex items-center justify-center">
-                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-orange-500/5 blur-[120px] rounded-full"></div>
-                        <img
-                            src="/images/new.jpg"
-                            className="relative z-10 w-full h-auto object-cover rounded-[3rem] shadow-2xl border-[12px] border-white"
-                            alt="Sisira Driving Training School - Student learning to drive with a professional instructor in Monaragala"
-                        />
+                    <div className="relative lg:h-[520px] flex items-center justify-center">
+                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-brand-maroon-soft blur-[120px] rounded-full"></div>
+                        
+                        <div className="relative z-10 w-full h-auto aspect-video md:aspect-auto md:h-[420px] lg:h-full overflow-hidden rounded-[3rem] shadow-2xl border-[12px] border-white bg-slate-100">
+                             {[
+                                "/images/new.jpg",
+                                "/images/img.png",
+                                "/images/img copy.png",
+                                "/images/img copy 2.png",
+                                "/images/img copy 3.png"
+                            ].map((src, i) => (
+                                <div
+                                    key={src}
+                                    className={`absolute inset-0 transition-opacity duration-1000 ${i === activeHeroImg ? 'opacity-100' : 'opacity-0'}`}
+                                >
+                                    <img
+                                        src={src}
+                                        className="w-full h-full object-cover"
+                                        alt="Sisira Driving Training School"
+                                    />
+                                </div>
+                            ))}
+                            
+                            <div className="absolute inset-x-0 bottom-4 flex justify-center gap-2 z-20">
+                                {[0,1,2,3,4].map((dot) => (
+                                    <div key={dot} className={`w-2 h-2 rounded-full transition-all ${dot === activeHeroImg ? 'bg-white w-6' : 'bg-white/50'}`} />
+                                ))}
+                            </div>
+                        </div>
+
                         <div className="absolute -bottom-6 md:-bottom-10 right-4 md:right-auto md:left-6 lg:-left-10 mt-0 bg-white p-3 pr-6 md:p-8 rounded-full md:rounded-[2.5rem] shadow-2xl z-20 flex items-center gap-3 md:gap-6 border border-slate-50">
-                            <div className="bg-orange-500 w-10 h-10 md:w-16 md:h-16 rounded-full md:rounded-2xl flex items-center justify-center text-white shrink-0">
+                            <div className="bg-brand-maroon w-10 h-10 md:w-16 md:h-16 rounded-full md:rounded-2xl flex items-center justify-center text-white shrink-0">
                                 <Award className="w-5 h-5 md:w-8 md:h-8" />
                             </div>
                             <div>
-                                <div className="text-xl md:text-3xl font-extrabold text-slate-900 tracking-tighter">25+</div>
+                                <div className="text-xl md:text-3xl font-extrabold text-brand-navy tracking-tighter">25+</div>
                                 <div className="text-[8px] md:text-xs font-bold text-slate-500 uppercase tracking-widest leading-none mt-0.5 md:mt-0">Years Exp.</div>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
+            
+            <div className="relative h-24 md:h-32 -mt-1 -z-10 bg-slate-50">
+                <svg className="absolute bottom-0 w-full h-full fill-white drop-shadow-[-20px_0_30px_rgba(147,3,2,0.1)]" viewBox="0 0 1440 100" preserveAspectRatio="none">
+                    <path d="M0,32L60,42.7C120,53,240,75,360,74.7C480,75,600,53,720,42.7C840,32,960,32,1080,42.7C1200,53,1320,75,1380,85.3L1440,96L1440,100L1380,100C1320,100,1200,100,1080,100C960,100,840,100,720,100C600,100,480,100,360,100C240,100,120,100,60,100L0,100Z"></path>
+                </svg>
+            </div>
 
             {/* --- STATS CARDS (Students, Instructors, Branches) — centered --- */}
-            <div className="py-6 md:py-16 px-4 md:px-6 bg-gradient-to-b from-white to-slate-50/50">
+            <div className="py-6 md:py-16 px-4 md:px-6 bg-gradient-to-b from-white to-slate-50/50 reveal">
                 <div className="max-w-4xl mx-auto">
                     <div className="grid grid-cols-3 gap-2 sm:gap-6 md:gap-8 justify-items-center">
-                        <div className="w-full bg-white rounded-xl md:rounded-2xl border border-slate-100 p-3 py-6 md:p-8 shadow-lg hover:shadow-xl hover:border-orange-100 transition-all duration-300 text-center">
-                            <div className="text-xl md:text-5xl font-extrabold text-orange-500 leading-none">{displayStats.students}+</div>
+                        <div className="w-full bg-white rounded-xl md:rounded-2xl border border-slate-100 p-3 py-6 md:p-8 shadow-lg hover:shadow-xl hover:border-brand-maroon-soft transition-all duration-300 text-center">
+                            <div className="text-xl md:text-5xl font-extrabold text-brand-maroon leading-none">{displayStats.students}+</div>
                             <div className="text-[7px] md:text-xs font-bold text-slate-500 uppercase tracking-[0.1em] md:tracking-widest mt-2 md:mt-3 line-clamp-1">{t.students}</div>
                         </div>
-                        <div className="w-full bg-white rounded-xl md:rounded-2xl border border-slate-100 p-3 py-6 md:p-8 shadow-lg hover:shadow-xl hover:border-orange-100 transition-all duration-300 text-center">
-                            <div className="text-xl md:text-5xl font-extrabold text-slate-900 leading-none">{displayStats.instructors}+</div>
+                        <div className="w-full bg-white rounded-xl md:rounded-2xl border border-slate-100 p-3 py-6 md:p-8 shadow-lg hover:shadow-xl hover:border-brand-maroon-soft transition-all duration-300 text-center">
+                            <div className="text-xl md:text-5xl font-extrabold text-brand-navy leading-none">{displayStats.instructors}+</div>
                             <div className="text-[7px] md:text-xs font-bold text-slate-500 uppercase tracking-[0.1em] md:tracking-widest mt-2 md:mt-3 line-clamp-1">{t.instructors}</div>
                         </div>
-                        <div className="w-full bg-white rounded-xl md:rounded-2xl border border-slate-100 p-3 py-6 md:p-8 shadow-lg hover:shadow-xl hover:border-orange-100 transition-all duration-300 text-center">
-                            <div className="text-xl md:text-5xl font-extrabold text-slate-900 leading-none">{displayStats.branches}+</div>
+                        <div className="w-full bg-white rounded-xl md:rounded-2xl border border-slate-100 p-3 py-6 md:p-8 shadow-lg hover:shadow-xl hover:border-brand-maroon-soft transition-all duration-300 text-center">
+                            <div className="text-xl md:text-5xl font-extrabold text-brand-navy leading-none">{displayStats.branches}+</div>
                             <div className="text-[7px] md:text-xs font-bold text-slate-500 uppercase tracking-[0.1em] md:tracking-widest mt-2 md:mt-3 line-clamp-1">{t.branchesLabel}</div>
                         </div>
                     </div>
@@ -470,23 +639,25 @@ export default function Home(props) {
             </div>
 
             {/* --- ABOUT (Why Choose Us) --- */}
-            <section id="about" className="py-12 md:py-32 bg-slate-950 text-white rounded-3xl md:rounded-[4rem] mx-4 md:mx-6 overflow-hidden">
+            <section id="about" className="py-20 md:py-32 bg-brand-navy text-white rounded-3xl md:rounded-[4rem] mx-4 md:mx-6 overflow-hidden reveal relative">
+                <div className="absolute top-0 right-0 w-[40%] h-[40%] bg-brand-maroon/[0.1] blur-[150px] -z-10"></div>
+                <div className="absolute bottom-0 left-0 w-[40%] h-[40%] bg-white/[0.05] blur-[150px] -z-10"></div>
                 <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-10 lg:gap-24 items-center">
                     <div className="relative order-2 lg:order-1">
                         <div className="relative rounded-[3rem] overflow-hidden aspect-[4/3] max-h-[480px]">
                             <img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?q=80&w=800" className="w-full h-full object-cover" alt="Why choose Sisira Driving School - professional driving training and modern vehicles" />
-                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-brand-navy/60 via-transparent to-transparent" />
                             <div className="absolute bottom-6 left-6 right-6 flex items-center gap-4 bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/20">
-                                <div className="bg-orange-500 p-4 rounded-xl">
+                                <div className="bg-brand-maroon p-4 rounded-xl">
                                     <Play size={28} className="fill-white text-white" />
                                 </div>
                                 <span className="font-bold text-white">Watch Our Story</span>
                             </div>
                         </div>
-                        <div className="absolute -bottom-6 -right-6 w-48 h-48 bg-orange-500/20 rounded-3xl blur-2xl -z-10" />
+                        <div className="absolute -bottom-6 -right-6 w-48 h-48 bg-brand-maroon-soft/20 rounded-3xl blur-2xl -z-10" />
                     </div>
                     <div className="order-1 lg:order-2">
-                        <span className="text-orange-500 font-bold text-sm uppercase tracking-[0.3em] mb-6 block">{t.whyChooseUs}</span>
+                        <span className="text-brand-maroon-light font-bold text-sm uppercase tracking-[0.3em] mb-6 block">{t.whyChooseUs}</span>
                         <h2 className="text-3xl md:text-5xl font-extrabold leading-tight mb-6 md:mb-8">
                             {t.aboutTitle}
                         </h2>
@@ -501,14 +672,14 @@ export default function Home(props) {
                                 "High Success Rate in All Exams"
                             ].map((item, i) => (
                                 <li key={i} className="flex items-center gap-3 md:gap-4 group">
-                                    <div className="bg-orange-600/20 text-orange-500 p-1 md:p-1.5 rounded-full group-hover:bg-orange-500 group-hover:text-white transition-colors shrink-0">
+                                    <div className="bg-brand-maroon/30 text-white p-1 md:p-1.5 rounded-full group-hover:bg-brand-maroon-light group-hover:text-white transition-colors shrink-0">
                                         <CheckCircle2 className="w-4 h-4 md:w-5 md:h-5" />
                                     </div>
                                     <span className="font-semibold text-slate-200 text-sm md:text-base leading-tight">{item}</span>
                                 </li>
                             ))}
                         </ul>
-                        <button className="bg-orange-500 text-white px-8 py-4 md:px-10 md:py-5 text-sm md:text-base rounded-full font-bold shadow-xl hover:bg-orange-600 transition-all uppercase tracking-widest w-full sm:w-auto">
+                        <button className="bg-brand-maroon text-white px-8 py-4 md:px-10 md:py-5 text-sm md:text-base rounded-full font-bold shadow-xl hover:bg-brand-maroon-light transition-all uppercase tracking-widest w-full sm:w-auto">
                             Learn More
                         </button>
                     </div>
@@ -516,61 +687,80 @@ export default function Home(props) {
             </section>
 
             {/* --- COURSES --- */}
-            <section id="courses" className="py-32 px-6">
-                <div className="max-w-7xl mx-auto">
+            <section id="courses" className="py-32 px-6 reveal relative overflow-hidden bg-white bg-dot-pattern">
+                {/* Background Steering Wheel Watermark */}
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -z-10 opacity-[0.03] rotate-12 scale-[3]">
+                    <Shield size={400} className="text-brand-navy" />
+                </div>
+                
+                {/* Glow Orbs for Courses - Soft Vivid */}
+                <div className="absolute top-[5%] left-[-30%] w-[80%] h-[80%] bg-brand-maroon/[0.06] rounded-full blur-[200px] -z-10 animate-pulse"></div>
+                <div className="absolute bottom-[5%] right-[-30%] w-[80%] h-[80%] bg-brand-navy/[0.06] rounded-full blur-[200px] -z-10"></div>
+                
+                <div className="max-w-7xl mx-auto relative z-10">
                     <div className="text-center max-w-2xl mx-auto mb-20">
-                        <span className="text-orange-500 font-bold text-sm uppercase tracking-[0.3em] mb-4 block">{t.education}</span>
-                        <h2 className="text-3xl md:text-5xl font-extrabold text-slate-900 mb-4 md:mb-6">{t.coursesTitle}</h2>
+                        <span className="text-brand-maroon font-bold text-sm uppercase tracking-[0.3em] mb-4 block">{t.education}</span>
+                        <h2 className="text-3xl md:text-5xl font-extrabold text-brand-navy mb-4 md:mb-6">{t.coursesTitle}</h2>
                         <p className="text-slate-500 text-sm md:text-base px-4 md:px-0">{t.coursesSub}</p>
                     </div>
 
                     <div className="flex flex-wrap justify-center gap-3 md:gap-8">
                         {(categories.length > 0 ? categories : [
-                            { name: "Motorcycle Training", letter: "A", description: "Full training for light and heavy motor cycles.", image: null },
-                            { name: "Manual Car Driving", letter: "B", description: "Master the art of manual transmission with experts.", image: null },
-                            { name: "Heavy Vehicle (Truck)", letter: "G", description: "Specialized training for commercial heavy trucks.", image: null },
-                            { name: "Bus Training", letter: "D", description: "Professional public transport vehicle training.", image: null },
-                            { name: "Dual Purpose Training", letter: "B1", description: "Get licensed for both private and dual purpose vehicles.", image: null },
-                            { name: "Private Pack", letter: "P", description: "Personalized one-on-one sessions for faster learning.", image: null }
-                        ]).map((c, i) => (
-                            <div key={c.id ?? i} className="group overflow-hidden w-[calc(50%-0.375rem)] md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.33rem)] rounded-2xl md:rounded-[2.5rem] bg-white border border-slate-100 shadow-lg hover:shadow-2xl transition-all duration-500 flex flex-col">
-                                <div className="relative h-28 md:h-64 bg-slate-100 overflow-hidden flex items-center justify-center shrink-0">
-                                    {c.image ? (
-                                        <img src={c.image} alt={c.name} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                                    ) : null}
-                                    <div className="absolute inset-0 bg-gradient-to-br from-orange-500/20 to-slate-900/30" />
-                                    <h4 className="relative z-10 text-5xl md:text-8xl font-black text-white/30 select-none drop-shadow-lg">{c.letter}</h4>
-                                    <div className="absolute top-2 right-2 md:top-6 md:right-6 bg-orange-500 text-white px-2 py-1 md:px-4 md:py-2 rounded-full font-bold text-[8px] md:text-xs uppercase tracking-widest shadow-lg z-10">
-                                        <span className="hidden md:inline">Category </span>{c.letter}
+                            { name: "Motorcycle", letter: "A", vehicle_list: "Motor Bike, Scooter, Electric Bike", description: "Full training for light and heavy motor cycles." },
+                            { name: "Light Vehicle", letter: "B", vehicle_list: "Manual Car, Van, Dual Purpose", description: "Master the art of manual transmission with experts." },
+                            { name: "Heavy Vehicle", letter: "G", vehicle_list: "Prime Mover, Heavy Truck", description: "Specialized training for commercial heavy trucks." },
+                            { name: "Public Transport", letter: "D", vehicle_list: "Public Bus, Private Coach", description: "Professional public transport vehicle training." },
+                            { name: "Mini Heavy", letter: "B1", vehicle_list: "Mini Truck, Light Van", description: "Get licensed for both private and dual purpose vehicles." },
+                            { name: "Private Sessions", letter: "P", vehicle_list: "One-on-One, Mock Trials", description: "Personalized one-on-one sessions for faster learning." }
+                        ]).map((c, i) => {
+                            // Parse vehicle_list from backend (expected comma-separated)
+                            const vehicles = c.vehicle_list 
+                                ? c.vehicle_list.split(',').map(v => v.trim()).filter(Boolean)
+                                : [];
+
+                            return (
+                                <div key={c.id ?? i} className="group overflow-hidden w-[calc(50%-0.375rem)] md:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1.5rem)] rounded-[2rem] md:rounded-[3rem] bg-white border border-slate-100 shadow-sm hover:shadow-premium transition-all duration-500 flex flex-col items-center p-4 md:p-10 cursor-pointer relative">
+                                    <div className="absolute top-0 left-0 w-1 md:w-2 h-full bg-brand-maroon-soft group-hover:bg-brand-maroon transition-colors" />
+                                    
+                                    <div className="w-16 h-16 md:w-32 md:h-32 rounded-full bg-brand-maroon-soft border-[3px] md:border-4 border-white shadow-lg md:shadow-xl flex items-center justify-center mb-4 md:mb-8 group-hover:bg-brand-maroon transition-all duration-500 transform group-hover:rotate-[360deg]">
+                                        <span className="text-2xl md:text-5xl font-black text-brand-maroon group-hover:text-white transition-colors tracking-tighter">{c.letter}</span>
                                     </div>
-                                </div>
-                                <div className="p-3 md:p-8 flex flex-col flex-1">
-                                    <h3 className="text-[12px] md:text-xl font-bold text-slate-900 mb-2 md:mb-4 group-hover:text-orange-500 transition-colors leading-tight">{c.name}</h3>
-                                    <p className="text-slate-500 text-[9px] md:text-sm leading-relaxed mb-auto line-clamp-2 md:line-clamp-3">
-                                        {c.description || "Comprehensive professional training with guaranteed success in trial and theoretical exams."}
-                                    </p>
-                                    <div className="flex items-center justify-between pt-2 md:pt-6 border-t border-slate-50 mt-2 md:mt-auto">
-                                        <div className="flex flex-col">
-                                            <span className="text-[7px] md:text-[10px] uppercase font-bold text-slate-400 tracking-widest leading-none mb-0.5 md:mb-1">Duration</span>
-                                            <span className="text-[9px] md:text-sm font-bold text-slate-900">Flexible</span>
+
+                                    <div className="text-center w-full">
+                                        <h3 className="text-[10px] md:text-lg font-black text-brand-navy mb-4 md:mb-6 group-hover:text-brand-maroon transition-colors uppercase tracking-tighter leading-none">{c.name}</h3>
+                                        
+                                        <div className="space-y-1.5 md:space-y-2 mb-4 md:mb-8 min-h-[40px] md:min-h-[60px]">
+                                            {vehicles.length > 0 ? vehicles.map((v, vid) => (
+                                                <div key={vid} className="flex items-center justify-center gap-1.5 md:gap-2 text-[7px] md:text-[10px] font-bold text-slate-400 uppercase tracking-widest group-hover:text-slate-600">
+                                                    <div className="w-1 h-1 rounded-full bg-brand-maroon-soft/30 group-hover:bg-brand-maroon" />
+                                                    {v}
+                                                </div>
+                                            )) : (
+                                                <div className="text-[7px] md:text-[10px] font-bold text-slate-300 uppercase tracking-widest italic pt-2">Training Available</div>
+                                            )}
                                         </div>
-                                        <a href="#contact" className="hidden md:inline-block bg-slate-950 text-white px-6 py-3 rounded-xl hover:bg-orange-500 transition-colors text-xs font-bold uppercase tracking-widest">
-                                            View
-                                        </a>
+
+                                        <div className="w-6 md:w-8 h-[1px] md:h-[2px] bg-slate-100 mx-auto group-hover:w-16 group-hover:bg-brand-maroon-soft/20 transition-all duration-500 mb-4 md:mb-8" />
+
+                                        <button className="w-full py-2.5 md:py-4 bg-brand-navy group-hover:bg-brand-maroon text-white rounded-xl md:rounded-2xl text-[8px] md:text-xs font-bold uppercase tracking-widest transition-all duration-300 transform group-hover:shadow-xl flex items-center justify-center gap-2">
+                                            <span className="hidden sm:inline">{t.getStarted}</span>
+                                            <span className="sm:hidden">Enroll</span>
+                                            <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform" />
+                                        </button>
                                     </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </div>
             </section>
 
             {/* --- TECHNOLOGY --- */}
-            <section className="py-16 md:py-32 px-6 bg-orange-50 overflow-hidden">
+            <section className="py-16 md:py-32 px-6 bg-brand-maroon-soft/30 overflow-hidden reveal">
                 <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-12 md:gap-20">
                     <div className="lg:w-1/2 flex justify-center order-2 lg:order-1 pt-4 md:pt-0">
                         <div className="relative w-full max-w-md">
-                            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-orange-400/20 blur-[80px] rounded-full" />
+                            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-brand-maroon-light/20 blur-[80px] rounded-full" />
                             <div className="relative z-10 grid grid-cols-2 gap-4">
                                 <div className="rounded-2xl overflow-hidden shadow-xl border-4 border-white aspect-square mt-8">
                                     <img src="https://images.unsplash.com/photo-1512428559087-560fa5ceab42?q=80&w=400" className="w-full h-full object-cover" alt="Sisira Driving School student app and digital learning" />
@@ -579,18 +769,18 @@ export default function Home(props) {
                                     <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?q=80&w=400" className="w-full h-full object-cover" alt="Driving school management and progress dashboard" />
                                 </div>
                             </div>
-                            <div className="absolute -top-4 md:-top-6 -left-2 md:-left-6 z-20 bg-white rounded-2xl shadow-2xl p-3 md:p-4 border border-orange-100 flex items-center gap-3">
-                                <div className="w-10 h-10 md:w-12 md:h-12 bg-orange-500 rounded-xl flex items-center justify-center text-white"><Shield className="w-5 h-5 md:w-6 md:h-6" /></div>
+                            <div className="absolute -top-4 md:-top-6 -left-2 md:-left-6 z-20 bg-white rounded-2xl shadow-2xl p-3 md:p-4 border border-brand-maroon-soft flex items-center gap-3">
+                                <div className="w-10 h-10 md:w-12 md:h-12 bg-brand-maroon rounded-xl flex items-center justify-center text-white"><Shield className="w-5 h-5 md:w-6 md:h-6" /></div>
                                 <div>
-                                    <div className="font-bold text-slate-900 text-[11px] md:text-sm">Secure & Modern</div>
+                                    <div className="font-bold text-brand-navy text-[11px] md:text-sm">Secure & Modern</div>
                                     <div className="text-[10px] md:text-xs text-slate-500">Digital-first learning</div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div className="lg:w-1/2 order-1 lg:order-2">
-                        <span className="text-orange-500 font-bold text-sm uppercase tracking-[0.3em] mb-6 block">Our Technology</span>
-                        <h2 className="text-3xl md:text-5xl font-extrabold text-slate-900 leading-tight mb-6 md:mb-8">
+                        <span className="text-brand-maroon font-bold text-sm uppercase tracking-[0.3em] mb-6 block">Our Technology</span>
+                        <h2 className="text-3xl md:text-5xl font-extrabold text-brand-navy leading-tight mb-6 md:mb-8">
                             Digital Technology Boost Modern Driving.
                         </h2>
                         <div className="space-y-5 md:space-y-8">
@@ -600,11 +790,11 @@ export default function Home(props) {
                                 { title: "Instructor Tracking", desc: "Know exactly who and where your instructor is.", icon: <MapPin /> }
                             ].map((tech, i) => (
                                 <div key={i} className="flex gap-4 md:gap-6 group">
-                                    <div className="bg-white p-3 md:p-4 rounded-xl md:rounded-2xl shadow-xl text-orange-500 group-hover:bg-orange-500 group-hover:text-white transition-all h-fit shrink-0">
+                                    <div className="bg-white p-3 md:p-4 rounded-xl md:rounded-2xl shadow-xl text-brand-maroon group-hover:bg-brand-maroon group-hover:text-white transition-all h-fit shrink-0">
                                         {React.cloneElement(tech.icon, { className: "w-5 h-5 md:w-6 md:h-6" })}
                                     </div>
                                     <div>
-                                        <h3 className="text-lg md:text-xl font-bold text-slate-900 mb-1 leading-tight">{tech.title}</h3>
+                                        <h3 className="text-lg md:text-xl font-bold text-brand-navy mb-1 leading-tight">{tech.title}</h3>
                                         <p className="text-slate-500 text-xs md:text-sm leading-relaxed">{tech.desc}</p>
                                     </div>
                                 </div>
@@ -615,17 +805,17 @@ export default function Home(props) {
             </section>
 
             {/* --- OUR TEAM: 3 sections (Company CEO, Branch Managers, Instructors) --- */}
-            <section id="team" className="py-24 md:py-32 px-6 bg-gradient-to-b from-slate-50 to-white">
+            <section id="team" className="py-24 md:py-32 px-6 bg-gradient-to-b from-slate-50 to-white reveal">
                 <div className="max-w-7xl mx-auto">
                     <div className="text-center mb-14 md:mb-20">
-                        <span className="text-orange-500 font-bold text-sm uppercase tracking-[0.2em] mb-3 block">{t.ourTeam}</span>
-                        <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">{t.teamTitle}</h2>
+                        <span className="text-brand-maroon font-bold text-sm uppercase tracking-[0.2em] mb-3 block">{t.ourTeam}</span>
+                        <h2 className="text-3xl md:text-4xl font-extrabold text-brand-navy tracking-tight">{t.teamTitle}</h2>
                         <p className="mt-4 text-slate-600 max-w-2xl mx-auto">{t.teamSub}</p>
                     </div>
 
                     {/* Section 1: Company CEO */}
                     <div className="mt-12 mb-16 md:mt-16 md:mb-20 text-center">
-                        <h3 className="text-xl md:text-2xl font-bold text-slate-900 mb-6 md:mb-8 pb-3 border-b-2 border-orange-500 inline-block mx-auto">{t.companyCeo}</h3>
+                        <h3 className="text-xl md:text-2xl font-bold text-brand-navy mb-6 md:mb-8 pb-3 border-b-2 border-brand-maroon inline-block mx-auto">{t.companyCeo}</h3>
                         {teamCeos.length > 0 ? (
                             <TeamSlider members={teamCeos} placeholderAvatar={PLACEHOLDER_AVATAR} />
                         ) : (
@@ -635,7 +825,7 @@ export default function Home(props) {
 
                     {/* Section 2: Branch Managers */}
                     <div className="mt-12 mb-16 md:mt-16 md:mb-20 text-center">
-                        <h3 className="text-xl md:text-2xl font-bold text-slate-900 mb-6 md:mb-8 pb-3 border-b-2 border-orange-500 inline-block mx-auto">{t.branchManagers}</h3>
+                        <h3 className="text-xl md:text-2xl font-bold text-brand-navy mb-6 md:mb-8 pb-3 border-b-2 border-brand-maroon inline-block mx-auto">{t.branchManagers}</h3>
                         {teamBranchManagers.length > 0 ? (
                             <TeamSlider members={teamBranchManagers} placeholderAvatar={PLACEHOLDER_AVATAR} />
                         ) : (
@@ -645,7 +835,7 @@ export default function Home(props) {
 
                     {/* Section 3: Instructors */}
                     <div className="mt-12 mb-8 md:mt-16 md:mb-12 text-center">
-                        <h3 className="text-xl md:text-2xl font-bold text-slate-900 mb-6 md:mb-8 pb-3 border-b-2 border-orange-500 inline-block mx-auto">{t.instructorsLabel}</h3>
+                        <h3 className="text-xl md:text-2xl font-bold text-brand-navy mb-6 md:mb-8 pb-3 border-b-2 border-brand-maroon inline-block mx-auto">{t.instructorsLabel}</h3>
                         {teamInstructors.length > 0 ? (
                             <TeamSlider members={teamInstructors} placeholderAvatar={PLACEHOLDER_AVATAR} />
                         ) : (
@@ -656,12 +846,12 @@ export default function Home(props) {
             </section>
 
             {/* --- OUR LOCAL BRANCHES (image, Get direction, Contact tel) --- */}
-            <section id="branches" className="py-32 px-6">
+            <section id="branches" className="py-32 px-6 reveal">
                 <div className="max-w-7xl mx-auto">
                     <div className="flex flex-col md:flex-row items-center justify-between mb-20 gap-8">
                         <div>
-                            <span className="text-orange-500 font-bold text-sm uppercase tracking-[0.3em] mb-4 block">{t.accessUs}</span>
-                            <h2 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">{t.branchesTitle}</h2>
+                            <span className="text-brand-maroon font-bold text-sm uppercase tracking-[0.3em] mb-4 block">{t.accessUs}</span>
+                            <h2 className="text-3xl md:text-5xl font-extrabold text-brand-navy tracking-tight leading-tight">{t.branchesTitle}</h2>
                         </div>
                         <p className="text-slate-500 max-w-sm text-sm md:text-base">We are conveniently located across the region. Find your nearest training center and get directions or contact us directly.</p>
                     </div>
@@ -682,27 +872,27 @@ export default function Home(props) {
                                     />
                                 </div>
                                 <div className="p-3 md:p-8 flex flex-col flex-1">
-                                    <h3 className="text-[12px] md:text-2xl font-bold text-slate-900 mb-2 md:mb-6 leading-tight">{b.name}</h3>
+                                    <h3 className="text-[12px] md:text-2xl font-bold text-brand-navy mb-2 md:mb-6 leading-tight">{b.name}</h3>
                                     <div className="space-y-1.5 md:space-y-4 mb-4 md:mb-8">
                                         <div className="flex items-start gap-1.5 md:gap-3">
-                                            <div className="mt-0.5 md:mt-1 text-orange-500 shrink-0"><MapPin className="w-3 h-3 md:w-4 md:h-4" /></div>
+                                            <div className="mt-0.5 md:mt-1 text-brand-maroon shrink-0"><MapPin className="w-3 h-3 md:w-4 md:h-4" /></div>
                                             <span className="text-slate-500 text-[9px] md:text-sm leading-tight">{b.address}</span>
                                         </div>
                                         {b.phone && (
                                             <div className="flex items-center gap-1.5 md:gap-3">
-                                                <div className="text-orange-500 shrink-0"><Phone className="w-3 h-3 md:w-4 md:h-4" /></div>
+                                                <div className="text-brand-maroon shrink-0"><Phone className="w-3 h-3 md:w-4 md:h-4" /></div>
                                                 <span className="text-slate-500 text-[9px] md:text-sm">{b.phone}</span>
                                             </div>
                                         )}
                                     </div>
                                     <div className="flex gap-1.5 md:gap-3 mt-auto">
                                         {b.map_url && (
-                                            <a href={b.map_url} target="_blank" rel="noopener noreferrer" className="flex-1 py-1.5 md:py-3 rounded-lg md:rounded-2xl bg-slate-50 text-slate-900 group-hover:bg-orange-500 group-hover:text-white transition-all font-bold text-[8px] md:text-sm border border-slate-100 group-hover:border-orange-500 text-center flex items-center justify-center border-none">
+                                            <a href={b.map_url} target="_blank" rel="noopener noreferrer" className="flex-1 py-1.5 md:py-3 rounded-lg md:rounded-2xl bg-slate-50 text-brand-navy group-hover:bg-brand-maroon group-hover:text-white transition-all font-bold text-[8px] md:text-sm border border-slate-100 group-hover:border-brand-maroon text-center flex items-center justify-center border-none">
                                                 Direction
                                             </a>
                                         )}
                                         {b.phone && (
-                                            <a href={`tel:${b.phone.replace(/\s/g, '')}`} className="flex-1 py-1.5 md:py-3 rounded-lg md:rounded-2xl bg-orange-500 text-white hover:bg-orange-600 transition-all font-bold text-[8px] md:text-sm text-center flex items-center justify-center">
+                                            <a href={`tel:${b.phone.replace(/\s/g, '')}`} className="flex-1 py-1.5 md:py-3 rounded-lg md:rounded-2xl bg-brand-maroon text-white hover:bg-brand-maroon-light transition-all font-bold text-[8px] md:text-sm text-center flex items-center justify-center">
                                                 Call
                                             </a>
                                         )}
@@ -718,10 +908,11 @@ export default function Home(props) {
             </section>
 
             {/* --- CONTACT US --- */}
-            <section id="contact" className="py-12 md:py-24 px-6 bg-white scroll-mt-24" aria-labelledby="contact-heading">
-                <div className="max-w-4xl mx-auto text-center">
-                    <span className="text-orange-500 font-bold text-sm uppercase tracking-[0.3em] mb-4 block">{t.getInTouch}</span>
-                    <h2 id="contact-heading" className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6">{t.contactUs}</h2>
+            <section id="contact" className="py-12 md:py-32 px-6 bg-white reveal relative overflow-hidden bg-grid-white">
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-brand-maroon/[0.01] blur-[100px] -z-10"></div>
+                <div className="max-w-4xl mx-auto text-center relative z-10">
+                    <span className="text-brand-maroon font-bold text-sm uppercase tracking-[0.3em] mb-4 block">{t.getInTouch}</span>
+                    <h2 id="contact-heading" className="text-4xl md:text-5xl font-extrabold text-brand-navy mb-6">{t.contactUs}</h2>
                     <p className="text-slate-500 mb-8 font-medium">Monday – Saturday, 8:00 AM – 6:00 PM</p>
                     <div className="flex flex-wrap justify-center items-stretch gap-3 md:gap-4">
                         {(branches.length > 0 ? branches : [
@@ -731,8 +922,8 @@ export default function Home(props) {
                         ])
                             .filter((b) => b.phone)
                             .map((b, i) => (
-                                <a key={b.id ?? i} href={`tel:${String(b.phone).replace(/\s/g, '')}`} className="w-[calc(50%-0.375rem)] md:w-auto flex flex-col md:flex-row items-center justify-center md:justify-start text-center md:text-left gap-1 md:gap-3 bg-slate-50 p-3 md:px-6 md:py-4 rounded-xl md:rounded-2xl font-bold text-slate-900 hover:bg-orange-500 hover:text-white transition-all shrink-0">
-                                    <Phone className="w-5 h-5 md:w-6 md:h-6 text-orange-500 shrink-0" aria-hidden />
+                                <a key={b.id ?? i} href={`tel:${String(b.phone).replace(/\s/g, '')}`} className="w-[calc(50%-0.375rem)] md:w-auto flex flex-col md:flex-row items-center justify-center md:justify-start text-center md:text-left gap-1 md:gap-3 bg-slate-50 p-3 md:px-6 md:py-4 rounded-xl md:rounded-2xl font-bold text-brand-navy hover:bg-brand-maroon hover:text-white transition-all shrink-0">
+                                    <Phone className="w-5 h-5 md:w-6 md:h-6 text-brand-maroon shrink-0" aria-hidden />
                                     <span>
                                         <span className="block text-[9px] md:text-sm font-semibold text-slate-600 mb-0.5 md:mb-0.5 leading-tight">{b.name}</span>
                                         <span className="text-xs md:text-base leading-none">{b.phone}</span>
@@ -744,35 +935,35 @@ export default function Home(props) {
             </section>
 
             {/* --- FOOTER --- */}
-            <footer className="bg-slate-950 text-white pt-16 md:pt-32 pb-8 md:pb-12 px-6 rounded-t-3xl md:rounded-t-[5rem]">
+            <footer className="bg-brand-navy text-white pt-16 md:pt-32 pb-8 md:pb-12 px-6 rounded-t-3xl md:rounded-t-[5rem]">
                 <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 md:gap-16 mb-12 md:mb-24">
                     <div className="lg:col-span-1">
                         <div className="flex items-center gap-3 mb-6 md:mb-10">
                             <img src="/images/logo.png" className="h-10 w-auto md:h-14" alt="Sisira Driving Training School Logo" />
                             <div className="flex flex-col">
                                 <span className="font-extrabold text-xl md:text-2xl tracking-tight leading-none text-white uppercase">Sisira Driving</span>
-                                <span className="text-[10px] md:text-xs font-bold text-orange-500 tracking-[0.2em] uppercase">Academy</span>
+                                <span className="text-[10px] md:text-xs font-bold text-brand-maroon tracking-[0.2em] uppercase">Academy</span>
                             </div>
                         </div>
                         <div className="text-slate-400 text-[11px] md:text-sm leading-relaxed space-y-3 mb-8 md:mb-10">
                             <p className="flex items-start gap-2">
-                                <MapPin className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0 mt-0.5 text-orange-500" />
+                                <MapPin className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0 mt-0.5 text-brand-maroon-light" />
                                 Monaragala District, Sri Lanka
                             </p>
                             <p className="flex items-center gap-2">
-                                <Phone className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0 text-orange-500" />
-                                <a href="tel:+94766994965" className="hover:text-orange-500 transition-colors">+94 76 699 4965</a>
+                                <Phone className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0 text-brand-maroon-light" />
+                                <a href="tel:+94766994965" className="hover:text-brand-maroon-light transition-colors">+94 76 699 4965</a>
                             </p>
                             <p className="flex items-center gap-2">
-                                <Mail className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0 text-orange-500" />
-                                <a href="mailto:info@sisiradriving.lk" className="hover:text-orange-500 transition-colors">info@sisiradriving.lk</a>
+                                <Mail className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0 text-brand-maroon-light" />
+                                <a href="mailto:info@sisiradriving.lk" className="hover:text-brand-maroon-light transition-colors">info@sisiradriving.lk</a>
                             </p>
                             <p className="text-slate-500 text-[10px] md:text-xs pt-1">Monday – Saturday, 8:00 AM – 6:00 PM</p>
                         </div>
                         <div className="flex gap-3 md:gap-4">
-                            <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-slate-800 flex items-center justify-center hover:bg-orange-500 hover:border-orange-500 transition-all" aria-label="Facebook"><Facebook className="w-4 h-4 md:w-5 md:h-5" /></a>
-                            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-slate-800 flex items-center justify-center hover:bg-orange-500 hover:border-orange-500 transition-all" aria-label="Twitter"><Twitter className="w-4 h-4 md:w-5 md:h-5" /></a>
-                            <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-slate-800 flex items-center justify-center hover:bg-orange-500 hover:border-orange-500 transition-all" aria-label="Instagram"><Instagram className="w-4 h-4 md:w-5 md:h-5" /></a>
+                            <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-slate-800 flex items-center justify-center hover:bg-brand-maroon hover:border-brand-maroon-soft0 transition-all" aria-label="Facebook"><Facebook className="w-4 h-4 md:w-5 md:h-5" /></a>
+                            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-slate-800 flex items-center justify-center hover:bg-brand-maroon hover:border-brand-maroon-soft0 transition-all" aria-label="Twitter"><Twitter className="w-4 h-4 md:w-5 md:h-5" /></a>
+                            <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-slate-800 flex items-center justify-center hover:bg-brand-maroon hover:border-brand-maroon-soft0 transition-all" aria-label="Instagram"><Instagram className="w-4 h-4 md:w-5 md:h-5" /></a>
                         </div>
                     </div>
                     
@@ -780,26 +971,26 @@ export default function Home(props) {
                         <div>
                             <h4 className="font-bold text-base md:text-lg mb-6 md:mb-10">{t.quickLinks}</h4>
                             <ul className="space-y-3 md:space-y-4 text-sm md:text-base">
-                                <li><a href="#about" className="text-slate-500 hover:text-orange-500 transition-colors">{t.about}</a></li>
-                                <li><a href="#courses" className="text-slate-500 hover:text-orange-500 transition-colors">{t.courses}</a></li>
-                                <li><a href="#branches" className="text-slate-500 hover:text-orange-500 transition-colors">{t.branches}</a></li>
-                                <li><a href="#contact" className="text-slate-500 hover:text-orange-500 transition-colors">{t.contactUs}</a></li>
+                                <li><a href="#about" className="text-slate-500 hover:text-brand-maroon transition-colors">{t.about}</a></li>
+                                <li><a href="#courses" className="text-slate-500 hover:text-brand-maroon transition-colors">{t.courses}</a></li>
+                                <li><a href="#branches" className="text-slate-500 hover:text-brand-maroon transition-colors">{t.branches}</a></li>
+                                <li><a href="#contact" className="text-slate-500 hover:text-brand-maroon transition-colors">{t.contactUs}</a></li>
                             </ul>
                         </div>
                         <div>
                             <h4 className="font-bold text-base md:text-lg mb-6 md:mb-10">{t.support}</h4>
                             <ul className="space-y-3 md:space-y-4 text-sm md:text-base">
-                                <li><a href="#contact" className="text-slate-500 hover:text-orange-500 transition-colors">{t.contactUs}</a></li>
-                                <li><a href="/register" className="text-slate-500 hover:text-orange-500 transition-colors">{t.getStarted}</a></li>
+                                <li><a href="#contact" className="text-slate-500 hover:text-brand-maroon transition-colors">{t.contactUs}</a></li>
+                                <li><a href="/register" className="text-slate-500 hover:text-brand-maroon transition-colors">{t.getStarted}</a></li>
                             </ul>
                         </div>
                     </div>
                     <div className="lg:col-span-1">
                         <h4 className="font-bold text-base md:text-lg mb-6 md:mb-10">{t.newsletter}</h4>
                         <p className="text-slate-500 mb-6 md:mb-8 text-xs md:text-sm">Subscribe for updates and offers.</p>
-                        <div className="flex bg-slate-900 border border-slate-800 rounded-full overflow-hidden p-1">
+                        <div className="flex bg-brand-navy border border-brand-maroon-soft/20 rounded-full overflow-hidden p-1 focus-within:border-brand-maroon-light/50 transition-colors">
                             <input type="email" placeholder="Email" className="bg-transparent border-none focus:ring-0 text-sm px-4 md:px-6 w-full text-white placeholder-slate-600 outline-none" />
-                            <button type="button" className="bg-orange-500 text-white p-2 md:p-3 rounded-full hover:bg-orange-600 transition-colors shrink-0">
+                            <button type="button" className="bg-brand-maroon text-white p-2 md:p-3 rounded-full hover:bg-brand-maroon-light transition-colors shrink-0">
                                 <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
                             </button>
                         </div>

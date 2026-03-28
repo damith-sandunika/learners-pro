@@ -80,8 +80,12 @@ export default function Show({ branch }) {
                         <div className="p-8">
                             <div className="flex items-start justify-between">
                                 <div className="flex items-center space-x-6">
-                                    <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
-                                        <Building2 className="w-10 h-10 text-white" />
+                                    <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg overflow-hidden">
+                                        {branch.image ? (
+                                            <img src={branch.image} className="w-full h-full object-cover" alt={branch.name} />
+                                        ) : (
+                                            <Building2 className="w-10 h-10 text-white" />
+                                        )}
                                     </div>
                                     <div>
                                         <h1 className="text-3xl font-bold text-slate-900 mb-2">

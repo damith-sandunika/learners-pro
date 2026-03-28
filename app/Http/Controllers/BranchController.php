@@ -46,6 +46,13 @@ class BranchController extends Controller
     public function index(Request $request): Response
     {
         $branches = $this->branchService->getAllBranches();
+        
+        $branches->transform(function ($branch) {
+            if ($branch->image) {
+                $branch->image = asset('storage/' . $branch->image);
+            }
+            return $branch;
+        });
 
         return Inertia::render('Branches/Index', [
             'branches' => $branches,
@@ -117,6 +124,10 @@ class BranchController extends Controller
             abort(404);
         }
         $branch = $this->branchService->getBranchWithDetails((int) $id);
+        
+        if ($branch->image) {
+            $branch->image = asset('storage/' . $branch->image);
+        }
 
         return Inertia::render('Branches/Show', [
             'branch' => $branch,
@@ -138,6 +149,10 @@ class BranchController extends Controller
             abort(404);
         }
         $branch = $this->branchService->getBranchWithDetails((int) $id);
+        
+        if ($branch->image) {
+            $branch->image = asset('storage/' . $branch->image);
+        }
 
         return Inertia::render('Branches/Edit', [
             'branch' => $branch,

@@ -38,6 +38,7 @@ class HomeController extends Controller
                 'letter' => $c->letter,
                 'name' => $c->name,
                 'description' => $c->description,
+                'vehicle_list' => $c->vehicle_list,
                 'image' => $c->image ? asset(Storage::url($c->image)) : null,
             ];
         })->toArray();

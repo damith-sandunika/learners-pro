@@ -19,6 +19,7 @@ export default function Edit({ branch }) {
         email: branch.email || '',
         map_url: branch.map_url || '',
         image: null,
+        _method: 'PUT',
     });
 
     /**
@@ -29,7 +30,6 @@ export default function Edit({ branch }) {
         post(route('branches.update', branch.id), {
             preserveScroll: true,
             forceFormData: true,
-            _method: 'PUT',
         });
     };
 
@@ -162,7 +162,18 @@ export default function Edit({ branch }) {
                                     Branch Image
                                 </label>
                                 {branch.image && (
-                                    <p className="text-sm text-slate-600 mb-2">Current image is set. Upload a new file to replace.</p>
+                                    <div className="mb-4">
+                                        <p className="text-sm text-slate-600 mb-3">Current image:</p>
+                                        <div className="relative w-48 h-32 rounded-xl overflow-hidden border-2 border-slate-200 shadow-sm">
+                                            <img 
+                                                src={branch.image} 
+                                                className="w-full h-full object-cover" 
+                                                alt="Current branch image" 
+                                                onError={(e) => { e.target.style.display = 'none'; }}
+                                            />
+                                        </div>
+                                        <p className="text-xs text-slate-500 mt-2 italic">Upload a new file to replace the current image.</p>
+                                    </div>
                                 )}
                                 <input
                                     id="image"

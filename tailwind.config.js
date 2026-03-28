@@ -15,6 +15,16 @@ export default {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },
+            colors: {
+                brand: {
+                    navy: "#032b56",
+                    maroon: "#930302",
+                    'navy-light': "#073a6a",
+                    'maroon-light': "#bc2121",
+                    'navy-soft': "#f1f5f9",
+                    'maroon-soft': "#fef2f2",
+                }
+            },
             keyframes: {
                 drive: {
                     '0%': { transform: 'translateX(-30px) rotate(-5deg)' },

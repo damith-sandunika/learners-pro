@@ -77,8 +77,12 @@ export default function BranchesIndex({ branches }) {
                                     {/* Branch Header */}
                                     <div className="flex items-start justify-between mb-4">
                                         <div className="flex items-center space-x-3">
-                                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
-                                                <Building2 className="w-6 h-6 text-white" />
+                                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg overflow-hidden">
+                                                {branch.image ? (
+                                                    <img src={branch.image} className="w-full h-full object-cover" alt={branch.name} />
+                                                ) : (
+                                                    <Building2 className="w-6 h-6 text-white" />
+                                                )}
                                             </div>
                                             <div>
                                                 <h3 className="text-lg font-bold text-slate-900">
