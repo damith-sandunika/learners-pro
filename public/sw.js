@@ -1,6 +1,6 @@
 // Service Worker for Sisira Driving Training School PWA
-const CACHE_NAME = 'sisira-dts-v1';
-const RUNTIME_CACHE = 'sisira-dts-runtime-v1';
+const CACHE_NAME = 'sisira-dts-v2';
+const RUNTIME_CACHE = 'sisira-dts-runtime-v2';
 
 // Assets to cache on install
 const STATIC_ASSETS = [
@@ -35,55 +35,36 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch event - serve from cache, fallback to network
+// Fetch event - Network-first for HTML, Stale-while-revalidate for assets
 self.addEventListener('fetch', (event) => {
-  // Skip non-GET requests
-  if (event.request.method !== 'GET') {
+  if (event.request.method !== 'GET') return;
+  if (!event.request.url.startsWith(self.location.origin)) return;
+  
+  if (event.request.headers.has('x-inertia') || event.request.url.includes('/api/')) return;
+
+  // Network-first for navigation requests (HTML pages)
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).catch(() => caches.match(event.request))
+    );
     return;
   }
 
-  // Skip cross-origin requests
-  if (!event.request.url.startsWith(self.location.origin)) {
-    return;
-  }
-
-  // Skip Inertia requests, API requests, and login redirects
-  if (event.request.headers.has('x-inertia') || 
-      event.request.url.includes('/api/') || 
-      event.request.url.includes('/login') ||
-      event.request.url.includes('/logout')) {
-    return;
-  }
-
+  // Stale-while-revalidate for everything else (JS, CSS, images)
   event.respondWith(
-    caches.match(event.request)
-      .then((cachedResponse) => {
-        if (cachedResponse) {
-          return cachedResponse;
-        }
-
-        return fetch(event.request)
-          .then((response) => {
-            // Don't cache non-successful responses
-            if (!response || response.status !== 200 || response.type !== 'basic') {
-              return response;
-            }
-
-            // Clone the response
-            const responseToCache = response.clone();
-
-            caches.open(RUNTIME_CACHE)
-              .then((cache) => {
-                cache.put(event.request, responseToCache);
-              });
-
-            return response;
+    caches.match(event.request).then((cachedResponse) => {
+      const fetchPromise = fetch(event.request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+          const responseToCache = networkResponse.clone();
+          caches.open(RUNTIME_CACHE).then((cache) => {
+            cache.put(event.request, responseToCache);
           });
-      })
-      .catch(() => {
-        // Return offline page if available
-        return caches.match('/');
-      })
+        }
+        return networkResponse;
+      }).catch(() => null);
+
+      return cachedResponse || fetchPromise;
+    })
   );
 });
 
