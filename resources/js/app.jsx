@@ -104,10 +104,12 @@ function AppWithLoading({ App, props }) {
         };
     }, []);
 
+    const isHome = props.initialPage?.component === 'Frontend/Home';
+
     return (
         <>
             <App {...props} />
-            <LoadingOverlay isVisible={isLoading} message="Loading..." />
+            {!isHome && <LoadingOverlay isVisible={isLoading} message="Loading..." />}
         </>
     );
 }
