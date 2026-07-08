@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 
 export default function Home({ categories, branches, teamInstructors, stats }) {
+    const [isLoading, setIsLoading] = useState(true);
+    const [loadProgress, setLoadProgress] = useState(0);
     const [isScrolled, setIsScrolled] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [activeFaq, setActiveFaq] = useState(null);
@@ -183,7 +185,100 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
         visible: { opacity: 1, y: 0, transition: { duration: 0.6 } }
     };
 
+    // Loading progress
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setLoadProgress(prev => {
+                if (prev >= 100) { clearInterval(interval); return 100; }
+                return prev + Math.random() * 18;
+            });
+        }, 120);
+        const timer = setTimeout(() => {
+            setIsLoading(false);
+        }, 2200);
+        return () => { clearInterval(interval); clearTimeout(timer); };
+    }, []);
+
     return (
+        <>
+        {/* ===== LOADER ===== */}
+        <AnimatePresence>
+        {isLoading && (
+            <motion.div
+                initial={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.6 }}
+                className="fixed inset-0 z-[9999] bg-white flex flex-col items-center justify-center"
+            >
+                {/* Logo */}
+                <motion.img
+                    src="/images/logo%20home.jpg"
+                    alt="Sisira"
+                    initial={{ opacity: 0, y: -20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5 }}
+                    className="h-28 object-contain mb-6"
+                />
+
+                {/* Road + Car Animation */}
+                <div className="relative w-72 h-20 mb-4 overflow-hidden">
+                    {/* Road SVG */}
+                    <svg viewBox="0 0 300 80" className="w-full h-full" fill="none">
+                        {/* Road surface */}
+                        <ellipse cx="150" cy="65" rx="145" ry="18" fill="#e2e8f0" />
+                        <ellipse cx="150" cy="63" rx="130" ry="14" fill="#cbd5e1" />
+                        {/* Dashed center line */}
+                        <line x1="30" y1="62" x2="70" y2="62" stroke="white" strokeWidth="2" strokeDasharray="8 6" />
+                        <line x1="90" y1="62" x2="130" y2="62" stroke="white" strokeWidth="2" strokeDasharray="8 6" />
+                        <line x1="150" y1="62" x2="190" y2="62" stroke="white" strokeWidth="2" strokeDasharray="8 6" />
+                        <line x1="210" y1="62" x2="250" y2="62" stroke="white" strokeWidth="2" strokeDasharray="8 6" />
+                    </svg>
+
+                    {/* Animated Car */}
+                    <motion.div
+                        initial={{ x: -60 }}
+                        animate={{ x: 260 }}
+                        transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
+                        className="absolute top-4 left-0"
+                    >
+                        <svg width="52" height="28" viewBox="0 0 52 28" fill="none">
+                            <rect x="6" y="10" width="40" height="14" rx="4" fill="#0b1f5c"/>
+                            <rect x="12" y="4" width="26" height="10" rx="3" fill="#1e3a8a"/>
+                            <rect x="14" y="6" width="10" height="6" rx="1" fill="#93c5fd" opacity="0.8"/>
+                            <rect x="27" y="6" width="10" height="6" rx="1" fill="#93c5fd" opacity="0.8"/>
+                            <circle cx="14" cy="24" r="4" fill="#1e293b"/>
+                            <circle cx="14" cy="24" r="2" fill="#64748b"/>
+                            <circle cx="38" cy="24" r="4" fill="#1e293b"/>
+                            <circle cx="38" cy="24" r="2" fill="#64748b"/>
+                            {/* Speed lines */}
+                            <line x1="0" y1="13" x2="6" y2="13" stroke="#be1212" strokeWidth="1.5" opacity="0.7"/>
+                            <line x1="0" y1="17" x2="4" y2="17" stroke="#be1212" strokeWidth="1" opacity="0.5"/>
+                        </svg>
+                    </motion.div>
+                </div>
+
+                {/* Progress Bar */}
+                <div className="w-64 mb-3">
+                    <div className="relative h-3 bg-slate-200 rounded-full overflow-hidden">
+                        <motion.div
+                            className="absolute left-0 top-0 h-full bg-[#0b1f5c] rounded-full"
+                            initial={{ width: '0%' }}
+                            animate={{ width: `${Math.min(loadProgress, 100)}%` }}
+                            transition={{ ease: 'easeOut' }}
+                        />
+                        <div className="absolute inset-0 flex items-center justify-center">
+                            <span className="text-[10px] font-black text-white drop-shadow">{Math.min(Math.round(loadProgress), 100)}%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p className="text-sm font-semibold text-slate-500">Preparing Your Driving Journey...</p>
+                <p className="text-xs text-slate-400 mt-1">Please wait...</p>
+            </motion.div>
+        )}
+        </AnimatePresence>
+
+        {/* ===== MAIN PAGE ===== */}
         <div className="font-sans text-slate-800 antialiased overflow-x-hidden bg-slate-50">
             <Head title="Sisira Driving Training School" />
 
@@ -263,13 +358,13 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                         exit={{ opacity: 0, y: -20 }}
                         className="fixed inset-0 z-40 bg-white pt-20 px-6 flex flex-col space-y-4 text-lg font-bold text-slate-800"
                     >
-                        <button onClick={() => scrollTo('home')} className="text-left border-b pb-2">Home</button>
-                        <button onClick={() => scrollTo('about')} className="text-left border-b pb-2">About Us</button>
-                        <button onClick={() => scrollTo('packages')} className="text-left border-b pb-2">Packages</button>
-                        <button onClick={() => scrollTo('branches')} className="text-left border-b pb-2">Branches</button>
-                        <button onClick={() => scrollTo('instructors')} className="text-left border-b pb-2">Instructors</button>
-                        <button onClick={() => scrollTo('contact')} className="text-left border-b pb-2">Contact</button>
-                        <Link href="/login" className="bg-[#be1212] text-white text-center py-3 rounded-md mt-4">Enroll Now</Link>
+                        <button onClick={() => scrollTo('home')} className="text-left border-b pb-2">{t.nav.home}</button>
+                        <button onClick={() => scrollTo('about')} className="text-left border-b pb-2">{t.nav.about}</button>
+                        <button onClick={() => scrollTo('packages')} className="text-left border-b pb-2">{t.nav.packages}</button>
+                        <button onClick={() => scrollTo('branches')} className="text-left border-b pb-2">{t.nav.branches}</button>
+                        <button onClick={() => scrollTo('instructors')} className="text-left border-b pb-2">{t.nav.instructors}</button>
+                        <button onClick={() => scrollTo('contact')} className="text-left border-b pb-2">{t.nav.contact}</button>
+                        <Link href="/login" className="bg-[#be1212] text-white text-center py-3 rounded-md mt-4">{t.nav.enroll}</Link>
                     </motion.div>
                 )}
             </AnimatePresence>
@@ -305,13 +400,12 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                     exit={{ opacity: 0, y: -10 }}
                                     transition={{ duration: 0.4 }}
                                 >
-                                    <p className="text-[#be1212] font-bold text-[9px] tracking-widest uppercase mb-1">SAFE DRIVING FOR A BETTER TOMORROW</p>
+                                    <p className="text-[#be1212] font-bold text-[9px] tracking-widest uppercase mb-1">{t.tagline}</p>
                                     <h1 className="text-2xl font-black text-[#0b1f5c] leading-[1.2] mb-4 tracking-tight">
-                                        {heroSlides[currentSlide].title.split('Starts Here.')[0]}
-                                        {heroSlides[currentSlide].title.includes('Starts Here.') && <span className="text-[#be1212]">Starts Here.</span>}
+                                        {t.hero[currentSlide]?.title}
                                     </h1>
                                     <Link href="/login" className="inline-block px-8 py-3 bg-[#be1212] text-white rounded-lg font-bold text-sm shadow-md">
-                                        Enroll Now →
+                                        {t.heroBtn} →
                                     </Link>
                                     <div className="flex justify-center gap-2 mt-4">
                                         {heroSlides.map((_, i) => (
@@ -364,20 +458,19 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                     exit={{ opacity: 0, x: 30 }}
                                     transition={{ duration: 0.5 }}
                                 >
-                                    <p className="text-[#be1212] font-bold text-sm tracking-widest uppercase mb-4">SAFE DRIVING FOR A BETTER TOMORROW</p>
+                                    <p className="text-[#be1212] font-bold text-sm tracking-widest uppercase mb-4">{t.tagline}</p>
                                     <h1 className="text-5xl lg:text-[56px] font-black text-[#0b1f5c] leading-[1.1] mb-6 tracking-tight">
-                                        {heroSlides[currentSlide].title.split('Starts Here.')[0]}
-                                        {heroSlides[currentSlide].title.includes('Starts Here.') && <span className="text-[#be1212]">Starts Here.</span>}
+                                        {t.hero[currentSlide]?.title}
                                     </h1>
                                     <p className="text-slate-800 mb-10 text-lg leading-relaxed font-medium max-w-md">
                                         {heroSlides[currentSlide].subtitle}
                                     </p>
                                     <div className="flex flex-wrap gap-4 items-center">
                                         <Link href="/login" className="bg-[#be1212] text-white px-8 py-3.5 rounded-md font-bold text-base hover:bg-red-800 transition shadow-lg">
-                                            Start Today
+                                            {t.heroBtn}
                                         </Link>
                                         <button onClick={() => scrollTo('packages')} className="bg-white text-slate-800 border-2 border-slate-300 px-8 py-3.5 rounded-md font-bold text-base hover:bg-slate-50 transition shadow-sm">
-                                            View Packages
+                                            {t.nav.packages}
                                         </button>
                                     </div>
                                     {/* Slider Dots */}
@@ -406,22 +499,22 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                     <div className="p-6 md:p-8 text-center flex flex-col items-center justify-center hover:bg-white/5 transition">
                         <Car className="w-8 h-8 mb-2 text-blue-200" />
                         <h3 className="text-2xl md:text-4xl font-black mb-1">15+</h3>
-                        <p className="text-xs font-semibold text-blue-200 uppercase tracking-wide">Years Experience</p>
+                        <p className="text-xs font-semibold text-blue-200 uppercase tracking-wide">{t.stats.exp}</p>
                     </div>
                     <div className="p-6 md:p-8 text-center flex flex-col items-center justify-center hover:bg-white/5 transition">
                         <Users className="w-8 h-8 mb-2 text-blue-200" />
                         <h3 className="text-2xl md:text-4xl font-black mb-1">{stats?.students > 10000 ? stats.students + '+' : '10,000+'}</h3>
-                        <p className="text-xs font-semibold text-blue-200 uppercase tracking-wide">Students Passed</p>
+                        <p className="text-xs font-semibold text-blue-200 uppercase tracking-wide">{t.stats.students}</p>
                     </div>
                     <div className="p-6 md:p-8 text-center flex flex-col items-center justify-center hover:bg-white/5 transition">
                         <MapPin className="w-8 h-8 mb-2 text-blue-200" />
                         <h3 className="text-2xl md:text-4xl font-black mb-1">{stats?.branches || 5}+</h3>
-                        <p className="text-xs font-semibold text-blue-200 uppercase tracking-wide">Branches</p>
+                        <p className="text-xs font-semibold text-blue-200 uppercase tracking-wide">{t.stats.branches}</p>
                     </div>
                     <div className="p-6 md:p-8 text-center flex flex-col items-center justify-center hover:bg-white/5 transition">
                         <Star className="w-8 h-8 mb-2 text-amber-400" />
                         <h3 className="text-2xl md:text-4xl font-black mb-1">4.9</h3>
-                        <p className="text-xs font-semibold text-blue-200 uppercase tracking-wide">Average Rating</p>
+                        <p className="text-xs font-semibold text-blue-200 uppercase tracking-wide">{t.stats.rating}</p>
                     </div>
                 </div>
                 {/* Red swoosh at bottom right */}
@@ -449,14 +542,10 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                         </motion.div>
                     </motion.div>
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
-                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">WHY CHOOSE SISIRA?</p>
-                        <h2 className="text-3xl md:text-4xl font-black text-[#0b1f5c] mb-6 tracking-tight">We Make You a<br/>Safe Driver for Life</h2>
+                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">{t.whyTitle}</p>
+                        <h2 className="text-3xl md:text-4xl font-black text-[#0b1f5c] mb-6 tracking-tight">{t.whyHead}</h2>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5 gap-x-6 mt-8 font-semibold text-sm text-slate-700">
-                            {[
-                                "Government Approved", "Flexible Lesson Schedules", 
-                                "Professional Instructors", "High Pass Rate", 
-                                "Modern Training Vehicles", "Support Until You Get License"
-                            ].map((feature, i) => (
+                            {t.features.map((feature, i) => (
                                 <motion.div 
                                     key={i} 
                                     initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
@@ -475,8 +564,8 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             <section id="packages" className="py-24 bg-slate-50 px-4 border-t border-slate-200">
                 <div className="container mx-auto max-w-7xl">
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
-                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">OUR PACKAGES</p>
-                        <h2 className="text-3xl md:text-4xl font-black text-[#0b1f5c] tracking-tight">Choose the Best Package for You</h2>
+                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">{t.pkgTitle}</p>
+                        <h2 className="text-3xl md:text-4xl font-black text-[#0b1f5c] tracking-tight">{t.pkgHead}</h2>
                     </motion.div>
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
@@ -534,7 +623,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                             ${isPremium ? 'bg-white text-[#be1212] hover:bg-slate-100' : 
                                               isPopular ? 'bg-[#0b1f5c] text-white hover:bg-blue-900' : 
                                               'border-2 border-slate-200 text-slate-700 hover:border-[#0b1f5c] hover:text-[#0b1f5c]'}`}>
-                                            Enroll Now
+                                            {t.pkgBtn}
                                         </Link>
                                     </div>
                                 </motion.div>
@@ -550,8 +639,8 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             <section id="branches" className="py-24 bg-white px-4 border-t border-slate-200">
                 <div className="container mx-auto max-w-7xl">
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
-                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">OUR BRANCHES</p>
-                        <h2 className="text-3xl font-black text-[#0b1f5c] tracking-tight">We are Near to You</h2>
+                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">{t.branchTitle}</p>
+                        <h2 className="text-3xl font-black text-[#0b1f5c] tracking-tight">{t.branchHead}</h2>
                     </motion.div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                         {branches && branches.length > 0 ? branches.map((branch, i) => (
@@ -580,7 +669,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                     </div>
                                     {branch.map_url && (
                                         <a href={branch.map_url} target="_blank" rel="noreferrer" className="mt-6 w-full flex items-center justify-center bg-white border border-slate-200 py-2 rounded-lg text-[#be1212] font-bold text-sm hover:bg-slate-50 transition">
-                                            <MapPin className="w-4 h-4 mr-2" /> View on Map
+                                            <MapPin className="w-4 h-4 mr-2" /> {t.viewMap}
                                         </a>
                                     )}
                                 </div>
@@ -596,8 +685,8 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             <section id="instructors" className="py-24 bg-slate-50 px-4 border-t border-slate-200">
                 <div className="container mx-auto max-w-7xl">
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
-                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">OUR INSTRUCTORS</p>
-                        <h2 className="text-3xl font-black text-[#0b1f5c] tracking-tight">Learn from the Best</h2>
+                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">{t.instTitle}</p>
+                        <h2 className="text-3xl font-black text-[#0b1f5c] tracking-tight">{t.instHead}</h2>
                     </motion.div>
                     
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -616,7 +705,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                 <h4 className="font-bold text-lg text-slate-900 leading-tight mb-1">{inst.name}</h4>
                                 <p className="text-xs text-[#be1212] font-bold uppercase tracking-wider mb-3">{inst.experience || 'Experienced'} Instructor</p>
                                 <p className="text-[11px] font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full mb-4">Sinhala / English</p>
-                                <Link href="/login" className="mt-auto w-full text-sm font-bold text-[#0b1f5c] border border-[#0b1f5c] bg-transparent text-center py-2 rounded-lg hover:bg-[#0b1f5c] hover:text-white transition">Book Session</Link>
+                                <Link href="/login" className="mt-auto w-full text-sm font-bold text-[#0b1f5c] border border-[#0b1f5c] bg-transparent text-center py-2 rounded-lg hover:bg-[#0b1f5c] hover:text-white transition">{t.bookBtn}</Link>
                             </motion.div>
                         )) : (
                             <div className="col-span-full text-center text-slate-500 font-medium py-10">Instructor details will be loaded from the system.</div>
@@ -629,8 +718,8 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             <section className="py-24 bg-white px-4 border-t border-slate-200 text-center relative overflow-hidden">
                 <div className="container mx-auto max-w-7xl relative z-10">
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
-                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">LEARNING PROCESS</p>
-                        <h2 className="text-3xl font-black text-[#0b1f5c] tracking-tight mb-16">Simple Steps to Get Your License</h2>
+                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">{t.stepsTitle}</p>
+                        <h2 className="text-3xl font-black text-[#0b1f5c] tracking-tight mb-16">{t.stepsHead}</h2>
                     </motion.div>
                     
                     <div className="flex flex-wrap justify-center gap-4 md:gap-8 items-start relative">
@@ -650,7 +739,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                     {React.cloneElement(step.icon, { className: "w-6 h-6 mb-1" })}
                                     <div className="absolute -top-2 -right-2 bg-[#be1212] text-white text-[10px] font-black w-6 h-6 rounded-full flex items-center justify-center shadow-md">{step.title}</div>
                                 </div>
-                                <h4 className="font-black text-slate-900 text-sm uppercase tracking-wide">{step.desc}</h4>
+                                <h4 className="font-black text-slate-900 text-sm uppercase tracking-wide">{t.steps[i]}</h4>
                             </motion.div>
                         ))}
                     </div>
@@ -661,8 +750,8 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             <section id="gallery" className="py-24 bg-slate-900 px-4 text-white">
                 <div className="container mx-auto max-w-7xl">
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
-                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">SUCCESS GALLERY</p>
-                        <h2 className="text-3xl md:text-4xl font-black tracking-tight">Moments of Achievement</h2>
+                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">{t.galleryTitle}</p>
+                        <h2 className="text-3xl md:text-4xl font-black tracking-tight">{t.galleryHead}</h2>
                     </motion.div>
                     
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -683,7 +772,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                         ))}
                     </div>
                     <div className="text-center mt-12">
-                        <button className="px-8 py-3.5 bg-white text-slate-900 font-bold rounded-lg hover:bg-slate-200 transition shadow-lg">View More Photos</button>
+                        <button className="px-8 py-3.5 bg-white text-slate-900 font-bold rounded-lg hover:bg-slate-200 transition shadow-lg">{t.galleryBtn}</button>
                     </div>
                 </div>
             </section>
@@ -692,8 +781,8 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             <section className="py-24 bg-slate-50 px-4">
                 <div className="container mx-auto max-w-7xl">
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
-                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">TESTIMONIALS</p>
-                        <h2 className="text-3xl md:text-4xl font-black text-[#0b1f5c] tracking-tight">What Our Students Say</h2>
+                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">{t.testiTitle}</p>
+                        <h2 className="text-3xl md:text-4xl font-black text-[#0b1f5c] tracking-tight">{t.testiHead}</h2>
                     </motion.div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -733,10 +822,10 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                 <div className="container mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
                     {/* FAQ */}
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
-                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">FREQUENTLY ASKED QUESTIONS</p>
-                        <h3 className="text-3xl md:text-4xl font-black text-[#0b1f5c] tracking-tight mb-8">Have Questions?<br/>We Have Answers.</h3>
+                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">{t.faqTitle}</p>
+                        <h3 className="text-3xl md:text-4xl font-black text-[#0b1f5c] tracking-tight mb-8">{t.faqHead}</h3>
                         <div className="space-y-4">
-                            {faqs.map((faq, i) => (
+                            {t.faqs.map((faq, i) => (
                                 <div key={i} className="bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden hover:border-[#0b1f5c] transition-colors">
                                     <button 
                                         className="w-full px-6 py-5 flex items-center justify-between font-bold text-base text-slate-800 text-left focus:outline-none"
@@ -769,17 +858,17 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                         <div className="bg-[#0b1f5c] p-8 md:p-10 rounded-3xl shadow-2xl text-white relative overflow-hidden">
                             <div className="absolute top-0 right-0 w-64 h-64 bg-[#be1212] rounded-full blur-[100px] opacity-40 pointer-events-none"></div>
                             <div className="relative z-10">
-                                <p className="text-blue-200 font-bold text-xs tracking-widest uppercase mb-2">GET IN TOUCH</p>
-                                <h3 className="text-3xl font-black tracking-tight mb-8">Contact Us Today</h3>
+                                <p className="text-blue-200 font-bold text-xs tracking-widest uppercase mb-2">{t.contactTitle}</p>
+                                <h3 className="text-3xl font-black tracking-tight mb-8">{t.contactHead}</h3>
                                 
                                 <form className="space-y-5">
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                                        <input type="text" placeholder="Your Name" className="w-full px-5 py-4 bg-white/10 border border-white/20 rounded-xl text-sm text-white placeholder-white/50 focus:outline-none focus:border-white focus:bg-white/20 transition backdrop-blur-sm" />
-                                        <input type="text" placeholder="Phone Number" className="w-full px-5 py-4 bg-white/10 border border-white/20 rounded-xl text-sm text-white placeholder-white/50 focus:outline-none focus:border-white focus:bg-white/20 transition backdrop-blur-sm" />
+                                        <input type="text" placeholder={t.form.name} className="w-full px-5 py-4 bg-white/10 border border-white/20 rounded-xl text-sm text-white placeholder-white/50 focus:outline-none focus:border-white focus:bg-white/20 transition backdrop-blur-sm" />
+                                        <input type="text" placeholder={t.form.phone} className="w-full px-5 py-4 bg-white/10 border border-white/20 rounded-xl text-sm text-white placeholder-white/50 focus:outline-none focus:border-white focus:bg-white/20 transition backdrop-blur-sm" />
                                     </div>
-                                    <input type="email" placeholder="Email Address" className="w-full px-5 py-4 bg-white/10 border border-white/20 rounded-xl text-sm text-white placeholder-white/50 focus:outline-none focus:border-white focus:bg-white/20 transition backdrop-blur-sm" />
-                                    <textarea rows="4" placeholder="Your Message" className="w-full px-5 py-4 bg-white/10 border border-white/20 rounded-xl text-sm text-white placeholder-white/50 focus:outline-none focus:border-white focus:bg-white/20 transition backdrop-blur-sm resize-none"></textarea>
-                                    <button type="button" className="w-full py-4 bg-[#be1212] text-white font-black rounded-xl hover:bg-red-800 transition shadow-lg text-lg mt-2">Send Message</button>
+                                    <input type="email" placeholder={t.form.email} className="w-full px-5 py-4 bg-white/10 border border-white/20 rounded-xl text-sm text-white placeholder-white/50 focus:outline-none focus:border-white focus:bg-white/20 transition backdrop-blur-sm" />
+                                    <textarea rows="4" placeholder={t.form.msg} className="w-full px-5 py-4 bg-white/10 border border-white/20 rounded-xl text-sm text-white placeholder-white/50 focus:outline-none focus:border-white focus:bg-white/20 transition backdrop-blur-sm resize-none"></textarea>
+                                    <button type="button" className="w-full py-4 bg-[#be1212] text-white font-black rounded-xl hover:bg-red-800 transition shadow-lg text-lg mt-2">{t.form.send}</button>
                                 </form>
                             </div>
                         </div>
@@ -806,20 +895,20 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
 
                         {/* Column 2 */}
                         <div>
-                            <h4 className="text-white font-bold mb-6 uppercase tracking-wider text-sm">Quick Links</h4>
+                            <h4 className="text-white font-bold mb-6 uppercase tracking-wider text-sm">{t.footer.links}</h4>
                             <ul className="space-y-4 text-sm font-medium opacity-80">
-                                <li><button onClick={() => scrollTo('home')} className="hover:text-white hover:translate-x-1 transition block">Home</button></li>
-                                <li><button onClick={() => scrollTo('about')} className="hover:text-white hover:translate-x-1 transition block">About Us</button></li>
-                                <li><button onClick={() => scrollTo('packages')} className="hover:text-white hover:translate-x-1 transition block">Packages</button></li>
-                                <li><button onClick={() => scrollTo('branches')} className="hover:text-white hover:translate-x-1 transition block">Branches</button></li>
-                                <li><button onClick={() => scrollTo('instructors')} className="hover:text-white hover:translate-x-1 transition block">Instructors</button></li>
-                                <li><button onClick={() => scrollTo('gallery')} className="hover:text-white hover:translate-x-1 transition block">Gallery</button></li>
+                                <li><button onClick={() => scrollTo('home')} className="hover:text-white hover:translate-x-1 transition block">{t.nav.home}</button></li>
+                                <li><button onClick={() => scrollTo('about')} className="hover:text-white hover:translate-x-1 transition block">{t.nav.about}</button></li>
+                                <li><button onClick={() => scrollTo('packages')} className="hover:text-white hover:translate-x-1 transition block">{t.nav.packages}</button></li>
+                                <li><button onClick={() => scrollTo('branches')} className="hover:text-white hover:translate-x-1 transition block">{t.nav.branches}</button></li>
+                                <li><button onClick={() => scrollTo('instructors')} className="hover:text-white hover:translate-x-1 transition block">{t.nav.instructors}</button></li>
+                                <li><button onClick={() => scrollTo('gallery')} className="hover:text-white hover:translate-x-1 transition block">{t.nav.gallery}</button></li>
                             </ul>
                         </div>
 
                         {/* Column 3 */}
                         <div>
-                            <h4 className="text-white font-bold mb-6 uppercase tracking-wider text-sm">Our Packages</h4>
+                            <h4 className="text-white font-bold mb-6 uppercase tracking-wider text-sm">{t.footer.packages}</h4>
                             <ul className="space-y-4 text-sm font-medium opacity-80">
                                 <li><span className="hover:text-white transition cursor-pointer">Basic Package</span></li>
                                 <li><span className="hover:text-white transition cursor-pointer">Standard Package</span></li>
@@ -829,7 +918,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
 
                         {/* Column 4 */}
                         <div>
-                            <h4 className="text-white font-bold mb-6 uppercase tracking-wider text-sm">Contact Us</h4>
+                            <h4 className="text-white font-bold mb-6 uppercase tracking-wider text-sm">{t.footer.contact}</h4>
                             <ul className="space-y-4 text-sm font-medium opacity-80">
                                 <li className="flex items-start gap-3"><Phone className="w-5 h-5 flex-shrink-0 mt-0.5" /> +94 77 123 4567</li>
                                 <li className="flex items-start gap-3"><Mail className="w-5 h-5 flex-shrink-0 mt-0.5" /> info@sisira.lk</li>
@@ -840,7 +929,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
 
                     <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
                         <p className="text-xs font-medium opacity-60">
-                            &copy; {new Date().getFullYear()} SISIRA Driving Training School. All Rights Reserved.
+                            &copy; {new Date().getFullYear()} SISIRA Driving Training School. {t.footer.rights}
                         </p>
                         <div className="flex gap-4 text-xs font-medium opacity-60">
                             <a href="#" className="hover:text-white transition">Privacy Policy</a>
@@ -850,5 +939,6 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                 </div>
             </footer>
         </div>
+        </>
     );
 }
