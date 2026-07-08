@@ -3,7 +3,7 @@ import { Head, Link } from '@inertiajs/react';
 import { 
     Phone, Mail, Clock, Facebook, Twitter, Instagram, MapPin, 
     CheckCircle2, ArrowRight, ChevronRight, ChevronDown, Menu, X, 
-    Star, Users, Building, Calendar, ShieldCheck, Map, Image as ImageIcon
+    Star, Users, Building, Calendar, ShieldCheck, Map, Image as ImageIcon, BookOpen, Car, Award
 } from 'lucide-react';
 
 export default function Home({ categories, branches, teamInstructors, stats }) {
