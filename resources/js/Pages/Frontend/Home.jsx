@@ -337,11 +337,21 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                     <p className={`text-sm mb-6 ${isPremium ? 'text-blue-100' : 'text-slate-500'}`}>{cat.description || `Complete training for ${cat.name}`}</p>
                                     
                                     <ul className={`space-y-3 mb-8 flex-1 text-sm font-semibold ${isPremium ? 'text-white/90' : 'text-slate-600'}`}>
-                                        {cat.vehicle_list && cat.vehicle_list.map((v, idx) => (
-                                            <li key={idx} className="flex items-center gap-2">
-                                                <CheckCircle2 className={`w-4 h-4 ${isPremium ? 'text-white' : 'text-green-500'}`} /> {v}
-                                            </li>
-                                        ))}
+                                        {(() => {
+                                            let vehicles = [];
+                                            if (cat.vehicle_list) {
+                                                try {
+                                                    vehicles = typeof cat.vehicle_list === 'string' ? JSON.parse(cat.vehicle_list) : cat.vehicle_list;
+                                                } catch(e) {
+                                                    vehicles = typeof cat.vehicle_list === 'string' ? cat.vehicle_list.split(',').map(v=>v.trim()) : [];
+                                                }
+                                            }
+                                            return Array.isArray(vehicles) ? vehicles.map((v, idx) => (
+                                                <li key={idx} className="flex items-center gap-2">
+                                                    <CheckCircle2 className={`w-4 h-4 ${isPremium ? 'text-white' : 'text-green-500'}`} /> {v}
+                                                </li>
+                                            )) : null;
+                                        })()}
                                         <li className="flex items-center gap-2"><CheckCircle2 className={`w-4 h-4 ${isPremium ? 'text-white' : 'text-green-500'}`} /> Practical Lessons</li>
                                         <li className="flex items-center gap-2"><CheckCircle2 className={`w-4 h-4 ${isPremium ? 'text-white' : 'text-green-500'}`} /> Trial Test</li>
                                     </ul>
