@@ -172,11 +172,10 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                             />
                         </AnimatePresence>
 
-                        {/* White gradient fade at bottom */}
-                        <div className="absolute bottom-0 left-0 right-0 h-2/3 bg-gradient-to-t from-white via-white/90 to-transparent z-10"></div>
+                        {/* White gradient fade - bottom only */}
+                        <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-white via-white/80 to-transparent z-10" style={{maskImage: 'radial-gradient(ellipse 80% 100% at 50% 100%, black 60%, transparent 100%)', WebkitMaskImage: 'radial-gradient(ellipse 80% 100% at 50% 100%, black 60%, transparent 100%)'}}></div>
 
-                        {/* Text at bottom on white shade */}
-                        <div className="absolute bottom-0 left-0 right-0 px-6 pb-6 z-20">
+                        <div className="absolute bottom-0 left-0 right-0 px-6 pb-6 z-20 text-center">
                             <AnimatePresence mode="wait">
                                 <motion.div 
                                     key={currentSlide}
@@ -186,14 +185,11 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                     transition={{ duration: 0.4 }}
                                 >
                                     <p className="text-[#be1212] font-bold text-[9px] tracking-widest uppercase mb-1">SAFE DRIVING FOR A BETTER TOMORROW</p>
-                                    <h1 className="text-2xl font-black text-[#0b1f5c] leading-[1.2] mb-2 tracking-tight">
+                                    <h1 className="text-2xl font-black text-[#0b1f5c] leading-[1.2] mb-4 tracking-tight">
                                         {heroSlides[currentSlide].title.split('Starts Here.')[0]}
                                         {heroSlides[currentSlide].title.includes('Starts Here.') && <span className="text-[#be1212]">Starts Here.</span>}
                                     </h1>
-                                    <p className="text-slate-600 mb-4 text-xs leading-relaxed font-medium">
-                                        {heroSlides[currentSlide].subtitle}
-                                    </p>
-                                    <Link href="/login" className="inline-block w-full text-center bg-[#be1212] text-white py-3 rounded-lg font-bold text-sm shadow-md">
+                                    <Link href="/login" className="inline-block px-8 py-3 bg-[#be1212] text-white rounded-lg font-bold text-sm shadow-md">
                                         Enroll Now →
                                     </Link>
                                     <div className="flex justify-center gap-2 mt-4">
