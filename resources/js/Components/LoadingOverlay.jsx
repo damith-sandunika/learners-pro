@@ -48,8 +48,8 @@ export default function LoadingOverlay({ isVisible = false, message = 'Loading..
 
                 {/* Loading Text */}
                 <div className="text-center">
-                    <h2 className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-200 to-white tracking-tight drop-shadow-sm mb-2">
-                        Sisira Driving School
+                    <h2 className="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-200 to-white tracking-tight drop-shadow-sm mb-2">
+                        Sisila Driving Training School
                     </h2>
                     <p className="text-sm font-medium tracking-widest text-indigo-300 uppercase animate-pulse">{message}</p>
                 </div>

@@ -12,11 +12,8 @@ use App\Models\User;
 use App\Models\Student;
 use App\UserRole;
 
-// Language selector (popup) at root – then /en, /si, /ta for English, Sinhala, Tamil
-Route::get('/', [\App\Http\Controllers\HomeController::class, 'languageSelect'])->name('language.select');
-Route::get('/en', [\App\Http\Controllers\HomeController::class, 'en'])->name('home.en');
-Route::get('/si', [\App\Http\Controllers\HomeController::class, 'si'])->name('home.si');
-Route::get('/ta', [\App\Http\Controllers\HomeController::class, 'ta'])->name('home.ta');
+// Redirect root directly to login
+Route::redirect('/', '/login');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])

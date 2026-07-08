@@ -186,7 +186,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                     <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
                 </div>
                 <div className="relative z-10 flex-1">
-                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Dashboard Overview</h2>
+                    <h2 className="text-sm sm:text-xl md:text-2xl font-black text-slate-800 tracking-tight">Dashboard Overview</h2>
                     <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">System Analytics & Performance</p>
                 </div>
                 
@@ -250,8 +250,8 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                     <AlertTriangle className="w-4 h-4 text-white" />
                                 </div>
                                 <div>
-                                    <h2 className="text-lg font-bold text-slate-900">Maintenance Alerts</h2>
-                                    <p className="text-xs text-slate-700">Expiring within 14 days</p>
+                                    <h2 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">Maintenance Alerts</h2>
+                                    <p className="text-[10px] sm:text-xs text-slate-700">Expiring within 14 days</p>
                                 </div>
                             </div>
                         </div>
@@ -330,7 +330,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                     </div>
                                 </div>
                                 <h3 className="text-[10px] sm:text-sm font-bold text-slate-500 uppercase tracking-wider mb-0.5 sm:mb-1 truncate">Total Branches</h3>
-                                <p className="text-lg sm:text-3xl font-black text-slate-900 truncate">{displayStats.totalBranches}</p>
+                                <p className="text-base sm:text-2xl lg:text-3xl font-black text-slate-900 truncate">{displayStats.totalBranches}</p>
                             </div>
                         </div>
                     ) : (
@@ -343,7 +343,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                     </div>
                                 </div>
                                 <h3 className="text-[10px] sm:text-sm font-bold text-slate-500 uppercase tracking-wider mb-0.5 sm:mb-1 truncate">Total Students</h3>
-                                <p className="text-lg sm:text-3xl font-black text-slate-900 truncate">{displayStats.totalStudents}</p>
+                                <p className="text-base sm:text-2xl lg:text-3xl font-black text-slate-900 truncate">{displayStats.totalStudents}</p>
                             </div>
                         </div>
                     )}
@@ -359,7 +359,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                     </div>
                                 </div>
                                 <h3 className="text-[10px] sm:text-sm font-bold text-slate-500 uppercase tracking-wider mb-0.5 sm:mb-1 truncate">Total Students</h3>
-                                <p className="text-lg sm:text-3xl font-black text-slate-900 truncate">{displayStats.totalStudents}</p>
+                                <p className="text-base sm:text-2xl lg:text-3xl font-black text-slate-900 truncate">{displayStats.totalStudents}</p>
                             </div>
                         </div>
                     ) : (
@@ -372,7 +372,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                     </div>
                                 </div>
                                 <h3 className="text-[10px] sm:text-sm font-bold text-slate-500 uppercase tracking-wider mb-0.5 sm:mb-1 truncate">Revenue Today</h3>
-                                <p className="text-lg sm:text-3xl font-black text-slate-900 truncate">{formatCurrency(displayStats.revenueToday)}</p>
+                                <p className="text-base sm:text-2xl lg:text-3xl font-black text-slate-900 truncate">{formatCurrency(displayStats.revenueToday)}</p>
                             </div>
                         </div>
                     )}
@@ -388,7 +388,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                     </div>
                                 </div>
                                 <h3 className="text-[10px] sm:text-sm font-bold text-slate-500 uppercase tracking-wider mb-0.5 sm:mb-1 truncate">Total Revenue</h3>
-                                <p className="text-lg sm:text-3xl font-black text-slate-900 truncate">{formatCurrency(displayStats.totalRevenue)}</p>
+                                <p className="text-base sm:text-2xl lg:text-3xl font-black text-slate-900 truncate">{formatCurrency(displayStats.totalRevenue)}</p>
                             </div>
                         </div>
                     ) : (
@@ -401,7 +401,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                     </div>
                                 </div>
                                 <h3 className="text-[10px] sm:text-sm font-bold text-slate-500 uppercase tracking-wider mb-0.5 sm:mb-1 truncate">Revenue This Month</h3>
-                                <p className="text-lg sm:text-3xl font-black text-slate-900 truncate">{formatCurrency(displayStats.revenueThisMonth)}</p>
+                                <p className="text-base sm:text-2xl lg:text-3xl font-black text-slate-900 truncate">{formatCurrency(displayStats.revenueThisMonth)}</p>
                             </div>
                         </div>
                     )}
@@ -417,7 +417,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                     </div>
                                 </div>
                                 <h3 className="text-[10px] sm:text-sm font-bold text-slate-500 uppercase tracking-wider mb-0.5 sm:mb-1 truncate">Today's Registrations</h3>
-                                <p className="text-lg sm:text-3xl font-black text-slate-900 truncate">{displayStats.todayRegistrations}</p>
+                                <p className="text-base sm:text-2xl lg:text-3xl font-black text-slate-900 truncate">{displayStats.todayRegistrations}</p>
                             </div>
                         </div>
                     ) : (
@@ -430,7 +430,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                     </div>
                                 </div>
                                 <h3 className="text-[10px] sm:text-sm font-bold text-slate-500 uppercase tracking-wider mb-0.5 sm:mb-1 truncate">Pending Payments</h3>
-                                <p className="text-lg sm:text-3xl font-black text-slate-900 truncate">{formatCurrency(displayStats.pendingPayments)}</p>
+                                <p className="text-base sm:text-2xl lg:text-3xl font-black text-slate-900 truncate">{formatCurrency(displayStats.pendingPayments)}</p>
                             </div>
                         </div>
                     )}
@@ -449,7 +449,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                     </div>
                                 </div>
                                 <h3 className="text-[10px] sm:text-sm font-bold text-slate-500 uppercase tracking-wider mb-0.5 sm:mb-1 truncate">Total Expenses</h3>
-                                <p className="text-lg sm:text-3xl font-black text-slate-900 truncate">{formatCurrency(displayStats.totalExpenses)}</p>
+                                <p className="text-base sm:text-2xl lg:text-3xl font-black text-slate-900 truncate">{formatCurrency(displayStats.totalExpenses)}</p>
                                 <p className="text-[9px] sm:text-xs text-slate-500 mt-1 sm:mt-2 truncate">Selected time range</p>
                             </div>
                         </div>
@@ -486,7 +486,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                     {/* Revenue Chart with Dropdown Filter */}
                     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                         <div className="flex items-center justify-between mb-6">
-                            <h2 className="text-xl font-bold text-slate-900">Revenue Chart</h2>
+                            <h2 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Revenue Chart</h2>
 
                             {/* Time Range Filter */}
                             <div className="flex items-center space-x-2">
@@ -601,7 +601,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                     {/* Student Enrollments - Bar Chart with Dropdown Filter */}
                     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                         <div className="flex items-center justify-between mb-6">
-                            <h2 className="text-xl font-bold text-slate-900">Student Enrollments</h2>
+                            <h2 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Student Enrollments</h2>
 
                             {/* Time Range Filter */}
                             <div className="flex items-center space-x-2">
@@ -707,8 +707,8 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
 
                 {/* Branch Performance Table - Bottom Row (Super Admin Only) */}
                 {isSuperAdmin && displayStats.branchPerformance && displayStats.branchPerformance.length > 0 && (
-                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                        <h2 className="text-xl font-bold text-slate-900 mb-6">Branch Performance - Current Month</h2>
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 sm:p-6">
+                        <h2 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4 sm:mb-6">Branch Performance - Current Month</h2>
                         <div className="overflow-x-auto">
                             <table className="w-full divide-y divide-slate-200">
                                 <thead>

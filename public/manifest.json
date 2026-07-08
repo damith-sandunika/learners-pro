@@ -1,21 +1,21 @@
 {
-  "name": "Sisira Driving Training School",
-  "short_name": "Sisira DTS",
-  "description": "Sisira Driving Training School Management System",
-  "start_url": "/",
+  "name": "Sisila Driving School",
+  "short_name": "Sisila",
+  "description": "Sisila Driving School Management System",
+  "start_url": "/login",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#4F46E5",
+  "theme_color": "#1933C6",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/images/logo.png",
+      "src": "/images/dashboardlogo.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/images/logo.png",
+      "src": "/images/dashboardlogo.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
@@ -29,7 +29,7 @@
       "short_name": "Dashboard",
       "description": "View your dashboard",
       "url": "/dashboard",
-      "icons": [{ "src": "/images/logo.png", "sizes": "192x192" }]
+      "icons": [{ "src": "/images/dashboardlogo.png", "sizes": "192x192" }]
     }
   ],
   "prefer_related_applications": false
