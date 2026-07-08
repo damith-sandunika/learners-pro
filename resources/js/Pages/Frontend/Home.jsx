@@ -202,11 +202,12 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                         <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
                             {/* Language Selector */}
                             <div className="flex items-center gap-1 bg-white/10 rounded-full px-1 py-0.5">
-                                {[['en','EN'],['si','සිං'],['ta','தமி']].map(([code, label]) => (
+                                {[['en','EN',11],['si','සිං',11],['ta','தமி',9]].map(([code, label, size]) => (
                                     <button
                                         key={code}
                                         onClick={() => setLang(code)}
-                                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
+                                        style={{ fontSize: `${size}px` }}
+                                        className={`px-2.5 py-1 rounded-full font-bold transition-all ${
                                             lang === code ? 'bg-[#be1212] text-white shadow' : 'text-white/80 hover:text-white'
                                         }`}
                                     >
