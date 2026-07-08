@@ -357,7 +357,7 @@ export default function AuthenticatedLayout({ header, children }) {
             </aside>
 
             <div className="flex-1 md:ml-64 flex flex-col min-h-screen min-w-0 relative z-10">
-                <header className="h-16 sticky top-0 z-20 flex items-center justify-between px-4 md:px-6 relative shadow-md" style={{ backgroundColor: '#090087' }}>
+                <header className="min-h-[4rem] py-2 sticky top-0 z-20 flex items-center justify-between px-2 md:px-4 relative shadow-md" style={{ backgroundColor: '#090087' }}>
                     <div className="absolute inset-0 pointer-events-none opacity-30 flex items-center justify-around overflow-hidden">
                         <div className="w-48 h-48 rounded-full border-[16px] border-white/10 -translate-y-12"></div>
                         <div className="w-24 h-24 rounded-full border-8 border-white/20 translate-y-8"></div>
@@ -365,29 +365,25 @@ export default function AuthenticatedLayout({ header, children }) {
                         <div className="w-16 h-16 rounded-full border-4 border-white/30 translate-y-6"></div>
                     </div>
 
-                    <div className="flex items-center gap-3 z-10">
+                    <div className="flex items-center z-10 flex-shrink-0 w-10 md:w-0">
                         <button
                             onClick={() => setSidebarOpen(!sidebarOpen)}
-                            className="md:hidden p-2 -ml-1 rounded-xl text-blue-100 hover:bg-white/10 transition-colors"
+                            className="md:hidden p-1.5 rounded-xl text-blue-100 hover:bg-white/10 transition-colors"
                         >
-                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
                             </svg>
                         </button>
-                        <div className="hidden md:block">
-                            <p className="text-base font-black text-white leading-none tracking-tight">{centerName}</p>
-                            <p className="text-[10px] font-bold text-blue-200 uppercase tracking-widest mt-0.5">Learners Management System</p>
-                        </div>
                     </div>
 
-                    <div className="md:hidden absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-12">
-                        <p className="text-sm font-black text-white truncate leading-tight">{centerName}</p>
-                        <p className="text-[8px] font-bold text-blue-200 uppercase tracking-widest mt-0.5">Learners Management System</p>
+                    <div className="flex-1 flex flex-col items-center justify-center pointer-events-none px-2 z-10 text-center">
+                        <p className="text-sm sm:text-base font-black text-white leading-tight break-words">{centerName}</p>
+                        <p className="text-[9px] sm:text-[10px] font-bold text-blue-200 uppercase tracking-widest mt-0.5">Learners Management System</p>
                     </div>
 
-                    <div className="flex items-center gap-3 z-10">
+                    <div className="flex items-center justify-end gap-2 sm:gap-3 z-10 flex-shrink-0">
                         {flash?.success && (
-                            <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl hidden sm:flex items-center gap-1.5 shadow-sm">
+                            <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl hidden md:flex items-center gap-1.5 shadow-sm">
                                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" /></svg>
                                 {flash.success}
                             </span>
@@ -395,18 +391,18 @@ export default function AuthenticatedLayout({ header, children }) {
 
                         <NotificationDropdown notifications={latestNotifications} user={user} onReload={() => router.reload({ only: ['latestNotifications'] })} />
 
-                        <div className="h-7 w-px bg-blue-400 hidden sm:block" />
+                        <div className="h-6 w-px bg-blue-400 hidden sm:block" />
 
                         <div className="relative">
                             <button
                                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                                className="flex items-center gap-2.5 focus:outline-none group"
+                                className="flex items-center gap-2 focus:outline-none group"
                             >
                                 <div className="text-right hidden sm:block">
                                     <p className="text-sm font-bold text-white leading-none">{user?.name}</p>
                                     <p className="text-[10px] font-black text-blue-200 uppercase tracking-widest mt-0.5">{user?.role?.replace('_', ' ') || 'Admin'}</p>
                                 </div>
-                                <div className="h-9 w-9 rounded-xl bg-white text-[#1933C6] flex items-center justify-center font-black text-sm flex-shrink-0 shadow-sm transition-transform group-hover:scale-105">
+                                <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-white text-[#1933C6] flex items-center justify-center font-black text-sm flex-shrink-0 shadow-sm transition-transform group-hover:scale-105">
                                     {user?.name?.charAt(0).toUpperCase() || 'U'}
                                 </div>
                             </button>
