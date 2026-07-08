@@ -158,7 +158,6 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                 
                 {/* --- MOBILE VIEW --- */}
                 <div className="md:hidden w-full relative">
-                    {/* Full-screen background image with overlay */}
                     <div className="relative w-full h-[520px] bg-slate-900 overflow-hidden">
                         <AnimatePresence mode="wait">
                             <motion.img 
@@ -173,50 +172,46 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                             />
                         </AnimatePresence>
 
-                        {/* Dark gradient overlay - stronger and taller */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent"></div>
+                        {/* Light overlay */}
+                        <div className="absolute inset-0 bg-black/30"></div>
 
                         {/* Mobile Arrows */}
-                        <button onClick={prevSlide} className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/20 backdrop-blur-sm p-2.5 rounded-full text-white shadow-md z-30 border border-white/30">
-                            <ChevronLeft className="w-5 h-5" />
+                        <button onClick={prevSlide} className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/20 backdrop-blur-sm p-2 rounded-full text-white z-30 border border-white/30">
+                            <ChevronLeft className="w-4 h-4" />
                         </button>
-                        <button onClick={nextSlide} className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/20 backdrop-blur-sm p-2.5 rounded-full text-white shadow-md z-30 border border-white/30">
-                            <ChevronRight className="w-5 h-5" />
+                        <button onClick={nextSlide} className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/20 backdrop-blur-sm p-2 rounded-full text-white z-30 border border-white/30">
+                            <ChevronRight className="w-4 h-4" />
                         </button>
 
-                        {/* Text overlaid on image at bottom */}
-                        <div className="absolute bottom-0 left-0 right-0 px-5 pb-6 pt-32 z-20">
+                        {/* Centered White Frosted Card */}
+                        <div className="absolute inset-0 flex items-center justify-center px-6 z-20">
                             <AnimatePresence mode="wait">
                                 <motion.div 
                                     key={currentSlide}
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -10 }}
+                                    initial={{ opacity: 0, scale: 0.95 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 0.95 }}
                                     transition={{ duration: 0.4 }}
+                                    className="bg-white/85 backdrop-blur-md rounded-2xl px-6 py-7 text-center w-full max-w-sm shadow-2xl border border-white/60"
                                 >
-                                    <p className="text-red-400 font-bold text-[10px] tracking-widest uppercase mb-2">SAFE DRIVING FOR A BETTER TOMORROW</p>
-                                    <h1 className="text-2xl font-black text-white leading-[1.2] mb-2 tracking-tight">
+                                    <p className="text-[#be1212] font-bold text-[9px] tracking-widest uppercase mb-2">SAFE DRIVING FOR A BETTER TOMORROW</p>
+                                    <h1 className="text-2xl font-black text-[#0b1f5c] leading-[1.2] mb-3 tracking-tight">
                                         {heroSlides[currentSlide].title.split('Starts Here.')[0]}
-                                        {heroSlides[currentSlide].title.includes('Starts Here.') && <span className="text-[#ff4444]">Starts Here.</span>}
+                                        {heroSlides[currentSlide].title.includes('Starts Here.') && <span className="text-[#be1212]">Starts Here.</span>}
                                     </h1>
-                                    <p className="text-white/75 mb-4 text-xs leading-relaxed font-medium">
+                                    <p className="text-slate-600 mb-5 text-xs leading-relaxed font-medium">
                                         {heroSlides[currentSlide].subtitle}
                                     </p>
-                                    <div className="flex gap-3">
-                                        <Link href="/login" className="flex-1 bg-[#be1212] text-center text-white px-4 py-3 rounded-md font-bold text-sm shadow-md">
-                                            Start Today
-                                        </Link>
-                                        <button onClick={() => scrollTo('packages')} className="flex-1 bg-white/20 backdrop-blur-sm text-center text-white border border-white/40 px-4 py-3 rounded-md font-bold text-sm">
-                                            View Packages
-                                        </button>
-                                    </div>
-                                    {/* Mobile Dots */}
-                                    <div className="flex justify-center gap-2 mt-6">
+                                    <Link href="/login" className="block w-full bg-[#be1212] text-white py-3 rounded-lg font-bold text-sm shadow-md hover:bg-red-800 transition">
+                                        Enroll Now →
+                                    </Link>
+                                    {/* Dots */}
+                                    <div className="flex justify-center gap-2 mt-5">
                                         {heroSlides.map((_, i) => (
                                             <button 
                                                 key={i} 
                                                 onClick={() => setCurrentSlide(i)}
-                                                className={`h-1.5 rounded-full transition-all ${currentSlide === i ? 'w-6 bg-white' : 'w-1.5 bg-white/40'}`}
+                                                className={`h-1.5 rounded-full transition-all ${currentSlide === i ? 'w-6 bg-[#be1212]' : 'w-1.5 bg-slate-300'}`}
                                             />
                                         ))}
                                     </div>
