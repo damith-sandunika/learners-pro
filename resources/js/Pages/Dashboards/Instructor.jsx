@@ -72,27 +72,51 @@ export default function Instructor({ todaySessions, upcomingSessions, latestNoti
     };
 
     return (
-        <AuthenticatedLayout
-            header={
-                <div className="flex items-center space-x-3">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
-                        <Calendar className="w-6 h-6 text-white" />
+        <AuthenticatedLayout>
+            <Head title="Instructor Dashboard" />
+
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
+                <div className="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                    <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                        <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                        <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                        <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                        <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
                     </div>
-                    <div>
-                        <h1 className="text-3xl font-bold text-slate-900">Today's Practical Sessions</h1>
-                        <p className="text-sm font-medium text-slate-700">Sisira Driving Training School</p>
+                    <div className="relative z-10 flex-1">
+                        <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Today's Practical Sessions</h2>
+                        <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Sisira Driving Training School</p>
+                    </div>
+                    <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
+                        <Link
+                            href={route('sessions.index')}
+                            className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105 hover:from-blue-700 hover:to-indigo-700 focus:outline-none flex items-center space-x-2"
+                        >
+                            <Calendar className="w-4 h-4" />
+                            <span>View Calendar</span>
+                        </Link>
                     </div>
                 </div>
-            }
-        >
-            <Head title="Instructor Dashboard - Sisira Driving Training School" />
+                {/* Mobile & Tablet Action Buttons */}
+                <div className="flex lg:hidden justify-end mt-4">
+                    <div className="flex flex-wrap gap-2">
+                        <Link
+                            href={route('sessions.index')}
+                            className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105 hover:from-blue-700 hover:to-indigo-700 focus:outline-none flex items-center space-x-2"
+                        >
+                            <Calendar className="w-4 h-4" />
+                            <span>View Calendar</span>
+                        </Link>
+                    </div>
+                </div>
+            </div>
 
             <div className="space-y-6">
                 {/* Today's Sessions */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-6">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                     <div className="flex items-center justify-between mb-6">
                         <div className="flex items-center space-x-3">
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg">
+                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-sm">
                                 <Calendar className="w-5 h-5 text-white" />
                             </div>
                             <div>
@@ -107,7 +131,7 @@ export default function Instructor({ todaySessions, upcomingSessions, latestNoti
                             {todaySessions.map((session) => (
                                     <div
                                         key={session.id}
-                                        className="bg-white/60 backdrop-blur-xl border border-white/40 rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow"
+                                        className="bg-white border border-slate-200 shadow-sm rounded-xl p-6 shadow-sm hover:shadow-xl transition-shadow"
                                     >
                                     <div className="flex items-start justify-between">
                                         <div className="flex-1">
@@ -176,14 +200,14 @@ export default function Instructor({ todaySessions, upcomingSessions, latestNoti
                                                 <>
                                                     <button
                                                         onClick={() => handleMarkAttendance(session.id, true)}
-                                                        className="inline-flex items-center justify-center space-x-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg"
+                                                        className="inline-flex items-center justify-center space-x-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-sm"
                                                     >
                                                         <CheckCircle className="w-4 h-4" />
                                                         <span>Mark Present</span>
                                                     </button>
                                                     <button
                                                         onClick={() => handleMarkAttendance(session.id, false)}
-                                                        className="inline-flex items-center justify-center space-x-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg"
+                                                        className="inline-flex items-center justify-center space-x-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-sm"
                                                     >
                                                         <XCircle className="w-4 h-4" />
                                                         <span>Mark Absent</span>
@@ -216,7 +240,7 @@ export default function Instructor({ todaySessions, upcomingSessions, latestNoti
                                                         setSelectedSession(session);
                                                         setShowProgressModal(true);
                                                     }}
-                                                    className="inline-flex items-center justify-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold transition-all duration-200 shadow-md hover:shadow-lg"
+                                                    className="inline-flex items-center justify-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold transition-all duration-200 shadow-md hover:shadow-sm"
                                                 >
                                                     <ClipboardList className="w-4 h-4" />
                                                     <span>Update Progress</span>
@@ -226,7 +250,7 @@ export default function Instructor({ todaySessions, upcomingSessions, latestNoti
                                             {session.status === 'Completed' && (
                                                 <Link
                                                     href={route('students.show', session.student_id)}
-                                                    className="inline-flex items-center justify-center space-x-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold transition-all duration-200 shadow-md hover:shadow-lg"
+                                                    className="inline-flex items-center justify-center space-x-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold transition-all duration-200 shadow-md hover:shadow-sm"
                                                 >
                                                     <BookOpen className="w-4 h-4" />
                                                     <span>View Profile</span>
@@ -248,13 +272,13 @@ export default function Instructor({ todaySessions, upcomingSessions, latestNoti
 
                 {/* Upcoming Sessions */}
                 {upcomingSessions && upcomingSessions.length > 0 && (
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-6">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                         <h2 className="text-xl font-bold text-slate-900 mb-6">Upcoming Sessions</h2>
                         <div className="space-y-3">
                             {upcomingSessions.map((session) => (
                                 <div
                                     key={session.id}
-                                    className="bg-white/60 backdrop-blur-xl border border-slate-300 rounded-lg p-4 shadow-md hover:shadow-lg transition-shadow"
+                                    className="bg-white border border-slate-200 rounded-lg p-4 shadow-md hover:shadow-sm transition-shadow"
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center space-x-4 flex-1">
@@ -292,7 +316,7 @@ export default function Instructor({ todaySessions, upcomingSessions, latestNoti
                                         </div>
                                         <Link
                                             href={route('students.show', session.student_id)}
-                                            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold transition-all duration-200 shadow-md hover:shadow-lg"
+                                            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold transition-all duration-200 shadow-md hover:shadow-sm"
                                         >
                                             View Student
                                         </Link>

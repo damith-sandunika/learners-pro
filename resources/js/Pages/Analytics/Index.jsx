@@ -117,30 +117,29 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
 
     return (
         <AuthenticatedLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                        <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
-                            <span className="text-white text-xl">⚙️</span>
-                        </div>
-                        <div>
-                            <h2 className="text-xl font-semibold leading-tight text-slate-900">
-                                Sisira Driving Training School
-                            </h2>
-                            <p className="text-sm text-slate-700 font-medium">Reports & Analytics</p>
-                        </div>
-                    </div>
-                </div>
-            }
+            
         >
             <Head title="Reports & Analytics - Sisira Driving Training School" />
+
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6 bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Reports & Analytics</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Reports & Analytics</p>
+                </div>
+                </div>
 
             {/* Loading Overlay for Data Fetching */}
             <LoadingOverlay isVisible={isLoadingData} message="Loading Reports & Analytics..." />
 
             <div className="space-y-6">
                 {/* Filters Section */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-6">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                     <form onSubmit={handleFilter} className="grid grid-cols-1 md:grid-cols-4 gap-4">
                         <div>
                             <label htmlFor="date_from" className="block text-sm font-bold text-slate-900 mb-2">
@@ -151,7 +150,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                                 id="date_from"
                                 value={dateFrom}
                                 onChange={(e) => setDateFrom(e.target.value)}
-                                className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-300 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none"
+                                className="w-full px-4 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none"
                             />
                         </div>
 
@@ -164,7 +163,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                                 id="date_to"
                                 value={dateTo}
                                 onChange={(e) => setDateTo(e.target.value)}
-                                className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-300 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none"
+                                className="w-full px-4 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none"
                             />
                         </div>
 
@@ -177,7 +176,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                                     id="branch_id"
                                     value={branchId}
                                     onChange={(e) => setBranchId(e.target.value)}
-                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-300 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none"
+                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none"
                                 >
                                     <option value="">All Branches</option>
                                     {branches.map((branch) => (
@@ -192,7 +191,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                         <div className="flex items-end">
                             <button
                                 type="submit"
-                                className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-lg hover:shadow-xl flex items-center justify-center space-x-2"
+                                className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-sm hover:shadow-xl flex items-center justify-center space-x-2"
                             >
                                 <Filter className="w-5 h-5" />
                                 <span>Apply Filters</span>
@@ -202,7 +201,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                 </div>
 
                 {/* Financial Summary Section */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-6">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                     <div className="flex items-center justify-between mb-6">
                         <div className="flex items-center space-x-3">
                             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-md">
@@ -214,7 +213,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                             href={getExportUrl('financial-summary')}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-lg hover:shadow-xl"
+                            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-sm hover:shadow-xl"
                         >
                             <Download className="w-4 h-4" />
                             <span>Download PDF</span>
@@ -223,19 +222,19 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
 
                     {/* Summary Cards */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                        <div className="p-4 rounded-lg bg-white/40 border border-slate-300">
+                        <div className="p-4 rounded-lg bg-white border border-slate-300">
                             <p className="text-sm font-bold text-slate-700 mb-1">Total Income</p>
                             <p className="text-2xl font-bold text-green-600">
                                 {formatCurrency(safeFinancialSummary.total_income)}
                             </p>
                         </div>
-                        <div className="p-4 rounded-lg bg-white/40 border border-slate-300">
+                        <div className="p-4 rounded-lg bg-white border border-slate-300">
                             <p className="text-sm font-bold text-slate-700 mb-1">Total Expenses</p>
                             <p className="text-2xl font-bold text-red-600">
                                 {formatCurrency(safeFinancialSummary.total_expenses)}
                             </p>
                         </div>
-                        <div className={`p-4 rounded-lg bg-white/40 border ${(safeFinancialSummary.net_profit || 0) >= 0 ? 'border-green-300' : 'border-red-300'}`}>
+                        <div className={`p-4 rounded-lg bg-white border ${(safeFinancialSummary.net_profit || 0) >= 0 ? 'border-green-300' : 'border-red-300'}`}>
                             <p className="text-sm font-bold text-slate-700 mb-1">Net Profit</p>
                             <p className={`text-2xl font-bold ${(safeFinancialSummary.net_profit || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                                 {formatCurrency(safeFinancialSummary.net_profit)}
@@ -292,7 +291,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                 </div>
 
                 {/* Student Performance Section */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-6">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                     <div className="flex items-center justify-between mb-6">
                         <div className="flex items-center space-x-3">
                             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md">
@@ -304,7 +303,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                             href={getExportUrl('student-performance')}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-lg hover:shadow-xl"
+                            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-sm hover:shadow-xl"
                         >
                             <Download className="w-4 h-4" />
                             <span>Download PDF</span>
@@ -314,25 +313,25 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {/* Performance Stats */}
                         <div className="space-y-4">
-                            <div className="p-4 rounded-lg bg-white/40 border border-slate-300">
+                            <div className="p-4 rounded-lg bg-white border border-slate-300">
                                 <p className="text-sm font-bold text-slate-700 mb-2">Total Exams</p>
                                 <p className="text-3xl font-bold text-slate-900">
                                     {safeStudentPerformance.total_exams}
                                 </p>
                             </div>
-                            <div className="p-4 rounded-lg bg-white/40 border border-green-300">
+                            <div className="p-4 rounded-lg bg-white border border-green-300">
                                 <p className="text-sm font-bold text-slate-700 mb-2">Passed</p>
                                 <p className="text-3xl font-bold text-green-600">
                                     {safeStudentPerformance.passed}
                                 </p>
                             </div>
-                            <div className="p-4 rounded-lg bg-white/40 border border-red-300">
+                            <div className="p-4 rounded-lg bg-white border border-red-300">
                                 <p className="text-sm font-bold text-slate-700 mb-2">Failed</p>
                                 <p className="text-3xl font-bold text-red-600">
                                     {safeStudentPerformance.failed}
                                 </p>
                             </div>
-                            <div className="p-4 rounded-lg bg-white/40 border border-blue-300">
+                            <div className="p-4 rounded-lg bg-white border border-blue-300">
                                 <p className="text-sm font-bold text-slate-700 mb-2">Pass Rate</p>
                                 <p className="text-3xl font-bold text-blue-600">
                                     {safeStudentPerformance.pass_rate}%
@@ -389,7 +388,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                                                 <th className="px-4 py-3 text-right text-xs font-bold text-slate-900 uppercase">Pass Rate</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="bg-white/40 divide-y divide-slate-200">
+                                        <tbody className="bg-white divide-y divide-slate-200">
                                             {safeStudentPerformance.by_instructor.map((instructor) => (
                                                 <tr key={instructor.instructor_id} className="hover:bg-white/60 transition-colors">
                                                     <td className="px-4 py-3 text-sm font-bold text-slate-900">
@@ -418,7 +417,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                 </div>
 
                 {/* Vehicle Costs Section */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-6">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                     <div className="flex items-center justify-between mb-6">
                         <div className="flex items-center space-x-3">
                             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center shadow-md">
@@ -430,7 +429,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                             href={getExportUrl('vehicle-costs')}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-lg hover:shadow-xl"
+                            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-sm hover:shadow-xl"
                         >
                             <Download className="w-4 h-4" />
                             <span>Download PDF</span>
@@ -449,7 +448,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                                         <th className="px-4 py-3 text-right text-xs font-bold text-slate-900 uppercase">Total Costs</th>
                                     </tr>
                                 </thead>
-                                <tbody className="bg-white/40 divide-y divide-slate-200">
+                                <tbody className="bg-white divide-y divide-slate-200">
                                     {safeVehicleCosts.map((vehicle) => (
                                         <tr key={vehicle.vehicle_id} className="hover:bg-white/60 transition-colors">
                                             <td className="px-4 py-3 text-sm font-bold text-slate-900">
@@ -481,7 +480,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                 </div>
 
                 {/* Outstanding Balances Section */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-6">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                     <div className="flex items-center justify-between mb-6">
                         <div className="flex items-center space-x-3">
                             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center shadow-md">
@@ -496,7 +495,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                             href={getExportUrl('outstanding-balances')}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-lg hover:shadow-xl"
+                            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-sm hover:shadow-xl"
                         >
                             <Download className="w-4 h-4" />
                             <span>Download PDF</span>
@@ -520,7 +519,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                                         <th className="px-4 py-3 text-right text-xs font-bold text-slate-900 uppercase">% Pending</th>
                                     </tr>
                                 </thead>
-                                <tbody className="bg-white/40 divide-y divide-slate-200">
+                                <tbody className="bg-white divide-y divide-slate-200">
                                     {safeOutstandingBalances.map((student) => (
                                         <tr key={student.student_id} className="hover:bg-white/60 transition-colors">
                                             <td className="px-4 py-3 text-sm font-bold text-slate-900">

@@ -5,8 +5,9 @@ namespace App\Http\Controllers;
 use App\Services\BranchService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Inertia\Response;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
 
 /**
  * Branch Controller
@@ -97,7 +98,13 @@ class BranchController extends Controller
 
         $data = $request->only(['name', 'address', 'phone', 'email', 'map_url']);
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('branches', 'public');
+            $manager = new ImageManager(new Driver());
+            $file = $request->file('image');
+            $filename = time() . '_branch_' . \Illuminate\Support\Str::random(5) . '.webp';
+            $image = $manager->read($file)->scaleDown(width: 1200);
+            $encoded = $image->toWebp(40);
+            \Illuminate\Support\Facades\Storage::disk('public')->put('branches/' . $filename, $encoded->toString());
+            $data['image'] = 'branches/' . $filename;
         }
 
         try {
@@ -189,7 +196,13 @@ class BranchController extends Controller
 
         $data = $request->only(['name', 'address', 'phone', 'email', 'map_url']);
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('branches', 'public');
+            $manager = new ImageManager(new Driver());
+            $file = $request->file('image');
+            $filename = time() . '_branch_' . $id . '.webp';
+            $image = $manager->read($file)->scaleDown(width: 1200);
+            $encoded = $image->toWebp(40);
+            \Illuminate\Support\Facades\Storage::disk('public')->put('branches/' . $filename, $encoded->toString());
+            $data['image'] = 'branches/' . $filename;
         }
 
         try {

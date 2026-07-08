@@ -57,30 +57,55 @@ export default function Show({ branch }) {
 
     return (
         <AuthenticatedLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-semibold leading-tight text-slate-900">
-                        Branch Details
-                    </h2>
-                    <Link
+            
+        >
+            <Head title={`Branch: ${branch.name}`} />
+
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
+                <div className="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                    
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Branch Details</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Branch Details</p>
+                </div>
+                
+                    <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
+                        <Link
                         href={route('branches.edit', branch.id)}
-                        className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                        className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
                     >
                         <Edit className="w-5 h-5" />
                         <span>Edit Branch</span>
                     </Link>
+                    </div>
                 </div>
-            }
-        >
-            <Head title={`Branch: ${branch.name}`} />
+                {/* Mobile & Tablet Action Buttons */}
+                <div className="flex lg:hidden justify-end mt-4">
+                    <div className="flex flex-wrap gap-2">
+                        <Link
+                        href={route('branches.edit', branch.id)}
+                        className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
+                    >
+                        <Edit className="w-5 h-5" />
+                        <span>Edit Branch</span>
+                    </Link>
+                    </div>
+                </div>
+            </div>
 
             <div className="space-y-6">
                     {/* Branch Hero Card */}
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                         <div className="p-8">
                             <div className="flex items-start justify-between">
                                 <div className="flex items-center space-x-6">
-                                    <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg overflow-hidden">
+                                    <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-sm overflow-hidden">
                                         {branch.image ? (
                                             <img src={branch.image} className="w-full h-full object-cover" alt={branch.name} />
                                         ) : (
@@ -114,7 +139,7 @@ export default function Show({ branch }) {
                                     </div>
                                 </div>
                                 <div className="grid grid-cols-3 gap-4">
-                                    <div className="text-center p-4 rounded-lg bg-white/40 backdrop-blur-sm border border-white/40">
+                                    <div className="text-center p-4 rounded-lg bg-white backdrop-blur-sm border border-white/40">
                                         <div className="flex items-center justify-center mb-2">
                                             <GraduationCap className="w-6 h-6 text-indigo-600" />
                                         </div>
@@ -123,7 +148,7 @@ export default function Show({ branch }) {
                                             {branch.students?.length || branch.students_count || 0}
                                         </p>
                                     </div>
-                                    <div className="text-center p-4 rounded-lg bg-white/40 backdrop-blur-sm border border-white/40">
+                                    <div className="text-center p-4 rounded-lg bg-white backdrop-blur-sm border border-white/40">
                                         <div className="flex items-center justify-center mb-2">
                                             <Users className="w-6 h-6 text-green-600" />
                                         </div>
@@ -132,7 +157,7 @@ export default function Show({ branch }) {
                                             {branch.users?.length || branch.users_count || 0}
                                         </p>
                                     </div>
-                                    <div className="text-center p-4 rounded-lg bg-white/40 backdrop-blur-sm border border-white/40">
+                                    <div className="text-center p-4 rounded-lg bg-white backdrop-blur-sm border border-white/40">
                                         <div className="flex items-center justify-center mb-2">
                                             <Car className="w-6 h-6 text-yellow-600" />
                                         </div>
@@ -147,7 +172,7 @@ export default function Show({ branch }) {
                     </div>
 
                     {/* Tabs Navigation */}
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                         <div className="border-b border-slate-200">
                             <nav className="flex -mb-px" aria-label="Tabs">
                                 {tabs.map((tab) => {
@@ -200,7 +225,7 @@ export default function Show({ branch }) {
                                                         <th className="px-6 py-3 text-right text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Actions</th>
                                                     </tr>
                                                 </thead>
-                                                <tbody className="bg-white/40 divide-y divide-slate-200">
+                                                <tbody className="bg-white divide-y divide-slate-200">
                                                     {branch.students.map((student) => (
                                                         <tr key={student.id} className="hover:bg-white/60 transition-colors">
                                                             <td className="px-6 py-4 whitespace-nowrap">
@@ -262,7 +287,7 @@ export default function Show({ branch }) {
                                                         <th className="px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Status</th>
                                                     </tr>
                                                 </thead>
-                                                <tbody className="bg-white/40 divide-y divide-slate-200">
+                                                <tbody className="bg-white divide-y divide-slate-200">
                                                     {branch.users.map((user) => (
                                                         <tr key={user.id} className="hover:bg-white/60 transition-colors">
                                                             <td className="px-6 py-4 whitespace-nowrap">
@@ -303,7 +328,7 @@ export default function Show({ branch }) {
                                     <div className="mb-4 flex justify-end">
                                         <button
                                             onClick={() => setShowVehicleModal(true)}
-                                            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                                            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
                                         >
                                             <Plus className="w-4 h-4" />
                                             <span>Add Vehicle</span>
@@ -322,7 +347,7 @@ export default function Show({ branch }) {
                                                         <th className="px-6 py-3 text-right text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Actions</th>
                                                     </tr>
                                                 </thead>
-                                                <tbody className="bg-white/40 divide-y divide-slate-200">
+                                                <tbody className="bg-white divide-y divide-slate-200">
                                                     {branch.vehicles.map((vehicle) => (
                                                         <tr key={vehicle.id} className="hover:bg-white/60 transition-colors">
                                                             <td className="px-6 py-4 whitespace-nowrap">
@@ -387,7 +412,7 @@ export default function Show({ branch }) {
                         />
 
                         {/* Modal panel */}
-                        <div className="inline-block align-bottom bg-white/60 backdrop-blur-xl rounded-2xl text-left overflow-hidden shadow-lg transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-white/40">
+                        <div className="inline-block align-bottom bg-white border border-slate-200 rounded-2xl text-left overflow-hidden shadow-sm transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-white/40">
                             <form onSubmit={(e) => {
                                 e.preventDefault();
                                 postVehicle(route('vehicles.store'), {
@@ -426,7 +451,7 @@ export default function Show({ branch }) {
                                             id="vehicle_number"
                                             value={vehicleData.vehicle_number}
                                             onChange={(e) => setVehicleData('vehicle_number', e.target.value)}
-                                            className="w-full px-4 py-2 bg-white/40 backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                            className="w-full px-4 py-2 bg-white backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                                             required
                                         />
                                         {vehicleErrors.vehicle_number && (
@@ -444,7 +469,7 @@ export default function Show({ branch }) {
                                             id="model"
                                             value={vehicleData.model}
                                             onChange={(e) => setVehicleData('model', e.target.value)}
-                                            className="w-full px-4 py-2 bg-white/40 backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                            className="w-full px-4 py-2 bg-white backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                                             required
                                         />
                                         {vehicleErrors.model && (
@@ -461,7 +486,7 @@ export default function Show({ branch }) {
                                             id="type"
                                             value={vehicleData.type}
                                             onChange={(e) => setVehicleData('type', e.target.value)}
-                                            className="w-full px-4 py-2 bg-white/40 backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                            className="w-full px-4 py-2 bg-white backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                                             required
                                         >
                                             <option value="Manual">Manual</option>
@@ -482,7 +507,7 @@ export default function Show({ branch }) {
                                             id="last_service_date"
                                             value={vehicleData.last_service_date}
                                             onChange={(e) => setVehicleData('last_service_date', e.target.value)}
-                                            className="w-full px-4 py-2 bg-white/40 backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                            className="w-full px-4 py-2 bg-white backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                                         />
                                         {vehicleErrors.last_service_date && (
                                             <p className="mt-1 text-sm text-red-600">{vehicleErrors.last_service_date}</p>
@@ -499,7 +524,7 @@ export default function Show({ branch }) {
                                             value={vehicleData.notes}
                                             onChange={(e) => setVehicleData('notes', e.target.value)}
                                             rows={3}
-                                            className="w-full px-4 py-2 bg-white/40 backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none"
+                                            className="w-full px-4 py-2 bg-white backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none"
                                         />
                                         {vehicleErrors.notes && (
                                             <p className="mt-1 text-sm text-red-600">{vehicleErrors.notes}</p>
@@ -508,7 +533,7 @@ export default function Show({ branch }) {
                                 </div>
 
                                 {/* Modal Actions */}
-                                <div className="px-6 py-4 bg-white/40 border-t border-white/40 flex flex-row-reverse space-x-2 space-x-reverse">
+                                <div className="px-6 py-4 bg-white border-t border-white/40 flex flex-row-reverse space-x-2 space-x-reverse">
                                     <button
                                         type="submit"
                                         disabled={vehicleProcessing}

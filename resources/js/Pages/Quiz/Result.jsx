@@ -15,16 +15,23 @@ export default function Result({ result }) {
     if (!result) {
         return (
             <AuthenticatedLayout
-                header={
-                    <div className="flex items-center justify-between">
-                        <h2 className="text-xl font-semibold leading-tight text-slate-900">
-                            Examination Results
-                        </h2>
-                    </div>
-                }
+                
             >
                 <Head title="Exam Results - Sisira Driving Training School" />
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-12 text-center">
+
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6 bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Exam Results</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Exam Results</p>
+                </div>
+                </div>
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-12 text-center">
                     <p className="text-slate-900 font-medium text-lg">Result not found.</p>
                     <Link
                         href={route('quiz.available')}
@@ -101,12 +108,12 @@ export default function Result({ result }) {
 
             <div className="space-y-6">
                 {/* Score Summary Card */}
-                <div className={`rounded-2xl bg-white/60 backdrop-blur-xl border-2 shadow-lg p-6 ${
+                <div className={`rounded-2xl bg-white border border-slate-200 border-2 shadow-sm p-6 ${
                     isPassed ? 'border-green-500' : 'border-red-500'
                 }`}>
                     <div className="flex items-center justify-between flex-wrap gap-4">
                         <div className="flex items-center space-x-4">
-                            <div className={`w-16 h-16 rounded-xl flex items-center justify-center shadow-lg ${
+                            <div className={`w-16 h-16 rounded-xl flex items-center justify-center shadow-sm ${
                                 isPassed
                                     ? 'bg-gradient-to-br from-green-500 to-emerald-600'
                                     : 'bg-gradient-to-br from-red-500 to-rose-600'
@@ -167,7 +174,7 @@ export default function Result({ result }) {
                 </div>
 
                 {/* Results by Question */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                     <h3 className="text-lg font-bold text-slate-900 mb-6">Question Review</h3>
                     
                     {questions.length === 0 ? (

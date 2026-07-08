@@ -48,26 +48,51 @@ export default function Index({ questions, filters }) {
 
     return (
         <AuthenticatedLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-semibold leading-tight text-slate-900">
-                        Theory Quiz Questions
-                    </h2>
-                    <Link
+            
+        >
+            <Head title="Questions" />
+
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
+                <div className="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                    
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Questions</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Questions</p>
+                </div>
+                
+                    <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
+                        <Link
                         href={route('questions.create')}
-                        className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                        className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
                     >
                         <Plus className="w-4 h-4" />
                         <span>Add Question</span>
                     </Link>
+                    </div>
                 </div>
-            }
-        >
-            <Head title="Questions" />
+                {/* Mobile & Tablet Action Buttons */}
+                <div className="flex lg:hidden justify-end mt-4">
+                    <div className="flex flex-wrap gap-2">
+                        <Link
+                        href={route('questions.create')}
+                        className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
+                    >
+                        <Plus className="w-4 h-4" />
+                        <span>Add Question</span>
+                    </Link>
+                    </div>
+                </div>
+            </div>
 
             <div className="space-y-6">
                 {/* Search Section */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                     <form onSubmit={handleSearch} className="flex items-center space-x-4">
                         <div className="flex-1">
                             <label htmlFor="search" className="block text-sm font-bold text-slate-900 mb-2">
@@ -81,14 +106,14 @@ export default function Index({ questions, filters }) {
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     placeholder="Search by question text or options..."
-                                    className="w-full pl-10 pr-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
+                                    className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
                                 />
                             </div>
                         </div>
                         <div className="flex items-end">
                             <button
                                 type="submit"
-                                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
                             >
                                 Search
                             </button>
@@ -97,7 +122,7 @@ export default function Index({ questions, filters }) {
                 </div>
 
                 {/* Questions Table */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="min-w-full divide-y divide-slate-200">
                             <thead className="bg-slate-200/50 backdrop-blur-sm">
@@ -108,7 +133,7 @@ export default function Index({ questions, filters }) {
                                     <th className="px-6 py-3 text-right text-xs font-bold text-slate-900 uppercase">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="bg-white/40 divide-y divide-slate-200">
+                            <tbody className="bg-white divide-y divide-slate-200">
                                 {questions.data && questions.data.length === 0 ? (
                                     <tr>
                                         <td colSpan="4" className="px-6 py-12 text-center">
@@ -116,7 +141,7 @@ export default function Index({ questions, filters }) {
                                                 <BookOpen className="w-16 h-16 text-slate-400 mb-4" />
                                                 <p className="text-slate-700 font-medium text-lg mb-1">No questions found</p>
                                                 <p className="text-slate-600 text-sm mb-3">Create your first theory quiz question to get started.</p>
-                                                <Link href={route('questions.create')} className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl">
+                                                <Link href={route('questions.create')} className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl">
                                                     <BookOpen className="w-4 h-4" />
                                                     <span>Add First Question</span>
                                                 </Link>
@@ -178,7 +203,7 @@ export default function Index({ questions, filters }) {
                                                     ? 'bg-indigo-600 text-white'
                                                     : link.url
                                                     ? 'bg-white/60 text-slate-900 border border-slate-300 hover:bg-white/80'
-                                                    : 'bg-white/40 text-slate-400 cursor-not-allowed'
+                                                    : 'bg-white text-slate-400 cursor-not-allowed'
                                             }`}
                                             dangerouslySetInnerHTML={{ __html: link.label }}
                                         />

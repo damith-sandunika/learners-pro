@@ -15,6 +15,19 @@ export default function Show({ vehicle, expenses }) {
         return (
             <AuthenticatedLayout>
                 <Head title="Vehicle Not Found" />
+
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6 bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Vehicle Not Found</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Vehicle Not Found</p>
+                </div>
+                </div>
                 <div className="text-center py-12">
                     <p className="text-slate-900">Vehicle not found.</p>
                 </div>
@@ -135,7 +148,7 @@ export default function Show({ vehicle, expenses }) {
 
             <div className="space-y-6">
                 {/* Hero Section with Vehicle Photo */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
                         {/* Vehicle Photo */}
                         <div className="relative">
@@ -143,10 +156,10 @@ export default function Show({ vehicle, expenses }) {
                                 <img
                                     src={`/storage/${vehicle.vehicle_photo}`}
                                     alt={vehicle.vehicle_number}
-                                    className="w-full h-64 object-cover rounded-xl border-2 border-slate-300 shadow-lg"
+                                    className="w-full h-64 object-cover rounded-xl border-2 border-slate-300 shadow-sm"
                                 />
                             ) : (
-                                <div className="w-full h-64 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+                                <div className="w-full h-64 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-sm">
                                     <Car className="w-24 h-24 text-white opacity-50" />
                                 </div>
                             )}
@@ -187,10 +200,10 @@ export default function Show({ vehicle, expenses }) {
                 {/* Stat Cards - Key Dates */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {/* License Expiry */}
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                         <div className="flex items-center justify-between mb-4">
                             <div className="flex items-center space-x-3">
-                                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-lg">
+                                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-sm">
                                     <FileText className="w-6 h-6 text-white" />
                                 </div>
                                 <div>
@@ -205,10 +218,10 @@ export default function Show({ vehicle, expenses }) {
                     </div>
 
                     {/* Insurance Expiry */}
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                         <div className="flex items-center justify-between mb-4">
                             <div className="flex items-center space-x-3">
-                                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center shadow-lg">
+                                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center shadow-sm">
                                     <Shield className="w-6 h-6 text-white" />
                                 </div>
                                 <div>
@@ -223,10 +236,10 @@ export default function Show({ vehicle, expenses }) {
                     </div>
 
                     {/* Emission Test Expiry */}
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                         <div className="flex items-center justify-between mb-4">
                             <div className="flex items-center space-x-3">
-                                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center shadow-lg">
+                                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center shadow-sm">
                                     <CheckCircle2 className="w-6 h-6 text-white" />
                                 </div>
                                 <div>
@@ -242,9 +255,9 @@ export default function Show({ vehicle, expenses }) {
                 </div>
 
                 {/* Vehicle History Logs */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                     <div className="flex items-center space-x-3 mb-6">
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
+                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-sm">
                             <FileText className="w-6 h-6 text-white" />
                         </div>
                         <div>
@@ -264,7 +277,7 @@ export default function Show({ vehicle, expenses }) {
                                         <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Description</th>
                                     </tr>
                                 </thead>
-                                <tbody className="bg-white/40 divide-y divide-slate-200">
+                                <tbody className="bg-white divide-y divide-slate-200">
                                     {expenses.map((expense) => (
                                         <tr key={expense.id} className="hover:bg-white/60 transition-colors">
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900">
@@ -317,7 +330,7 @@ export default function Show({ vehicle, expenses }) {
 
                 {/* Additional Information */}
                 {vehicle.notes && (
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                         <h3 className="text-lg font-bold text-slate-900 mb-4">Additional Notes</h3>
                         <p className="text-slate-700 leading-relaxed">{vehicle.notes}</p>
                     </div>

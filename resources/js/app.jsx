@@ -10,6 +10,7 @@ import React from 'react';
 import LoadingOverlay from './Components/LoadingOverlay';
 import { initializePWA } from './pwa';
 import { initializeFirebaseMessaging, getAndSaveFcmToken } from './firebase-messaging';
+import Swal from 'sweetalert2';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Sisira Driving Training School';
 
@@ -31,34 +32,75 @@ const addLoadingListener = (listener) => {
 
 // Global Loading Wrapper Component
 function AppWithLoading({ App, props }) {
-    const [isLoading, setIsLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(true); // Start as true for initial splash
 
     useEffect(() => {
-        // Subscribe to loading state changes
+        // Subscribe to loading state changes for manual loading
         const unsubscribe = addLoadingListener(setIsLoading);
 
-        // Handle Inertia navigation events
-        const handleStart = () => {
-            setLoading(true);
+        // Hide splash screen after initial load
+        const splashTimer = setTimeout(() => {
+            setIsLoading(false);
+        }, 1200);
+
+        // Global File Upload Validator (Max 2MB, PNG/JPG/JPEG only)
+        const handleFileInput = (e) => {
+            const target = e.target;
+            if (target && target.tagName === 'INPUT' && target.type === 'file') {
+                const files = target.files;
+                if (files && files.length > 0) {
+                    const file = files[0];
+                    const maxSize = 2 * 1024 * 1024; // 2MB
+                    const validTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+                    
+                    // Basic check to see if we're enforcing for this file. 
+                    // To be safe, if it's an image OR if the system requires all uploads to be these images:
+                    if (!validTypes.includes(file.type)) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Invalid Format / වැරදි ආකෘතියකි / தவறான வடிவம்',
+                            html: `
+                                <div class="text-left space-y-2 mt-2">
+                                    <p class="font-medium text-slate-800">Please upload PNG, JPG, or JPEG.</p>
+                                    <p class="text-sm text-slate-600">කරුණාකර PNG, JPG හෝ JPEG ඇතුළත් කරන්න.</p>
+                                    <p class="text-sm text-slate-600">தயவுசெய்து PNG, JPG, அல்லது JPEG பதிவேற்றவும்.</p>
+                                </div>
+                            `,
+                            confirmButtonColor: '#4F46E5',
+                            confirmButtonText: 'OK / හරි'
+                        });
+                        target.value = ''; // clear input
+                        return;
+                    }
+                    
+                    if (file.size > maxSize) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Too Large / ගොනුව විශාල වැඩියි / கோப்பு மிகப் பெரியது',
+                            html: `
+                                <div class="text-left space-y-2 mt-2">
+                                    <p class="font-medium text-slate-800">Your image is too large! Maximum allowed size is 2MB.</p>
+                                    <p class="text-sm text-slate-600">ඔබගේ රූපය විශාල වැඩියි! උපරිම ප්‍රමාණය 2MB වේ.</p>
+                                    <p class="text-sm text-slate-600">உங்கள் படம் மிகவும் பெரியது! அதிகபட்ச அளவு 2MB.</p>
+                                </div>
+                            `,
+                            confirmButtonColor: '#4F46E5',
+                            confirmButtonText: 'OK / හරි'
+                        });
+                        target.value = ''; // clear input
+                        return;
+                    }
+                }
+            }
         };
 
-        const handleFinish = () => {
-            setLoading(false);
-        };
-
-        const handleError = () => {
-            setLoading(false);
-        };
-
-        router.on('start', handleStart);
-        router.on('finish', handleFinish);
-        router.on('error', handleError);
+        // Use capturing phase to intercept before React Synthetic Events
+        document.addEventListener('change', handleFileInput, true);
 
         return () => {
             unsubscribe();
-            router.off('start', handleStart);
-            router.off('finish', handleFinish);
-            router.off('error', handleError);
+            clearTimeout(splashTimer);
+            document.removeEventListener('change', handleFileInput, true);
         };
     }, []);
 
@@ -101,7 +143,7 @@ createInertiaApp({
         }
     },
     progress: {
-        color: '#4F46E5', // Indigo to match theme
-        showSpinner: false, // Disable default spinner since we have custom overlay
+        color: '#EF4444', // Red progress bar
+        showSpinner: true,
     },
 });

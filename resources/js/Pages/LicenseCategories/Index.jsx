@@ -178,28 +178,41 @@ export default function Index({ categories, examTasks: initialExamTasks = [] }) 
 
     return (
         <AuthenticatedLayout
-            header={
-                <div className="flex items-center justify-between flex-wrap gap-4">
-                    <h2 className="text-xl font-semibold leading-tight text-slate-900">
-                        License Categories
-                    </h2>
-                    <div className="flex items-center space-x-2">
+            
+        >
+            <Head title="License Categories" />
+
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
+                <div className="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                    
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">License Categories</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage License Categories</p>
+                </div>
+                
+                    <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
                         <button
                             onClick={() => setShowExamTasksModal(true)}
-                            className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-lg hover:shadow-xl"
+                            className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
                         >
                             <BookOpen className="w-4 h-4" />
                             <span className="hidden sm:inline">Manage Exam Tasks</span>
                             <span className="sm:hidden">Exam Tasks</span>
                         </button>
-                        <button
+                    <button
                             onClick={() => {
                                 setEditingCategory(null);
                                 reset();
                                 setData('tasks', [{ task_name: '', description: '' }]);
                                 setShowModal(true);
                             }}
-                            className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-lg hover:shadow-xl"
+                            className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
                         >
                             <Plus className="w-4 h-4" />
                             <span className="hidden sm:inline">Add Category</span>
@@ -207,9 +220,33 @@ export default function Index({ categories, examTasks: initialExamTasks = [] }) 
                         </button>
                     </div>
                 </div>
-            }
-        >
-            <Head title="License Categories" />
+                {/* Mobile & Tablet Action Buttons */}
+                <div className="flex lg:hidden justify-end mt-4">
+                    <div className="flex flex-wrap gap-2">
+                        <button
+                            onClick={() => setShowExamTasksModal(true)}
+                            className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
+                        >
+                            <BookOpen className="w-4 h-4" />
+                            <span className="hidden sm:inline">Manage Exam Tasks</span>
+                            <span className="sm:hidden">Exam Tasks</span>
+                        </button>
+                    <button
+                            onClick={() => {
+                                setEditingCategory(null);
+                                reset();
+                                setData('tasks', [{ task_name: '', description: '' }]);
+                                setShowModal(true);
+                            }}
+                            className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
+                        >
+                            <Plus className="w-4 h-4" />
+                            <span className="hidden sm:inline">Add Category</span>
+                            <span className="sm:hidden">Add</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
 
             <div className="space-y-4 md:space-y-6">
                 {categories && categories.length > 0 ? (
@@ -217,12 +254,12 @@ export default function Index({ categories, examTasks: initialExamTasks = [] }) 
                         {categories.map((category) => (
                             <div
                                 key={category.id}
-                                className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4 md:p-6"
+                                className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6"
                             >
                                 <div className="flex items-start justify-between mb-4">
                                     <div>
                                         <div className="flex items-center space-x-3 mb-2">
-                                            <span className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-600 text-white font-bold text-2xl shadow-lg">
+                                            <span className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-600 text-white font-bold text-2xl shadow-sm">
                                                 {category.letter}
                                             </span>
                                             <div>
@@ -304,7 +341,7 @@ export default function Index({ categories, examTasks: initialExamTasks = [] }) 
                         ))}
                     </div>
                 ) : (
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6 md:p-12 text-center">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6 md:p-12 text-center">
                         <Award className="w-12 h-12 md:w-16 md:h-16 text-slate-400 mx-auto mb-4" />
                         <h3 className="text-lg md:text-xl font-bold text-slate-900 mb-2">No License Categories</h3>
                         <p className="text-xs md:text-sm font-medium text-slate-700 mb-4 md:mb-6">
@@ -317,7 +354,7 @@ export default function Index({ categories, examTasks: initialExamTasks = [] }) 
                                 setData('tasks', [{ task_name: '', description: '' }]);
                                 setShowModal(true);
                             }}
-                            className="inline-flex items-center space-x-1 md:space-x-2 px-4 py-2 md:px-6 md:py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-lg hover:shadow-xl"
+                            className="inline-flex items-center space-x-1 md:space-x-2 px-4 py-2 md:px-6 md:py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
                         >
                             <Plus className="w-4 h-4 md:w-5 md:h-5" />
                             <span className="hidden sm:inline">Create First Category</span>
@@ -356,7 +393,7 @@ export default function Index({ categories, examTasks: initialExamTasks = [] }) 
                                     placeholder="e.g., B, A, C1"
                                     maxLength={10}
                                     disabled={!!editingCategory}
-                                    className={`w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold ${editingCategory ? 'opacity-60 cursor-not-allowed' : ''}`}
+                                    className={`w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold ${editingCategory ? 'opacity-60 cursor-not-allowed' : ''}`}
                                     required
                                 />
                                 {errors.letter && (
@@ -375,7 +412,7 @@ export default function Index({ categories, examTasks: initialExamTasks = [] }) 
                                     onChange={(e) => setData('name', e.target.value)}
                                     placeholder="e.g., Light Motor Vehicle"
                                     maxLength={191}
-                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
+                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
                                     required
                                 />
                                 {errors.name && (
@@ -393,7 +430,7 @@ export default function Index({ categories, examTasks: initialExamTasks = [] }) 
                                     onChange={(e) => setData('description', e.target.value)}
                                     placeholder="Category description (optional)"
                                     rows={3}
-                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-medium resize-none"
+                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-medium resize-none"
                                 />
                                 {errors.description && (
                                     <p className="mt-1 text-xs md:text-sm text-red-600 font-bold">{errors.description}</p>
@@ -410,7 +447,7 @@ export default function Index({ categories, examTasks: initialExamTasks = [] }) 
                                     onChange={(e) => setData('vehicle_list', e.target.value)}
                                     placeholder="Comma-separated list of vehicles (e.g., Car, Van, SUV)"
                                     rows={3}
-                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-medium resize-none"
+                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-medium resize-none"
                                 />
                                 {errors.vehicle_list && (
                                     <p className="mt-1 text-xs md:text-sm text-red-600 font-bold">{errors.vehicle_list}</p>

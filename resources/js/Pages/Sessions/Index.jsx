@@ -135,28 +135,51 @@ export default function Index({ sessions, filters, students, vehicles, instructo
 
     return (
         <AuthenticatedLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-semibold leading-tight text-slate-900">
-                        Practical Sessions
-                    </h2>
-                    <div className="flex items-center space-x-2">
+            
+        >
+            <Head title="Sessions" />
+
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
+                <div className="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                    
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Sessions</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Sessions</p>
+                </div>
+                
+                    <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
                         <button
                             onClick={() => setShowBulkModal(true)}
-                            className="inline-flex items-center space-x-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-bold transition-all duration-200 shadow-lg hover:shadow-xl"
+                            className="inline-flex items-center space-x-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
                         >
                             <Users className="w-5 h-5" />
                             <span>Book Class / Group Session</span>
                         </button>
                     </div>
                 </div>
-            }
-        >
-            <Head title="Sessions" />
+                {/* Mobile & Tablet Action Buttons */}
+                <div className="flex lg:hidden justify-end mt-4">
+                    <div className="flex flex-wrap gap-2">
+                        <button
+                            onClick={() => setShowBulkModal(true)}
+                            className="inline-flex items-center space-x-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
+                        >
+                            <Users className="w-5 h-5" />
+                            <span>Book Class / Group Session</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
 
             <div className="space-y-6">
                 {/* Filter Section */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                     <form onSubmit={handleFilter} className="p-6">
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                             <div>
@@ -168,7 +191,7 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                                     id="date_from"
                                     value={dateFrom}
                                     onChange={(e) => setDateFrom(e.target.value)}
-                                    className="w-full px-4 py-2 bg-white/40 backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                                    className="w-full px-4 py-2 bg-white backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
                                 />
                             </div>
                             <div>
@@ -180,7 +203,7 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                                     id="date_to"
                                     value={dateTo}
                                     onChange={(e) => setDateTo(e.target.value)}
-                                    className="w-full px-4 py-2 bg-white/40 backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                                    className="w-full px-4 py-2 bg-white backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
                                 />
                             </div>
                             <div>
@@ -191,7 +214,7 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                                     id="status"
                                     value={statusFilter}
                                     onChange={(e) => setStatusFilter(e.target.value)}
-                                    className="w-full px-4 py-2 bg-white/40 backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                                    className="w-full px-4 py-2 bg-white backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
                                 >
                                     <option value="">All Statuses</option>
                                     <option value="Scheduled">Scheduled</option>
@@ -202,7 +225,7 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                             <div className="flex items-end">
                                 <button
                                     type="submit"
-                                    className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                                    className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
                                 >
                                     Filter
                                 </button>
@@ -212,7 +235,7 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                 </div>
 
                 {/* Sessions Table */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg overflow-hidden">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="min-w-full divide-y divide-slate-200">
                             <thead className="bg-slate-200/50 backdrop-blur-sm">
@@ -228,7 +251,7 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                                     <th className="px-4 md:px-6 py-3 text-right text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="bg-white/40 divide-y divide-slate-200">
+                            <tbody className="bg-white divide-y divide-slate-200">
                                 {sessions.data.length === 0 ? (
                                     <tr>
                                         <td colSpan="9" className="px-4 md:px-6 py-12 text-center">
@@ -354,7 +377,7 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                                             href={link.url || '#'}
                                             className={`px-3 py-2 text-sm rounded-lg transition-all ${
                                                 link.active
-                                                    ? 'bg-indigo-600 text-white shadow-lg'
+                                                    ? 'bg-indigo-600 text-white shadow-sm'
                                                     : 'bg-white/60 text-slate-700 hover:bg-white/80 border border-white/40'
                                             } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
                                             dangerouslySetInnerHTML={{ __html: link.label }}
@@ -450,7 +473,7 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                                         }}
                                         className={`flex-1 px-6 py-3 rounded-lg font-bold transition-all ${
                                             bulkData.session_type === 'Theory'
-                                                ? 'bg-indigo-600 text-white shadow-lg'
+                                                ? 'bg-indigo-600 text-white shadow-sm'
                                                 : 'bg-white/50 text-slate-900 border-2 border-slate-300 hover:border-indigo-300'
                                         }`}
                                     >
@@ -461,7 +484,7 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                                         onClick={() => setBulkData('session_type', 'Practical')}
                                         className={`flex-1 px-6 py-3 rounded-lg font-bold transition-all ${
                                             bulkData.session_type === 'Practical'
-                                                ? 'bg-indigo-600 text-white shadow-lg'
+                                                ? 'bg-indigo-600 text-white shadow-sm'
                                                 : 'bg-white/50 text-slate-900 border-2 border-slate-300 hover:border-indigo-300'
                                         }`}
                                     >
@@ -484,7 +507,7 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                                         type="date"
                                         value={bulkData.session_date}
                                         onChange={(e) => setBulkData('session_date', e.target.value)}
-                                        className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
+                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
                                         required
                                     />
                                     {bulkErrors.session_date && (
@@ -501,7 +524,7 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                                         type="time"
                                         value={bulkData.start_time}
                                         onChange={(e) => setBulkData('start_time', e.target.value)}
-                                        className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
+                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
                                         required
                                     />
                                     {bulkErrors.start_time && (
@@ -518,7 +541,7 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                                         type="time"
                                         value={bulkData.end_time}
                                         onChange={(e) => setBulkData('end_time', e.target.value)}
-                                        className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
+                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
                                         required
                                     />
                                     {bulkErrors.end_time && (
@@ -536,7 +559,7 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                                         <select
                                             value={bulkData.vehicle_id}
                                             onChange={(e) => setBulkData('vehicle_id', e.target.value)}
-                                            className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
+                                            className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
                                             required={bulkData.session_type === 'Practical'}
                                         >
                                             <option value="">Select Vehicle</option>
@@ -560,7 +583,7 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                                     <select
                                         value={bulkData.instructor_id}
                                         onChange={(e) => setBulkData('instructor_id', e.target.value)}
-                                        className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
+                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
                                     >
                                         <option value="">Not Assigned</option>
                                         {instructors?.map((instructor) => (
@@ -590,12 +613,12 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                                         placeholder="Search by Index Number or Name..."
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
-                                        className="w-full pl-10 pr-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
+                                        className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
                                     />
                                 </div>
 
                                 {/* Student List */}
-                                <div className="max-h-60 overflow-y-auto border border-slate-300 rounded-lg bg-white/40 backdrop-blur-sm p-2 space-y-2">
+                                <div className="max-h-60 overflow-y-auto border border-slate-300 rounded-lg bg-white backdrop-blur-sm p-2 space-y-2">
                                     {students?.filter(student => {
                                         if (!searchQuery) return true;
                                         const query = searchQuery.toLowerCase();

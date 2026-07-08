@@ -10,6 +10,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
 
 /**
  * Student Controller
@@ -431,28 +433,40 @@ class StudentController extends Controller
         }
 
         try {
-            // Handle document uploads
+            // Initialize ImageManager for WebP compression
+            $manager = new ImageManager(new Driver());
+            
+            // Helper function to compress and save image
+            $compressAndSave = function($file, $prefix, $studentId) use ($manager) {
+                // If it's not an image (e.g. PDF), just store it normally
+                if (!str_starts_with($file->getMimeType(), 'image/')) {
+                    $filename = time() . '_' . $prefix . '_' . $studentId . '.' . $file->getClientOriginalExtension();
+                    return $file->storeAs('student_documents', $filename, 'public');
+                }
+                
+                $filename = time() . '_' . $prefix . '_' . $studentId . '.webp';
+                $image = $manager->read($file);
+                // Resize if too large and compress heavily
+                $image->scaleDown(width: 1200);
+                $encoded = $image->toWebp(40); // 40% quality for maximum compression
+                
+                \Storage::disk('public')->put('student_documents/' . $filename, $encoded->toString());
+                return 'student_documents/' . $filename;
+            };
+
+            // Handle document uploads with compression
             if ($request->hasFile('nic_copy')) {
-                $file = $request->file('nic_copy');
-                $filename = time() . '_nic_' . $student->id . '.' . $file->getClientOriginalExtension();
-                $path = $file->storeAs('student_documents', $filename, 'public');
-                $student->nic_copy_path = $path;
+                $student->nic_copy_path = $compressAndSave($request->file('nic_copy'), 'nic', $student->id);
                 $student->save();
             }
             
             if ($request->hasFile('medical_report')) {
-                $file = $request->file('medical_report');
-                $filename = time() . '_medical_' . $student->id . '.' . $file->getClientOriginalExtension();
-                $path = $file->storeAs('student_documents', $filename, 'public');
-                $student->medical_report_path = $path;
+                $student->medical_report_path = $compressAndSave($request->file('medical_report'), 'medical', $student->id);
                 $student->save();
             }
             
             if ($request->hasFile('application_form')) {
-                $file = $request->file('application_form');
-                $filename = time() . '_application_' . $student->id . '.' . $file->getClientOriginalExtension();
-                $path = $file->storeAs('student_documents', $filename, 'public');
-                $student->application_form_path = $path;
+                $student->application_form_path = $compressAndSave($request->file('application_form'), 'application', $student->id);
                 $student->save();
             }
             

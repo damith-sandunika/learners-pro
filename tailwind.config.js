@@ -20,7 +20,7 @@ export default {
                     navy: "#032b56",
                     maroon: "#930302",
                     'navy-light': "#073a6a",
-                    'maroon-light': "#bc2121",
+                    'maroon-light': "#e12525ff",
                     'navy-soft': "#f1f5f9",
                     'maroon-soft': "#fef2f2",
                 }

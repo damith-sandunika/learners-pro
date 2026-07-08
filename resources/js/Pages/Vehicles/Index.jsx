@@ -78,25 +78,49 @@ export default function Index({ vehicles, filters }) {
 
     return (
         <AuthenticatedLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-semibold leading-tight text-slate-900">
-                        Vehicle Management
-                    </h2>
-                    <Link
-                        href={route('vehicles.create')}
-                        className="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
-                    >
-                        Add Vehicle
-                    </Link>
-                </div>
-            }
+            
         >
             <Head title="Vehicles" />
 
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
+                <div className="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                    
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Vehicles</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Vehicles</p>
+                </div>
+                
+                    <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
+                        <Link
+                        href={route('vehicles.create')}
+                        className="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
+                    >
+                        Add Vehicle
+                    </Link>
+                    </div>
+                </div>
+                {/* Mobile & Tablet Action Buttons */}
+                <div className="flex lg:hidden justify-end mt-4">
+                    <div className="flex flex-wrap gap-2">
+                        <Link
+                        href={route('vehicles.create')}
+                        className="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
+                    >
+                        Add Vehicle
+                    </Link>
+                    </div>
+                </div>
+            </div>
+
             <div className="space-y-6">
                 {/* Search and Filter Section */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                     <form onSubmit={handleSearch} className="p-6">
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                             {/* Search Input */}
@@ -110,7 +134,7 @@ export default function Index({ vehicles, filters }) {
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="Search vehicles..."
-                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
+                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
                                 />
                             </div>
 
@@ -123,7 +147,7 @@ export default function Index({ vehicles, filters }) {
                                     id="type"
                                     value={typeFilter}
                                     onChange={(e) => setTypeFilter(e.target.value)}
-                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
+                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
                                 >
                                     <option value="" className="bg-white text-slate-900">All Types</option>
                                     <option value="Manual" className="bg-white text-slate-900">Manual</option>
@@ -140,7 +164,7 @@ export default function Index({ vehicles, filters }) {
                                     id="is_active"
                                     value={activeFilter}
                                     onChange={(e) => setActiveFilter(e.target.value)}
-                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
+                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
                                 >
                                     <option value="" className="bg-white text-slate-900">All</option>
                                     <option value="1" className="bg-white text-slate-900">Active</option>
@@ -152,7 +176,7 @@ export default function Index({ vehicles, filters }) {
                             <div className="flex items-end">
                                 <button
                                     type="submit"
-                                    className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                                    className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
                                 >
                                     Search
                                 </button>
@@ -162,7 +186,7 @@ export default function Index({ vehicles, filters }) {
                 </div>
 
                 {/* Vehicles Table */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="min-w-full divide-y divide-slate-200">
                             <thead className="bg-slate-200/50 backdrop-blur-sm">
@@ -187,7 +211,7 @@ export default function Index({ vehicles, filters }) {
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody className="bg-white/40 divide-y divide-slate-200">
+                            <tbody className="bg-white divide-y divide-slate-200">
                                 {vehicles.data.length === 0 ? (
                                     <tr>
                                         <td colSpan="6" className="px-6 py-12 text-center">
@@ -252,7 +276,7 @@ export default function Index({ vehicles, filters }) {
 
                     {/* Pagination */}
                     {vehicles.links && vehicles.links.length > 3 && (
-                        <div className="px-6 py-4 border-t border-slate-200 bg-white/40">
+                        <div className="px-6 py-4 border-t border-slate-200 bg-white">
                             <div className="flex items-center justify-between">
                                 <div className="text-sm text-slate-700 font-medium">
                                     Showing {vehicles.from} to {vehicles.to} of {vehicles.total} results

@@ -87,7 +87,20 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
         return (
             <AuthenticatedLayout>
                 <Head title="Dashboard - Sisira Driving Training School" />
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-12 text-center">
+
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6 bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Dashboard</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Dashboard</p>
+                </div>
+                </div>
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-12 text-center">
                     <p className="text-slate-900 font-medium">Student profile not found.</p>
                 </div>
             </AuthenticatedLayout>
@@ -101,7 +114,7 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
         <AuthenticatedLayout
             header={
                 <div className="flex items-center space-x-3">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-sm">
                         <Car className="w-6 h-6 text-white" />
                     </div>
                     <div>
@@ -117,7 +130,7 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
 
             <div className="space-y-6">
                 {/* Notification Center Widget - TOP PRIORITY */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-4">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4">
                     <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center space-x-2">
                             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-md">
@@ -137,7 +150,7 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
                                     className={`py-3 px-3 rounded-lg border transition-all ${
                                         !notification.is_read
                                             ? 'bg-blue-50/60 border-blue-300 hover:bg-blue-50/80'
-                                            : 'bg-white/40 border-slate-300 hover:bg-white/60'
+                                            : 'bg-white border-slate-300 hover:bg-white/60'
                                     }`}
                                 >
                                     <div className="flex items-start space-x-2">
@@ -193,9 +206,9 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Next Exam Card */}
                     {upcomingExam?.exam_scheduled_date && (
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                             <div className="flex items-center space-x-3 mb-4">
-                                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center shadow-lg">
+                                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center shadow-sm">
                                     <BookOpen className="w-6 h-6 text-white" />
                                 </div>
                                 <div className="flex-1">
@@ -233,9 +246,9 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
 
                     {/* Next Trial Card */}
                     {upcomingTrial?.trial_date && (
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                             <div className="flex items-center space-x-3 mb-4">
-                                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-lg">
+                                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-sm">
                                     <Car className="w-6 h-6 text-white" />
                                 </div>
                                 <div className="flex-1">
@@ -275,7 +288,7 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
                 {/* Quick Stats */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {/* Financial Summary */}
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                         <div className="flex items-center justify-between mb-4">
                             <h4 className="text-sm font-medium text-slate-700">Outstanding Balance</h4>
                             <DollarSign className={`w-5 h-5 ${hasOutstandingBalance ? 'text-red-600' : 'text-green-600'}`} />
@@ -294,7 +307,7 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
                     </div>
 
                     {/* Available Quizzes */}
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                         <div className="flex items-center justify-between mb-4">
                             <h4 className="text-sm font-medium text-slate-700">Available Quizzes</h4>
                             <BookOpen className="w-5 h-5 text-slate-600" />
@@ -311,7 +324,7 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
                     </div>
 
                     {/* Progress Status */}
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                         <div className="flex items-center justify-between mb-4">
                             <h4 className="text-sm font-medium text-slate-700">Current Step</h4>
                             <CheckCircle2 className="w-5 h-5 text-slate-600" />
@@ -329,7 +342,7 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
                 </div>
 
                 {/* Notifications Section */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                     <div className="flex items-center space-x-3 mb-6">
                         <Bell className="w-6 h-6 text-slate-900" />
                         <h3 className="text-xl font-bold text-slate-900">Recent Activity</h3>

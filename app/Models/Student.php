@@ -148,6 +148,26 @@ class Student extends Model
         // Apply Global Scope for multi-tenancy security
         // This ensures users can ONLY see data from their branch
         static::addGlobalScope(new BranchScope);
+
+        // Delete physical files when student is deleted from the system
+        static::deleting(function ($student) {
+            $filesToPurge = [
+                $student->profile_picture,
+                $student->nic_copy_path,
+                $student->medical_report_path,
+                $student->application_form_path,
+            ];
+            
+            foreach ($filesToPurge as $filePath) {
+                if ($filePath) {
+                    try {
+                        \Illuminate\Support\Facades\Storage::disk('public')->delete($filePath);
+                    } catch (\Exception $e) {
+                        \Illuminate\Support\Facades\Log::warning("Failed to delete file for deleted student: {$filePath}");
+                    }
+                }
+            }
+        });
     }
 
     /**

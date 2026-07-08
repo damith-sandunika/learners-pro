@@ -137,26 +137,51 @@ export default function Index({ expenses, filters, categories, branches, vehicle
 
     return (
         <AuthenticatedLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-semibold leading-tight text-slate-900">
-                        Expenses
-                    </h2>
-                    <button
+            
+        >
+            <Head title="Expenses" />
+
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
+                <div className="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                    
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Expenses</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Expenses</p>
+                </div>
+                
+                    <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
+                        <button
                         onClick={() => setShowAddModal(true)}
-                        className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                        className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
                     >
                         <Plus className="w-4 h-4" />
                         <span>Add Expense</span>
                     </button>
+                    </div>
                 </div>
-            }
-        >
-            <Head title="Expenses" />
+                {/* Mobile & Tablet Action Buttons */}
+                <div className="flex lg:hidden justify-end mt-4">
+                    <div className="flex flex-wrap gap-2">
+                        <button
+                        onClick={() => setShowAddModal(true)}
+                        className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
+                    >
+                        <Plus className="w-4 h-4" />
+                        <span>Add Expense</span>
+                    </button>
+                    </div>
+                </div>
+            </div>
 
             <div className="space-y-6">
                 {/* Filter Section */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                     <form onSubmit={handleFilter} className="p-6">
                         <div className="flex items-center space-x-2 mb-4">
                             <Filter className="w-5 h-5 text-slate-900" />
@@ -171,7 +196,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                     id="category"
                                     value={categoryFilter}
                                     onChange={(e) => setCategoryFilter(e.target.value)}
-                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
+                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
                                 >
                                     <option value="" className="bg-white text-slate-900">All Categories</option>
                                     {categories && categories.map((cat) => (
@@ -190,7 +215,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                     id="date_from"
                                     value={dateFrom}
                                     onChange={(e) => setDateFrom(e.target.value)}
-                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
+                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
                                 />
                             </div>
                             <div>
@@ -202,13 +227,13 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                     id="date_to"
                                     value={dateTo}
                                     onChange={(e) => setDateTo(e.target.value)}
-                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
+                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
                                 />
                             </div>
                             <div className="flex items-end">
                                 <button
                                     type="submit"
-                                    className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                                    className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
                                 >
                                     Filter
                                 </button>
@@ -224,14 +249,14 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder="Search by description or category..."
-                                className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
+                                className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
                             />
                         </div>
                     </form>
                 </div>
 
                 {/* Expenses Table */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="min-w-full divide-y divide-slate-200">
                             <thead className="bg-slate-200/50 backdrop-blur-sm">
@@ -243,7 +268,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                     <th className="px-6 py-3 text-right text-xs font-bold text-slate-900 uppercase">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="bg-white/40 divide-y divide-slate-200">
+                            <tbody className="bg-white divide-y divide-slate-200">
                                 {expenses.data && expenses.data.length === 0 ? (
                                     <tr>
                                         <td colSpan="5" className="px-6 py-12 text-center">
@@ -317,7 +342,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                                     ? 'bg-indigo-600 text-white'
                                                     : link.url
                                                     ? 'bg-white/60 text-slate-900 border border-slate-300 hover:bg-white/80'
-                                                    : 'bg-white/40 text-slate-400 cursor-not-allowed'
+                                                    : 'bg-white text-slate-400 cursor-not-allowed'
                                             }`}
                                             dangerouslySetInnerHTML={{ __html: link.label }}
                                         />
@@ -335,7 +360,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                     <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
                         <div className="fixed inset-0 transition-opacity bg-black/30" onClick={() => setShowAddModal(false)} />
                         
-                        <div className="inline-block align-bottom bg-white/60 backdrop-blur-xl border border-white/40 rounded-2xl shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                        <div className="inline-block align-bottom bg-white border border-slate-200 rounded-2xl shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
                             <div className="px-6 pt-6 pb-4">
                                 <div className="flex items-center justify-between mb-4">
                                     <h3 className="text-xl font-bold text-slate-900">Add Expense</h3>
@@ -360,7 +385,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                             id="expense_date"
                                             value={data.expense_date}
                                             onChange={(e) => setData('expense_date', e.target.value)}
-                                            className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
+                                            className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
                                             required
                                         />
                                         {errors.expense_date && (
@@ -379,7 +404,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                                 id="branch_id"
                                                 value={data.branch_id}
                                                 onChange={(e) => setData('branch_id', e.target.value)}
-                                                className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
+                                                className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
                                                 required
                                             >
                                                 <option value="" className="bg-white text-slate-900">Select Branch</option>
@@ -409,7 +434,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                                 setData('staff_id', '');
                                                 setData('reference_period', '');
                                             }}
-                                            className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
+                                            className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
                                             required
                                         >
                                             <option value="" className="bg-white text-slate-900">Select Category</option>
@@ -438,7 +463,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                                     id="vehicle_id"
                                                     value={data.vehicle_id}
                                                     onChange={(e) => setData('vehicle_id', e.target.value)}
-                                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
+                                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
                                                     required
                                                 >
                                                     <option value="" className="bg-white text-slate-900">Select Vehicle</option>
@@ -471,7 +496,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                                     id="staff_id"
                                                     value={data.staff_id}
                                                     onChange={(e) => setData('staff_id', e.target.value)}
-                                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
+                                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
                                                     required
                                                 >
                                                     <option value="" className="bg-white text-slate-900">Select Staff Member</option>
@@ -502,7 +527,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                                 id="reference_period"
                                                 value={data.reference_period}
                                                 onChange={(e) => setData('reference_period', e.target.value)}
-                                                className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
+                                                className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
                                                 required
                                             />
                                             {errors.reference_period && (
@@ -522,7 +547,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                             min="0"
                                             value={data.amount}
                                             onChange={(e) => setData('amount', e.target.value)}
-                                            className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
+                                            className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
                                             placeholder="0.00"
                                             required
                                         />
@@ -540,7 +565,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                             value={data.description}
                                             onChange={(e) => setData('description', e.target.value)}
                                             rows={3}
-                                            className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm resize-none"
+                                            className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm resize-none"
                                             placeholder="Optional description..."
                                         />
                                         {errors.description && (
@@ -562,7 +587,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                         <button
                                             type="submit"
                                             disabled={processing}
-                                            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
                                             {processing ? 'Adding...' : 'Add Expense'}
                                         </button>

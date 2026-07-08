@@ -1,157 +1,186 @@
-/**
- * Instructor Salaries Page
- * 
- * Displays salary history for the logged-in instructor.
- * 
- * @package Resources\JS\Pages\Instructor
- */
-
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head } from '@inertiajs/react';
-import { DollarSign, Calendar } from 'lucide-react';
-
+import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
+import { Head, Link } from "@inertiajs/react";
+import { DollarSign, Calendar } from "lucide-react";
 export default function Salaries({ expenses }) {
-    /**
-     * Format currency in LKR
-     */
     const formatCurrency = (amount) => {
-        return new Intl.NumberFormat('en-LK', {
-            style: 'currency',
-            currency: 'LKR',
+        return new Intl.NumberFormat("en-LK", {
+            style: "currency",
+            currency: "LKR",
             minimumFractionDigits: 0,
             maximumFractionDigits: 0,
         }).format(amount);
     };
-
-    /**
-     * Format date
-     */
     const formatDate = (date) => {
-        if (!date) return '-';
-        return new Date(date).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
+        if (!date) return "-";
+        return new Date(date).toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
         });
     };
-
     return (
-        <AuthenticatedLayout
-            header={
-                <h2 className="text-xl font-semibold leading-tight text-slate-900">
-                    My Salaries
-                </h2>
-            }
-        >
-            <Head title="My Salaries - Sisira Driving Training School" />
-
-            <div className="space-y-6">
-                {/* Summary Card */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
-                    <div className="flex items-center space-x-4">
-                        <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-lg">
-                            <DollarSign className="w-8 h-8 text-white" />
-                        </div>
+        <AuthenticatedLayout>
+            {" "}
+            <Head title="My Salaries - Sisila Driving Training School" />{" "}
+            <div className="space-y-6 max-w-7xl mx-auto">
+                {" "}
+                <div className="mb-4 sm:mb-6 bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex sm:flex-row sm:items-center sm:justify-between gap-4 relative overflow-hidden">
+                    {" "}
+                    {/* Geometric Pattern Right Side */}{" "}
+                    <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                        {" "}
+                        <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>{" "}
+                        <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>{" "}
+                        <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>{" "}
+                        <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>{" "}
+                    </div>{" "}
+                    <div className="relative z-10">
+                        {" "}
+                        <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
+                            My Salaries
+                        </h2>{" "}
+                        <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">
+                            Salary History & Payments
+                        </p>{" "}
+                    </div>{" "}
+                </div>{" "}
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    {" "}
+                    <div className="p-5 border-b border-slate-100 flex items-center space-x-3">
+                        {" "}
+                        <div className="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center border border-emerald-100">
+                            {" "}
+                            <DollarSign className="w-5 h-5 text-emerald-600" />{" "}
+                        </div>{" "}
                         <div>
-                            <h3 className="text-2xl font-bold text-slate-900">Salary History</h3>
-                            <p className="text-sm font-medium text-slate-700">
-                                View all your salary payments from Sisira Driving Training School
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Salary Table */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
+                            {" "}
+                            <h3 className="text-lg font-black text-slate-800 uppercase tracking-wider">
+                                Salary History
+                            </h3>{" "}
+                            <p className="text-xs font-semibold text-slate-500 mt-0.5">
+                                View all your salary payments from Sisila
+                                Driving Training School
+                            </p>{" "}
+                        </div>{" "}
+                    </div>{" "}
                     <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-white/40">
-                            <thead className="bg-white/40 backdrop-blur-sm">
+                        {" "}
+                        <table className="w-full text-left text-sm whitespace-nowrap">
+                            {" "}
+                            <thead className="bg-slate-50 border-b border-slate-100 text-slate-500">
+                                {" "}
                                 <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase tracking-wider">
+                                    {" "}
+                                    <th className="px-5 py-3 font-bold text-xs uppercase tracking-wider">
                                         Date
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase tracking-wider">
+                                    </th>{" "}
+                                    <th className="px-5 py-3 font-bold text-xs uppercase tracking-wider text-right">
                                         Amount
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase tracking-wider">
+                                    </th>{" "}
+                                    <th className="px-5 py-3 font-bold text-xs uppercase tracking-wider">
                                         Description
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase tracking-wider">
+                                    </th>{" "}
+                                    <th className="px-5 py-3 font-bold text-xs uppercase tracking-wider">
                                         Reference Period
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody className="bg-white/20 divide-y divide-white/40">
-                                {expenses && expenses.data && expenses.data.length > 0 ? (
+                                    </th>{" "}
+                                </tr>{" "}
+                            </thead>{" "}
+                            <tbody className="divide-y divide-slate-100">
+                                {" "}
+                                {expenses &&
+                                expenses.data &&
+                                expenses.data.length > 0 ? (
                                     expenses.data.map((expense) => (
-                                        <tr key={expense.id} className="hover:bg-white/30 transition-colors">
-                                            <td className="px-6 py-4 whitespace-nowrap">
+                                        <tr
+                                            key={expense.id}
+                                            className="hover:bg-slate-50 transition-colors"
+                                        >
+                                            {" "}
+                                            <td className="px-5 py-4">
+                                                {" "}
                                                 <div className="flex items-center space-x-2">
-                                                    <Calendar className="w-4 h-4 text-slate-600" />
-                                                    <span className="text-sm font-bold text-slate-900">
-                                                        {formatDate(expense.expense_date)}
-                                                    </span>
-                                                </div>
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                <span className="text-sm font-bold text-slate-900">
-                                                    {formatCurrency(expense.amount)}
-                                                </span>
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <span className="text-sm font-bold text-slate-900">
-                                                    {expense.description || 'Salary Payment'}
-                                                </span>
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                <span className="text-sm text-slate-700">
-                                                    {expense.reference_period || '-'}
-                                                </span>
-                                            </td>
+                                                    {" "}
+                                                    <Calendar className="w-4 h-4 text-slate-400" />{" "}
+                                                    <span className="font-semibold text-slate-700">
+                                                        {" "}
+                                                        {formatDate(
+                                                            expense.expense_date,
+                                                        )}{" "}
+                                                    </span>{" "}
+                                                </div>{" "}
+                                            </td>{" "}
+                                            <td className="px-5 py-4 font-black text-emerald-600 text-right">
+                                                {" "}
+                                                {formatCurrency(
+                                                    expense.amount,
+                                                )}{" "}
+                                            </td>{" "}
+                                            <td className="px-5 py-4 font-semibold text-slate-700">
+                                                {" "}
+                                                {expense.description ||
+                                                    "Salary Payment"}{" "}
+                                            </td>{" "}
+                                            <td className="px-5 py-4 font-semibold text-slate-700">
+                                                {" "}
+                                                {expense.reference_period ||
+                                                    "-"}{" "}
+                                            </td>{" "}
                                         </tr>
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan="4" className="px-6 py-12 text-center">
+                                        {" "}
+                                        <td
+                                            colSpan="4"
+                                            className="px-5 py-12 text-center"
+                                        >
+                                            {" "}
                                             <div className="flex flex-col items-center justify-center">
-                                                <DollarSign className="w-16 h-16 text-slate-400 mb-4" />
-                                                <p className="text-slate-700 font-medium text-lg mb-1">No salary records found</p>
-                                                <p className="text-slate-600 text-sm">Your salary history will appear here once payments are recorded.</p>
-                                            </div>
-                                        </td>
+                                                {" "}
+                                                <DollarSign className="w-12 h-12 text-slate-200 mb-4" />{" "}
+                                                <p className="text-sm font-black text-slate-800 mb-1">
+                                                    No salary records found
+                                                </p>{" "}
+                                                <p className="text-xs font-semibold text-slate-500">
+                                                    Your salary history will
+                                                    appear here once payments
+                                                    are recorded.
+                                                </p>{" "}
+                                            </div>{" "}
+                                        </td>{" "}
                                     </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    {/* Pagination */}
-                    {expenses && expenses.links && expenses.links.length > 3 && (
-                        <div className="px-6 py-4 border-t border-white/40">
-                            <div className="flex items-center justify-between">
-                                <div className="text-sm font-bold text-slate-900">
-                                    Showing {expenses.from} to {expenses.to} of {expenses.total} results
-                                </div>
-                                <div className="flex space-x-2">
+                                )}{" "}
+                            </tbody>{" "}
+                        </table>{" "}
+                    </div>{" "}
+                    {/* Pagination */}{" "}
+                    {expenses &&
+                        expenses.links &&
+                        expenses.links.length > 3 && (
+                            <div className="px-5 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                                {" "}
+                                <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                    {" "}
+                                    Showing {expenses.from} to {expenses.to} of{" "}
+                                    {expenses.total} results{" "}
+                                </div>{" "}
+                                <div className="flex gap-1">
+                                    {" "}
                                     {expenses.links.map((link, index) => (
-                                        <a
+                                        <Link
                                             key={index}
-                                            href={link.url || '#'}
-                                            className={`px-3 py-2 text-sm rounded-lg transition-all font-bold ${
-                                                link.active
-                                                    ? 'bg-indigo-600 text-white shadow-lg'
-                                                    : 'bg-white/60 text-slate-900 hover:bg-white/80 border border-white/40'
-                                            } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                            dangerouslySetInnerHTML={{ __html: link.label }}
+                                            href={link.url || "#"}
+                                            className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors ${link.active ? "bg-indigo-600 text-white" : "bg-white text-slate-600 hover:bg-slate-50 border border-slate-200"} ${!link.url ? "opacity-50 cursor-not-allowed" : ""}`}
+                                            dangerouslySetInnerHTML={{
+                                                __html: link.label,
+                                            }}
                                         />
-                                    ))}
-                                </div>
+                                    ))}{" "}
+                                </div>{" "}
                             </div>
-                        </div>
-                    )}
-                </div>
-            </div>
+                        )}{" "}
+                </div>{" "}
+            </div>{" "}
         </AuthenticatedLayout>
     );
 }
-

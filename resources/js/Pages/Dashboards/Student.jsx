@@ -40,9 +40,9 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
 
     if (error || !student) {
         return (
-            <AuthenticatedLayout header={<h1 className="text-3xl font-bold text-slate-900">Student Portal</h1>}>
+            <AuthenticatedLayout >
                 <Head title="Student Dashboard" />
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                     <div className="text-center py-12">
                         <User className="w-16 h-16 text-slate-400 mx-auto mb-4" />
                         <p className="text-slate-700 font-medium">{error || 'Student profile not found.'}</p>
@@ -104,14 +104,48 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
     ];
     
     return (
-        <AuthenticatedLayout
-            header={<h1 className="text-2xl md:text-3xl font-bold text-slate-900">My Dashboard - Sisira Driving Training School</h1>}
-        >
-            <Head title="Student Dashboard - Sisira Driving Training School" />
+        <AuthenticatedLayout>
+            <Head title="Student Dashboard" />
+
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
+                <div className="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                    <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                        <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                        <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                        <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                        <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                    </div>
+                    <div className="relative z-10 flex-1">
+                        <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">My Dashboard</h2>
+                        <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Sisira Driving Training School</p>
+                    </div>
+                    <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
+                        <Link
+                            href={route('student.payments')}
+                            className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105 hover:from-blue-700 hover:to-indigo-700 focus:outline-none flex items-center space-x-2"
+                        >
+                            <DollarSign className="w-4 h-4" />
+                            <span>My Payments</span>
+                        </Link>
+                    </div>
+                </div>
+                {/* Mobile & Tablet Action Buttons */}
+                <div className="flex lg:hidden justify-end mt-4">
+                    <div className="flex flex-wrap gap-2">
+                        <Link
+                            href={route('student.payments')}
+                            className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105 hover:from-blue-700 hover:to-indigo-700 focus:outline-none flex items-center space-x-2"
+                        >
+                            <DollarSign className="w-4 h-4" />
+                            <span>My Payments</span>
+                        </Link>
+                    </div>
+                </div>
+            </div>
 
             <div className="space-y-6">
                 {/* Welcome Hero Section */}
-                <div className="rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 backdrop-blur-xl border border-indigo-300 shadow-lg p-8 md:p-12 text-white">
+                <div className="rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 backdrop-blur-xl border border-indigo-300 shadow-sm p-8 md:p-12 text-white">
                     <div className="flex items-center space-x-6">
                         {(() => {
                             const profilePicUrl = getProfilePictureUrl(student.profile_picture);
@@ -128,7 +162,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                             ) : null;
                         })()}
                         <div
-                            className={`${student.profile_picture ? 'hidden' : 'flex'} w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-white/20 backdrop-blur-sm items-center justify-center shadow-lg`}
+                            className={`${student.profile_picture ? 'hidden' : 'flex'} w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-white/20 backdrop-blur-sm items-center justify-center shadow-sm`}
                         >
                             <User className="w-10 h-10 md:w-12 md:h-12 text-white" />
                         </div>
@@ -138,7 +172,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                             <div className="mt-4">
                                 <Link
                                     href={getRoute('student.progress')}
-                                    className="inline-flex items-center space-x-2 px-6 py-3 bg-white text-indigo-600 rounded-lg font-bold transition-all duration-200 shadow-lg hover:shadow-xl hover:bg-white/95"
+                                    className="inline-flex items-center space-x-2 px-6 py-3 bg-white text-indigo-600 rounded-lg font-bold transition-all duration-200 shadow-sm hover:shadow-xl hover:bg-white/95"
                                 >
                                     <Calendar className="w-5 h-5" />
                                     <span>View My Progress</span>
@@ -152,7 +186,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Next Written Exam */}
                     {student.exam_scheduled_date && (
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-6">
+                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                             <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center space-x-2">
                                 <BookOpen className="w-6 h-6 text-indigo-600" />
                                 <span>Next Written Exam</span>
@@ -198,7 +232,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                     
                     {/* Next Trial */}
                     {student.trial_date && (
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-6">
+                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                             <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center space-x-2">
                                 <Car className="w-6 h-6 text-green-600" />
                                 <span>Next Trial</span>
@@ -244,7 +278,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                 </div>
 
                 {/* Tabs */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                     <div className="border-b border-slate-200">
                         <nav className="flex space-x-8 px-6" aria-label="Tabs">
                             {tabs.map((tab) => {
@@ -277,7 +311,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                     <div className="space-y-6">
                         {/* Quick Stats */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                            <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                                 <div className="flex items-center justify-between mb-4">
                                     <h4 className="text-base font-bold text-slate-900">Total Fee Paid</h4>
                                     <DollarSign className="w-6 h-6 text-green-600" />
@@ -289,7 +323,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                                     of {formatCurrency(student.package_price)}
                                 </p>
                             </div>
-                            <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                                 <div className="flex items-center justify-between mb-4">
                                     <h4 className="text-base font-bold text-slate-900">Outstanding Balance</h4>
                                     <DollarSign className={`w-6 h-6 ${student.balance > 0 ? 'text-red-600' : 'text-green-600'}`} />
@@ -303,7 +337,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                                     {student.balance > 0 ? 'Remaining' : 'Fully Paid'}
                                 </p>
                             </div>
-                            <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                                 <div className="flex items-center justify-between mb-4">
                                     <h4 className="text-base font-bold text-slate-900">Completed Tasks</h4>
                                     <CheckCircle2 className="w-6 h-6 text-indigo-600" />
@@ -328,7 +362,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
 
                         {/* Theory Lessons Progress */}
                         {examTasks && examTasks.length > 0 && (
-                            <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                                 <h4 className="text-base font-bold text-slate-900 mb-4 flex items-center space-x-2">
                                     <BookOpen className="w-5 h-5 text-indigo-600" />
                                     <span>Theory Lessons</span>
@@ -374,7 +408,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                 {activeTab === 'payments' && (
                     <div className="space-y-6">
                         {/* Financial Summary Card */}
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                             <h3 className="text-xl font-bold text-slate-900 mb-6">Financial Summary</h3>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                 <div>
@@ -401,7 +435,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                         </div>
 
                         {/* Payment History */}
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                             <h3 className="text-xl font-bold text-slate-900 mb-6">Payment History</h3>
                             {student.payments && student.payments.length > 0 ? (
                                 <div className="overflow-x-auto">
@@ -414,7 +448,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                                                 <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Remarks</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="bg-white/40 divide-y divide-slate-200">
+                                        <tbody className="bg-white divide-y divide-slate-200">
                                             {student.payments.map((payment) => (
                                                 <tr key={payment.id} className="hover:bg-white/60 transition-colors">
                                                     <td className="px-6 py-4 text-sm text-slate-900 font-medium">
@@ -446,14 +480,14 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
 
                 {/* Quiz Tab */}
                 {activeTab === 'quiz' && (
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-6">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                         <div className="text-center py-12">
                             <BookOpen className="w-16 h-16 text-indigo-600 mx-auto mb-4" />
                             <h3 className="text-xl font-bold text-slate-900 mb-2">Theory Quiz Practice</h3>
                             <p className="text-slate-900 font-semibold mb-6">Test your knowledge with multiple choice questions.</p>
                             <Link
                                 href={getRoute('quiz.available')}
-                                className="inline-flex items-center space-x-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all duration-200 shadow-lg hover:shadow-xl"
+                                className="inline-flex items-center space-x-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
                             >
                                 <BookOpen className="w-5 h-5" />
                                 <span>Take Quiz</span>
@@ -491,7 +525,7 @@ function DocumentUploadForm({ studentId, documentType }) {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-3">
-            <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-slate-400 rounded-lg bg-white/50 backdrop-blur-sm hover:border-indigo-500 transition-colors cursor-pointer">
+            <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-slate-400 rounded-lg bg-slate-50 hover:border-indigo-500 transition-colors cursor-pointer">
                 <Upload className="w-6 h-6 text-slate-600 mb-2" />
                 <span className="text-xs font-bold text-slate-900">Click to upload</span>
                 <input

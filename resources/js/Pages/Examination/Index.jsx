@@ -29,33 +29,58 @@ export default function Index({ quizzes, filters }) {
 
     return (
         <AuthenticatedLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-semibold leading-tight text-slate-900">
-                        Examination Papers
-                    </h2>
-                    <Link
+            
+        >
+            <Head title="Examination Papers" />
+
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
+                <div className="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                    
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Examination Papers</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Examination Papers</p>
+                </div>
+                
+                    <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
+                        <Link
                         href={route('examination.create')}
-                        className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                        className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
                     >
                         <Plus className="w-5 h-5" />
                         <span>Create New Paper</span>
                     </Link>
+                    </div>
                 </div>
-            }
-        >
-            <Head title="Examination Papers" />
+                {/* Mobile & Tablet Action Buttons */}
+                <div className="flex lg:hidden justify-end mt-4">
+                    <div className="flex flex-wrap gap-2">
+                        <Link
+                        href={route('examination.create')}
+                        className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
+                    >
+                        <Plus className="w-5 h-5" />
+                        <span>Create New Paper</span>
+                    </Link>
+                    </div>
+                </div>
+            </div>
 
             <div className="space-y-6">
                 {/* Search Bar */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-4">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4">
                     <form onSubmit={handleSearch} className="flex items-center space-x-4">
                         <input
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search papers..."
-                            className="flex-1 px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+                            className="flex-1 px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
                         />
                         <button
                             type="submit"
@@ -75,12 +100,12 @@ export default function Index({ quizzes, filters }) {
                             return (
                             <div
                                 key={quiz.id}
-                                className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6 hover:shadow-xl transition-all"
+                                className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6 hover:shadow-xl transition-all"
                             >
                                 <div className="flex items-start justify-between">
                                     <div className="flex-1">
                                         <div className="flex items-center space-x-3 mb-3">
-                                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
+                                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-sm">
                                                 <BookOpen className="w-6 h-6 text-white" />
                                             </div>
                                             <div>
@@ -138,13 +163,13 @@ export default function Index({ quizzes, filters }) {
                             );
                         })
                     ) : (
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-12 text-center">
+                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-12 text-center">
                             <BookOpen className="w-16 h-16 text-slate-400 mx-auto mb-4" />
                             <h3 className="text-lg font-semibold text-slate-900 mb-2">No Examination Papers</h3>
                             <p className="text-slate-700 mb-6">Create your first examination paper to get started.</p>
                             <Link
                                 href={route('examination.create')}
-                                className="inline-flex items-center space-x-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all shadow-lg"
+                                className="inline-flex items-center space-x-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all shadow-sm"
                             >
                                 <Plus className="w-5 h-5" />
                                 <span>Create New Paper</span>

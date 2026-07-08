@@ -233,4 +233,22 @@ class User extends Authenticatable
     {
         return $this->branch_id;
     }
+
+    /**
+     * The "booted" method of the model.
+     *
+     * @return void
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function ($user) {
+            if ($user->profile_photo_path) {
+                try {
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete($user->profile_photo_path);
+                } catch (\Exception $e) {
+                    \Illuminate\Support\Facades\Log::warning("Failed to delete profile photo for deleted user: {$user->profile_photo_path}");
+                }
+            }
+        });
+    }
 }

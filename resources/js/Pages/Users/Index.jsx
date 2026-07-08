@@ -67,29 +67,53 @@ export default function Index({ users, filters, branches }) {
 
     return (
         <AuthenticatedLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-semibold leading-tight text-slate-900">
-                        Staff Management
-                    </h2>
-                    {user?.is_super_admin && (
+            
+        >
+            <Head title="Staff Management" />
+
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
+                <div className="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                    
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Staff Management</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Staff Management</p>
+                </div>
+                
+                    <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
                         <Link
                             href={route('users.create')}
-                            className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                            className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
                         >
                             <Plus className="w-4 h-4 md:w-5 md:h-5" />
                             <span className="hidden sm:inline">Add New Staff</span>
                             <span className="sm:hidden">Add Staff</span>
                         </Link>
-                    )}
+                    </div>
                 </div>
-            }
-        >
-            <Head title="Staff Management" />
+                {/* Mobile & Tablet Action Buttons */}
+                <div className="flex lg:hidden justify-end mt-4">
+                    <div className="flex flex-wrap gap-2">
+                        <Link
+                            href={route('users.create')}
+                            className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
+                        >
+                            <Plus className="w-4 h-4 md:w-5 md:h-5" />
+                            <span className="hidden sm:inline">Add New Staff</span>
+                            <span className="sm:hidden">Add Staff</span>
+                        </Link>
+                    </div>
+                </div>
+            </div>
 
             <div className="space-y-4 md:space-y-6">
                 {/* Search and Filter Section */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                     <form onSubmit={handleSearch} className="p-4 md:p-6">
                         <div className={`grid grid-cols-1 gap-4 ${user?.is_super_admin ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
                             {/* Search Input */}
@@ -103,7 +127,7 @@ export default function Index({ users, filters, branches }) {
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="Search staff..."
-                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
+                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
                                 />
                             </div>
 
@@ -117,7 +141,7 @@ export default function Index({ users, filters, branches }) {
                                         id="branch_id"
                                         value={branchFilter}
                                         onChange={(e) => setBranchFilter(e.target.value)}
-                                        className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
+                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
                                     >
                                         <option value="" className="bg-white text-slate-900">All Branches</option>
                                         {branches.map((branch) => (
@@ -138,7 +162,7 @@ export default function Index({ users, filters, branches }) {
                                     id="role"
                                     value={roleFilter}
                                     onChange={(e) => setRoleFilter(e.target.value)}
-                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
+                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
                                 >
                                     <option value="" className="bg-white text-slate-900">All Roles</option>
                                     <option value="super_admin" className="bg-white text-slate-900">Super Admin</option>
@@ -152,7 +176,7 @@ export default function Index({ users, filters, branches }) {
                             <div className="flex items-end">
                                 <button
                                     type="submit"
-                                    className="w-full px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                                    className="w-full px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
                                 >
                                     <Search className="w-4 h-4 inline mr-2" />
                                     Search
@@ -163,7 +187,7 @@ export default function Index({ users, filters, branches }) {
                 </div>
 
                 {/* Users Table */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="min-w-full divide-y divide-slate-200">
                             <thead className="bg-slate-200/50 backdrop-blur-sm">
@@ -177,7 +201,7 @@ export default function Index({ users, filters, branches }) {
                                     <th className="px-3 py-2 md:px-6 md:py-3 text-right text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="bg-white/40 divide-y divide-slate-200">
+                            <tbody className="bg-white divide-y divide-slate-200">
                                 {users.data && users.data.length > 0 ? (
                                     users.data.map((staffUser) => (
                                         <tr key={staffUser.id} className="hover:bg-white/60 transition-colors">
@@ -248,7 +272,7 @@ export default function Index({ users, filters, branches }) {
                                             href={link.url || '#'}
                                             className={`px-3 py-2 text-sm rounded-lg transition-all ${
                                                 link.active
-                                                    ? 'bg-indigo-600 text-white shadow-lg'
+                                                    ? 'bg-indigo-600 text-white shadow-sm'
                                                     : 'bg-white/60 text-slate-700 hover:bg-white/80 border border-white/40'
                                             } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
                                             dangerouslySetInnerHTML={{ __html: link.label }}

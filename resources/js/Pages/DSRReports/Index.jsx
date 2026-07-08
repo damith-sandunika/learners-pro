@@ -186,13 +186,22 @@ export default function Index({ branches = null, filters: initialFilters = null,
 
     return (
         <AuthenticatedLayout
-            header={
-                <h2 className="text-xl md:text-2xl font-bold leading-tight text-slate-900">
-                    DSR Reports - Sisira Driving Training School
-                </h2>
-            }
+            
         >
             <Head title="DSR Reports" />
+
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6 bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">DSR Reports</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage DSR Reports</p>
+                </div>
+                </div>
 
             <div className="space-y-6">
                 {/* DSR Report Cards */}
@@ -214,7 +223,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                     setNic('');
                                 }
                             }}
-                            className={`p-6 rounded-2xl bg-white/60 backdrop-blur-xl border-2 transition-all duration-200 shadow-lg hover:shadow-xl ${selectedReport === report.id
+                            className={`p-6 rounded-2xl bg-white border border-slate-200 border-2 transition-all duration-200 shadow-sm hover:shadow-xl ${selectedReport === report.id
                                 ? 'border-indigo-500 bg-indigo-50/60'
                                 : 'border-white/40 hover:border-indigo-300'
                                 }`}
@@ -236,7 +245,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
 
                 {/* Filters Section */}
                 {selectedReport && (
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                         <h3 className="text-lg font-bold text-slate-900 mb-4">Report Filters</h3>
 
                         <div className={`grid grid-cols-1 gap-4 mb-4 ${isDsr04 || isDsr05 ? 'md:grid-cols-3' : 'md:grid-cols-4'
@@ -251,7 +260,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                     <select
                                         value={branchId}
                                         onChange={(e) => setBranchId(e.target.value)}
-                                        className="w-full px-4 py-2 bg-white/40 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        className="w-full px-4 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                                     >
                                         <option value="">All Branches</option>
                                         {branches && branches.map((branch) => (
@@ -275,7 +284,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                         value={examDate}
                                         onChange={(e) => setExamDate(e.target.value)}
                                         required
-                                        className="w-full px-4 py-2 bg-white/40 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        className="w-full px-4 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                                     />
                                 </div>
                             ) : isDsr05 ? (
@@ -290,7 +299,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                         value={trialDate}
                                         onChange={(e) => setTrialDate(e.target.value)}
                                         required
-                                        className="w-full px-4 py-2 bg-white/40 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        className="w-full px-4 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                                     />
                                 </div>
                             ) : isDsr02 ? (
@@ -305,7 +314,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                             value={indexNumber}
                                             onChange={(e) => setIndexNumber(e.target.value)}
                                             placeholder="Enter Index Number"
-                                            className="w-full px-4 py-2 bg-white/40 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                            className="w-full px-4 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                                         />
                                     </div>
                                     <div>
@@ -317,7 +326,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                             value={nic}
                                             onChange={(e) => setNic(e.target.value)}
                                             placeholder="Enter NIC Number"
-                                            className="w-full px-4 py-2 bg-white/40 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                            className="w-full px-4 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                                         />
                                     </div>
                                 </>
@@ -333,7 +342,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                             type="date"
                                             value={dateFrom}
                                             onChange={(e) => setDateFrom(e.target.value)}
-                                            className="w-full px-4 py-2 bg-white/40 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                            className="w-full px-4 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -347,7 +356,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                             type="date"
                                             value={dateTo}
                                             onChange={(e) => setDateTo(e.target.value)}
-                                            className="w-full px-4 py-2 bg-white/40 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                            className="w-full px-4 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                                         />
                                     </div>
                                 </>
@@ -384,7 +393,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
 
                 {/* Loading State */}
                 {loading && (
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-8 text-center">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-8 text-center">
                         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
                         <p className="text-lg font-bold text-slate-900">Loading report data...</p>
                     </div>
@@ -392,7 +401,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
 
                 {/* DSR-03 Preview Data Table */}
                 {!loading && isDsr03 && previewDataState && previewDataState.sessions && previewDataState.sessions.length > 0 && (
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg overflow-hidden">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                         <div className="p-6 border-b border-slate-300">
                             <h3 className="text-lg font-bold text-slate-900">Preview Data ({previewDataState?.total_count || previewDataState?.sessions?.length || 0} attendance records)</h3>
                             <p className="text-sm font-bold text-slate-900 mt-1">
@@ -408,7 +417,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                         <th className="px-4 py-3 text-left text-xs font-bold text-slate-900 uppercase">Student Name</th>
                                     </tr>
                                 </thead>
-                                <tbody className="bg-white/40 divide-y divide-slate-200">
+                                <tbody className="bg-white divide-y divide-slate-200">
                                     {previewDataState?.sessions?.map((session, index) => (
                                         <tr key={index} className="hover:bg-white/60 transition-colors">
                                             <td className="px-4 py-3 text-sm font-bold text-slate-900">{session?.date ?? '-'}</td>
@@ -427,7 +436,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                     <>
                         {/* DSR-04 Summary Statistics */}
                         {isDsr04 && previewDataState?.summary && (
-                            <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                                 <h3 className="text-lg font-bold text-slate-900 mb-4">Summary Statistics</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                     <div className="p-4 bg-green-50 border-2 border-green-300 rounded-lg">
@@ -454,7 +463,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
 
                         {/* DSR-05 Summary Statistics by Category */}
                         {isDsr05 && previewDataState?.summary && Array.isArray(previewDataState.summary) && previewDataState.summary.length > 0 && (
-                            <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6 mb-6">
+                            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6 mb-6">
                                 <h3 className="text-lg font-bold text-slate-900 mb-4">Summary Statistics by Category</h3>
                                 <div className="overflow-x-auto">
                                     <table className="min-w-full divide-y divide-slate-200">
@@ -472,7 +481,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                                 <th className="px-4 py-3 text-center text-xs font-bold text-slate-900 uppercase">%</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="bg-white/40 divide-y divide-slate-200">
+                                        <tbody className="bg-white divide-y divide-slate-200">
                                             {previewDataState.summary.map((category, index) => (
                                                 <tr key={index} className="hover:bg-white/60 transition-colors">
                                                     <td className="px-4 py-3 text-sm font-bold text-slate-900">{category?.category_code ?? '-'}</td>
@@ -489,7 +498,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                         )}
 
                         {/* Preview Table */}
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
+                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                             <div className="p-6 border-b border-white/40">
                                 <h3 className="text-lg font-bold text-slate-900">Preview Data ({previewDataState?.students?.length ?? 0} records)</h3>
                                 <p className="text-sm font-semibold text-slate-700 mt-1">
@@ -531,7 +540,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                                             </tr>
                                         )}
                                     </thead>
-                                    <tbody className="bg-white/40 divide-y divide-slate-200">
+                                    <tbody className="bg-white divide-y divide-slate-200">
                                         {previewDataState?.students?.map((student, index) => (
                                             <tr key={index} className="hover:bg-white/60 transition-colors">
                                                 {isDsr04 ? (
@@ -604,7 +613,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
 
                 {/* DSR-03 Empty State */}
                 {isDsr03 && previewData && (!previewData.sessions || previewData.sessions.length === 0) && (
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-8 text-center">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-8 text-center">
                         <FileText className="w-16 h-16 text-slate-400 mx-auto mb-4" />
                         <p className="text-lg font-bold text-slate-900">No attendance records found</p>
                         <p className="text-sm font-semibold text-slate-700 mt-2">
@@ -615,7 +624,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
 
                 {/* Empty State */}
                 {!isDsr03 && previewData && (!previewData.students || previewData.students.length === 0) && (
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-8 text-center">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-8 text-center">
                         <FileText className="w-16 h-16 text-slate-400 mx-auto mb-4" />
                         <p className="text-lg font-bold text-slate-900">No data found</p>
                         <p className="text-sm font-semibold text-slate-700 mt-2">

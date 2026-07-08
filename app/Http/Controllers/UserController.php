@@ -5,8 +5,9 @@ namespace App\Http\Controllers;
 use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Inertia\Response;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
 
 /**
  * User Controller
@@ -107,7 +108,13 @@ class UserController extends Controller
 
         $data = $request->only(['name', 'email', 'password', 'branch_id', 'role', 'experience', 'bio']);
         if ($request->hasFile('profile_photo')) {
-            $data['profile_photo_path'] = $request->file('profile_photo')->store('profiles', 'public');
+            $manager = new ImageManager(new Driver());
+            $file = $request->file('profile_photo');
+            $filename = time() . '_user_' . \Illuminate\Support\Str::random(5) . '.webp';
+            $image = $manager->read($file)->scaleDown(width: 800);
+            $encoded = $image->toWebp(40);
+            \Illuminate\Support\Facades\Storage::disk('public')->put('profiles/' . $filename, $encoded->toString());
+            $data['profile_photo_path'] = 'profiles/' . $filename;
         }
 
         try {
@@ -187,7 +194,13 @@ class UserController extends Controller
 
         $data = $request->only(['name', 'email', 'password', 'branch_id', 'role', 'experience', 'bio']);
         if ($request->hasFile('profile_photo')) {
-            $data['profile_photo_path'] = $request->file('profile_photo')->store('profiles', 'public');
+            $manager = new ImageManager(new Driver());
+            $file = $request->file('profile_photo');
+            $filename = time() . '_user_' . $id . '.webp';
+            $image = $manager->read($file)->scaleDown(width: 800);
+            $encoded = $image->toWebp(40);
+            \Illuminate\Support\Facades\Storage::disk('public')->put('profiles/' . $filename, $encoded->toString());
+            $data['profile_photo_path'] = 'profiles/' . $filename;
         }
 
         try {

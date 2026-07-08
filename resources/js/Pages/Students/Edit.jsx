@@ -28,7 +28,6 @@ export default function Edit({ student, licenseCategories = [] }) {
         medical_report_number: student.medical_report_number || '',
         bc_number: student.bc_number || '',
         training_time_period: student.training_time_period || 0,
-        profile_picture: null, // File upload
     });
 
     /**
@@ -50,26 +49,51 @@ export default function Edit({ student, licenseCategories = [] }) {
 
     return (
         <AuthenticatedLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-bold leading-tight text-slate-900">
-                        Edit Student
-                    </h2>
-                    <Link
+            
+        >
+            <Head title={`Edit: ${student.full_name}`} />
+
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
+                <div className="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                    
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Edit Student</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Edit Student</p>
+                </div>
+                
+                    <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
+                        <Link
                         href={route('students.show', student.id)}
                         className="inline-flex items-center space-x-2 px-4 py-2 bg-white/60 hover:bg-white/70 text-slate-900 rounded-lg font-semibold transition-all border border-white/40"
                     >
                         <ArrowLeft className="w-4 h-4" />
                         <span>Back to Profile</span>
                     </Link>
+                    </div>
                 </div>
-            }
-        >
-            <Head title={`Edit: ${student.full_name}`} />
+                {/* Mobile & Tablet Action Buttons */}
+                <div className="flex lg:hidden justify-end mt-4">
+                    <div className="flex flex-wrap gap-2">
+                        <Link
+                        href={route('students.show', student.id)}
+                        className="inline-flex items-center space-x-2 px-4 py-2 bg-white/60 hover:bg-white/70 text-slate-900 rounded-lg font-semibold transition-all border border-white/40"
+                    >
+                        <ArrowLeft className="w-4 h-4" />
+                        <span>Back to Profile</span>
+                    </Link>
+                    </div>
+                </div>
+            </div>
 
             <div className="py-6">
                 <div className="mx-auto max-w-4xl sm:px-6 lg:px-8">
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6 md:p-8">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6 md:p-8">
                         <form onSubmit={handleSubmit} className="space-y-8">
                             {/* Personal Information Section */}
                             <div>
@@ -87,7 +111,7 @@ export default function Edit({ student, licenseCategories = [] }) {
                                             id="full_name"
                                             value={data.full_name}
                                             onChange={(e) => setData('full_name', e.target.value)}
-                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm placeholder-slate-500"
+                                            className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm placeholder-slate-500"
                                             required
                                         />
                                         {errors.full_name && (
@@ -106,7 +130,7 @@ export default function Edit({ student, licenseCategories = [] }) {
                                             value={data.nic}
                                             onChange={(e) => setData('nic', e.target.value)}
                                             placeholder="123456789V or 123456789012"
-                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm placeholder-slate-500"
+                                            className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm placeholder-slate-500"
                                         />
                                         {errors.nic && (
                                             <p className="mt-2 text-sm font-semibold text-red-600">{errors.nic}</p>
@@ -123,7 +147,7 @@ export default function Edit({ student, licenseCategories = [] }) {
                                             id="phone"
                                             value={data.phone}
                                             onChange={(e) => setData('phone', e.target.value)}
-                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm placeholder-slate-500"
+                                            className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm placeholder-slate-500"
                                         />
                                         {errors.phone && (
                                             <p className="mt-2 text-sm font-semibold text-red-600">{errors.phone}</p>
@@ -140,7 +164,7 @@ export default function Edit({ student, licenseCategories = [] }) {
                                             id="email"
                                             value={data.email || ''}
                                             onChange={(e) => setData('email', e.target.value)}
-                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm placeholder-slate-500"
+                                            className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm placeholder-slate-500"
                                             placeholder="student@example.com"
                                         />
                                         {errors.email && (
@@ -148,46 +172,7 @@ export default function Edit({ student, licenseCategories = [] }) {
                                         )}
                                     </div>
 
-                                    {/* Profile Picture */}
-                                    <div className="md:col-span-2">
-                                        <label htmlFor="profile_picture" className="block text-sm font-bold text-slate-900 mb-2">
-                                            Profile Picture
-                                        </label>
-                                        {student.profile_picture && (
-                                            <div className="mb-3">
-                                                <img
-                                                    src={`/storage/${student.profile_picture}`}
-                                                    alt={student.full_name}
-                                                    className="w-24 h-24 rounded-lg object-cover border-2 border-slate-300 shadow-sm"
-                                                />
-                                                <p className="mt-2 text-xs font-medium text-slate-700">Current profile picture</p>
-                                            </div>
-                                        )}
-                                        <input
-                                            type="file"
-                                            id="profile_picture"
-                                            name="profile_picture"
-                                            accept="image/jpeg,image/jpg,image/png"
-                                            onChange={(e) => {
-                                                const file = e.target.files[0];
-                                                if (file) {
-                                                    if (file.size > 2048 * 1024) {
-                                                        alert('Profile picture must be less than 2MB.');
-                                                        e.target.value = '';
-                                                        return;
-                                                    }
-                                                    setData('profile_picture', file);
-                                                }
-                                            }}
-                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
-                                        />
-                                        <p className="mt-1 text-xs font-medium text-slate-700">
-                                            Allowed: JPG, JPEG, PNG. Max size: 2MB
-                                        </p>
-                                        {errors.profile_picture && (
-                                            <p className="mt-2 text-sm font-semibold text-red-600">{errors.profile_picture}</p>
-                                        )}
-                                    </div>
+                                    {/* Removed Profile Picture Field */}
 
                                     {/* Date of Birth */}
                                     <div>
@@ -200,7 +185,7 @@ export default function Edit({ student, licenseCategories = [] }) {
                                             value={data.date_of_birth}
                                             onChange={(e) => setData('date_of_birth', e.target.value)}
                                             max={new Date().toISOString().split('T')[0]}
-                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
+                                            className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
                                         />
                                         {errors.date_of_birth && (
                                             <p className="mt-2 text-sm font-semibold text-red-600">{errors.date_of_birth}</p>
@@ -217,7 +202,7 @@ export default function Edit({ student, licenseCategories = [] }) {
                                             id="password"
                                             value={data.password}
                                             onChange={(e) => setData('password', e.target.value)}
-                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm placeholder-slate-500"
+                                            className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm placeholder-slate-500"
                                             placeholder="New password (optional)"
                                         />
                                         {errors.password && (
@@ -236,7 +221,7 @@ export default function Edit({ student, licenseCategories = [] }) {
                                             value={data.address}
                                             onChange={(e) => setData('address', e.target.value)}
                                             rows={3}
-                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm resize-none placeholder-slate-500"
+                                            className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm resize-none placeholder-slate-500"
                                         />
                                         {errors.address && (
                                             <p className="mt-2 text-sm font-semibold text-red-600">{errors.address}</p>
@@ -261,7 +246,7 @@ export default function Edit({ student, licenseCategories = [] }) {
                                             id="index_number"
                                             value={data.index_number}
                                             onChange={(e) => setData('index_number', e.target.value)}
-                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
+                                            className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
                                             placeholder="Auto-generated or manual"
                                         />
                                         {errors.index_number && (
@@ -279,7 +264,7 @@ export default function Edit({ student, licenseCategories = [] }) {
                                             id="medical_report_number"
                                             value={data.medical_report_number}
                                             onChange={(e) => setData('medical_report_number', e.target.value)}
-                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
+                                            className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
                                             placeholder="Medical report reference number"
                                         />
                                         {errors.medical_report_number && (
@@ -297,7 +282,7 @@ export default function Edit({ student, licenseCategories = [] }) {
                                             id="bc_number"
                                             value={data.bc_number}
                                             onChange={(e) => setData('bc_number', e.target.value)}
-                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
+                                            className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
                                             placeholder="Birth Certificate number"
                                         />
                                         {errors.bc_number && (
@@ -316,7 +301,7 @@ export default function Edit({ student, licenseCategories = [] }) {
                                             value={data.training_time_period}
                                             onChange={(e) => setData('training_time_period', parseInt(e.target.value) || 0)}
                                             min="0"
-                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
+                                            className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
                                             placeholder="Number of training days"
                                         />
                                         {errors.training_time_period && (
@@ -332,7 +317,7 @@ export default function Edit({ student, licenseCategories = [] }) {
                                         <label className="block text-sm font-bold text-slate-900 mb-2">
                                             License Categories
                                         </label>
-                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 rounded-lg bg-white/40 border border-slate-300 backdrop-blur-sm">
+                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 rounded-lg bg-white border border-slate-300 backdrop-blur-sm">
                                             {licenseCategories.map((category) => (
                                                 <div key={category.id} className="flex items-center">
                                                     <input
@@ -372,7 +357,7 @@ export default function Edit({ student, licenseCategories = [] }) {
                                             onChange={(e) => setData('package_price', e.target.value)}
                                             step="0.01"
                                             min="0"
-                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
+                                            className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
                                             required
                                         />
                                         {errors.package_price && (
@@ -390,7 +375,7 @@ export default function Edit({ student, licenseCategories = [] }) {
                                             id="admission_date"
                                             value={data.admission_date}
                                             onChange={(e) => setData('admission_date', e.target.value)}
-                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
+                                            className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
                                         />
                                         {errors.admission_date && (
                                             <p className="mt-2 text-sm font-semibold text-red-600">{errors.admission_date}</p>
@@ -406,7 +391,7 @@ export default function Edit({ student, licenseCategories = [] }) {
                                             id="status"
                                             value={data.status}
                                             onChange={(e) => setData('status', e.target.value)}
-                                            className="w-full px-4 py-3 bg-white/40 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
+                                            className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none backdrop-blur-sm"
                                         >
                                             <option value="active">Active</option>
                                             <option value="inactive">Inactive</option>
@@ -424,14 +409,14 @@ export default function Edit({ student, licenseCategories = [] }) {
                             <div className="flex items-center justify-end space-x-4 pt-6 border-t border-slate-300">
                                 <Link
                                     href={route('students.show', student.id)}
-                                    className="px-6 py-3 text-sm font-bold text-slate-900 bg-white/60 hover:bg-white/70 border border-slate-300 rounded-xl transition-all shadow-md hover:shadow-lg"
+                                    className="px-6 py-3 text-sm font-bold text-slate-900 bg-white/60 hover:bg-white/70 border border-slate-300 rounded-xl transition-all shadow-md hover:shadow-sm"
                                 >
                                     Cancel
                                 </Link>
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="px-6 py-3 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 border border-transparent rounded-xl transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
+                                    className="px-6 py-3 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 border border-transparent rounded-xl transition-all shadow-sm hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
                                 >
                                     {processing ? (
                                         <>

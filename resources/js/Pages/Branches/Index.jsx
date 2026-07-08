@@ -41,24 +41,47 @@ export default function BranchesIndex({ branches }) {
 
     return (
         <AuthenticatedLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-semibold leading-tight text-slate-900">
-                        Branch Management
-                    </h2>
-                    {user?.is_super_admin && (
+            
+        >
+            <Head title="Branches" />
+
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
+                <div className="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                    
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Branches</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Branches</p>
+                </div>
+                
+                    <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
                         <Link
                             href={route('branches.create')}
-                            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
                         >
                             <Plus className="w-5 h-5" />
                             <span>Add New Branch</span>
                         </Link>
-                    )}
+                    </div>
                 </div>
-            }
-        >
-            <Head title="Branches" />
+                {/* Mobile & Tablet Action Buttons */}
+                <div className="flex lg:hidden justify-end mt-4">
+                    <div className="flex flex-wrap gap-2">
+                        <Link
+                            href={route('branches.create')}
+                            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
+                        >
+                            <Plus className="w-5 h-5" />
+                            <span>Add New Branch</span>
+                        </Link>
+                    </div>
+                </div>
+            </div>
 
             <div className="py-6">
                 <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
@@ -70,14 +93,14 @@ export default function BranchesIndex({ branches }) {
                         {branches.map((branch) => (
                             <div
                                 key={branch.id}
-                                className="group relative overflow-hidden rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+                                className="group relative overflow-hidden rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 hover:scale-105"
                             >
                                 <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-purple-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                                 <div className="relative p-6">
                                     {/* Branch Header */}
                                     <div className="flex items-start justify-between mb-4">
                                         <div className="flex items-center space-x-3">
-                                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg overflow-hidden">
+                                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-sm overflow-hidden">
                                                 {branch.image ? (
                                                     <img src={branch.image} className="w-full h-full object-cover" alt={branch.name} />
                                                 ) : (
@@ -180,7 +203,7 @@ export default function BranchesIndex({ branches }) {
                         ))}
                     </div>
                 ) : (
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-12 text-center">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-12 text-center">
                         <Building2 className="w-16 h-16 text-slate-400 mx-auto mb-4" />
                         <h3 className="text-lg font-semibold text-slate-900 mb-2">No Branches Found</h3>
                         <p className="text-slate-700 mb-6">
@@ -191,7 +214,7 @@ export default function BranchesIndex({ branches }) {
                         {user?.is_super_admin && (
                             <Link
                                 href={route('branches.create')}
-                                className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                                className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
                             >
                                 <Plus className="w-5 h-5" />
                                 <span>Create First Branch</span>

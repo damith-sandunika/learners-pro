@@ -72,10 +72,23 @@ export default function Practice({ questions }) {
     if (!questions || questions.length === 0) {
         return (
             <AuthenticatedLayout
-                header={<h2 className="text-xl font-semibold leading-tight text-slate-900">Theory Quiz</h2>}
+                
             >
                 <Head title="Theory Quiz" />
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6 bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Theory Quiz</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Theory Quiz</p>
+                </div>
+                </div>
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                     <p className="text-slate-700 text-center">No questions available. Please contact an administrator.</p>
                 </div>
             </AuthenticatedLayout>
@@ -94,9 +107,9 @@ export default function Practice({ questions }) {
             >
                 <Head title="Quiz Results" />
                 <div className="flex items-center justify-center min-h-[60vh]">
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-8 max-w-2xl w-full">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-8 max-w-2xl w-full">
                         <div className="text-center">
-                            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mx-auto mb-6 shadow-lg">
+                            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mx-auto mb-6 shadow-sm">
                                 <Trophy className="w-10 h-10 text-white" />
                             </div>
                             <h2 className="text-3xl font-bold text-slate-900 mb-4">Quiz Completed!</h2>
@@ -125,7 +138,7 @@ export default function Practice({ questions }) {
                                 </Link>
                                 <button
                                     onClick={handleRestart}
-                                    className="inline-flex items-center space-x-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                                    className="inline-flex items-center space-x-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
                                 >
                                     <span>Take Quiz Again</span>
                                     <ArrowRight className="w-4 h-4" />
@@ -146,7 +159,7 @@ export default function Practice({ questions }) {
 
             <div className="space-y-6">
                 {/* Progress Bar */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                     <div className="flex items-center justify-between mb-2">
                         <span className="text-sm font-bold text-slate-900">
                             Question {currentQuestionIndex + 1} of {questions.length}
@@ -164,7 +177,7 @@ export default function Practice({ questions }) {
                 </div>
 
                 {/* Question Card */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-8">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-8">
                     <div className="mb-6">
                         <h3 className="text-2xl font-bold text-slate-900 mb-4">
                             {currentQuestion.question_text}
@@ -188,7 +201,7 @@ export default function Practice({ questions }) {
                                 } else if (isSelected && !isCorrect) {
                                     buttonClass += "bg-red-100 border-red-500 text-red-900 ";
                                 } else {
-                                    buttonClass += "bg-white/40 border-slate-300 text-slate-600 ";
+                                    buttonClass += "bg-white border-slate-300 text-slate-600 ";
                                 }
                             } else {
                                 if (isSelected) {

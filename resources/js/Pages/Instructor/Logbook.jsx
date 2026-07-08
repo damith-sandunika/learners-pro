@@ -67,19 +67,28 @@ export default function Logbook({ students = [], selectedStudent = null }) {
 
     return (
         <AuthenticatedLayout
-            header={
-                <h2 className="text-xl font-semibold leading-tight text-slate-900">
-                    Logbook
-                </h2>
-            }
+            
         >
             <Head title="Logbook - Sisira Driving Training School" />
 
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6 bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Logbook</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Logbook</p>
+                </div>
+                </div>
+
             <div className="space-y-6">
                 {/* Header Card */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                     <div className="flex items-center space-x-4">
-                        <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
+                        <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-sm">
                             <BookOpen className="w-8 h-8 text-white" />
                         </div>
                         <div>
@@ -92,7 +101,7 @@ export default function Logbook({ students = [], selectedStudent = null }) {
                 </div>
 
                 {/* Students List */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg overflow-hidden">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                     <div className="p-6 border-b border-white/40">
                         <h3 className="text-xl font-bold text-slate-900 flex items-center space-x-2">
                             <GraduationCap className="w-6 h-6" />
@@ -103,7 +112,7 @@ export default function Logbook({ students = [], selectedStudent = null }) {
                     {students && students.length > 0 ? (
                         <div className="overflow-x-auto">
                             <table className="min-w-full divide-y divide-white/40">
-                                <thead className="bg-white/40 backdrop-blur-sm">
+                                <thead className="bg-white backdrop-blur-sm">
                                     <tr>
                                         <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase tracking-wider">
                                             Student Name
@@ -179,7 +188,7 @@ export default function Logbook({ students = [], selectedStudent = null }) {
 
                 {/* Logbook Entry Form */}
                 {showForm && (
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                         <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center space-x-2">
                             <MessageSquare className="w-6 h-6" />
                             <span>Add Progress Note</span>
@@ -208,7 +217,7 @@ export default function Logbook({ students = [], selectedStudent = null }) {
                                         value={data.date}
                                         onChange={(e) => setData('date', e.target.value)}
                                         max={new Date().toISOString().split('T')[0]}
-                                        className="w-full pl-10 pr-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
+                                        className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
                                         required
                                     />
                                 </div>
@@ -294,7 +303,7 @@ export default function Logbook({ students = [], selectedStudent = null }) {
                                     value={data.instructor_comments}
                                     onChange={(e) => setData('instructor_comments', e.target.value)}
                                     rows="4"
-                                    className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
+                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
                                     placeholder="Enter your feedback and progress notes..."
                                 />
                                 {errors.instructor_comments && (
@@ -307,7 +316,7 @@ export default function Logbook({ students = [], selectedStudent = null }) {
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-sm hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     {processing ? 'Saving...' : 'Save Logbook Entry'}
                                 </button>

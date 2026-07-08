@@ -66,30 +66,52 @@ export default function QuestionCreate({ quiz }) {
 
     return (
         <AuthenticatedLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h2 className="text-xl font-semibold leading-tight text-slate-900">
-                            Add Question to {quiz?.title || 'Paper'}
-                        </h2>
-                        <p className="text-sm text-slate-700 mt-1">Step 2: Add questions with optional images</p>
-                    </div>
-                    <Link
+            
+        >
+            <Head title="Add Question" />
+
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
+                <div className="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                    
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Add Question</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Add Question</p>
+                </div>
+                
+                    <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
+                        <Link
                         href={quiz ? route('examination.show', quiz.id) : route('examination.index')}
                         className="inline-flex items-center space-x-2 px-4 py-2 bg-white/60 hover:bg-white/70 text-slate-900 rounded-lg font-medium transition-all duration-200 border border-white/40"
                     >
                         <ArrowLeft className="w-4 h-4" />
                         <span>Back</span>
                     </Link>
+                    </div>
                 </div>
-            }
-        >
-            <Head title="Add Question" />
+                {/* Mobile & Tablet Action Buttons */}
+                <div className="flex lg:hidden justify-end mt-4">
+                    <div className="flex flex-wrap gap-2">
+                        <Link
+                        href={quiz ? route('examination.show', quiz.id) : route('examination.index')}
+                        className="inline-flex items-center space-x-2 px-4 py-2 bg-white/60 hover:bg-white/70 text-slate-900 rounded-lg font-medium transition-all duration-200 border border-white/40"
+                    >
+                        <ArrowLeft className="w-4 h-4" />
+                        <span>Back</span>
+                    </Link>
+                    </div>
+                </div>
+            </div>
 
             <div className="space-y-6">
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                     <div className="flex items-center space-x-4 mb-6">
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
+                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-sm">
                             <BookOpen className="w-6 h-6 text-white" />
                         </div>
                         <div>
@@ -109,7 +131,7 @@ export default function QuestionCreate({ quiz }) {
                                 value={data.question_text}
                                 onChange={(e) => setData('question_text', e.target.value)}
                                 rows={4}
-                                className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm resize-none"
+                                className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm resize-none"
                                 placeholder="Enter the question text..."
                                 required
                             />
@@ -178,7 +200,7 @@ export default function QuestionCreate({ quiz }) {
                                             value={data[optionTextKey]}
                                             onChange={(e) => setData(optionTextKey, e.target.value)}
                                             rows={3}
-                                            className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm resize-none"
+                                            className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm resize-none"
                                             placeholder={`Enter option ${option}...`}
                                             required
                                         />
@@ -238,7 +260,7 @@ export default function QuestionCreate({ quiz }) {
                                 id="correct_option"
                                 value={data.correct_option}
                                 onChange={(e) => setData('correct_option', e.target.value)}
-                                className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm"
+                                className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm"
                                 required
                             >
                                 <option value="" className="bg-white text-slate-900">Select Correct Answer</option>
@@ -262,7 +284,7 @@ export default function QuestionCreate({ quiz }) {
                                 value={data.explanation}
                                 onChange={(e) => setData('explanation', e.target.value)}
                                 rows={3}
-                                className="w-full px-4 py-2 bg-white/50 backdrop-blur-sm border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm resize-none"
+                                className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm resize-none"
                                 placeholder="Optional explanation for the correct answer..."
                             />
                             {errors.explanation && (
@@ -281,7 +303,7 @@ export default function QuestionCreate({ quiz }) {
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {processing ? 'Adding...' : 'Add Question'}
                             </button>

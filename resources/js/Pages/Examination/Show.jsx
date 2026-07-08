@@ -15,9 +15,9 @@ export default function Show({ quiz }) {
     if (!quiz) {
         return (
             <AuthenticatedLayout
-                header={<h2 className="text-xl font-semibold leading-tight text-slate-900">Examination Paper</h2>}
+                
             >
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-12 text-center">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-12 text-center">
                     <p className="text-slate-900">Examination paper not found or failed to load.</p>
                     <Link
                         href={route('examination.index')}
@@ -89,12 +89,25 @@ export default function Show({ quiz }) {
         >
             <Head title={quiz?.title || 'Examination Paper'} />
 
+            <div className="max-w-7xl mx-auto mb-4 sm:mb-6 bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                </div>
+                <div className="relative z-10 flex-1">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Examination Paper</h2>
+                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Examination Paper</p>
+                </div>
+                </div>
+
             <div className="space-y-6">
                 {/* Paper Info Card */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center space-x-4">
-                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
+                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-sm">
                                 <BookOpen className="w-6 h-6 text-white" />
                             </div>
                             <div>
@@ -103,7 +116,7 @@ export default function Show({ quiz }) {
                         </div>
                         <Link
                             href={route('examination.questions.create', quiz?.id)}
-                            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-lg"
+                            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-sm"
                         >
                             <Plus className="w-5 h-5" />
                             <span>Add Question to Paper</span>
@@ -139,7 +152,7 @@ export default function Show({ quiz }) {
                 </div>
 
                 {/* Questions List */}
-                <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-lg p-6">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                     <h3 className="text-lg font-bold text-slate-900 mb-4">Questions ({questions.length})</h3>
 
                     {questions && questions.length > 0 ? (
@@ -153,7 +166,7 @@ export default function Show({ quiz }) {
                                 return (
                                     <div
                                         key={question.id}
-                                        className="rounded-lg bg-white/40 backdrop-blur-sm border border-slate-300 p-4 hover:bg-white/60 transition-all"
+                                        className="rounded-lg bg-white backdrop-blur-sm border border-slate-300 p-4 hover:bg-white/60 transition-all"
                                     >
                                     <div className="flex items-start justify-between">
                                         <div className="flex-1">
@@ -250,7 +263,7 @@ export default function Show({ quiz }) {
                             <p className="text-slate-700 mb-6">Add questions to this examination paper.</p>
                             <Link
                                 href={route('examination.questions.create', quiz?.id)}
-                                className="inline-flex items-center space-x-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-lg"
+                                className="inline-flex items-center space-x-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-sm"
                             >
                                 <Plus className="w-5 h-5" />
                                 <span>Add Question to Paper</span>
