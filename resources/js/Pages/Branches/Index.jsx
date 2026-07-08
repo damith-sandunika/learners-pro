@@ -108,7 +108,7 @@ export default function BranchesIndex({ branches }) {
                                                 )}
                                             </div>
                                             <div>
-                                                <h3 className="text-lg font-bold text-slate-900">
+                                                <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                                                     {branch.name}
                                                 </h3>
                                             </div>
@@ -147,7 +147,7 @@ export default function BranchesIndex({ branches }) {
                                                 <GraduationCap className="w-4 h-4 text-indigo-600" />
                                             </div>
                                             <p className="text-xs text-slate-700">Students</p>
-                                            <p className="text-lg font-bold text-slate-900">
+                                            <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                                                 {branch.students_count || 0}
                                             </p>
                                         </div>
@@ -156,7 +156,7 @@ export default function BranchesIndex({ branches }) {
                                                 <Users className="w-4 h-4 text-green-600" />
                                             </div>
                                             <p className="text-xs text-slate-700">Staff</p>
-                                            <p className="text-lg font-bold text-slate-900">
+                                            <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                                                 {branch.users_count || 0}
                                             </p>
                                         </div>
@@ -165,7 +165,7 @@ export default function BranchesIndex({ branches }) {
                                                 <DollarSign className="w-4 h-4 text-yellow-600" />
                                             </div>
                                             <p className="text-xs text-slate-700">Payments</p>
-                                            <p className="text-lg font-bold text-slate-900">
+                                            <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                                                 {branch.payments_count || 0}
                                             </p>
                                         </div>

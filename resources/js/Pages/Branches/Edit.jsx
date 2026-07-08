@@ -84,7 +84,7 @@ export default function Edit({ branch }) {
                                 <Building2 className="w-6 h-6 text-white" />
                             </div>
                             <div>
-                                <h3 className="text-xl font-bold text-slate-900">Branch Information</h3>
+                                <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Branch Information</h3>
                                 <p className="text-sm text-slate-700">Update the details for this branch</p>
                             </div>
                         </div>

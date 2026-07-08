@@ -111,7 +111,7 @@ export default function Show({ quiz }) {
                                 <BookOpen className="w-6 h-6 text-white" />
                             </div>
                             <div>
-                                <h3 className="text-lg font-bold text-slate-900">Paper Information</h3>
+                                <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">Paper Information</h3>
                             </div>
                         </div>
                         <Link
@@ -153,7 +153,7 @@ export default function Show({ quiz }) {
 
                 {/* Questions List */}
                 <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                    <h3 className="text-lg font-bold text-slate-900 mb-4">Questions ({questions.length})</h3>
+                    <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">Questions ({questions.length})</h3>
 
                     {questions && questions.length > 0 ? (
                         <div className="space-y-4">

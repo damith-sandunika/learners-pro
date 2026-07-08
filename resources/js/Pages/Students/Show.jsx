@@ -841,7 +841,7 @@ export default function Show({ student }) {
                         {/* Credential Generation (Admin only) */}
                         {isAdmin && !student.username && (
                             <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6">
-                                <h3 className="text-xl font-bold text-slate-900 mb-4">
+                                <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4">
                                     🔑 Generate Student Login Credentials
                                 </h3>
                                 <p className="text-sm font-medium text-slate-700 mb-4">
@@ -860,7 +860,7 @@ export default function Show({ student }) {
 
                         {/* Registration Information */}
                         <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6">
-                            <h3 className="text-xl font-bold text-slate-900 mb-6">
+                            <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6">
                                 📌 Registration Details
                             </h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -868,7 +868,7 @@ export default function Show({ student }) {
                                     <label className="block text-sm font-bold text-slate-900 mb-2">
                                         NIC Number
                                     </label>
-                                    <p className="text-lg font-bold text-slate-900">
+                                    <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                                         {student.nic || "Not provided"}
                                     </p>
                                 </div>
@@ -876,7 +876,7 @@ export default function Show({ student }) {
                                     <label className="block text-sm font-bold text-slate-900 mb-2 whitespace-nowrap">
                                         Registration Date
                                     </label>
-                                    <p className="text-lg font-bold text-slate-900">
+                                    <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                                         {formatDate(student.admission_date)}
                                     </p>
                                 </div>
@@ -884,7 +884,7 @@ export default function Show({ student }) {
 
                             {/* NIC Front Upload & Verification */}
                             <div className="mt-6 pt-6 border-t border-slate-300">
-                                <h4 className="text-lg font-bold text-slate-900 mb-4">
+                                <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">
                                     📄 NIC Front
                                 </h4>
                                 {(() => {
@@ -1024,7 +1024,7 @@ export default function Show({ student }) {
 
                             {/* NIC Back Upload & Verification */}
                             <div className="mt-6 pt-6 border-t border-slate-300">
-                                <h4 className="text-lg font-bold text-slate-900 mb-4">
+                                <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">
                                     📄 NIC Back
                                 </h4>
                                 {(() => {
@@ -1163,7 +1163,7 @@ export default function Show({ student }) {
 
                             {/* Medical Report Upload & Verification */}
                             <div className="mt-6 pt-6 border-t border-slate-300">
-                                <h4 className="text-lg font-bold text-slate-900 mb-4">
+                                <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">
                                     🏥 Medical Report
                                 </h4>
                                 {(() => {
@@ -1304,7 +1304,7 @@ export default function Show({ student }) {
 
                             {/* Profile Picture Upload & Verification */}
                             <div className="mt-6 pt-6 border-t border-slate-300">
-                                <h4 className="text-lg font-bold text-slate-900 mb-4">
+                                <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">
                                     📷 Profile Picture{" "}
                                     <span className="text-red-600">*</span>
                                 </h4>
@@ -1477,7 +1477,7 @@ export default function Show({ student }) {
 
                             {/* Application Form Upload & Verification */}
                             <div className="mt-6 pt-6 border-t border-slate-300">
-                                <h4 className="text-lg font-bold text-slate-900 mb-4">
+                                <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">
                                     📋 Application Form
                                 </h4>
                                 {(() => {
@@ -1775,7 +1775,7 @@ export default function Show({ student }) {
                             {/* Exam Date Picker - Admin Only (Hidden for Instructors) */}
                             {isAdmin && (
                                 <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6">
-                                    <h3 className="text-xl font-bold text-slate-900 mb-4">
+                                    <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4">
                                         📅 Schedule Exam Date
                                     </h3>
                                     {!student.exam_scheduled_date ? (
@@ -1824,7 +1824,7 @@ export default function Show({ student }) {
                                             <p className="text-sm font-bold text-slate-900 mb-2">
                                                 Exam Scheduled:
                                             </p>
-                                            <p className="text-xl font-bold text-indigo-700">
+                                            <p className="text-sm sm:text-lg lg:text-xl font-bold text-indigo-700">
                                                 {formatDate(
                                                     student.exam_scheduled_date,
                                                 )}
@@ -1839,7 +1839,7 @@ export default function Show({ student }) {
                                 !isAdmin &&
                                 !isInstructor && (
                                     <div className="rounded-2xl bg-yellow-50 border-2 border-yellow-300 shadow-sm p-6 text-center">
-                                        <p className="text-lg font-bold text-slate-900">
+                                        <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                                             🕒 Waiting for admin to schedule
                                             your exam time.
                                         </p>
@@ -1853,7 +1853,7 @@ export default function Show({ student }) {
                                     isAdmin ||
                                     isInstructor) && (
                                     <div className="rounded-2xl bg-white border border-slate-300 shadow-sm p-4 md:p-6">
-                                        <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center space-x-2">
+                                        <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6 flex items-center space-x-2">
                                             <BookOpen className="w-6 h-6 text-indigo-600" />
                                             <span>Theory/Exam Lessons</span>
                                         </h3>
@@ -2028,7 +2028,7 @@ export default function Show({ student }) {
                                 <>
                                     {/* Exam Date Countdown */}
                                     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6">
-                                        <h3 className="text-xl font-bold text-slate-900 mb-4">
+                                        <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4">
                                             📅 Exam Countdown
                                         </h3>
                                         <div className="p-4 bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-300 rounded-lg">
@@ -2037,7 +2037,7 @@ export default function Show({ student }) {
                                                     <label className="block text-sm font-bold text-slate-900 mb-2">
                                                         Exam Date
                                                     </label>
-                                                    <p className="text-2xl font-bold text-indigo-700">
+                                                    <p className="text-base sm:text-xl lg:text-2xl font-bold text-indigo-700">
                                                         {formatDate(
                                                             student.exam_scheduled_date,
                                                         )}
@@ -2054,24 +2054,24 @@ export default function Show({ student }) {
                                                             );
                                                         if (days === null)
                                                             return (
-                                                                <p className="text-lg font-bold text-slate-900">
+                                                                <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                                                                     N/A
                                                                 </p>
                                                             );
                                                         if (days < 0)
                                                             return (
-                                                                <p className="text-lg font-bold text-red-700">
+                                                                <p className="text-sm sm:text-base lg:text-lg font-bold text-red-700">
                                                                     Past Due
                                                                 </p>
                                                             );
                                                         if (days === 0)
                                                             return (
-                                                                <p className="text-lg font-bold text-orange-700 animate-pulse">
+                                                                <p className="text-sm sm:text-base lg:text-lg font-bold text-orange-700 animate-pulse">
                                                                     Today!
                                                                 </p>
                                                             );
                                                         return (
-                                                            <p className="text-2xl font-bold text-indigo-700">
+                                                            <p className="text-base sm:text-xl lg:text-2xl font-bold text-indigo-700">
                                                                 {days}{" "}
                                                                 {days === 1
                                                                     ? "Day"
@@ -2089,7 +2089,7 @@ export default function Show({ student }) {
                             {/* Exam Status Controls - Admin Only (Hidden for Instructors) */}
                             {isAdmin && (
                                 <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6">
-                                    <h3 className="text-xl font-bold text-slate-900 mb-4">
+                                    <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4">
                                         Exam Status
                                     </h3>
                                     <div className="flex flex-col sm:flex-row gap-2">
@@ -2138,7 +2138,7 @@ export default function Show({ student }) {
                             {/* Show Exam Status Info if Passed (Admin Only) */}
                             {student.exam_status === "Passed" && isAdmin && (
                                 <div className="rounded-2xl bg-green-50 border-2 border-green-300 shadow-sm p-4 md:p-6">
-                                    <h3 className="text-xl font-bold text-slate-900 mb-2">
+                                    <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-2">
                                         ✅ Exam Status: Passed
                                     </h3>
                                     <p className="text-sm font-bold text-slate-700">
@@ -2157,7 +2157,7 @@ export default function Show({ student }) {
                         {/* Trial Information - Admin Only (Hidden for Instructors) */}
                         {isAdmin && (
                             <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6">
-                                <h3 className="text-xl font-bold text-slate-900 mb-6">
+                                <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6">
                                     🚗 Trial Information
                                 </h3>
 
@@ -2167,7 +2167,7 @@ export default function Show({ student }) {
                                         <label className="block text-sm font-bold text-slate-900 mb-1">
                                             📚 Training Time Period
                                         </label>
-                                        <p className="text-xl font-bold text-indigo-700">
+                                        <p className="text-sm sm:text-lg lg:text-xl font-bold text-indigo-700">
                                             {trainingPeriod > 0
                                                 ? `${trainingPeriod} Days`
                                                 : "Not Set"}
@@ -2193,7 +2193,7 @@ export default function Show({ student }) {
                                                 <label className="block text-sm font-bold text-slate-900 mb-2">
                                                     📅 Trial Date
                                                 </label>
-                                                <p className="text-2xl font-bold text-indigo-700">
+                                                <p className="text-base sm:text-xl lg:text-2xl font-bold text-indigo-700">
                                                     {formatDate(
                                                         student.trial_date,
                                                     )}
@@ -2210,24 +2210,24 @@ export default function Show({ student }) {
                                                         );
                                                     if (days === null)
                                                         return (
-                                                            <p className="text-lg font-bold text-slate-700">
+                                                            <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-700">
                                                                 N/A
                                                             </p>
                                                         );
                                                     if (days < 0)
                                                         return (
-                                                            <p className="text-lg font-bold text-green-700">
+                                                            <p className="text-sm sm:text-base lg:text-lg font-bold text-green-700">
                                                                 Completed!
                                                             </p>
                                                         );
                                                     if (days === 0)
                                                         return (
-                                                            <p className="text-lg font-bold text-orange-600 animate-pulse">
+                                                            <p className="text-sm sm:text-base lg:text-lg font-bold text-orange-600 animate-pulse">
                                                                 Today!
                                                             </p>
                                                         );
                                                     return (
-                                                        <p className="text-2xl font-bold text-indigo-700">
+                                                        <p className="text-base sm:text-xl lg:text-2xl font-bold text-indigo-700">
                                                             {days}{" "}
                                                             {days === 1
                                                                 ? "Day"
@@ -2260,7 +2260,7 @@ export default function Show({ student }) {
                                                 </span>
                                             </div>
                                             <div className="flex-1">
-                                                <h3 className="text-lg font-bold text-slate-900 mb-2">
+                                                <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-2">
                                                     Full Payment Required
                                                 </h3>
                                                 <p className="text-base font-bold text-slate-900 mb-4">
@@ -2316,7 +2316,7 @@ export default function Show({ student }) {
                                                             ✅ Trial Passed -
                                                             Date is locked
                                                         </p>
-                                                        <p className="text-lg font-bold text-slate-900 mt-1">
+                                                        <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mt-1">
                                                             {student.trial_date
                                                                 ? formatDate(
                                                                       student.trial_date,
@@ -2390,7 +2390,7 @@ export default function Show({ student }) {
                                             </div>
                                         ) : isInstructor ? (
                                             // Instructor: Read-only display
-                                            <p className="text-lg font-bold text-slate-900">
+                                            <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                                                 {student.trial_date
                                                     ? formatDate(
                                                           student.trial_date,
@@ -2398,7 +2398,7 @@ export default function Show({ student }) {
                                                     : "Not scheduled"}
                                             </p>
                                         ) : (
-                                            <p className="text-lg font-bold text-slate-900">
+                                            <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                                                 {student.trial_date
                                                     ? formatDate(
                                                           student.trial_date,
@@ -2414,7 +2414,7 @@ export default function Show({ student }) {
                         {/* Practical Training Tasks with Tabbed Navigation */}
                         <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6">
                             <div className="flex items-center justify-between mb-6">
-                                <h3 className="text-xl font-bold text-slate-900">
+                                <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">
                                     ✅ Practical Training Tasks
                                 </h3>
                             </div>
@@ -3510,7 +3510,7 @@ export default function Show({ student }) {
                                                             <p className="text-2xl md:text-3xl font-bold text-red-700 mb-2">
                                                                 ⏰ Past Due
                                                             </p>
-                                                            <p className="text-lg font-bold text-slate-900">
+                                                            <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                                                                 Pick-up date has
                                                                 passed
                                                             </p>
@@ -3557,7 +3557,7 @@ export default function Show({ student }) {
                                     <h3 className="font-bold text-slate-900 mb-1">
                                         License Category
                                     </h3>
-                                    <p className="text-lg font-bold text-slate-700">
+                                    <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-700">
                                         {student.license_category || "N/A"}
                                     </p>
                                 </div>
@@ -3566,7 +3566,7 @@ export default function Show({ student }) {
                                     <h3 className="font-bold text-slate-900 mb-1">
                                         Registration Date
                                     </h3>
-                                    <p className="text-lg font-bold text-slate-700">
+                                    <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-700">
                                         {formatDate(student.admission_date)}
                                     </p>
                                 </div>
@@ -3575,7 +3575,7 @@ export default function Show({ student }) {
                                     <h3 className="font-bold text-slate-900 mb-1">
                                         Status
                                     </h3>
-                                    <p className="text-lg font-bold text-green-700">
+                                    <p className="text-sm sm:text-base lg:text-lg font-bold text-green-700">
                                         Completed
                                     </p>
                                 </div>
@@ -3586,7 +3586,7 @@ export default function Show({ student }) {
                             {/* License Number Section - Admin Only */}
                             {isAdmin && (
                                 <div className="mt-6 md:mt-8 rounded-2xl bg-white border-2 border-slate-300 shadow-sm p-4 md:p-6">
-                                    <h3 className="text-xl font-bold text-slate-900 mb-4">
+                                    <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4">
                                         📋 License Information
                                     </h3>
                                     <div className="space-y-4">
@@ -3631,7 +3631,7 @@ export default function Show({ student }) {
                                                 <p className="text-sm font-bold text-slate-900">
                                                     Current License Number:
                                                 </p>
-                                                <p className="text-lg font-bold text-green-700">
+                                                <p className="text-sm sm:text-base lg:text-lg font-bold text-green-700">
                                                     {student.license_number}
                                                 </p>
                                             </div>
@@ -3643,7 +3643,7 @@ export default function Show({ student }) {
                             {/* License Pick-up Section - Admin Only (Hidden for Instructors) */}
                             {isAdmin && (
                                 <div className="mt-6 md:mt-8 rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-300 shadow-sm p-4 md:p-6">
-                                    <h3 className="text-xl font-bold text-slate-900 mb-6">
+                                    <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6">
                                         📦 License Pick-up
                                     </h3>
 
@@ -3651,7 +3651,7 @@ export default function Show({ student }) {
                                         <div className="p-4 bg-green-50 border border-green-300 rounded-lg">
                                             <div className="flex items-center justify-center space-x-2 mb-2">
                                                 <CheckCircle2 className="w-6 h-6 text-green-600" />
-                                                <p className="text-lg font-bold text-green-700">
+                                                <p className="text-sm sm:text-base lg:text-lg font-bold text-green-700">
                                                     License Picked Up
                                                 </p>
                                             </div>
@@ -3705,7 +3705,7 @@ export default function Show({ student }) {
                                                         </button>
                                                     </div>
                                                 ) : (
-                                                    <p className="text-lg font-bold text-slate-700">
+                                                    <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-700">
                                                         {student.license_pickup_date
                                                             ? formatDate(
                                                                   student.license_pickup_date,
@@ -3745,7 +3745,7 @@ export default function Show({ student }) {
                                 student.license_picked_up &&
                                 !student.is_archived && (
                                     <div className="mt-6 md:mt-8 rounded-2xl bg-yellow-50 border-2 border-yellow-300 shadow-sm p-4 md:p-6">
-                                        <h3 className="text-xl font-bold text-slate-900 mb-4">
+                                        <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4">
                                             📦 Archive Student
                                         </h3>
                                         <p className="text-sm font-bold text-slate-700 mb-4">
@@ -3769,7 +3769,7 @@ export default function Show({ student }) {
                                 <div className="mt-6 md:mt-8 p-4 bg-gray-100 border border-gray-300 rounded-lg">
                                     <div className="flex items-center justify-center space-x-2">
                                         <Archive className="w-5 h-5 text-gray-600" />
-                                        <p className="text-lg font-bold text-gray-700">
+                                        <p className="text-sm sm:text-base lg:text-lg font-bold text-gray-700">
                                             This student has been archived.
                                         </p>
                                     </div>
@@ -3905,7 +3905,7 @@ export default function Show({ student }) {
 
                     {/* Modal Content */}
                     <div className="relative bg-white/80 backdrop-blur-3xl p-8 rounded-[2rem] shadow-2xl w-full max-w-md border border-white/40">
-                        <h2 className="text-2xl font-bold text-slate-900 mb-6">
+                        <h2 className="text-base sm:text-xl lg:text-2xl font-bold text-slate-900 mb-6">
                             Set Training Time Period
                         </h2>
 

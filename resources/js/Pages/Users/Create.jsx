@@ -95,7 +95,7 @@ export default function Create({ branches }) {
                             <UserPlus className="w-6 h-6 text-white" />
                         </div>
                         <div>
-                            <h3 className="text-xl font-bold text-slate-900">Staff Information</h3>
+                            <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Staff Information</h3>
                             <p className="text-sm text-slate-700">Add a new staff member to the system</p>
                         </div>
                     </div>

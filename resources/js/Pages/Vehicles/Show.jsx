@@ -168,7 +168,7 @@ export default function Show({ vehicle, expenses }) {
                         {/* Basic Info */}
                         <div className="flex flex-col justify-center space-y-4">
                             <div>
-                                <h3 className="text-3xl font-bold text-slate-900 mb-2">
+                                <h3 className="text-lg sm:text-2xl lg:text-3xl font-bold text-slate-900 mb-2">
                                     {vehicle.vehicle_number || 'N/A'}
                                 </h3>
                                 <p className="text-xl font-semibold text-slate-700">
@@ -208,7 +208,7 @@ export default function Show({ vehicle, expenses }) {
                                 </div>
                                 <div>
                                     <h4 className="text-sm font-semibold text-slate-600">License Expiry</h4>
-                                    <p className="text-lg font-bold text-slate-900">
+                                    <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                                         {formatDate(vehicle.license_expiry)}
                                     </p>
                                 </div>
@@ -226,7 +226,7 @@ export default function Show({ vehicle, expenses }) {
                                 </div>
                                 <div>
                                     <h4 className="text-sm font-semibold text-slate-600">Insurance Expiry</h4>
-                                    <p className="text-lg font-bold text-slate-900">
+                                    <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                                         {formatDate(vehicle.insurance_expiry)}
                                     </p>
                                 </div>
@@ -244,7 +244,7 @@ export default function Show({ vehicle, expenses }) {
                                 </div>
                                 <div>
                                     <h4 className="text-sm font-semibold text-slate-600">Emission Test</h4>
-                                    <p className="text-lg font-bold text-slate-900">
+                                    <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                                         {formatDate(vehicle.emission_test_expiry)}
                                     </p>
                                 </div>
@@ -261,7 +261,7 @@ export default function Show({ vehicle, expenses }) {
                             <FileText className="w-6 h-6 text-white" />
                         </div>
                         <div>
-                            <h3 className="text-xl font-bold text-slate-900">Vehicle History Log</h3>
+                            <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Vehicle History Log</h3>
                             <p className="text-sm text-slate-700">Fuel and Service expenses for this vehicle</p>
                         </div>
                     </div>
@@ -331,7 +331,7 @@ export default function Show({ vehicle, expenses }) {
                 {/* Additional Information */}
                 {vehicle.notes && (
                     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                        <h3 className="text-lg font-bold text-slate-900 mb-4">Additional Notes</h3>
+                        <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">Additional Notes</h3>
                         <p className="text-slate-700 leading-relaxed">{vehicle.notes}</p>
                     </div>
                 )}

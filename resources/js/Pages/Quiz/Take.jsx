@@ -160,7 +160,7 @@ export default function Take({ quiz, result }) {
                                 <Clock className="w-6 h-6 text-white" />
                             </div>
                             <div>
-                                <h2 className="text-xl font-bold text-slate-900">{quiz?.title || 'Examination'}</h2>
+                                <h2 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">{quiz?.title || 'Examination'}</h2>
                                 <p className="text-sm font-bold text-slate-700">Question {currentQuestionIndex + 1} of {questions.length}</p>
                             </div>
                         </div>
@@ -203,7 +203,7 @@ export default function Take({ quiz, result }) {
                                 <span className="w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold">
                                     {currentQuestionIndex + 1}
                                 </span>
-                                <h3 className="text-lg font-bold text-slate-900">Question</h3>
+                                <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">Question</h3>
                             </div>
                             <p className="text-slate-900 text-lg font-bold mb-4 leading-relaxed">{currentQuestion?.question_text || 'Question text not available'}</p>
                             {currentQuestion?.question_image && (

@@ -109,7 +109,7 @@ export default function Index({ quizzes, filters }) {
                                                 <BookOpen className="w-6 h-6 text-white" />
                                             </div>
                                             <div>
-                                                <h3 className="text-xl font-bold text-slate-900">{quiz?.title || 'Untitled Paper'}</h3>
+                                                <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">{quiz?.title || 'Untitled Paper'}</h3>
                                                 {quiz?.description && (
                                                     <p className="text-sm font-medium text-slate-700 mt-1">{quiz.description}</p>
                                                 )}

@@ -410,7 +410,7 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                     <div className="bg-white/90 backdrop-blur-2xl border border-slate-300 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto m-4">
                         <div className="p-6 border-b border-slate-300">
                             <div className="flex items-center justify-between">
-                                <h3 className="text-2xl font-bold text-slate-900">Book Class / Group Session</h3>
+                                <h3 className="text-base sm:text-xl lg:text-2xl font-bold text-slate-900">Book Class / Group Session</h3>
                                 <button
                                     onClick={() => {
                                         setShowBulkModal(false);

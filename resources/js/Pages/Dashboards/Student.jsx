@@ -187,11 +187,11 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                     {/* Next Written Exam */}
                     {student.exam_scheduled_date && (
                         <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                            <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center space-x-2">
+                            <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4 flex items-center space-x-2">
                                 <BookOpen className="w-6 h-6 text-indigo-600" />
                                 <span>Next Written Exam</span>
                             </h3>
-                            <p className="text-lg font-bold text-slate-900 mb-4">
+                            <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">
                                 {formatDate(student.exam_scheduled_date)}
                             </p>
                             {(() => {
@@ -213,15 +213,15 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                                 return (
                                     <div className="grid grid-cols-3 gap-2">
                                         <div className="bg-indigo-50 border-2 border-indigo-300 rounded-xl p-3 text-center">
-                                            <p className="text-2xl font-bold text-indigo-700">{days}</p>
+                                            <p className="text-base sm:text-xl lg:text-2xl font-bold text-indigo-700">{days}</p>
                                             <p className="text-xs font-bold text-slate-900 mt-1">Days</p>
                                         </div>
                                         <div className="bg-indigo-50 border-2 border-indigo-300 rounded-xl p-3 text-center">
-                                            <p className="text-2xl font-bold text-indigo-700">{hours}</p>
+                                            <p className="text-base sm:text-xl lg:text-2xl font-bold text-indigo-700">{hours}</p>
                                             <p className="text-xs font-bold text-slate-900 mt-1">Hours</p>
                                         </div>
                                         <div className="bg-indigo-50 border-2 border-indigo-300 rounded-xl p-3 text-center">
-                                            <p className="text-2xl font-bold text-indigo-700">{minutes}</p>
+                                            <p className="text-base sm:text-xl lg:text-2xl font-bold text-indigo-700">{minutes}</p>
                                             <p className="text-xs font-bold text-slate-900 mt-1">Minutes</p>
                                         </div>
                                     </div>
@@ -233,11 +233,11 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                     {/* Next Trial */}
                     {student.trial_date && (
                         <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                            <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center space-x-2">
+                            <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4 flex items-center space-x-2">
                                 <Car className="w-6 h-6 text-green-600" />
                                 <span>Next Trial</span>
                             </h3>
-                            <p className="text-lg font-bold text-slate-900 mb-4">
+                            <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">
                                 {formatDate(student.trial_date)}
                             </p>
                             {(() => {
@@ -259,15 +259,15 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                                 return (
                                     <div className="grid grid-cols-3 gap-2">
                                         <div className="bg-green-50 border-2 border-green-300 rounded-xl p-3 text-center">
-                                            <p className="text-2xl font-bold text-green-700">{days}</p>
+                                            <p className="text-base sm:text-xl lg:text-2xl font-bold text-green-700">{days}</p>
                                             <p className="text-xs font-bold text-slate-900 mt-1">Days</p>
                                         </div>
                                         <div className="bg-green-50 border-2 border-green-300 rounded-xl p-3 text-center">
-                                            <p className="text-2xl font-bold text-green-700">{hours}</p>
+                                            <p className="text-base sm:text-xl lg:text-2xl font-bold text-green-700">{hours}</p>
                                             <p className="text-xs font-bold text-slate-900 mt-1">Hours</p>
                                         </div>
                                         <div className="bg-green-50 border-2 border-green-300 rounded-xl p-3 text-center">
-                                            <p className="text-2xl font-bold text-green-700">{minutes}</p>
+                                            <p className="text-base sm:text-xl lg:text-2xl font-bold text-green-700">{minutes}</p>
                                             <p className="text-xs font-bold text-slate-900 mt-1">Minutes</p>
                                         </div>
                                     </div>
@@ -316,7 +316,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                                     <h4 className="text-base font-bold text-slate-900">Total Fee Paid</h4>
                                     <DollarSign className="w-6 h-6 text-green-600" />
                                 </div>
-                                <p className="text-3xl font-bold text-green-600">
+                                <p className="text-lg sm:text-2xl lg:text-3xl font-bold text-green-600">
                                     {formatCurrency(student.paid_amount)}
                                 </p>
                                 <p className="text-sm font-semibold text-slate-700 mt-1">
@@ -342,7 +342,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                                     <h4 className="text-base font-bold text-slate-900">Completed Tasks</h4>
                                     <CheckCircle2 className="w-6 h-6 text-indigo-600" />
                                 </div>
-                                <p className="text-3xl font-bold text-slate-900">
+                                <p className="text-lg sm:text-2xl lg:text-3xl font-bold text-slate-900">
                                     {categoryTasks && categoryTasks.length > 0 ? (
                                         <>
                                             {categoryTasks.filter(ct => {
@@ -409,17 +409,17 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                     <div className="space-y-6">
                         {/* Financial Summary Card */}
                         <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                            <h3 className="text-xl font-bold text-slate-900 mb-6">Financial Summary</h3>
+                            <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6">Financial Summary</h3>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                 <div>
                                     <dt className="text-sm font-medium text-slate-700 mb-2">Package Price</dt>
-                                    <dd className="text-3xl font-bold text-slate-900">
+                                    <dd className="text-lg sm:text-2xl lg:text-3xl font-bold text-slate-900">
                                         {formatCurrency(student.package_price)}
                                     </dd>
                                 </div>
                                 <div>
                                     <dt className="text-sm font-medium text-slate-700 mb-2">Total Paid</dt>
-                                    <dd className="text-3xl font-bold text-green-600">
+                                    <dd className="text-lg sm:text-2xl lg:text-3xl font-bold text-green-600">
                                         {formatCurrency(student.paid_amount)}
                                     </dd>
                                 </div>
@@ -436,7 +436,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
 
                         {/* Payment History */}
                         <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                            <h3 className="text-xl font-bold text-slate-900 mb-6">Payment History</h3>
+                            <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6">Payment History</h3>
                             {student.payments && student.payments.length > 0 ? (
                                 <div className="overflow-x-auto">
                                     <table className="min-w-full divide-y divide-slate-200">
@@ -483,7 +483,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                         <div className="text-center py-12">
                             <BookOpen className="w-16 h-16 text-indigo-600 mx-auto mb-4" />
-                            <h3 className="text-xl font-bold text-slate-900 mb-2">Theory Quiz Practice</h3>
+                            <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-2">Theory Quiz Practice</h3>
                             <p className="text-slate-900 font-semibold mb-6">Test your knowledge with multiple choice questions.</p>
                             <Link
                                 href={getRoute('quiz.available')}

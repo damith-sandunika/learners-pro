@@ -246,7 +246,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                 {/* Filters Section */}
                 {selectedReport && (
                     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                        <h3 className="text-lg font-bold text-slate-900 mb-4">Report Filters</h3>
+                        <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">Report Filters</h3>
 
                         <div className={`grid grid-cols-1 gap-4 mb-4 ${isDsr04 || isDsr05 ? 'md:grid-cols-3' : 'md:grid-cols-4'
                             }`}>
@@ -395,7 +395,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                 {loading && (
                     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-8 text-center">
                         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-                        <p className="text-lg font-bold text-slate-900">Loading report data...</p>
+                        <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">Loading report data...</p>
                     </div>
                 )}
 
@@ -403,7 +403,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                 {!loading && isDsr03 && previewDataState && previewDataState.sessions && previewDataState.sessions.length > 0 && (
                     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                         <div className="p-6 border-b border-slate-300">
-                            <h3 className="text-lg font-bold text-slate-900">Preview Data ({previewDataState?.total_count || previewDataState?.sessions?.length || 0} attendance records)</h3>
+                            <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">Preview Data ({previewDataState?.total_count || previewDataState?.sessions?.length || 0} attendance records)</h3>
                             <p className="text-sm font-bold text-slate-900 mt-1">
                                 Showing preview (max 20 records). Download PDF for full report.
                             </p>
@@ -437,23 +437,23 @@ export default function Index({ branches = null, filters: initialFilters = null,
                         {/* DSR-04 Summary Statistics */}
                         {isDsr04 && previewDataState?.summary && (
                             <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                                <h3 className="text-lg font-bold text-slate-900 mb-4">Summary Statistics</h3>
+                                <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">Summary Statistics</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                     <div className="p-4 bg-green-50 border-2 border-green-300 rounded-lg">
                                         <div className="text-sm font-semibold text-slate-700 mb-1">Passed Students</div>
-                                        <div className="text-2xl font-bold text-green-700">
+                                        <div className="text-base sm:text-xl lg:text-2xl font-bold text-green-700">
                                             {previewDataState.summary?.pass_count ?? 0} ({previewDataState.summary?.pass_percentage?.toFixed(2) ?? '0.00'}%)
                                         </div>
                                     </div>
                                     <div className="p-4 bg-red-50 border-2 border-red-300 rounded-lg">
                                         <div className="text-sm font-semibold text-slate-700 mb-1">Failed Students</div>
-                                        <div className="text-2xl font-bold text-red-700">
+                                        <div className="text-base sm:text-xl lg:text-2xl font-bold text-red-700">
                                             {previewDataState.summary?.fail_count ?? 0} ({previewDataState.summary?.fail_percentage?.toFixed(2) ?? '0.00'}%)
                                         </div>
                                     </div>
                                     <div className="p-4 bg-indigo-50 border-2 border-indigo-300 rounded-lg">
                                         <div className="text-sm font-semibold text-slate-700 mb-1">Total Candidates</div>
-                                        <div className="text-2xl font-bold text-indigo-700">
+                                        <div className="text-base sm:text-xl lg:text-2xl font-bold text-indigo-700">
                                             {previewDataState.summary?.total_candidates ?? 0}
                                         </div>
                                     </div>
@@ -464,7 +464,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                         {/* DSR-05 Summary Statistics by Category */}
                         {isDsr05 && previewDataState?.summary && Array.isArray(previewDataState.summary) && previewDataState.summary.length > 0 && (
                             <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6 mb-6">
-                                <h3 className="text-lg font-bold text-slate-900 mb-4">Summary Statistics by Category</h3>
+                                <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">Summary Statistics by Category</h3>
                                 <div className="overflow-x-auto">
                                     <table className="min-w-full divide-y divide-slate-200">
                                         <thead className="bg-slate-200/50 backdrop-blur-sm">
@@ -500,7 +500,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                         {/* Preview Table */}
                         <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                             <div className="p-6 border-b border-white/40">
-                                <h3 className="text-lg font-bold text-slate-900">Preview Data ({previewDataState?.students?.length ?? 0} records)</h3>
+                                <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">Preview Data ({previewDataState?.students?.length ?? 0} records)</h3>
                                 <p className="text-sm font-semibold text-slate-700 mt-1">
                                     {isDsr04 || isDsr05
                                         ? 'Showing preview (max 10 records). Download PDF for full report and summary statistics.'
@@ -615,7 +615,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                 {isDsr03 && previewData && (!previewData.sessions || previewData.sessions.length === 0) && (
                     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-8 text-center">
                         <FileText className="w-16 h-16 text-slate-400 mx-auto mb-4" />
-                        <p className="text-lg font-bold text-slate-900">No attendance records found</p>
+                        <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">No attendance records found</p>
                         <p className="text-sm font-semibold text-slate-700 mt-2">
                             No sessions with attendance marked as Present found for the selected date range.
                         </p>
@@ -626,7 +626,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                 {!isDsr03 && previewData && (!previewData.students || previewData.students.length === 0) && (
                     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-8 text-center">
                         <FileText className="w-16 h-16 text-slate-400 mx-auto mb-4" />
-                        <p className="text-lg font-bold text-slate-900">No data found</p>
+                        <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">No data found</p>
                         <p className="text-sm font-semibold text-slate-700 mt-2">
                             No students match the selected filters. Try adjusting your date range or branch selection.
                         </p>

@@ -12,8 +12,11 @@ use App\Models\User;
 use App\Models\Student;
 use App\UserRole;
 
-// Redirect root directly to login
+// Redirect root and old language routes directly to login
 Route::redirect('/', '/login');
+Route::redirect('/en', '/login');
+Route::redirect('/si', '/login');
+Route::redirect('/ta', '/login');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])

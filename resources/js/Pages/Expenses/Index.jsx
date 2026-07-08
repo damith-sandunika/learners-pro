@@ -185,7 +185,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                     <form onSubmit={handleFilter} className="p-6">
                         <div className="flex items-center space-x-2 mb-4">
                             <Filter className="w-5 h-5 text-slate-900" />
-                            <h3 className="text-lg font-bold text-slate-900">Filter Expenses</h3>
+                            <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">Filter Expenses</h3>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                             <div>
@@ -363,7 +363,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                         <div className="inline-block align-bottom bg-white border border-slate-200 rounded-2xl shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
                             <div className="px-6 pt-6 pb-4">
                                 <div className="flex items-center justify-between mb-4">
-                                    <h3 className="text-xl font-bold text-slate-900">Add Expense</h3>
+                                    <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Add Expense</h3>
                                     <button
                                         onClick={() => {
                                             setShowAddModal(false);

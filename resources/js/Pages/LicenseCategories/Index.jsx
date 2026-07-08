@@ -263,7 +263,7 @@ export default function Index({ categories, examTasks: initialExamTasks = [] }) 
                                                 {category.letter}
                                             </span>
                                             <div>
-                                                <p className="text-lg font-bold text-slate-900">{category.name}</p>
+                                                <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">{category.name}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -369,7 +369,7 @@ export default function Index({ categories, examTasks: initialExamTasks = [] }) 
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-2 md:p-4">
                     <div className="rounded-2xl bg-white/90 backdrop-blur-xl border-2 border-slate-300 shadow-2xl p-4 md:p-8 max-w-3xl w-full max-h-[95vh] md:max-h-[90vh] overflow-y-auto">
                         <div className="flex items-center justify-between mb-6">
-                            <h3 className="text-2xl font-bold text-slate-900">
+                            <h3 className="text-base sm:text-xl lg:text-2xl font-bold text-slate-900">
                                 {editingCategory ? '✏️ Edit License Category' : '➕ Add License Category'}
                             </h3>
                             <button
@@ -625,7 +625,7 @@ function ExamTasksModal({ examTasks, setExamTasks, editingExamTask, setEditingEx
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-2 md:p-4">
             <div className="rounded-2xl bg-white/90 backdrop-blur-xl border-2 border-slate-300 shadow-2xl p-4 md:p-8 max-w-4xl w-full max-h-[95vh] overflow-y-auto">
                 <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-2xl font-bold text-slate-900">
+                    <h3 className="text-base sm:text-xl lg:text-2xl font-bold text-slate-900">
                         ⚠️ Manage Exam Tasks (Theory Lessons)
                     </h3>
                     <button
@@ -639,7 +639,7 @@ function ExamTasksModal({ examTasks, setExamTasks, editingExamTask, setEditingEx
                 <div className="space-y-6">
                     {/* Exam Tasks List */}
                     <div>
-                        <h4 className="text-lg font-bold text-slate-900 mb-4">Existing Exam Tasks</h4>
+                        <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">Existing Exam Tasks</h4>
                         {examTasks && examTasks.length > 0 ? (
                             <div className="space-y-2 max-h-60 overflow-y-auto">
                                 {examTasks.map((task) => (
@@ -679,7 +679,7 @@ function ExamTasksModal({ examTasks, setExamTasks, editingExamTask, setEditingEx
 
                     {/* Add/Edit Form */}
                     <form onSubmit={handleSubmit} className="space-y-4 pt-4 border-t border-slate-300">
-                        <h4 className="text-lg font-bold text-slate-900">
+                        <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                             {editingExamTask ? '✏️ Edit Exam Task' : '➕ Add New Exam Task'}
                         </h4>
                         

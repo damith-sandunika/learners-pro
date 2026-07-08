@@ -207,7 +207,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-md">
                                 <DollarSign className="w-5 h-5 text-white" />
                             </div>
-                            <h2 className="text-xl font-bold text-slate-900">Financial Summary</h2>
+                            <h2 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Financial Summary</h2>
                         </div>
                         <a
                             href={getExportUrl('financial-summary')}
@@ -224,13 +224,13 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                         <div className="p-4 rounded-lg bg-white border border-slate-300">
                             <p className="text-sm font-bold text-slate-700 mb-1">Total Income</p>
-                            <p className="text-2xl font-bold text-green-600">
+                            <p className="text-base sm:text-xl lg:text-2xl font-bold text-green-600">
                                 {formatCurrency(safeFinancialSummary.total_income)}
                             </p>
                         </div>
                         <div className="p-4 rounded-lg bg-white border border-slate-300">
                             <p className="text-sm font-bold text-slate-700 mb-1">Total Expenses</p>
-                            <p className="text-2xl font-bold text-red-600">
+                            <p className="text-base sm:text-xl lg:text-2xl font-bold text-red-600">
                                 {formatCurrency(safeFinancialSummary.total_expenses)}
                             </p>
                         </div>
@@ -245,7 +245,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                     {/* Income Chart */}
                     {safeFinancialSummary.daily_income && safeFinancialSummary.daily_income.length > 0 && (
                         <div className="mt-6">
-                            <h3 className="text-lg font-bold text-slate-900 mb-4">Daily Income Trend</h3>
+                            <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">Daily Income Trend</h3>
                             <ResponsiveContainer width="100%" height={300}>
                                 <LineChart data={safeFinancialSummary.daily_income}>
                                     <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" opacity={0.2} />
@@ -297,7 +297,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md">
                                 <GraduationCap className="w-5 h-5 text-white" />
                             </div>
-                            <h2 className="text-xl font-bold text-slate-900">Student Performance</h2>
+                            <h2 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Student Performance</h2>
                         </div>
                         <a
                             href={getExportUrl('student-performance')}
@@ -315,25 +315,25 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                         <div className="space-y-4">
                             <div className="p-4 rounded-lg bg-white border border-slate-300">
                                 <p className="text-sm font-bold text-slate-700 mb-2">Total Exams</p>
-                                <p className="text-3xl font-bold text-slate-900">
+                                <p className="text-lg sm:text-2xl lg:text-3xl font-bold text-slate-900">
                                     {safeStudentPerformance.total_exams}
                                 </p>
                             </div>
                             <div className="p-4 rounded-lg bg-white border border-green-300">
                                 <p className="text-sm font-bold text-slate-700 mb-2">Passed</p>
-                                <p className="text-3xl font-bold text-green-600">
+                                <p className="text-lg sm:text-2xl lg:text-3xl font-bold text-green-600">
                                     {safeStudentPerformance.passed}
                                 </p>
                             </div>
                             <div className="p-4 rounded-lg bg-white border border-red-300">
                                 <p className="text-sm font-bold text-slate-700 mb-2">Failed</p>
-                                <p className="text-3xl font-bold text-red-600">
+                                <p className="text-lg sm:text-2xl lg:text-3xl font-bold text-red-600">
                                     {safeStudentPerformance.failed}
                                 </p>
                             </div>
                             <div className="p-4 rounded-lg bg-white border border-blue-300">
                                 <p className="text-sm font-bold text-slate-700 mb-2">Pass Rate</p>
-                                <p className="text-3xl font-bold text-blue-600">
+                                <p className="text-lg sm:text-2xl lg:text-3xl font-bold text-blue-600">
                                     {safeStudentPerformance.pass_rate}%
                                 </p>
                             </div>
@@ -342,7 +342,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                         {/* Pie Chart */}
                         {performancePieData.some(item => item.value > 0) && (
                             <div>
-                                <h3 className="text-lg font-bold text-slate-900 mb-4">Exam Results Distribution</h3>
+                                <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">Exam Results Distribution</h3>
                                 <ResponsiveContainer width="100%" height={300}>
                                     <PieChart>
                                         <Pie
@@ -376,7 +376,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                         {/* Performance by Instructor Table */}
                         {safeStudentPerformance.by_instructor && safeStudentPerformance.by_instructor.length > 0 && (
                             <div className="md:col-span-2">
-                                <h3 className="text-lg font-bold text-slate-900 mb-4">Performance by Instructor</h3>
+                                <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">Performance by Instructor</h3>
                                 <div className="overflow-x-auto">
                                     <table className="w-full divide-y divide-slate-200">
                                         <thead className="bg-slate-200/50 backdrop-blur-sm">
@@ -423,7 +423,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center shadow-md">
                                 <Car className="w-5 h-5 text-white" />
                             </div>
-                            <h2 className="text-xl font-bold text-slate-900">Vehicle Costs Breakdown</h2>
+                            <h2 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Vehicle Costs Breakdown</h2>
                         </div>
                         <a
                             href={getExportUrl('vehicle-costs')}
@@ -486,7 +486,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center shadow-md">
                                 <AlertTriangle className="w-5 h-5 text-white" />
                             </div>
-                            <h2 className="text-xl font-bold text-slate-900">Outstanding Balances</h2>
+                            <h2 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Outstanding Balances</h2>
                             <span className="px-3 py-1 rounded-full bg-red-100 text-red-800 text-sm font-bold border border-red-300">
                                 &gt;50% Pending
                             </span>

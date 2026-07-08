@@ -276,7 +276,7 @@ export default function Progress({
                             /* If Step 1 is in progress, show document upload UI */
                             <div className="space-y-6">
                                 <div className="rounded-2xl bg-white border border-slate-300 shadow-sm p-4 md:p-6">
-                                    <h3 className="text-xl font-bold text-slate-900 mb-6">
+                                    <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6">
                                         📌 Registration Documents
                                     </h3>
 
@@ -321,7 +321,7 @@ export default function Progress({
                                             <div className="space-y-6">
                                                 {/* NIC Front Upload */}
                                                 <div className="border-t border-slate-300 pt-6 first:border-t-0 first:pt-0">
-                                                    <h4 className="text-lg font-bold text-slate-900 mb-4">
+                                                    <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">
                                                         📄 NIC Front
                                                     </h4>
                                                     {(() => {
@@ -443,7 +443,7 @@ export default function Progress({
 
                                                 {/* NIC Back Upload */}
                                                 <div className="border-t border-slate-300 pt-6">
-                                                    <h4 className="text-lg font-bold text-slate-900 mb-4">
+                                                    <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">
                                                         📄 NIC Back
                                                     </h4>
                                                     {(() => {
@@ -565,7 +565,7 @@ export default function Progress({
 
                                                 {/* Medical Report Upload */}
                                                 <div className="border-t border-slate-300 pt-6">
-                                                    <h4 className="text-lg font-bold text-slate-900 mb-4">
+                                                    <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">
                                                         🏥 Medical Report
                                                     </h4>
                                                     {(() => {
@@ -687,7 +687,7 @@ export default function Progress({
 
                                                 {/* Application Form Upload */}
                                                 <div className="border-t border-slate-300 pt-6">
-                                                    <h4 className="text-lg font-bold text-slate-900 mb-4">
+                                                    <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">
                                                         📋 Application Form
                                                     </h4>
                                                     {(() => {
@@ -833,7 +833,7 @@ export default function Progress({
                                 {/* Waiting Message - If no exam date */}
                                 {!student.exam_scheduled_date && (
                                     <div className="rounded-2xl bg-yellow-50 border-2 border-yellow-300 shadow-sm p-6">
-                                        <p className="text-lg font-bold text-slate-900 text-center">
+                                        <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 text-center">
                                             🕒 Waiting for admin to schedule
                                             your exam time.
                                         </p>
@@ -843,11 +843,11 @@ export default function Progress({
                                 {/* Exam Date Countdown - If date is set */}
                                 {student.exam_scheduled_date && (
                                     <div className="rounded-2xl bg-white border border-slate-300 shadow-sm p-6">
-                                        <h3 className="text-xl font-bold text-slate-900 mb-4">
+                                        <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4">
                                             📝 Written Exam Date
                                         </h3>
                                         <div className="flex items-center justify-between mb-4">
-                                            <p className="text-lg font-bold text-slate-900">
+                                            <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                                                 {formatDate(
                                                     student.exam_scheduled_date,
                                                 )}
@@ -918,7 +918,7 @@ export default function Progress({
                                 {/* Theory Lessons Checklist - Always show if exam is not passed */}
                                 {examTasks && examTasks.length > 0 && (
                                     <div className="rounded-2xl bg-white border border-slate-300 shadow-sm p-6">
-                                        <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center space-x-2">
+                                        <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6 flex items-center space-x-2">
                                             <BookOpen className="w-6 h-6 text-indigo-600" />
                                             <span>
                                                 📚 Theory Lessons & Exam
@@ -1048,7 +1048,7 @@ export default function Progress({
                                             {/* Waiting Message - If no trial date */}
                                             {!student.trial_date && (
                                                 <div className="rounded-2xl bg-yellow-50 border-2 border-yellow-300 shadow-sm p-6">
-                                                    <p className="text-lg font-bold text-slate-900 text-center">
+                                                    <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 text-center">
                                                         🕒 Waiting for
                                                         scheduling your trial
                                                         date.
@@ -1059,11 +1059,11 @@ export default function Progress({
                                             {/* Trial Date Countdown - If date is set */}
                                             {student.trial_date && (
                                                 <div className="rounded-2xl bg-white border border-slate-300 shadow-sm p-6">
-                                                    <h3 className="text-xl font-bold text-slate-900 mb-4">
+                                                    <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4">
                                                         🚗 Trial Date
                                                     </h3>
                                                     <div className="flex items-center justify-between mb-4">
-                                                        <p className="text-lg font-bold text-slate-900">
+                                                        <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                                                             {formatDate(
                                                                 student.trial_date,
                                                             )}
@@ -1162,7 +1162,7 @@ export default function Progress({
                                                 categoriesWithTasks.length >
                                                     0 && (
                                                     <div className="rounded-2xl bg-white border border-slate-300 shadow-sm p-4 md:p-6">
-                                                        <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center space-x-2">
+                                                        <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4 flex items-center space-x-2">
                                                             <ClipboardList className="w-6 h-6 text-indigo-600" />
                                                             <span>
                                                                 Practical
@@ -1446,7 +1446,7 @@ export default function Progress({
                                                                         {allTasksCompleted && (
                                                                             <div className="mt-4 text-center py-4 bg-green-100/80 border-2 border-green-400 rounded-xl">
                                                                                 <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto mb-2" />
-                                                                                <p className="text-lg font-bold text-slate-900 mb-1">
+                                                                                <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-1">
                                                                                     🎉
                                                                                     All
                                                                                     tasks
@@ -1605,7 +1605,7 @@ export default function Progress({
                                 <h3 className="font-bold text-slate-900 mb-1">
                                     License Category
                                 </h3>
-                                <p className="text-lg font-bold text-slate-700">
+                                <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-700">
                                     {student.license_category || "N/A"}
                                 </p>
                             </div>
@@ -1615,7 +1615,7 @@ export default function Progress({
                                     <h3 className="font-bold text-slate-900 mb-1">
                                         License Issued Date
                                     </h3>
-                                    <p className="text-lg font-bold text-slate-700">
+                                    <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-700">
                                         {formatDate(
                                             student.license_issued_date,
                                         )}
@@ -1627,7 +1627,7 @@ export default function Progress({
                                 <h3 className="font-bold text-slate-900 mb-1">
                                     Status
                                 </h3>
-                                <p className="text-lg font-bold text-green-700">
+                                <p className="text-sm sm:text-base lg:text-lg font-bold text-green-700">
                                     Completed
                                 </p>
                             </div>

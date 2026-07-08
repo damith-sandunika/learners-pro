@@ -112,7 +112,7 @@ export default function QuestionEdit({ question }) {
                             <BookOpen className="w-6 h-6 text-white" />
                         </div>
                         <div>
-                            <h3 className="text-xl font-bold text-slate-900">Edit Question</h3>
+                            <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Edit Question</h3>
                             <p className="text-sm text-slate-700">Update question text, options, and images</p>
                         </div>
                     </div>

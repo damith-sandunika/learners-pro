@@ -82,7 +82,7 @@ export default function Create() {
                             <BookOpen className="w-6 h-6 text-white" />
                         </div>
                         <div>
-                            <h3 className="text-xl font-bold text-slate-900">Question Information</h3>
+                            <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Question Information</h3>
                             <p className="text-sm text-slate-700">Add a new theory quiz question</p>
                         </div>
                     </div>

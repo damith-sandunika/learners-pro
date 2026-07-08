@@ -186,7 +186,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                     <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
                 </div>
                 <div className="relative z-10 flex-1">
-                    <h2 className="text-sm sm:text-xl md:text-2xl font-black text-slate-800 tracking-tight">Dashboard Overview</h2>
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Dashboard Overview</h2>
                     <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">System Analytics & Performance</p>
                 </div>
                 

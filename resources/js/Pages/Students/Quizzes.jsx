@@ -73,7 +73,7 @@ export default function Quizzes({ availableQuizzes = [], pastAttempts = [] }) {
             <div className="space-y-6 max-w-7xl mx-auto">
                 {/* Available Papers Section */}
                 <div className="rounded-2xl bg-white border border-slate-200 shadow-lg p-6">
-                    <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center space-x-2">
+                    <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6 flex items-center space-x-2">
                         <BookOpen className="w-6 h-6" />
                         <span>Available Examination Papers</span>
                     </h3>
@@ -90,7 +90,7 @@ export default function Quizzes({ availableQuizzes = [], pastAttempts = [] }) {
                                             <BookOpen className="w-6 h-6 text-white" />
                                         </div>
                                         <div className="flex-1">
-                                            <h4 className="text-lg font-bold text-slate-900">
+                                            <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                                                 {quiz.title || "Examination"}
                                             </h4>
                                             {quiz.description && (
@@ -146,7 +146,7 @@ export default function Quizzes({ availableQuizzes = [], pastAttempts = [] }) {
                 {/* Past Attempts History */}
                 <div className="rounded-2xl bg-white border border-slate-200 shadow-lg overflow-hidden">
                     <div className="p-6 border-b border-white/40">
-                        <h3 className="text-xl font-bold text-slate-900 flex items-center space-x-2">
+                        <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 flex items-center space-x-2">
                             <Award className="w-6 h-6" />
                             <span>Past Attempts History</span>
                         </h3>

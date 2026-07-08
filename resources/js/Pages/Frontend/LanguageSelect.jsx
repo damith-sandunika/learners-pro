@@ -29,7 +29,7 @@ export default function LanguageSelect() {
                         <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-white p-2 mb-4 shadow-lg">
                             <img src="/images/logo.png" alt="Sisira Driving" className="w-full h-full object-contain rounded-full" />
                         </div>
-                        <h1 className="text-xl font-bold text-white uppercase tracking-wide">
+                        <h1 className="text-sm sm:text-lg lg:text-xl font-bold text-white uppercase tracking-wide">
                             Sisira Driving Training School
                         </h1>
                     </div>

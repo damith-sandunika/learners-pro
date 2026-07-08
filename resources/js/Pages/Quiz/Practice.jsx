@@ -112,7 +112,7 @@ export default function Practice({ questions }) {
                             <div className="w-20 h-20 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mx-auto mb-6 shadow-sm">
                                 <Trophy className="w-10 h-10 text-white" />
                             </div>
-                            <h2 className="text-3xl font-bold text-slate-900 mb-4">Quiz Completed!</h2>
+                            <h2 className="text-lg sm:text-2xl lg:text-3xl font-bold text-slate-900 mb-4">Quiz Completed!</h2>
                             <div className="mb-6">
                                 <p className="text-5xl font-bold text-slate-900 mb-2">
                                     {score}/{questions.length}
@@ -179,7 +179,7 @@ export default function Practice({ questions }) {
                 {/* Question Card */}
                 <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-8">
                     <div className="mb-6">
-                        <h3 className="text-2xl font-bold text-slate-900 mb-4">
+                        <h3 className="text-base sm:text-xl lg:text-2xl font-bold text-slate-900 mb-4">
                             {currentQuestion.question_text}
                         </h3>
                     </div>

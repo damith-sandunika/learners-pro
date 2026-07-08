@@ -48,7 +48,7 @@ export default function Available({ quizzes }) {
                                         <BookOpen className="w-6 h-6 text-white" />
                                     </div>
                                     <div className="flex-1">
-                                        <h3 className="text-lg font-bold text-slate-900">{quiz?.title || 'Examination'}</h3>
+                                        <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">{quiz?.title || 'Examination'}</h3>
                                         {quiz?.description && (
                                             <p className="text-sm font-medium text-slate-700 mt-1 line-clamp-2">{quiz.description}</p>
                                         )}

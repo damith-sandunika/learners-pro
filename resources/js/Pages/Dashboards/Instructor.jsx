@@ -120,7 +120,7 @@ export default function Instructor({ todaySessions, upcomingSessions, latestNoti
                                 <Calendar className="w-5 h-5 text-white" />
                             </div>
                             <div>
-                                <h2 className="text-xl font-bold text-slate-900">Today's Sessions</h2>
+                                <h2 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Today's Sessions</h2>
                                 <p className="text-sm text-slate-700">{formatDate(new Date())}</p>
                             </div>
                         </div>
@@ -156,7 +156,7 @@ export default function Instructor({ todaySessions, upcomingSessions, latestNoti
                                                     <User className="w-6 h-6 text-indigo-600" />
                                                 </div>
                                                 <div>
-                                                    <h3 className="text-lg font-bold text-slate-900">
+                                                    <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
                                                         {session.student?.full_name || 'Unknown Student'}
                                                     </h3>
                                                     <p className="text-sm font-bold text-slate-900">
@@ -273,7 +273,7 @@ export default function Instructor({ todaySessions, upcomingSessions, latestNoti
                 {/* Upcoming Sessions */}
                 {upcomingSessions && upcomingSessions.length > 0 && (
                     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                        <h2 className="text-xl font-bold text-slate-900 mb-6">Upcoming Sessions</h2>
+                        <h2 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6">Upcoming Sessions</h2>
                         <div className="space-y-3">
                             {upcomingSessions.map((session) => (
                                 <div

@@ -86,7 +86,7 @@ export default function Payments({ student, payments = [] }) {
                             </h3>
                             <FileText className="w-5 h-5 text-slate-600" />
                         </div>
-                        <p className="text-3xl font-bold text-slate-900">
+                        <p className="text-lg sm:text-2xl lg:text-3xl font-bold text-slate-900">
                             {formatCurrency(totalFee)}
                         </p>
                     </div>
@@ -99,7 +99,7 @@ export default function Payments({ student, payments = [] }) {
                             </h3>
                             <DollarSign className="w-5 h-5 text-green-600" />
                         </div>
-                        <p className="text-3xl font-bold text-green-600">
+                        <p className="text-lg sm:text-2xl lg:text-3xl font-bold text-green-600">
                             {formatCurrency(totalPaid)}
                         </p>
                     </div>
@@ -136,7 +136,7 @@ export default function Payments({ student, payments = [] }) {
                 {/* Payment History Table */}
                 <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                     <div className="p-6 border-b border-white/40">
-                        <h3 className="text-xl font-bold text-slate-900">
+                        <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">
                             Payment History
                         </h3>
                     </div>

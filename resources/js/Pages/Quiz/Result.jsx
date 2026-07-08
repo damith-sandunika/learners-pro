@@ -175,7 +175,7 @@ export default function Result({ result }) {
 
                 {/* Results by Question */}
                 <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                    <h3 className="text-lg font-bold text-slate-900 mb-6">Question Review</h3>
+                    <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-6">Question Review</h3>
                     
                     {questions.length === 0 ? (
                         <div className="text-center py-8">

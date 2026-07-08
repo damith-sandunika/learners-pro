@@ -92,7 +92,7 @@ export default function Logbook({ students = [], selectedStudent = null }) {
                             <BookOpen className="w-8 h-8 text-white" />
                         </div>
                         <div>
-                            <h3 className="text-2xl font-bold text-slate-900">Student Progress Logbook</h3>
+                            <h3 className="text-base sm:text-xl lg:text-2xl font-bold text-slate-900">Student Progress Logbook</h3>
                             <p className="text-sm font-medium text-slate-700">
                                 Add progress notes and ratings for your students
                             </p>
@@ -103,7 +103,7 @@ export default function Logbook({ students = [], selectedStudent = null }) {
                 {/* Students List */}
                 <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                     <div className="p-6 border-b border-white/40">
-                        <h3 className="text-xl font-bold text-slate-900 flex items-center space-x-2">
+                        <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 flex items-center space-x-2">
                             <GraduationCap className="w-6 h-6" />
                             <span>My Students</span>
                         </h3>
@@ -189,7 +189,7 @@ export default function Logbook({ students = [], selectedStudent = null }) {
                 {/* Logbook Entry Form */}
                 {showForm && (
                     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                        <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center space-x-2">
+                        <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6 flex items-center space-x-2">
                             <MessageSquare className="w-6 h-6" />
                             <span>Add Progress Note</span>
                         </h3>

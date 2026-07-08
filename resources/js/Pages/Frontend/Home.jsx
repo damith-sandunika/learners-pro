@@ -567,7 +567,7 @@ export default function Home(props) {
                                 key={item.href}
                                 href={item.href}
                                 onClick={() => setMobileMenuOpen(false)}
-                                className="text-xl font-bold text-brand-navy capitalize hover:text-brand-maroon transition-colors flex items-center justify-between group"
+                                className="text-sm sm:text-lg lg:text-xl font-bold text-brand-navy capitalize hover:text-brand-maroon transition-colors flex items-center justify-between group"
                             >
                                 {item.label}
                                 <ChevronRight size={20} className="text-slate-300 group-hover:text-brand-maroon" />

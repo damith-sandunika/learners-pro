@@ -113,7 +113,7 @@ export default function Show({ branch }) {
                                         )}
                                     </div>
                                     <div>
-                                        <h1 className="text-3xl font-bold text-slate-900 mb-2">
+                                        <h1 className="text-lg sm:text-2xl lg:text-3xl font-bold text-slate-900 mb-2">
                                             {branch.name}
                                         </h1>
                                         <div className="space-y-2">
@@ -144,7 +144,7 @@ export default function Show({ branch }) {
                                             <GraduationCap className="w-6 h-6 text-indigo-600" />
                                         </div>
                                         <p className="text-xs text-slate-700 mb-1">Students</p>
-                                        <p className="text-2xl font-bold text-slate-900">
+                                        <p className="text-base sm:text-xl lg:text-2xl font-bold text-slate-900">
                                             {branch.students?.length || branch.students_count || 0}
                                         </p>
                                     </div>
@@ -153,7 +153,7 @@ export default function Show({ branch }) {
                                             <Users className="w-6 h-6 text-green-600" />
                                         </div>
                                         <p className="text-xs text-slate-700 mb-1">Staff</p>
-                                        <p className="text-2xl font-bold text-slate-900">
+                                        <p className="text-base sm:text-xl lg:text-2xl font-bold text-slate-900">
                                             {branch.users?.length || branch.users_count || 0}
                                         </p>
                                     </div>
@@ -162,7 +162,7 @@ export default function Show({ branch }) {
                                             <Car className="w-6 h-6 text-yellow-600" />
                                         </div>
                                         <p className="text-xs text-slate-700 mb-1">Vehicles</p>
-                                        <p className="text-2xl font-bold text-slate-900">
+                                        <p className="text-base sm:text-xl lg:text-2xl font-bold text-slate-900">
                                             {branch.vehicles?.length || branch.vehicles_count || 0}
                                         </p>
                                     </div>

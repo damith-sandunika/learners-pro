@@ -137,7 +137,7 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
                                 <Bell className="w-4 h-4 text-white" />
                             </div>
                             <div>
-                                <h2 className="text-lg font-bold text-slate-900">Notification Center</h2>
+                                <h2 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">Notification Center</h2>
                                 <p className="text-xs text-slate-700">Latest notices</p>
                             </div>
                         </div>
@@ -212,7 +212,7 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
                                     <BookOpen className="w-6 h-6 text-white" />
                                 </div>
                                 <div className="flex-1">
-                                    <h3 className="text-lg font-bold text-slate-900">Next Written Exam</h3>
+                                    <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">Next Written Exam</h3>
                                     <p className="text-sm text-slate-700">{formatDate(upcomingExam.exam_scheduled_date)}</p>
                                 </div>
                             </div>
@@ -226,15 +226,15 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
                                     ) : (
                                         <div className="grid grid-cols-3 gap-3">
                                             <div className="bg-white/70 backdrop-blur-sm border-2 border-blue-300 rounded-xl p-3 text-center">
-                                                <p className="text-2xl font-bold text-blue-700">{examCountdown.days}</p>
+                                                <p className="text-base sm:text-xl lg:text-2xl font-bold text-blue-700">{examCountdown.days}</p>
                                                 <p className="text-xs font-bold text-slate-900 mt-1">Days</p>
                                             </div>
                                             <div className="bg-white/70 backdrop-blur-sm border-2 border-blue-300 rounded-xl p-3 text-center">
-                                                <p className="text-2xl font-bold text-blue-700">{examCountdown.hours}</p>
+                                                <p className="text-base sm:text-xl lg:text-2xl font-bold text-blue-700">{examCountdown.hours}</p>
                                                 <p className="text-xs font-bold text-slate-900 mt-1">Hours</p>
                                             </div>
                                             <div className="bg-white/70 backdrop-blur-sm border-2 border-blue-300 rounded-xl p-3 text-center">
-                                                <p className="text-2xl font-bold text-blue-700">{examCountdown.minutes}</p>
+                                                <p className="text-base sm:text-xl lg:text-2xl font-bold text-blue-700">{examCountdown.minutes}</p>
                                                 <p className="text-xs font-bold text-slate-900 mt-1">Minutes</p>
                                             </div>
                                         </div>
@@ -252,7 +252,7 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
                                     <Car className="w-6 h-6 text-white" />
                                 </div>
                                 <div className="flex-1">
-                                    <h3 className="text-lg font-bold text-slate-900">Next Trial</h3>
+                                    <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">Next Trial</h3>
                                     <p className="text-sm text-slate-700">{formatDate(upcomingTrial.trial_date)}</p>
                                 </div>
                             </div>
@@ -266,15 +266,15 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
                                     ) : (
                                         <div className="grid grid-cols-3 gap-3">
                                             <div className="bg-white/70 backdrop-blur-sm border-2 border-green-300 rounded-xl p-3 text-center">
-                                                <p className="text-2xl font-bold text-green-700">{trialCountdown.days}</p>
+                                                <p className="text-base sm:text-xl lg:text-2xl font-bold text-green-700">{trialCountdown.days}</p>
                                                 <p className="text-xs font-bold text-slate-900 mt-1">Days</p>
                                             </div>
                                             <div className="bg-white/70 backdrop-blur-sm border-2 border-green-300 rounded-xl p-3 text-center">
-                                                <p className="text-2xl font-bold text-green-700">{trialCountdown.hours}</p>
+                                                <p className="text-base sm:text-xl lg:text-2xl font-bold text-green-700">{trialCountdown.hours}</p>
                                                 <p className="text-xs font-bold text-slate-900 mt-1">Hours</p>
                                             </div>
                                             <div className="bg-white/70 backdrop-blur-sm border-2 border-green-300 rounded-xl p-3 text-center">
-                                                <p className="text-2xl font-bold text-green-700">{trialCountdown.minutes}</p>
+                                                <p className="text-base sm:text-xl lg:text-2xl font-bold text-green-700">{trialCountdown.minutes}</p>
                                                 <p className="text-xs font-bold text-slate-900 mt-1">Minutes</p>
                                             </div>
                                         </div>
@@ -312,7 +312,7 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
                             <h4 className="text-sm font-medium text-slate-700">Available Quizzes</h4>
                             <BookOpen className="w-5 h-5 text-slate-600" />
                         </div>
-                        <p className="text-2xl font-bold text-slate-900">
+                        <p className="text-base sm:text-xl lg:text-2xl font-bold text-slate-900">
                             {availableQuizzes?.length || 0}
                         </p>
                         <Link
@@ -329,7 +329,7 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
                             <h4 className="text-sm font-medium text-slate-700">Current Step</h4>
                             <CheckCircle2 className="w-5 h-5 text-slate-600" />
                         </div>
-                        <p className="text-lg font-bold text-slate-900 capitalize">
+                        <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 capitalize">
                             {student.current_step || 'Registration'}
                         </p>
                         <Link
@@ -345,7 +345,7 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
                 <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                     <div className="flex items-center space-x-3 mb-6">
                         <Bell className="w-6 h-6 text-slate-900" />
-                        <h3 className="text-xl font-bold text-slate-900">Recent Activity</h3>
+                        <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Recent Activity</h3>
                     </div>
                     
                     {recentActivity && recentActivity.length > 0 ? (

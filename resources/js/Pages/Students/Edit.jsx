@@ -97,7 +97,7 @@ export default function Edit({ student, licenseCategories = [] }) {
                         <form onSubmit={handleSubmit} className="space-y-8">
                             {/* Personal Information Section */}
                             <div>
-                                <h3 className="text-lg font-bold text-slate-900 mb-6 pb-2 border-b border-slate-300">
+                                <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-6 pb-2 border-b border-slate-300">
                                     Personal Information
                                 </h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -232,7 +232,7 @@ export default function Edit({ student, licenseCategories = [] }) {
 
                             {/* Registration & Training Information Section */}
                             <div>
-                                <h3 className="text-lg font-bold text-slate-900 mb-6 pb-2 border-b border-slate-300">
+                                <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-6 pb-2 border-b border-slate-300">
                                     Registration & Training Information
                                 </h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
