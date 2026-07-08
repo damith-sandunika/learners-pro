@@ -12,6 +12,107 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [activeFaq, setActiveFaq] = useState(null);
     const [currentSlide, setCurrentSlide] = useState(0);
+    const [lang, setLang] = useState('en');
+
+    const translations = {
+        en: {
+            tagline: 'SAFE DRIVING FOR A BETTER TOMORROW',
+            nav: { home:'Home', about:'About Us', packages:'Packages', branches:'Branches', instructors:'Instructors', gallery:'Gallery', contact:'Contact', enroll:'Enroll Now' },
+            hero: [
+                { title: 'Your Journey to a Driving License Starts Here.', highlight: 'Starts Here.' },
+                { title: 'Learn from the Best Instructors in Town.' },
+                { title: 'Modern Vehicles for Safe Training.' },
+                { title: 'Get Your License Quickly & Safely.' }
+            ],
+            heroBtn: 'Enroll Now',
+            stats: { exp:'Years Experience', students:'Students Passed', branches:'Branches', rating:'Average Rating' },
+            whyTitle: 'WHY CHOOSE SISIRA?', whyHead: 'We Make You a Safe Driver for Life',
+            features: ['Government Approved','Flexible Lesson Schedules','Professional Instructors','High Pass Rate','Modern Training Vehicles','Support Until You Get License'],
+            pkgTitle: 'OUR PACKAGES', pkgHead: 'Choose the Best Package for You', pkgBtn: 'Enroll Now',
+            branchTitle: 'OUR BRANCHES', branchHead: 'We are Near to You', viewMap: 'View on Map',
+            instTitle: 'OUR INSTRUCTORS', instHead: 'Learn from the Best', bookBtn: 'Book Session',
+            stepsTitle: 'LEARNING PROCESS', stepsHead: 'Simple Steps to Get Your License',
+            steps: ['Register','Medical','Theory Classes','Practical Lessons','Trial Test','License Test'],
+            galleryTitle: 'SUCCESS GALLERY', galleryHead: 'Moments of Achievement', galleryBtn: 'View More Photos',
+            testiTitle: 'TESTIMONIALS', testiHead: 'What Our Students Say',
+            faqTitle: 'FREQUENTLY ASKED QUESTIONS', faqHead: 'Have Questions? We Have Answers.',
+            faqs: [
+                { q:'How long does the training take?', a:'Training duration varies based on the package and your learning speed, usually taking 2-4 weeks.' },
+                { q:'What documents are required?', a:'You need a valid National Identity Card (NIC) and a medical certificate from a registered doctor.' },
+                { q:'How much does it cost?', a:'Our packages range from LKR 25,000 to LKR 75,000 depending on the vehicle classes.' },
+                { q:'Can I choose my instructor?', a:'Yes, you can request a specific instructor based on their availability.' },
+                { q:'Can I reschedule my lessons?', a:'Yes, you can reschedule lessons by notifying us at least 24 hours in advance.' }
+            ],
+            contactTitle: 'GET IN TOUCH', contactHead: 'Contact Us Today',
+            form: { name:'Your Name', phone:'Phone Number', email:'Email Address', msg:'Your Message', send:'Send Message' },
+            footer: { desc:'We are committed to providing high quality driving education and making Sri Lankan roads safer.', links:'Quick Links', packages:'Our Packages', contact:'Contact Us', rights:'All Rights Reserved.' }
+        },
+        si: {
+            tagline: 'ආරක්ෂිත රිය පැදවීමක් - ​හෙට දිනයක් සඳහා',
+            nav: { home:'මුල් පිටුව', about:'අප ගැන', packages:'පැකේජ', branches:'ශාඛා', instructors:'උපදේශකයින්', gallery:'ගැලරිය', contact:'සම්බන්ධ වන්න', enroll:'ලියාපදිංචි වන්න' },
+            hero: [
+                { title: 'ඔබේ රිය පැදවීමේ බලපත්‍ර ගමන ඇරඹෙන්නේ මෙතනින්.', highlight: 'මෙතනින්.' },
+                { title: 'නගරයේ හොඳම උපදේශකයන්ගෙන් ඉගෙන ගන්න.' },
+                { title: 'ආරක්ෂිත පුහුණුව සඳහා නවීන වාහන.' },
+                { title: 'ඉක්මනින් හා ආරක්ෂිතව බලපත්‍රය ලබා ගන්න.' }
+            ],
+            heroBtn: 'ලියාපදිංචි වන්න',
+            stats: { exp:'වසරක් පළපුරුද්ද', students:'සිසුන් සමත් වූ', branches:'ශාඛා', rating:'සාමාන්‍ය ශ්‍රේණිය' },
+            whyTitle: 'ශිෂිර තෝරා ගන්නේ ඇයි?', whyHead: 'අපි ඔබව ජීවිත කාලය සඳහා ආරක්ෂිත රියදුරෙකු කරනවා',
+            features: ['රජය අනුමත','නම්‍යශීලී පාඩම් කාලසටහන','වෘත්තීය උපදේශකයින්','ඉහළ සමත් අනුපාතය','නවීන පුහුණු වාහන','බලපත්‍රය ලැබෙන දක්වා සහාය'],
+            pkgTitle: 'අපගේ පැකේජ', pkgHead: 'ඔබට ගැළපෙන හොඳම පැකේජය තෝරන්න', pkgBtn: 'ලියාපදිංචි වන්න',
+            branchTitle: 'අපගේ ශාඛා', branchHead: 'අපි ඔබ ළඟ සිටිනවා', viewMap: 'සිතියම බලන්න',
+            instTitle: 'අපගේ උපදේශකයින්', instHead: 'හොඳම උපදේශකයන්ගෙන් ඉගෙන ගන්න', bookBtn: 'සැසිය වෙන් කරන්න',
+            stepsTitle: 'ඉගෙනුම් ක්‍රියාවලිය', stepsHead: 'බලපත්‍රය ලැබීමට සරල පියවර',
+            steps: ['ලියාපදිංචිය','වෛද්‍ය','න්‍යාය පන්ති','ප්‍රායෝගික පාඩම්','ත්‍රාල පරීක්ෂාව','බලපත්‍ර පරීක්ෂාව'],
+            galleryTitle: 'සාර්ථකත්ව ගැලරිය', galleryHead: 'ජයග්‍රහණ මොහොත', galleryBtn: 'තවත් ඡායාරූප බලන්න',
+            testiTitle: 'සිසුන්ගේ අදහස්', testiHead: 'අපගේ සිසුන් කියන දේ',
+            faqTitle: 'නිතර අසන ප්‍රශ්න', faqHead: 'ප්‍රශ්න තිබේද? අපිට පිළිතුරු තිබේ.',
+            faqs: [
+                { q:'පුහුණුව කොතරම් කාලයක් ගනීද?', a:'පැකේජය සහ ඔබේ ඉගෙනීමේ වේගය මත රඳා, සාමාන්‍යයෙන් සති 2-4ක් ගනී.' },
+                { q:'ලේඛන මොනවාද?', a:'ජාතික හැඳුනුම්පත (NIC) සහ ලියාපදිංචි වෛද්‍යවරයෙකුගේ සෞඛ්‍ය සහතිකය.' },
+                { q:'මිල කීයද?', a:'රුපියල් 25,000 සිට 75,000 දක්වා.' },
+                { q:'උපදේශකයා තෝරාගත හැකිද?', a:'ඔව්, ඔවුන්ගේ ලබාගැනීමේ හැකියාව අනුව ඔබට ඉල්ලා සිටිය හැක.' },
+                { q:'පාඩම් නැවත සකස් කළ හැකිද?', a:'ඔව්, පැය 24ට කලින් දැනුම් දීමෙන් නැවත සකස් කළ හැක.' }
+            ],
+            contactTitle: 'සම්බන්ධ වන්න', contactHead: 'අද අපව සම්බන්ධ කරගන්න',
+            form: { name:'ඔබේ නම', phone:'දුරකථන අංකය', email:'විද්‍යුත් ලිපිනය', msg:'ඔබේ පණිවිඩය', send:'පණිවිඩය යවන්න' },
+            footer: { desc:'ශ්‍රී ලාංකික මාර්ග ආරක්ෂිත කිරීමට ඉහළ ගුණාත්මක රිය පැදවීමේ අධ්‍යාපනය ලබා දීමට අපි කැපවී සිටිනවා.', links:'ඉක්මන් සබැඳි', packages:'අපගේ පැකේජ', contact:'සම්බන්ධ වන්න', rights:'සියලු හිමිකම් ඇවිරිණි.' }
+        },
+        ta: {
+            tagline: 'நாளைய பாதுகாப்பான வாகன ஓட்டம்',
+            nav: { home:'முகப்பு', about:'எங்களை பற்றி', packages:'தொகுப்புகள்', branches:'கிளைகள்', instructors:'பயிற்றுவிப்பாளர்கள்', gallery:'தொகுப்பு', contact:'தொடர்பு', enroll:'பதிவு செய்யுங்கள்' },
+            hero: [
+                { title: 'உங்கள் ஓட்டுனர் உரிம பயணம் இங்கே தொடங்குகிறது.', highlight: 'இங்கே தொடங்குகிறது.' },
+                { title: 'சிறந்த பயிற்றுவிப்பாளர்களிடம் கற்றுக்கொள்ளுங்கள்.' },
+                { title: 'பாதுகாப்பான பயிற்சிக்கு நவீன வாகனங்கள்.' },
+                { title: 'விரைவாகவும் பாதுகாப்பாகவும் உரிமம் பெறுங்கள்.' }
+            ],
+            heroBtn: 'பதிவு செய்யுங்கள்',
+            stats: { exp:'வருட அனுபவம்', students:'தேர்ச்சி பெற்ற மாணவர்கள்', branches:'கிளைகள்', rating:'சராசரி மதிப்பீடு' },
+            whyTitle: 'ஏன் சிசிரா?', whyHead: 'நாங்கள் உங்களை வாழ்நாள் பாதுகாப்பான ஓட்டுநராக்குகிறோம்',
+            features: ['அரசு அங்கீகாரம்','நெகிழ்வான வகுப்பு அட்டவணை','தொழில்முறை பயிற்றுவிப்பாளர்கள்','அதிக தேர்ச்சி விகிதம்','நவீன பயிற்சி வாகனங்கள்','உரிமம் கிடைக்கும் வரை ஆதரவு'],
+            pkgTitle: 'எங்கள் தொகுப்புகள்', pkgHead: 'உங்களுக்கு சிறந்த தொகுப்பை தேர்வு செய்யுங்கள்', pkgBtn: 'பதிவு செய்யுங்கள்',
+            branchTitle: 'எங்கள் கிளைகள்', branchHead: 'நாங்கள் உங்களுக்கு அருகில் இருக்கிறோம்', viewMap: 'வரைபடத்தில் காண்க',
+            instTitle: 'எங்கள் பயிற்றுவிப்பாளர்கள்', instHead: 'சிறந்தவர்களிடம் கற்றுக்கொள்ளுங்கள்', bookBtn: 'அமர்வு பதிவு',
+            stepsTitle: 'கற்றல் செயல்முறை', stepsHead: 'உரிமம் பெற எளிய படிகள்',
+            steps: ['பதிவு','மருத்துவம்','கோட்பாடு வகுப்புகள்','நடைமுறை பாடங்கள்','சோதனை தேர்வு','உரிம தேர்வு'],
+            galleryTitle: 'வெற்றி தொகுப்பு', galleryHead: 'சாதனை தருணங்கள்', galleryBtn: 'மேலும் புகைப்படங்கள்',
+            testiTitle: 'மாணவர் கருத்துகள்', testiHead: 'எங்கள் மாணவர்கள் சொல்வது',
+            faqTitle: 'அடிக்கடி கேட்கப்படும் கேள்விகள்', faqHead: 'கேள்விகள் உண்டா? எங்களிடம் பதில்கள் உண்டு.',
+            faqs: [
+                { q:'பயிற்சி எவ்வளவு நேரம் ஆகும்?', a:'தொகுப்பு மற்றும் கற்றல் வேகத்தை பொறுத்து, பொதுவாக 2-4 வாரங்கள் ஆகும்.' },
+                { q:'என்ன ஆவணங்கள் தேவை?', a:'தேசிய அடையாள அட்டை (NIC) மற்றும் பதிவு செய்யப்பட்ட மருத்துவரிடமிருந்து சுகாதார சான்றிதழ்.' },
+                { q:'செலவு எவ்வளவு?', a:'ரூ. 25,000 முதல் 75,000 வரை.' },
+                { q:'பயிற்றுவிப்பாளரை தேர்வு செய்யலாமா?', a:'ஆம், கிடைக்கும் தன்மையை பொறுத்து கோரலாம்.' },
+                { q:'வகுப்புகளை மாற்றலாமா?', a:'ஆம், 24 மணி நேரத்திற்கு முன்பு தெரிவிக்க வேண்டும்.' }
+            ],
+            contactTitle: 'தொடர்பு கொள்ளுங்கள்', contactHead: 'இன்றே எங்களை அழையுங்கள்',
+            form: { name:'உங்கள் பெயர்', phone:'தொலைபேசி எண்', email:'மின்னஞ்சல் முகவரி', msg:'உங்கள் செய்தி', send:'செய்தி அனுப்பு' },
+            footer: { desc:'இலங்கை சாலைகளை பாதுகாப்பானதாக்க உயர்தர வாகன கல்வி வழங்க கடமைப்பட்டுள்ளோம்.', links:'விரைவு இணைப்புகள்', packages:'தொகுப்புகள்', contact:'தொடர்பு', rights:'அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.' }
+        }
+    };
+    const t = translations[lang];
 
     const heroSlides = [
         {
@@ -87,19 +188,38 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             <Head title="Sisira Driving Training School" />
 
             {/* Sticky Header Wrapper */}
-            <div className="sticky top-0 z-50 w-full shadow-sm bg-white">
-                {/* Top Bar */}
-                <div className={`bg-[#0b1f5c] text-white text-xs transition-all duration-300 overflow-hidden hidden md:flex items-center justify-between container mx-auto px-4 max-w-7xl ${isScrolled ? 'h-0 py-0 opacity-0' : 'h-8 py-2 opacity-100'}`}>
-                    <div className="flex items-center space-x-6">
-                        <span className="flex items-center"><Phone className="w-3.5 h-3.5 mr-2" /> +94 77 123 4567</span>
-                        <span className="flex items-center"><Mail className="w-3.5 h-3.5 mr-2" /> info@sisira.lk</span>
-                    </div>
-                    <div className="flex items-center space-x-6">
-                        <span className="flex items-center"><Clock className="w-3.5 h-3.5 mr-2" /> Mon - Sat: 8:00 AM - 6:00 PM</span>
-                        <div className="flex space-x-3">
-                            <a href="#" className="hover:text-blue-300 transition"><Facebook className="w-4 h-4" /></a>
-                            <a href="#" className="hover:text-blue-300 transition"><Instagram className="w-4 h-4" /></a>
-                            <a href="#" className="hover:text-blue-300 transition"><Twitter className="w-4 h-4" /></a>
+            <div className="sticky top-0 z-50 w-full shadow-sm">
+                {/* Top Bar - Full Width */}
+                <div className="bg-[#0b1f5c] w-full">
+                    <div className={`text-white text-xs transition-all duration-300 overflow-hidden flex items-center justify-between px-4 md:px-8 ${isScrolled ? 'h-0 py-0 opacity-0' : 'h-auto py-2 opacity-100'}`}>
+                        {/* Left: Contact Info - hidden on mobile */}
+                        <div className="hidden md:flex items-center space-x-6">
+                            <span className="flex items-center"><Phone className="w-3.5 h-3.5 mr-2" /> +94 77 123 4567</span>
+                            <span className="flex items-center"><Mail className="w-3.5 h-3.5 mr-2" /> info@sisira.lk</span>
+                            <span className="flex items-center"><Clock className="w-3.5 h-3.5 mr-2" /> Mon - Sat: 8:00 AM - 6:00 PM</span>
+                        </div>
+                        {/* Right: Language Selector + Social - full width on mobile */}
+                        <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
+                            {/* Language Selector */}
+                            <div className="flex items-center gap-1 bg-white/10 rounded-full px-1 py-0.5">
+                                {[['en','EN'],['si','සිං'],['ta','தமி']].map(([code, label]) => (
+                                    <button
+                                        key={code}
+                                        onClick={() => setLang(code)}
+                                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
+                                            lang === code ? 'bg-[#be1212] text-white shadow' : 'text-white/80 hover:text-white'
+                                        }`}
+                                    >
+                                        {label}
+                                    </button>
+                                ))}
+                            </div>
+                            {/* Social */}
+                            <div className="flex space-x-3">
+                                <a href="#" className="hover:text-blue-300 transition"><Facebook className="w-4 h-4" /></a>
+                                <a href="#" className="hover:text-blue-300 transition"><Instagram className="w-4 h-4" /></a>
+                                <a href="#" className="hover:text-blue-300 transition"><Twitter className="w-4 h-4" /></a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -113,15 +233,15 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
 
                         {/* Desktop Menu */}
                         <div className="hidden md:flex items-center space-x-8 text-sm font-bold text-slate-700">
-                            <button onClick={() => scrollTo('home')} className="text-[#be1212] hover:text-[#be1212] transition">Home</button>
-                            <button onClick={() => scrollTo('about')} className="hover:text-[#be1212] transition">About Us</button>
-                            <button onClick={() => scrollTo('packages')} className="hover:text-[#be1212] transition">Packages</button>
-                            <button onClick={() => scrollTo('branches')} className="hover:text-[#be1212] transition">Branches</button>
-                            <button onClick={() => scrollTo('instructors')} className="hover:text-[#be1212] transition">Instructors</button>
-                            <button onClick={() => scrollTo('gallery')} className="hover:text-[#be1212] transition">Gallery</button>
-                            <button onClick={() => scrollTo('contact')} className="hover:text-[#be1212] transition">Contact</button>
+                            <button onClick={() => scrollTo('home')} className="text-[#be1212] hover:text-[#be1212] transition">{t.nav.home}</button>
+                            <button onClick={() => scrollTo('about')} className="hover:text-[#be1212] transition">{t.nav.about}</button>
+                            <button onClick={() => scrollTo('packages')} className="hover:text-[#be1212] transition">{t.nav.packages}</button>
+                            <button onClick={() => scrollTo('branches')} className="hover:text-[#be1212] transition">{t.nav.branches}</button>
+                            <button onClick={() => scrollTo('instructors')} className="hover:text-[#be1212] transition">{t.nav.instructors}</button>
+                            <button onClick={() => scrollTo('gallery')} className="hover:text-[#be1212] transition">{t.nav.gallery}</button>
+                            <button onClick={() => scrollTo('contact')} className="hover:text-[#be1212] transition">{t.nav.contact}</button>
                             <Link href="/login" className="bg-[#be1212] text-white px-6 py-2.5 rounded-md font-bold hover:bg-red-800 transition shadow-sm">
-                                Enroll Now
+                                {t.nav.enroll}
                             </Link>
                         </div>
 
