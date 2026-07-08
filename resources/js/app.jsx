@@ -32,16 +32,11 @@ const addLoadingListener = (listener) => {
 
 // Global Loading Wrapper Component
 function AppWithLoading({ App, props }) {
-    const [isLoading, setIsLoading] = useState(true); // Start as true for initial splash
+    const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
         // Subscribe to loading state changes for manual loading
         const unsubscribe = addLoadingListener(setIsLoading);
-
-        // Hide splash screen after initial load
-        const splashTimer = setTimeout(() => {
-            setIsLoading(false);
-        }, 1200);
 
         // Global File Upload Validator (Max 2MB, PNG/JPG/JPEG only)
         const handleFileInput = (e) => {

@@ -47,7 +47,7 @@ export default function Login({ status, canResetPassword }) {
                 <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-sm">
                     <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 p-4 flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-white border border-gray-200 flex items-center justify-center flex-shrink-0 overflow-hidden p-1">
-                            <img src="/images/logo%20home.jpg" alt="Sisira" className="w-full h-full object-contain" />
+                            <img src="/images/app%20logo.jpeg" alt="Sisira" className="w-full h-full object-contain rounded-xl" />
                         </div>
                         <div className="flex-1 min-w-0">
                             <p className="font-black text-gray-900 text-sm truncate">{centerName}</p>
@@ -72,7 +72,7 @@ export default function Login({ status, canResetPassword }) {
 
                 <div className="relative z-10 flex items-center gap-4">
                     <div className="w-16 h-16 rounded-2xl bg-white flex items-center justify-center shadow-xl p-2">
-                        <img src="/images/logo%20home.jpg" alt="Sisira" className="w-full h-full object-contain" />
+                        <img src="/images/app%20logo.jpeg" alt="Sisira" className="w-full h-full object-contain rounded-xl" />
                     </div>
                     <div>
                         <h1 className="text-2xl font-black tracking-tight leading-none">{centerName}</h1>
@@ -94,7 +94,7 @@ export default function Login({ status, canResetPassword }) {
             <div className="flex-1 flex flex-col justify-center px-6 py-12 lg:px-20 relative bg-slate-50 md:bg-white overflow-hidden">
                 <div className="md:hidden relative z-10 flex flex-col items-center mb-10 text-center">
                     <div className="w-24 h-24 rounded-2xl bg-white flex items-center justify-center shadow-xl mb-5 p-3">
-                        <img src="/images/logo%20home.jpg" alt="Sisira" className="w-full h-full object-contain" />
+                        <img src="/images/app%20logo.jpeg" alt="Sisira" className="w-full h-full object-contain rounded-xl" />
                     </div>
                     <h2 className="text-2xl font-black text-slate-800 tracking-tight leading-none">{centerName}</h2>
                     <p className="text-[10px] font-bold text-[#1933C6] uppercase tracking-[0.15em] mt-2">Management System Login</p>
