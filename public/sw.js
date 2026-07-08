@@ -71,10 +71,10 @@ self.addEventListener('fetch', (event) => {
 // Push notification event
 self.addEventListener('push', (event) => {
   let notificationData = {
-    title: 'Sisira Driving Training School',
+    title: 'Sisila Driving School',
     body: 'You have a new notification',
-    icon: '/images/logo.png',
-    badge: '/images/logo.png',
+    icon: '/images/app%20logo.jpeg',
+    badge: '/images/app%20logo.jpeg',
     tag: 'sisira-notification',
     requireInteraction: false,
     data: {

@@ -11,10 +11,10 @@
         <meta name="theme-color" content="#4F46E5">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
-        <meta name="apple-mobile-web-app-title" content="Sisira DTS">
+        <meta name="apple-mobile-web-app-title" content="Sisila Driving School">
         <link rel="manifest" href="{{ asset('manifest.json') }}">
-        <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
-        <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
+        <link rel="icon" type="image/jpeg" href="{{ asset('images/app%20logo.jpeg') }}">
+        <link rel="apple-touch-icon" href="{{ asset('images/app%20logo.jpeg') }}">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
