@@ -1,21 +1,51 @@
 import React, { useState, useEffect } from 'react';
 import { Head, Link } from '@inertiajs/react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
     Phone, Mail, Clock, Facebook, Twitter, Instagram, MapPin, 
-    CheckCircle2, ArrowRight, ChevronRight, ChevronDown, Menu, X, 
-    Star, Users, Building, Calendar, ShieldCheck, Map, Image as ImageIcon, BookOpen, Car, Award
+    CheckCircle2, ChevronDown, Menu, X, Star, Users, Car,
+    ShieldCheck, BookOpen, ChevronLeft, ChevronRight
 } from 'lucide-react';
 
 export default function Home({ categories, branches, teamInstructors, stats }) {
     const [isScrolled, setIsScrolled] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [activeFaq, setActiveFaq] = useState(null);
+    const [currentSlide, setCurrentSlide] = useState(0);
+
+    const heroSlides = [
+        {
+            title: "Your Journey to a Driving License Starts Here.",
+            subtitle: "Professional driving lessons with experienced instructors. Join SISIRA Driving Training School and become a safe and confident driver.",
+            image: "https://via.placeholder.com/1200x800?text=Hero+Image+1"
+        },
+        {
+            title: "Learn from the Best Instructors in Town.",
+            subtitle: "We provide personalized training to ensure you pass your driving test on the first try with absolute confidence.",
+            image: "https://via.placeholder.com/1200x800?text=Hero+Image+2"
+        },
+        {
+            title: "Modern Vehicles for Safe Training.",
+            subtitle: "Experience driving in our fleet of modern, well-maintained vehicles equipped with dual controls for your safety.",
+            image: "https://via.placeholder.com/1200x800?text=Hero+Image+3"
+        }
+    ];
 
     useEffect(() => {
         const handleScroll = () => setIsScrolled(window.scrollY > 50);
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
+
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
+        }, 5000);
+        return () => clearInterval(timer);
+    }, []);
+
+    const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
+    const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
 
     const scrollTo = (id) => {
         setMobileMenuOpen(false);
@@ -42,8 +72,13 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
         { icon: <Star />, title: "06", desc: "License Test" },
     ];
 
+    const fadeUp = {
+        hidden: { opacity: 0, y: 40 },
+        visible: { opacity: 1, y: 0, transition: { duration: 0.6 } }
+    };
+
     return (
-        <div className="font-sans text-slate-800 antialiased overflow-x-hidden">
+        <div className="font-sans text-slate-800 antialiased overflow-x-hidden bg-slate-50">
             <Head title="Sisira Driving Training School" />
 
             {/* Top Bar */}
@@ -93,242 +128,280 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             </nav>
 
             {/* Mobile Menu Dropdown */}
-            {mobileMenuOpen && (
-                <div className="fixed inset-0 z-40 bg-white pt-20 px-6 flex flex-col space-y-4 text-lg font-bold text-slate-800">
-                    <button onClick={() => scrollTo('home')} className="text-left border-b pb-2">Home</button>
-                    <button onClick={() => scrollTo('about')} className="text-left border-b pb-2">About Us</button>
-                    <button onClick={() => scrollTo('packages')} className="text-left border-b pb-2">Packages</button>
-                    <button onClick={() => scrollTo('branches')} className="text-left border-b pb-2">Branches</button>
-                    <button onClick={() => scrollTo('instructors')} className="text-left border-b pb-2">Instructors</button>
-                    <button onClick={() => scrollTo('contact')} className="text-left border-b pb-2">Contact</button>
-                    <Link href="/login" className="bg-[#be1212] text-white text-center py-3 rounded-md mt-4">Enroll Now</Link>
-                </div>
-            )}
+            <AnimatePresence>
+                {mobileMenuOpen && (
+                    <motion.div 
+                        initial={{ opacity: 0, y: -20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        className="fixed inset-0 z-40 bg-white pt-20 px-6 flex flex-col space-y-4 text-lg font-bold text-slate-800"
+                    >
+                        <button onClick={() => scrollTo('home')} className="text-left border-b pb-2">Home</button>
+                        <button onClick={() => scrollTo('about')} className="text-left border-b pb-2">About Us</button>
+                        <button onClick={() => scrollTo('packages')} className="text-left border-b pb-2">Packages</button>
+                        <button onClick={() => scrollTo('branches')} className="text-left border-b pb-2">Branches</button>
+                        <button onClick={() => scrollTo('instructors')} className="text-left border-b pb-2">Instructors</button>
+                        <button onClick={() => scrollTo('contact')} className="text-left border-b pb-2">Contact</button>
+                        <Link href="/login" className="bg-[#be1212] text-white text-center py-3 rounded-md mt-4">Enroll Now</Link>
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
-            {/* Hero Section */}
-            <section id="home" className="pt-32 pb-16 md:pt-48 md:pb-24 px-4 bg-slate-50 relative overflow-hidden">
+            {/* Hero Slider Section */}
+            <section id="home" className="pt-24 md:pt-36 pb-16 px-4 relative overflow-hidden bg-white min-h-[600px] flex items-center">
                 <div className="absolute top-0 right-0 w-1/2 h-full bg-[#0b1f5c] rounded-bl-[100px] hidden lg:block" style={{ transform: 'skewX(-10deg) translateX(10%)' }}></div>
-                <div className="container mx-auto max-w-7xl relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-                    <div>
-                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-3">SAFE DRIVING FOR A BETTER TOMORROW</p>
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-[#0b1f5c] leading-tight mb-6 tracking-tight">
-                            Your Journey to a Driving License <span className="text-[#be1212]">Starts Here.</span>
-                        </h1>
-                        <p className="text-slate-600 mb-8 max-w-lg leading-relaxed font-medium">
-                            Professional driving lessons with experienced instructors. Join SISIRA Driving Training School and become a safe and confident driver.
-                        </p>
-                        <div className="flex flex-wrap gap-4">
-                            <Link href="/login" className="bg-[#be1212] text-white px-8 py-3.5 rounded-md font-bold hover:bg-red-800 transition shadow-md">
-                                Start Today
-                            </Link>
-                            <button onClick={() => scrollTo('packages')} className="bg-white text-slate-800 border border-slate-300 px-8 py-3.5 rounded-md font-bold hover:bg-slate-50 transition shadow-sm">
-                                View Packages
-                            </button>
-                        </div>
+                
+                <div className="container mx-auto max-w-7xl relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center h-full">
+                    
+                    {/* Slider Text */}
+                    <div className="relative h-full flex flex-col justify-center min-h-[300px]">
+                        <AnimatePresence mode="wait">
+                            <motion.div 
+                                key={currentSlide}
+                                initial={{ opacity: 0, x: -50 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: 50 }}
+                                transition={{ duration: 0.5 }}
+                            >
+                                <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-3">SAFE DRIVING FOR A BETTER TOMORROW</p>
+                                <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-[#0b1f5c] leading-tight mb-6 tracking-tight">
+                                    {heroSlides[currentSlide].title.split('Starts Here.')[0]}
+                                    {heroSlides[currentSlide].title.includes('Starts Here.') && <span className="text-[#be1212]">Starts Here.</span>}
+                                </h1>
+                                <p className="text-slate-600 mb-8 max-w-lg leading-relaxed font-medium">
+                                    {heroSlides[currentSlide].subtitle}
+                                </p>
+                                <div className="flex flex-wrap gap-4">
+                                    <Link href="/login" className="bg-[#be1212] text-white px-8 py-3.5 rounded-md font-bold hover:bg-red-800 transition shadow-md">
+                                        Start Today
+                                    </Link>
+                                    <button onClick={() => scrollTo('packages')} className="bg-white text-slate-800 border border-slate-300 px-8 py-3.5 rounded-md font-bold hover:bg-slate-50 transition shadow-sm">
+                                        View Packages
+                                    </button>
+                                </div>
+                            </motion.div>
+                        </AnimatePresence>
                     </div>
-                    <div className="relative">
-                        {/* Placeholder for Hero Image */}
-                        <div className="aspect-[4/3] bg-slate-200 rounded-2xl shadow-2xl flex items-center justify-center overflow-hidden relative">
-                             <img src="https://via.placeholder.com/800x600?text=Hero+Image+(Car+&+Instructors)" alt="Hero" className="w-full h-full object-cover" />
-                             {/* Decorative curved shape at bottom right as per design */}
-                             <div className="absolute -bottom-10 -right-10 w-32 h-32 bg-[#be1212] rounded-full opacity-80"></div>
-                             <div className="absolute -top-10 -left-10 w-24 h-24 bg-[#0b1f5c] rounded-full opacity-20"></div>
+
+                    {/* Slider Image */}
+                    <div className="relative h-full flex items-center justify-center">
+                        <div className="aspect-[4/3] w-full bg-slate-200 rounded-2xl shadow-2xl overflow-hidden relative group">
+                            <AnimatePresence mode="wait">
+                                <motion.img 
+                                    key={currentSlide}
+                                    src={heroSlides[currentSlide].image}
+                                    alt="Hero"
+                                    initial={{ opacity: 0, scale: 1.05 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    transition={{ duration: 0.6 }}
+                                    className="w-full h-full object-cover"
+                                />
+                            </AnimatePresence>
+                            
+                            {/* Decorative curved shape at bottom right as per design */}
+                            <div className="absolute -bottom-10 -right-10 w-32 h-32 bg-[#be1212] rounded-full opacity-80 z-20"></div>
+                            <div className="absolute -top-10 -left-10 w-24 h-24 bg-[#0b1f5c] rounded-full opacity-20 z-20"></div>
+
+                            {/* Slider Controls */}
+                            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-30">
+                                {heroSlides.map((_, i) => (
+                                    <button 
+                                        key={i} 
+                                        onClick={() => setCurrentSlide(i)}
+                                        className={`h-2 rounded-full transition-all ${currentSlide === i ? 'w-8 bg-[#be1212]' : 'w-2 bg-white/70 hover:bg-white'}`}
+                                    />
+                                ))}
+                            </div>
+                            <button onClick={prevSlide} className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/50 hover:bg-white p-2 rounded-full text-[#0b1f5c] opacity-0 group-hover:opacity-100 transition z-30 shadow-md">
+                                <ChevronLeft className="w-6 h-6" />
+                            </button>
+                            <button onClick={nextSlide} className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/50 hover:bg-white p-2 rounded-full text-[#0b1f5c] opacity-0 group-hover:opacity-100 transition z-30 shadow-md">
+                                <ChevronRight className="w-6 h-6" />
+                            </button>
                         </div>
                     </div>
                 </div>
             </section>
 
             {/* Stats Bar */}
-            <div className="bg-[#0b1f5c] relative z-20 mx-4 md:mx-auto md:max-w-6xl -mt-10 rounded-2xl shadow-xl overflow-hidden">
-                <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-white/20 text-white">
-                    <div className="p-6 md:p-8 text-center flex flex-col items-center justify-center">
-                        <Car className="w-8 h-8 mb-2 opacity-80" />
+            <motion.div 
+                initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp}
+                className="bg-[#0b1f5c] relative z-20 mx-4 md:mx-auto md:max-w-6xl -mt-10 rounded-2xl shadow-xl overflow-hidden"
+            >
+                <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-white/20 text-white relative z-10">
+                    <div className="p-6 md:p-8 text-center flex flex-col items-center justify-center hover:bg-white/5 transition">
+                        <Car className="w-8 h-8 mb-2 text-blue-200" />
                         <h3 className="text-2xl md:text-4xl font-black mb-1">15+</h3>
                         <p className="text-xs font-semibold text-blue-200 uppercase tracking-wide">Years Experience</p>
                     </div>
-                    <div className="p-6 md:p-8 text-center flex flex-col items-center justify-center">
-                        <Users className="w-8 h-8 mb-2 opacity-80" />
+                    <div className="p-6 md:p-8 text-center flex flex-col items-center justify-center hover:bg-white/5 transition">
+                        <Users className="w-8 h-8 mb-2 text-blue-200" />
                         <h3 className="text-2xl md:text-4xl font-black mb-1">{stats?.students > 10000 ? stats.students + '+' : '10,000+'}</h3>
                         <p className="text-xs font-semibold text-blue-200 uppercase tracking-wide">Students Passed</p>
                     </div>
-                    <div className="p-6 md:p-8 text-center flex flex-col items-center justify-center">
-                        <MapPin className="w-8 h-8 mb-2 opacity-80" />
+                    <div className="p-6 md:p-8 text-center flex flex-col items-center justify-center hover:bg-white/5 transition">
+                        <MapPin className="w-8 h-8 mb-2 text-blue-200" />
                         <h3 className="text-2xl md:text-4xl font-black mb-1">{stats?.branches || 5}+</h3>
                         <p className="text-xs font-semibold text-blue-200 uppercase tracking-wide">Branches</p>
                     </div>
-                    <div className="p-6 md:p-8 text-center flex flex-col items-center justify-center">
-                        <Star className="w-8 h-8 mb-2 opacity-80" />
+                    <div className="p-6 md:p-8 text-center flex flex-col items-center justify-center hover:bg-white/5 transition">
+                        <Star className="w-8 h-8 mb-2 text-amber-400" />
                         <h3 className="text-2xl md:text-4xl font-black mb-1">4.9</h3>
                         <p className="text-xs font-semibold text-blue-200 uppercase tracking-wide">Average Rating</p>
                     </div>
                 </div>
                 {/* Red swoosh at bottom right */}
-                <div className="absolute -bottom-16 -right-16 w-32 h-32 bg-[#be1212] rounded-full blur-xl opacity-50 pointer-events-none"></div>
-            </div>
+                <div className="absolute -bottom-16 -right-16 w-32 h-32 bg-[#be1212] rounded-full blur-2xl opacity-50 pointer-events-none"></div>
+            </motion.div>
 
             {/* About / Why Choose Us */}
-            <section id="about" className="py-20 md:py-28 px-4">
+            <section id="about" className="py-20 md:py-28 px-4 bg-white">
                 <div className="container mx-auto max-w-7xl grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center">
-                    <div className="relative">
-                        <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-lg border-8 border-white">
-                            <img src="https://via.placeholder.com/600x450?text=Training+Car+Image" alt="Training Car" className="w-full h-full object-cover" />
+                    <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="relative">
+                        <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border-8 border-white">
+                            <img src="https://via.placeholder.com/600x450?text=Training+Car+Image" alt="Training Car" className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
                         </div>
-                        <div className="absolute -bottom-6 -right-6 bg-white p-4 rounded-xl shadow-xl flex items-center gap-3">
-                            <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-[#0b1f5c]">
+                        <motion.div 
+                            initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.3, type: "spring" }}
+                            className="absolute -bottom-6 -right-6 bg-white p-4 rounded-xl shadow-xl flex items-center gap-3 border border-slate-100"
+                        >
+                            <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-600">
                                 <CheckCircle2 className="w-6 h-6" />
                             </div>
                             <div>
                                 <p className="text-xs font-bold text-slate-500 uppercase">Success Rate</p>
                                 <p className="text-xl font-black text-[#0b1f5c]">98%</p>
                             </div>
-                        </div>
-                    </div>
-                    <div>
+                        </motion.div>
+                    </motion.div>
+                    <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
                         <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">WHY CHOOSE SISIRA?</p>
                         <h2 className="text-3xl md:text-4xl font-black text-[#0b1f5c] mb-6 tracking-tight">We Make You a<br/>Safe Driver for Life</h2>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-6 mt-8 font-semibold text-sm text-slate-700">
-                            <div className="flex items-center gap-2"><CheckCircle2 className="w-5 h-5 text-[#0b1f5c]" /> Government Approved</div>
-                            <div className="flex items-center gap-2"><CheckCircle2 className="w-5 h-5 text-[#0b1f5c]" /> Flexible Lesson Schedules</div>
-                            <div className="flex items-center gap-2"><CheckCircle2 className="w-5 h-5 text-[#0b1f5c]" /> Professional Instructors</div>
-                            <div className="flex items-center gap-2"><CheckCircle2 className="w-5 h-5 text-[#0b1f5c]" /> High Pass Rate</div>
-                            <div className="flex items-center gap-2"><CheckCircle2 className="w-5 h-5 text-[#0b1f5c]" /> Modern Training Vehicles</div>
-                            <div className="flex items-center gap-2"><CheckCircle2 className="w-5 h-5 text-[#0b1f5c]" /> Support Until You Get License</div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5 gap-x-6 mt-8 font-semibold text-sm text-slate-700">
+                            {[
+                                "Government Approved", "Flexible Lesson Schedules", 
+                                "Professional Instructors", "High Pass Rate", 
+                                "Modern Training Vehicles", "Support Until You Get License"
+                            ].map((feature, i) => (
+                                <motion.div 
+                                    key={i} 
+                                    initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
+                                    className="flex items-center gap-3"
+                                >
+                                    <div className="bg-blue-50 p-1.5 rounded-full"><CheckCircle2 className="w-4 h-4 text-[#0b1f5c]" /></div>
+                                    {feature}
+                                </motion.div>
+                            ))}
                         </div>
-                    </div>
+                    </motion.div>
                 </div>
             </section>
 
-            {/* Packages */}
-            <section id="packages" className="py-20 bg-slate-50 px-4 border-t border-slate-200/60">
+            {/* Packages (Dynamic from Admin Dashboard) */}
+            <section id="packages" className="py-24 bg-slate-50 px-4 border-t border-slate-200">
                 <div className="container mx-auto max-w-7xl">
-                    <div className="text-center mb-16">
+                    <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
                         <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">OUR PACKAGES</p>
                         <h2 className="text-3xl md:text-4xl font-black text-[#0b1f5c] tracking-tight">Choose the Best Package for You</h2>
-                    </div>
+                    </motion.div>
                     
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-                        {/* Basic Package */}
-                        <div className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 flex flex-col hover:shadow-lg transition-shadow">
-                            <div className="flex items-center gap-4 mb-6">
-                                <div className="p-3 bg-slate-100 rounded-lg"><Car className="w-6 h-6 text-[#0b1f5c]" /></div>
-                                <h3 className="text-xl font-bold text-slate-800">Basic Package</h3>
-                            </div>
-                            <ul className="space-y-3 mb-8 flex-1 text-sm font-semibold text-slate-600">
-                                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-500" /> Bike Training</li>
-                                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-500" /> Practical Lessons</li>
-                                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-500" /> Trial Test</li>
-                            </ul>
-                            <div className="flex items-center justify-between mt-auto">
-                                <span className="text-2xl font-black text-slate-900">LKR 25,000</span>
-                                <Link href="/login" className="px-5 py-2 border-2 border-slate-200 text-slate-700 font-bold rounded-lg hover:border-[#0b1f5c] hover:text-[#0b1f5c] transition">Enroll Now</Link>
-                            </div>
-                        </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                        {categories && categories.length > 0 ? categories.slice(0, 3).map((cat, i) => {
+                            // Highlight the middle item as popular
+                            const isPopular = i === 1;
+                            // Make the third item premium (red) if it exists
+                            const isPremium = i === 2;
 
-                        {/* Standard Package */}
-                        <div className="bg-white rounded-2xl p-8 shadow-xl border-2 border-[#0b1f5c] flex flex-col relative transform md:-translate-y-4">
-                            <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#be1212] text-white text-[10px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full">POPULAR</div>
-                            <div className="flex items-center gap-4 mb-6 mt-2">
-                                <div className="p-3 bg-blue-50 rounded-lg"><Car className="w-6 h-6 text-[#0b1f5c]" /></div>
-                                <h3 className="text-xl font-bold text-[#0b1f5c]">Standard Package</h3>
-                            </div>
-                            <ul className="space-y-3 mb-8 flex-1 text-sm font-semibold text-slate-600">
-                                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-500" /> Bike</li>
-                                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-500" /> Three Wheeler</li>
-                                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-500" /> Car</li>
-                                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-500" /> Practical Lessons</li>
-                                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-500" /> Trial Test</li>
-                            </ul>
-                            <div className="flex items-center justify-between mt-auto">
-                                <span className="text-2xl font-black text-[#0b1f5c]">LKR 45,000</span>
-                                <Link href="/login" className="px-5 py-2 bg-[#0b1f5c] text-white font-bold rounded-lg hover:bg-blue-900 transition">Enroll Now</Link>
-                            </div>
-                        </div>
-
-                        {/* Premium Package */}
-                        <div className="bg-gradient-to-br from-[#be1212] to-[#8a0b0b] rounded-2xl p-8 shadow-lg text-white flex flex-col relative overflow-hidden">
-                            <div className="absolute -right-4 -bottom-4 opacity-10"><Award className="w-48 h-48" /></div>
-                            <div className="relative z-10 flex items-center gap-4 mb-6">
-                                <div className="p-3 bg-white/20 rounded-lg backdrop-blur-sm"><Award className="w-6 h-6 text-white" /></div>
-                                <h3 className="text-xl font-bold text-white">Premium Package</h3>
-                            </div>
-                            <ul className="relative z-10 space-y-3 mb-8 flex-1 text-sm font-medium text-white/90">
-                                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-white" /> All Vehicle Classes</li>
-                                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-white" /> Extra Practice</li>
-                                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-white" /> Mock Test</li>
-                                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-white" /> Priority Booking</li>
-                                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-white" /> Trial Test</li>
-                            </ul>
-                            <div className="relative z-10 flex items-center justify-between mt-auto">
-                                <span className="text-2xl font-black text-white">LKR 75,000</span>
-                                <Link href="/login" className="px-5 py-2 bg-white text-[#be1212] font-bold rounded-lg hover:bg-slate-100 transition shadow-sm">Enroll Now</Link>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Vehicle Categories */}
-            <section className="py-16 px-4 border-t border-slate-200/60">
-                <div className="container mx-auto max-w-7xl">
-                    <div className="text-center mb-12">
-                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">VEHICLE CATEGORIES</p>
-                        <h2 className="text-2xl md:text-3xl font-black text-[#0b1f5c] tracking-tight">Learn All Types of Vehicles</h2>
-                    </div>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
-                        {categories && categories.length > 0 ? categories.map((cat, i) => (
-                            <div key={i} className="bg-white rounded-xl border border-slate-100 shadow-sm p-4 text-center hover:shadow-md transition">
-                                <div className="h-20 sm:h-24 mb-4 flex items-center justify-center bg-slate-50 rounded-lg">
-                                    {cat.image ? (
-                                        <img src={cat.image} alt={cat.name} className="max-h-full max-w-full object-contain p-2" />
-                                    ) : (
-                                        <Car className="w-12 h-12 text-slate-300" />
-                                    )}
-                                </div>
-                                <h4 className="font-bold text-slate-800 text-sm md:text-base">{cat.name}</h4>
-                                <a href="#" className="text-[#be1212] text-xs font-bold mt-2 inline-flex items-center">Learn More <ChevronRight className="w-3 h-3 ml-1" /></a>
-                            </div>
-                        )) : (
-                            // Placeholders if no data
-                            [1,2,3,4].map(i => (
-                                <div key={i} className="bg-white rounded-xl border border-slate-100 shadow-sm p-4 text-center">
-                                    <div className="h-24 mb-4 flex items-center justify-center bg-slate-50 rounded-lg"><Car className="w-10 h-10 text-slate-300" /></div>
-                                    <h4 className="font-bold text-slate-800">Vehicle Type</h4>
-                                </div>
-                            ))
+                            return (
+                                <motion.div 
+                                    key={cat.id}
+                                    initial={{ opacity: 0, y: 50 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{ delay: i * 0.15 }}
+                                    className={`rounded-2xl p-8 flex flex-col relative transition-all duration-300 hover:-translate-y-2 
+                                        ${isPremium ? 'bg-gradient-to-br from-[#be1212] to-[#8a0b0b] shadow-lg text-white' : 
+                                          isPopular ? 'bg-white shadow-xl border-2 border-[#0b1f5c] transform md:-translate-y-4' : 
+                                          'bg-white shadow-sm border border-slate-200 hover:shadow-lg'}`}
+                                >
+                                    {isPopular && <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#be1212] text-white text-[10px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full z-10 shadow-md">POPULAR</div>}
+                                    
+                                    <div className="flex items-center gap-4 mb-6">
+                                        <div className={`p-3 rounded-lg ${isPremium ? 'bg-white/20 backdrop-blur-sm' : 'bg-slate-100'}`}>
+                                            <Car className={`w-6 h-6 ${isPremium ? 'text-white' : 'text-[#0b1f5c]'}`} />
+                                        </div>
+                                        <h3 className={`text-xl font-bold ${isPremium ? 'text-white' : 'text-slate-800'}`}>{cat.name} Package</h3>
+                                    </div>
+                                    
+                                    <p className={`text-sm mb-6 ${isPremium ? 'text-blue-100' : 'text-slate-500'}`}>{cat.description || `Complete training for ${cat.name}`}</p>
+                                    
+                                    <ul className={`space-y-3 mb-8 flex-1 text-sm font-semibold ${isPremium ? 'text-white/90' : 'text-slate-600'}`}>
+                                        {cat.vehicle_list && cat.vehicle_list.map((v, idx) => (
+                                            <li key={idx} className="flex items-center gap-2">
+                                                <CheckCircle2 className={`w-4 h-4 ${isPremium ? 'text-white' : 'text-green-500'}`} /> {v}
+                                            </li>
+                                        ))}
+                                        <li className="flex items-center gap-2"><CheckCircle2 className={`w-4 h-4 ${isPremium ? 'text-white' : 'text-green-500'}`} /> Practical Lessons</li>
+                                        <li className="flex items-center gap-2"><CheckCircle2 className={`w-4 h-4 ${isPremium ? 'text-white' : 'text-green-500'}`} /> Trial Test</li>
+                                    </ul>
+                                    
+                                    <div className="mt-auto">
+                                        <Link href="/login" className={`block w-full text-center py-3 font-bold rounded-lg transition shadow-sm
+                                            ${isPremium ? 'bg-white text-[#be1212] hover:bg-slate-100' : 
+                                              isPopular ? 'bg-[#0b1f5c] text-white hover:bg-blue-900' : 
+                                              'border-2 border-slate-200 text-slate-700 hover:border-[#0b1f5c] hover:text-[#0b1f5c]'}`}>
+                                            Enroll Now
+                                        </Link>
+                                    </div>
+                                </motion.div>
+                            );
+                        }) : (
+                            <div className="col-span-full text-center py-10 text-slate-500">Packages will be loaded from the system.</div>
                         )}
                     </div>
                 </div>
             </section>
 
             {/* Branches */}
-            <section id="branches" className="py-20 bg-slate-50 px-4 border-t border-slate-200/60">
+            <section id="branches" className="py-24 bg-white px-4 border-t border-slate-200">
                 <div className="container mx-auto max-w-7xl">
-                    <div className="text-center mb-12">
+                    <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
                         <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">OUR BRANCHES</p>
                         <h2 className="text-3xl font-black text-[#0b1f5c] tracking-tight">We are Near to You</h2>
-                    </div>
+                    </motion.div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                         {branches && branches.length > 0 ? branches.map((branch, i) => (
-                            <div key={i} className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-lg transition">
-                                <div className="h-40 bg-slate-200 relative">
+                            <motion.div 
+                                key={i} 
+                                initial={{ opacity: 0, scale: 0.95 }}
+                                whileInView={{ opacity: 1, scale: 1 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: i * 0.1 }}
+                                className="bg-slate-50 rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-xl transition-all duration-300 group"
+                            >
+                                <div className="h-48 bg-slate-200 relative overflow-hidden">
                                     {branch.image ? (
-                                        <img src={branch.image} alt={branch.name} className="w-full h-full object-cover" />
+                                        <img src={branch.image} alt={branch.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-slate-400"><Building className="w-10 h-10" /></div>
+                                        <div className="w-full h-full flex items-center justify-center text-slate-400 bg-slate-200 group-hover:scale-110 transition-transform duration-500"><Building className="w-12 h-12" /></div>
                                     )}
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                                 </div>
                                 <div className="p-6">
-                                    <h3 className="text-lg font-bold text-[#0b1f5c] mb-4">{branch.name}</h3>
+                                    <h3 className="text-xl font-black text-[#0b1f5c] mb-4">{branch.name}</h3>
                                     <div className="space-y-3 text-sm font-medium text-slate-600">
-                                        <p className="flex items-start gap-2"><MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" /> <span className="leading-tight">{branch.address}</span></p>
-                                        <p className="flex items-center gap-2"><Phone className="w-4 h-4 flex-shrink-0" /> {branch.phone}</p>
-                                        <p className="flex items-center gap-2"><Clock className="w-4 h-4 flex-shrink-0" /> 8:00 AM - 6:00 PM</p>
+                                        <p className="flex items-start gap-3"><MapPin className="w-4 h-4 flex-shrink-0 mt-0.5 text-[#be1212]" /> <span className="leading-tight">{branch.address}</span></p>
+                                        <p className="flex items-center gap-3"><Phone className="w-4 h-4 flex-shrink-0 text-[#be1212]" /> {branch.phone}</p>
+                                        <p className="flex items-center gap-3"><Clock className="w-4 h-4 flex-shrink-0 text-[#be1212]" /> 8:00 AM - 6:00 PM</p>
                                     </div>
-                                    <a href={branch.map_url || '#'} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center text-[#be1212] font-bold text-sm hover:underline">
-                                        <Map className="w-4 h-4 mr-1.5" /> View on Map
-                                    </a>
+                                    {branch.map_url && (
+                                        <a href={branch.map_url} target="_blank" rel="noreferrer" className="mt-6 w-full flex items-center justify-center bg-white border border-slate-200 py-2 rounded-lg text-[#be1212] font-bold text-sm hover:bg-slate-50 transition">
+                                            <MapPin className="w-4 h-4 mr-2" /> View on Map
+                                        </a>
+                                    )}
                                 </div>
-                            </div>
+                            </motion.div>
                         )) : (
                             <div className="col-span-full text-center text-slate-500 font-medium py-10">Branch details will be loaded from the system.</div>
                         )}
@@ -337,190 +410,221 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             </section>
 
             {/* Instructors */}
-            <section id="instructors" className="py-20 px-4">
+            <section id="instructors" className="py-24 bg-slate-50 px-4 border-t border-slate-200">
                 <div className="container mx-auto max-w-7xl">
-                    <div className="text-center mb-12">
+                    <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
                         <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">OUR INSTRUCTORS</p>
                         <h2 className="text-3xl font-black text-[#0b1f5c] tracking-tight">Learn from the Best</h2>
-                    </div>
+                    </motion.div>
                     
-                    <div className="flex overflow-x-auto pb-8 -mx-4 px-4 sm:mx-0 sm:px-0 gap-6 hide-scrollbar snap-x">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                         {teamInstructors && teamInstructors.length > 0 ? teamInstructors.map((inst, i) => (
-                            <div key={i} className="min-w-[280px] sm:min-w-[320px] bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex items-center gap-4 snap-start">
-                                <img src={inst.profile_photo_url || "https://via.placeholder.com/150"} alt={inst.name} className="w-20 h-20 rounded-xl object-cover shadow-sm bg-slate-100" />
-                                <div>
-                                    <h4 className="font-bold text-slate-900 leading-tight">{inst.name}</h4>
-                                    <p className="text-xs text-slate-500 font-medium mb-1">{inst.experience || 'Experienced'} Instructor</p>
-                                    <p className="text-[11px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded inline-block">Sinhala / English</p>
-                                    <Link href="/login" className="block mt-2 text-xs font-bold text-white bg-[#0b1f5c] text-center py-1.5 rounded-md hover:bg-blue-900">Book Now</Link>
+                            <motion.div 
+                                key={i} 
+                                initial={{ opacity: 0, y: 30 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: i * 0.1 }}
+                                className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col items-center text-center hover:shadow-xl transition-shadow group"
+                            >
+                                <div className="w-24 h-24 rounded-full p-1 border-2 border-slate-100 group-hover:border-[#be1212] transition-colors mb-4">
+                                    <img src={inst.profile_photo_url || "https://via.placeholder.com/150"} alt={inst.name} className="w-full h-full rounded-full object-cover shadow-sm bg-slate-100" />
                                 </div>
-                            </div>
+                                <h4 className="font-bold text-lg text-slate-900 leading-tight mb-1">{inst.name}</h4>
+                                <p className="text-xs text-[#be1212] font-bold uppercase tracking-wider mb-3">{inst.experience || 'Experienced'} Instructor</p>
+                                <p className="text-[11px] font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full mb-4">Sinhala / English</p>
+                                <Link href="/login" className="mt-auto w-full text-sm font-bold text-[#0b1f5c] border border-[#0b1f5c] bg-transparent text-center py-2 rounded-lg hover:bg-[#0b1f5c] hover:text-white transition">Book Session</Link>
+                            </motion.div>
                         )) : (
-                            <div className="w-full text-center text-slate-500 font-medium py-10">Instructor details will be loaded from the system.</div>
+                            <div className="col-span-full text-center text-slate-500 font-medium py-10">Instructor details will be loaded from the system.</div>
                         )}
                     </div>
                 </div>
             </section>
 
             {/* Learning Process */}
-            <section className="py-20 bg-slate-50 px-4 border-t border-slate-200/60 text-center">
-                <div className="container mx-auto max-w-7xl">
-                    <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">LEARNING PROCESS</p>
-                    <h2 className="text-3xl font-black text-[#0b1f5c] tracking-tight mb-16">Simple Steps to Get Your License</h2>
+            <section className="py-24 bg-white px-4 border-t border-slate-200 text-center relative overflow-hidden">
+                <div className="container mx-auto max-w-7xl relative z-10">
+                    <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
+                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">LEARNING PROCESS</p>
+                        <h2 className="text-3xl font-black text-[#0b1f5c] tracking-tight mb-16">Simple Steps to Get Your License</h2>
+                    </motion.div>
                     
                     <div className="flex flex-wrap justify-center gap-4 md:gap-8 items-start relative">
                         {/* Connecting line for desktop */}
-                        <div className="hidden lg:block absolute top-10 left-12 right-12 h-0.5 bg-slate-200 z-0"></div>
+                        <div className="hidden lg:block absolute top-10 left-16 right-16 h-0.5 bg-slate-200 z-0"></div>
                         
                         {learningSteps.map((step, i) => (
-                            <div key={i} className="relative z-10 w-[140px] flex flex-col items-center">
-                                <div className="w-20 h-20 bg-white border-2 border-slate-200 rounded-full flex flex-col items-center justify-center text-[#be1212] shadow-sm mb-4">
+                            <motion.div 
+                                key={i} 
+                                initial={{ opacity: 0, scale: 0.8 }}
+                                whileInView={{ opacity: 1, scale: 1 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: i * 0.1, type: "spring" }}
+                                className="relative z-10 w-[140px] flex flex-col items-center group"
+                            >
+                                <div className="w-20 h-20 bg-white border-4 border-slate-100 group-hover:border-[#0b1f5c] rounded-full flex flex-col items-center justify-center text-[#be1212] group-hover:text-[#0b1f5c] group-hover:shadow-lg transition-all duration-300 mb-4 group-hover:-translate-y-2 relative">
                                     {React.cloneElement(step.icon, { className: "w-6 h-6 mb-1" })}
+                                    <div className="absolute -top-2 -right-2 bg-[#be1212] text-white text-[10px] font-black w-6 h-6 rounded-full flex items-center justify-center shadow-md">{step.title}</div>
                                 </div>
-                                <h4 className="font-black text-slate-900 text-sm uppercase tracking-wide">{step.title}</h4>
-                                <p className="text-xs font-semibold text-slate-500 mt-1">{step.desc}</p>
-                            </div>
+                                <h4 className="font-black text-slate-900 text-sm uppercase tracking-wide">{step.desc}</h4>
+                            </motion.div>
                         ))}
                     </div>
                 </div>
             </section>
 
-            {/* Gallery, Testimonials, News - Grid */}
-            <section id="gallery" className="py-20 px-4">
+            {/* FULL WIDTH SUCCESS GALLERY */}
+            <section id="gallery" className="py-24 bg-slate-900 px-4 text-white">
                 <div className="container mx-auto max-w-7xl">
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-                        {/* Gallery */}
-                        <div>
-                            <p className="text-[#be1212] font-bold text-[10px] tracking-widest uppercase mb-1">SUCCESS GALLERY</p>
-                            <h3 className="text-2xl font-black text-[#0b1f5c] tracking-tight mb-6">Moments of Achievement</h3>
-                            <div className="grid grid-cols-2 gap-2 mb-4">
-                                <div className="bg-slate-200 aspect-[4/3] rounded-lg overflow-hidden"><img src="https://via.placeholder.com/300?text=Gallery+1" className="w-full h-full object-cover"/></div>
-                                <div className="bg-slate-200 aspect-[4/3] rounded-lg overflow-hidden"><img src="https://via.placeholder.com/300?text=Gallery+2" className="w-full h-full object-cover"/></div>
-                                <div className="bg-slate-200 aspect-[4/3] rounded-lg overflow-hidden"><img src="https://via.placeholder.com/300?text=Gallery+3" className="w-full h-full object-cover"/></div>
-                                <div className="bg-slate-200 aspect-[4/3] rounded-lg overflow-hidden"><img src="https://via.placeholder.com/300?text=Gallery+4" className="w-full h-full object-cover"/></div>
-                            </div>
-                            <button className="w-full py-2.5 bg-[#0b1f5c] text-white font-bold rounded-lg text-sm hover:bg-blue-900 transition">View More Photos</button>
-                        </div>
-
-                        {/* Testimonials */}
-                        <div>
-                            <p className="text-[#be1212] font-bold text-[10px] tracking-widest uppercase mb-1">TESTIMONIALS</p>
-                            <h3 className="text-2xl font-black text-[#0b1f5c] tracking-tight mb-6">What Our Students Say</h3>
-                            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100 relative mt-8">
-                                <div className="absolute -top-5 left-6 text-5xl text-[#be1212] opacity-20 font-serif">"</div>
-                                <p className="text-sm font-medium text-slate-600 italic mb-6 leading-relaxed relative z-10">
-                                    "Best driving school in Moneragala. Instructors are very friendly and helpful. I passed my exam on first attempt!"
-                                </p>
-                                <div className="flex items-center gap-3 border-t border-slate-200 pt-4">
-                                    <div className="w-10 h-10 bg-slate-300 rounded-full"></div>
-                                    <div>
-                                        <p className="font-bold text-slate-900 text-sm">Kavindu Dilshan</p>
-                                        <div className="flex text-amber-400">
-                                            {[1,2,3,4,5].map(s => <Star key={s} className="w-3 h-3 fill-current" />)}
-                                        </div>
-                                    </div>
+                    <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
+                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">SUCCESS GALLERY</p>
+                        <h2 className="text-3xl md:text-4xl font-black tracking-tight">Moments of Achievement</h2>
+                    </motion.div>
+                    
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        {[1, 2, 3, 4].map((n, i) => (
+                            <motion.div 
+                                key={n}
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                whileInView={{ opacity: 1, scale: 1 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: i * 0.1 }}
+                                className="bg-slate-800 aspect-square rounded-2xl overflow-hidden group cursor-pointer relative"
+                            >
+                                <img src={`https://via.placeholder.com/600?text=Gallery+${n}`} alt={`Gallery ${n}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 opacity-80 group-hover:opacity-100"/>
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-6">
+                                    <p className="font-bold">Happy Student {n}</p>
                                 </div>
-                            </div>
-                        </div>
-
-                        {/* News */}
-                        <div>
-                            <p className="text-[#be1212] font-bold text-[10px] tracking-widest uppercase mb-1">LATEST NEWS</p>
-                            <h3 className="text-2xl font-black text-[#0b1f5c] tracking-tight mb-6">News & Updates</h3>
-                            <div className="space-y-4 mb-6">
-                                {[1,2,3].map(n => (
-                                    <div key={n} className="flex gap-4 items-center bg-slate-50 p-3 rounded-xl border border-slate-100 hover:border-slate-300 transition">
-                                        <div className="w-16 h-16 bg-slate-200 rounded-lg flex-shrink-0 overflow-hidden"><img src={`https://via.placeholder.com/100?text=News+${n}`} className="w-full h-full object-cover"/></div>
-                                        <div>
-                                            <h4 className="font-bold text-slate-900 text-xs line-clamp-2">New Driving License Rules Published by the Government</h4>
-                                            <p className="text-[10px] font-semibold text-slate-500 mt-1">May 15, 2024</p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                            <button className="w-full py-2.5 bg-slate-100 text-slate-800 font-bold rounded-lg text-sm border border-slate-200 hover:bg-slate-200 transition">View All News</button>
-                        </div>
+                            </motion.div>
+                        ))}
+                    </div>
+                    <div className="text-center mt-12">
+                        <button className="px-8 py-3.5 bg-white text-slate-900 font-bold rounded-lg hover:bg-slate-200 transition shadow-lg">View More Photos</button>
                     </div>
                 </div>
             </section>
 
-            {/* FAQ & Contact Form */}
-            <section id="contact" className="py-20 bg-slate-50 px-4 border-t border-slate-200/60">
-                <div className="container mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-12">
+            {/* FULL WIDTH TESTIMONIALS */}
+            <section className="py-24 bg-slate-50 px-4">
+                <div className="container mx-auto max-w-7xl">
+                    <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
+                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">TESTIMONIALS</p>
+                        <h2 className="text-3xl md:text-4xl font-black text-[#0b1f5c] tracking-tight">What Our Students Say</h2>
+                    </motion.div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        {[1, 2, 3].map((n, i) => (
+                            <motion.div 
+                                key={n}
+                                initial={{ opacity: 0, y: 30 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: i * 0.1 }}
+                                className="bg-white p-8 rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/40 relative"
+                            >
+                                <div className="absolute top-6 right-8 text-6xl text-[#be1212] opacity-10 font-serif leading-none">"</div>
+                                <div className="flex text-amber-400 mb-6">
+                                    {[1,2,3,4,5].map(s => <Star key={s} className="w-4 h-4 fill-current" />)}
+                                </div>
+                                <p className="text-base font-medium text-slate-600 italic mb-8 leading-relaxed relative z-10">
+                                    "Best driving school in Moneragala. Instructors are very friendly and helpful. I passed my exam on first attempt!"
+                                </p>
+                                <div className="flex items-center gap-4">
+                                    <div className="w-12 h-12 bg-slate-200 rounded-full overflow-hidden">
+                                        <img src={`https://via.placeholder.com/100?text=Student+${n}`} alt="Student" />
+                                    </div>
+                                    <div>
+                                        <p className="font-bold text-slate-900">Kavindu Dilshan</p>
+                                        <p className="text-xs font-semibold text-slate-500">Passed in 2024</p>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* FAQ & Contact Form (Removed Map) */}
+            <section id="contact" className="py-24 bg-white px-4 border-t border-slate-200">
+                <div className="container mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
                     {/* FAQ */}
-                    <div>
-                        <p className="text-[#be1212] font-bold text-[10px] tracking-widest uppercase mb-1">FREQUENTLY ASKED QUESTIONS</p>
-                        <h3 className="text-3xl font-black text-[#0b1f5c] tracking-tight mb-8">Have Questions?<br/>We Have Answers.</h3>
-                        <div className="space-y-3">
+                    <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
+                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">FREQUENTLY ASKED QUESTIONS</p>
+                        <h3 className="text-3xl md:text-4xl font-black text-[#0b1f5c] tracking-tight mb-8">Have Questions?<br/>We Have Answers.</h3>
+                        <div className="space-y-4">
                             {faqs.map((faq, i) => (
-                                <div key={i} className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+                                <div key={i} className="bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden hover:border-[#0b1f5c] transition-colors">
                                     <button 
-                                        className="w-full px-6 py-4 flex items-center justify-between font-bold text-sm text-slate-800 text-left focus:outline-none"
+                                        className="w-full px-6 py-5 flex items-center justify-between font-bold text-base text-slate-800 text-left focus:outline-none"
                                         onClick={() => setActiveFaq(activeFaq === i ? null : i)}
                                     >
                                         {faq.q}
-                                        <ChevronDown className={`w-5 h-5 text-slate-400 transition-transform ${activeFaq === i ? 'rotate-180' : ''}`} />
+                                        <ChevronDown className={`w-5 h-5 text-slate-400 transition-transform ${activeFaq === i ? 'rotate-180 text-[#be1212]' : ''}`} />
                                     </button>
-                                    {activeFaq === i && (
-                                        <div className="px-6 pb-4 pt-1 text-sm font-medium text-slate-600 border-t border-slate-100 mt-2">
-                                            {faq.a}
-                                        </div>
-                                    )}
+                                    <AnimatePresence>
+                                        {activeFaq === i && (
+                                            <motion.div 
+                                                initial={{ height: 0, opacity: 0 }}
+                                                animate={{ height: "auto", opacity: 1 }}
+                                                exit={{ height: 0, opacity: 0 }}
+                                                className="overflow-hidden"
+                                            >
+                                                <div className="px-6 pb-5 text-sm font-medium text-slate-600 border-t border-slate-200/60 pt-4">
+                                                    {faq.a}
+                                                </div>
+                                            </motion.div>
+                                        )}
+                                    </AnimatePresence>
                                 </div>
                             ))}
                         </div>
-                    </div>
+                    </motion.div>
 
-                    {/* Contact Form & Map */}
-                    <div>
-                        <p className="text-[#be1212] font-bold text-[10px] tracking-widest uppercase mb-1">GET IN TOUCH</p>
-                        <h3 className="text-3xl font-black text-[#0b1f5c] tracking-tight mb-8">Contact Us Today</h3>
-                        
-                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-6">
-                            <form className="space-y-4">
-                                <div className="grid grid-cols-2 gap-4">
-                                    <input type="text" placeholder="Your Name" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-[#0b1f5c] focus:ring-1 focus:ring-[#0b1f5c]" />
-                                    <input type="text" placeholder="Phone Number" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-[#0b1f5c] focus:ring-1 focus:ring-[#0b1f5c]" />
-                                </div>
-                                <input type="email" placeholder="Email Address" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-[#0b1f5c] focus:ring-1 focus:ring-[#0b1f5c]" />
-                                <textarea rows="4" placeholder="Your Message" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-[#0b1f5c] focus:ring-1 focus:ring-[#0b1f5c] resize-none"></textarea>
-                                <button type="button" className="w-full py-3.5 bg-[#be1212] text-white font-bold rounded-lg hover:bg-red-800 transition shadow-sm">Send Message</button>
-                            </form>
-                        </div>
-
-                        <div className="h-48 bg-slate-200 rounded-2xl overflow-hidden shadow-inner border border-slate-300 relative">
-                            {/* Fake map image for presentation */}
-                            <img src="https://via.placeholder.com/600x300?text=Map+Location" alt="Map" className="w-full h-full object-cover opacity-60" />
-                            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[#be1212] text-center">
-                                <MapPin className="w-8 h-8 mx-auto fill-current" />
-                                <span className="font-bold text-sm text-slate-800 bg-white px-2 py-1 rounded shadow mt-1 inline-block">Sisira Driving School</span>
+                    {/* Contact Form */}
+                    <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
+                        <div className="bg-[#0b1f5c] p-8 md:p-10 rounded-3xl shadow-2xl text-white relative overflow-hidden">
+                            <div className="absolute top-0 right-0 w-64 h-64 bg-[#be1212] rounded-full blur-[100px] opacity-40 pointer-events-none"></div>
+                            <div className="relative z-10">
+                                <p className="text-blue-200 font-bold text-xs tracking-widest uppercase mb-2">GET IN TOUCH</p>
+                                <h3 className="text-3xl font-black tracking-tight mb-8">Contact Us Today</h3>
+                                
+                                <form className="space-y-5">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                        <input type="text" placeholder="Your Name" className="w-full px-5 py-4 bg-white/10 border border-white/20 rounded-xl text-sm text-white placeholder-white/50 focus:outline-none focus:border-white focus:bg-white/20 transition backdrop-blur-sm" />
+                                        <input type="text" placeholder="Phone Number" className="w-full px-5 py-4 bg-white/10 border border-white/20 rounded-xl text-sm text-white placeholder-white/50 focus:outline-none focus:border-white focus:bg-white/20 transition backdrop-blur-sm" />
+                                    </div>
+                                    <input type="email" placeholder="Email Address" className="w-full px-5 py-4 bg-white/10 border border-white/20 rounded-xl text-sm text-white placeholder-white/50 focus:outline-none focus:border-white focus:bg-white/20 transition backdrop-blur-sm" />
+                                    <textarea rows="4" placeholder="Your Message" className="w-full px-5 py-4 bg-white/10 border border-white/20 rounded-xl text-sm text-white placeholder-white/50 focus:outline-none focus:border-white focus:bg-white/20 transition backdrop-blur-sm resize-none"></textarea>
+                                    <button type="button" className="w-full py-4 bg-[#be1212] text-white font-black rounded-xl hover:bg-red-800 transition shadow-lg text-lg mt-2">Send Message</button>
+                                </form>
                             </div>
                         </div>
-                    </div>
+                    </motion.div>
                 </div>
             </section>
 
             {/* Footer */}
-            <footer className="bg-[#0b1f5c] text-blue-100 pt-16 pb-6 px-4">
+            <footer className="bg-slate-950 text-slate-300 pt-20 pb-6 px-4">
                 <div className="container mx-auto max-w-7xl">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
                         {/* Column 1 */}
                         <div>
-                            <img src="/images/dashboardlogo.png" alt="Sisira" className="h-12 bg-white p-2 rounded-xl mb-6" />
+                            <img src="/images/dashboardlogo.png" alt="Sisira" className="h-14 bg-white p-2.5 rounded-xl mb-6" />
                             <p className="text-sm font-medium mb-6 leading-relaxed opacity-80">
                                 We are committed to providing high quality driving education and making Sri Lankan roads safer.
                             </p>
                             <div className="flex space-x-4">
-                                <a href="#" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#be1212] transition"><Facebook className="w-4 h-4" /></a>
-                                <a href="#" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#be1212] transition"><Instagram className="w-4 h-4" /></a>
-                                <a href="#" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#be1212] transition"><Twitter className="w-4 h-4" /></a>
+                                <a href="#" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#be1212] hover:text-white transition"><Facebook className="w-4 h-4" /></a>
+                                <a href="#" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#be1212] hover:text-white transition"><Instagram className="w-4 h-4" /></a>
+                                <a href="#" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#be1212] hover:text-white transition"><Twitter className="w-4 h-4" /></a>
                             </div>
                         </div>
 
                         {/* Column 2 */}
                         <div>
                             <h4 className="text-white font-bold mb-6 uppercase tracking-wider text-sm">Quick Links</h4>
-                            <ul className="space-y-3 text-sm font-medium opacity-80">
+                            <ul className="space-y-4 text-sm font-medium opacity-80">
                                 <li><button onClick={() => scrollTo('home')} className="hover:text-white hover:translate-x-1 transition block">Home</button></li>
                                 <li><button onClick={() => scrollTo('about')} className="hover:text-white hover:translate-x-1 transition block">About Us</button></li>
                                 <li><button onClick={() => scrollTo('packages')} className="hover:text-white hover:translate-x-1 transition block">Packages</button></li>
@@ -533,7 +637,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                         {/* Column 3 */}
                         <div>
                             <h4 className="text-white font-bold mb-6 uppercase tracking-wider text-sm">Our Packages</h4>
-                            <ul className="space-y-3 text-sm font-medium opacity-80">
+                            <ul className="space-y-4 text-sm font-medium opacity-80">
                                 <li><span className="hover:text-white transition cursor-pointer">Basic Package</span></li>
                                 <li><span className="hover:text-white transition cursor-pointer">Standard Package</span></li>
                                 <li><span className="hover:text-white transition cursor-pointer">Premium Package</span></li>
@@ -551,7 +655,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                         </div>
                     </div>
 
-                    <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
                         <p className="text-xs font-medium opacity-60">
                             &copy; {new Date().getFullYear()} SISIRA Driving Training School. All Rights Reserved.
                         </p>
