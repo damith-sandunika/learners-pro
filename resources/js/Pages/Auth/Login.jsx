@@ -46,8 +46,8 @@ export default function Login({ status, canResetPassword }) {
             {showBanner && (
                 <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-sm">
                     <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 p-4 flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center flex-shrink-0">
-                            <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3z"/></svg>
+                        <div className="w-10 h-10 rounded-xl bg-white border border-gray-200 flex items-center justify-center flex-shrink-0 overflow-hidden p-1">
+                            <img src="/images/logo%20home.jpg" alt="Sisira" className="w-full h-full object-contain" />
                         </div>
                         <div className="flex-1 min-w-0">
                             <p className="font-black text-gray-900 text-sm truncate">{centerName}</p>
@@ -71,10 +71,8 @@ export default function Login({ status, canResetPassword }) {
                 </div>
 
                 <div className="relative z-10 flex items-center gap-4">
-                    <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-xl">
-                        <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3z"/>
-                        </svg>
+                    <div className="w-16 h-16 rounded-2xl bg-white flex items-center justify-center shadow-xl p-2">
+                        <img src="/images/logo%20home.jpg" alt="Sisira" className="w-full h-full object-contain" />
                     </div>
                     <div>
                         <h1 className="text-2xl font-black tracking-tight leading-none">{centerName}</h1>
@@ -95,10 +93,8 @@ export default function Login({ status, canResetPassword }) {
             {/* Right Side - Login Form */}
             <div className="flex-1 flex flex-col justify-center px-6 py-12 lg:px-20 relative bg-slate-50 md:bg-white overflow-hidden">
                 <div className="md:hidden relative z-10 flex flex-col items-center mb-10 text-center">
-                    <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#1933C6] to-[#090087] flex items-center justify-center shadow-xl ring-4 ring-white mb-5">
-                        <svg className="w-10 h-10 text-white drop-shadow-md" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3z"/>
-                        </svg>
+                    <div className="w-24 h-24 rounded-2xl bg-white flex items-center justify-center shadow-xl mb-5 p-3">
+                        <img src="/images/logo%20home.jpg" alt="Sisira" className="w-full h-full object-contain" />
                     </div>
                     <h2 className="text-2xl font-black text-slate-800 tracking-tight leading-none">{centerName}</h2>
                     <p className="text-[10px] font-bold text-[#1933C6] uppercase tracking-[0.15em] mt-2">Management System Login</p>
