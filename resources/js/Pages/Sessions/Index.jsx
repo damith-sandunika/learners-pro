@@ -181,7 +181,7 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                 {/* Filter Section */}
                 <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                     <form onSubmit={handleFilter} className="p-6">
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
                             <div>
                                 <label htmlFor="date_from" className="block text-sm font-medium text-slate-900 mb-2">
                                     From Date

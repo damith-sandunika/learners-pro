@@ -187,7 +187,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                             <Filter className="w-5 h-5 text-slate-900" />
                             <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">Filter Expenses</h3>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
                             <div>
                                 <label htmlFor="category" className="block text-sm font-bold text-slate-900 mb-2">
                                     Category

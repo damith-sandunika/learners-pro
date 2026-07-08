@@ -157,7 +157,7 @@ export default function Index({ students, filters, branches }) {
                     {/* Search and Filter Section */}
                     <div className="mb-6 rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                         <form onSubmit={handleSearch} className="p-6">
-                            <div className={`grid grid-cols-1 gap-4 ${user?.is_super_admin ? 'md:grid-cols-5' : 'md:grid-cols-4'}`}>
+                            <div className={`grid grid-cols-2 gap-2 sm:gap-4 ${user?.is_super_admin ? 'md:grid-cols-5' : 'md:grid-cols-4'}`}>
                                 {/* Search Input */}
                                 <div>
                                     <label htmlFor="search" className="block text-sm font-bold text-slate-900 mb-2">

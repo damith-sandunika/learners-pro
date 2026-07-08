@@ -122,7 +122,7 @@ export default function Index({ vehicles, filters }) {
                 {/* Search and Filter Section */}
                 <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                     <form onSubmit={handleSearch} className="p-6">
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
                             {/* Search Input */}
                             <div>
                                 <label htmlFor="search" className="block text-sm font-bold text-slate-900 mb-2">

@@ -140,7 +140,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
             <div className="space-y-6">
                 {/* Filters Section */}
                 <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                    <form onSubmit={handleFilter} className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <form onSubmit={handleFilter} className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
                         <div>
                             <label htmlFor="date_from" className="block text-sm font-bold text-slate-900 mb-2">
                                 Start Date

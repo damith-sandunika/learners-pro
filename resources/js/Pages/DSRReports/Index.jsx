@@ -205,7 +205,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
 
             <div className="space-y-6">
                 {/* DSR Report Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-4">
                     {dsrReports.map((report) => (
                         <button
                             key={report.id}
@@ -248,7 +248,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                         <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">Report Filters</h3>
 
-                        <div className={`grid grid-cols-1 gap-4 mb-4 ${isDsr04 || isDsr05 ? 'md:grid-cols-3' : 'md:grid-cols-4'
+                        <div className={`grid grid-cols-2 gap-2 sm:gap-4 mb-4 ${isDsr04 || isDsr05 ? 'md:grid-cols-3' : 'md:grid-cols-4'
                             }`}>
                             {/* Branch Filter (Super Admin Only) */}
                             {isSuperAdmin && branches && (

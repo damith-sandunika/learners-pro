@@ -489,8 +489,8 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                             <h2 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Revenue Chart</h2>
 
                             {/* Time Range Filter */}
-                            <div className="flex items-center space-x-2">
-                                <div className="hidden md:flex bg-slate-100/80 p-1 rounded-xl border border-slate-200/60 shadow-inner">
+                            <div className="flex items-center space-x-2 overflow-x-auto pb-2 -mb-2 hide-scrollbar">
+                                <div className="flex bg-slate-100/80 p-1 rounded-xl border border-slate-200/60 shadow-inner min-w-max">
                                     {[
                                         { value: 'today', label: '1D' },
                                         { value: 'last_week', label: '7D' },
@@ -511,18 +511,6 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                         </button>
                                     ))}
                                 </div>
-                                <select
-                                    value={revenueTimeRange}
-                                    onChange={handleRevenueTimeRangeChange}
-                                    className="md:hidden px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 text-xs font-semibold focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm transition-all"
-                                >
-                                    <option value="today">Today</option>
-                                    <option value="yesterday">Yesterday</option>
-                                    <option value="last_week">Last Week</option>
-                                    <option value="last_month">Last Month</option>
-                                    <option value="last_6_months">Last 6 Months</option>
-                                    <option value="last_year">Last Year</option>
-                                </select>
                             </div>
                         </div>
 
@@ -604,8 +592,8 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                             <h2 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Student Enrollments</h2>
 
                             {/* Time Range Filter */}
-                            <div className="flex items-center space-x-2">
-                                <div className="hidden md:flex bg-slate-100/80 p-1 rounded-xl border border-slate-200/60 shadow-inner">
+                            <div className="flex items-center space-x-2 overflow-x-auto pb-2 -mb-2 hide-scrollbar">
+                                <div className="flex bg-slate-100/80 p-1 rounded-xl border border-slate-200/60 shadow-inner min-w-max">
                                     {[
                                         { value: 'today', label: '1D' },
                                         { value: 'last_week', label: '7D' },
@@ -626,18 +614,6 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                         </button>
                                     ))}
                                 </div>
-                                <select
-                                    value={enrollmentTimeRange}
-                                    onChange={handleEnrollmentTimeRangeChange}
-                                    className="md:hidden px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 text-xs font-semibold focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 focus:outline-none shadow-sm transition-all"
-                                >
-                                    <option value="today">Today</option>
-                                    <option value="yesterday">Yesterday</option>
-                                    <option value="last_week">Last Week</option>
-                                    <option value="last_month">Last Month</option>
-                                    <option value="last_6_months">Last 6 Months</option>
-                                    <option value="last_year">Last Year</option>
-                                </select>
                             </div>
                         </div>
 
