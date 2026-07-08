@@ -352,7 +352,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 <SidebarContent />
             </aside>
 
-            <aside className={`md:hidden fixed top-0 left-0 h-full w-64 flex flex-col z-30 transform transition-transform duration-300 shadow-2xl ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+            <aside className={`md:hidden fixed top-0 left-0 h-full w-64 flex flex-col z-30 transform-gpu will-change-transform transition-transform duration-300 shadow-2xl ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
                 <SidebarContent />
             </aside>
 
