@@ -12,11 +12,9 @@ use App\Models\User;
 use App\Models\Student;
 use App\UserRole;
 
-// Redirect root and old language routes directly to login
-Route::redirect('/', '/login');
-Route::redirect('/en', '/login');
-Route::redirect('/si', '/login');
-Route::redirect('/ta', '/login');
+// Public Frontend Website
+use App\Http\Controllers\HomeController;
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])

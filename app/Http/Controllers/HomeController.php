@@ -119,26 +119,10 @@ class HomeController extends Controller
     }
 
     /**
-     * English home page.
+     * Main Frontend Home Page.
      */
-    public function en(): Response
+    public function index(): Response
     {
-        return Inertia::render('Frontend/Home', array_merge($this->getHomeData(), ['lang' => 'en']));
-    }
-
-    /**
-     * Sinhala home page.
-     */
-    public function si(): Response
-    {
-        return Inertia::render('Frontend/HomeSinhala', array_merge($this->getHomeData(), ['lang' => 'si']));
-    }
-
-    /**
-     * Tamil home page.
-     */
-    public function ta(): Response
-    {
-        return Inertia::render('Frontend/HomeTamil', array_merge($this->getHomeData(), ['lang' => 'ta']));
+        return Inertia::render('Frontend/Home', $this->getHomeData());
     }
 }
