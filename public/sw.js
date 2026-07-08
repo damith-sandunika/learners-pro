@@ -47,6 +47,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Skip Inertia requests, API requests, and login redirects
+  if (event.request.headers.has('x-inertia') || 
+      event.request.url.includes('/api/') || 
+      event.request.url.includes('/login') ||
+      event.request.url.includes('/logout')) {
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request)
       .then((cachedResponse) => {
