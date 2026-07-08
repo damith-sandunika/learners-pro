@@ -108,7 +108,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                 <nav className={`bg-white transition-all duration-300 ${isScrolled ? 'py-3' : 'py-4 md:py-5'}`}>
                     <div className="container mx-auto px-4 max-w-7xl flex justify-between items-center">
                         <div className="flex items-center">
-                            <img src="/images/app%20logo.jpeg" alt="Sisira Logo" className="h-10 md:h-12 object-contain" />
+                            <img src="/images/logo%20home.jpg" alt="Sisira Logo" className="h-12 md:h-16 w-auto object-contain" />
                         </div>
 
                         {/* Desktop Menu */}
