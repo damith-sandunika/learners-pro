@@ -526,7 +526,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                 <div className="container mx-auto max-w-7xl grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center">
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="relative">
                         <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border-8 border-white">
-                            <img src="https://via.placeholder.com/600x450?text=Training+Car+Image" alt="Training Car" className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
+                            <img src="/images/logo%20home.jpg" alt="Training Car" className="w-full h-full object-contain bg-slate-100 hover:scale-105 transition-transform duration-700" />
                         </div>
                         <motion.div 
                             initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.3, type: "spring" }}
@@ -700,7 +700,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                 className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col items-center text-center hover:shadow-xl transition-shadow group"
                             >
                                 <div className="w-24 h-24 rounded-full p-1 border-2 border-slate-100 group-hover:border-[#be1212] transition-colors mb-4">
-                                    <img src={inst.profile_photo_url || "https://via.placeholder.com/150"} alt={inst.name} className="w-full h-full rounded-full object-cover shadow-sm bg-slate-100" />
+                                    <img src={inst.profile_photo_url || "/images/logo%20home.jpg"} alt={inst.name} className={`w-full h-full rounded-full shadow-sm bg-slate-100 ${inst.profile_photo_url ? 'object-cover' : 'object-contain p-2'}`} />
                                 </div>
                                 <h4 className="font-bold text-lg text-slate-900 leading-tight mb-1">{inst.name}</h4>
                                 <p className="text-xs text-[#be1212] font-bold uppercase tracking-wider mb-3">{inst.experience || 'Experienced'} Instructor</p>
@@ -764,7 +764,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                 transition={{ delay: i * 0.1 }}
                                 className="bg-slate-800 aspect-square rounded-2xl overflow-hidden group cursor-pointer relative"
                             >
-                                <img src={`https://via.placeholder.com/600?text=Gallery+${n}`} alt={`Gallery ${n}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 opacity-80 group-hover:opacity-100"/>
+                                <img src="/images/logo%20home.jpg" alt={`Gallery ${n}`} className="w-full h-full object-contain bg-slate-100 p-8 group-hover:scale-110 transition-transform duration-700 opacity-80 group-hover:opacity-100"/>
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-6">
                                     <p className="font-bold">Happy Student {n}</p>
                                 </div>
@@ -804,7 +804,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                 </p>
                                 <div className="flex items-center gap-4">
                                     <div className="w-12 h-12 bg-slate-200 rounded-full overflow-hidden">
-                                        <img src={`https://via.placeholder.com/100?text=Student+${n}`} alt="Student" />
+                                        <img src="/images/logo%20home.jpg" alt="Student" className="w-full h-full object-contain bg-white p-1" />
                                     </div>
                                     <div>
                                         <p className="font-bold text-slate-900">Kavindu Dilshan</p>
