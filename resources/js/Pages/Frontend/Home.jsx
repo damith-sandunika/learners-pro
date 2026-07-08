@@ -159,7 +159,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                 {/* --- MOBILE VIEW --- */}
                 <div className="md:hidden w-full relative">
                     {/* Full-screen background image with overlay */}
-                    <div className="relative w-full h-screen max-h-[700px] bg-slate-900 overflow-hidden">
+                    <div className="relative w-full h-[520px] bg-slate-900 overflow-hidden">
                         <AnimatePresence mode="wait">
                             <motion.img 
                                 key={currentSlide}
@@ -185,7 +185,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                         </button>
 
                         {/* Text overlaid on image at bottom */}
-                        <div className="absolute bottom-0 left-0 right-0 px-6 pb-10 pt-20 z-20">
+                        <div className="absolute bottom-0 left-0 right-0 px-5 pb-8 pt-16 z-20">
                             <AnimatePresence mode="wait">
                                 <motion.div 
                                     key={currentSlide}
@@ -195,11 +195,11 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                     transition={{ duration: 0.4 }}
                                 >
                                     <p className="text-red-400 font-bold text-[10px] tracking-widest uppercase mb-2">SAFE DRIVING FOR A BETTER TOMORROW</p>
-                                    <h1 className="text-3xl font-black text-white leading-[1.15] mb-3 tracking-tight">
+                                    <h1 className="text-2xl font-black text-white leading-[1.2] mb-2 tracking-tight">
                                         {heroSlides[currentSlide].title.split('Starts Here.')[0]}
                                         {heroSlides[currentSlide].title.includes('Starts Here.') && <span className="text-[#ff4444]">Starts Here.</span>}
                                     </h1>
-                                    <p className="text-white/80 mb-6 text-sm leading-relaxed font-medium">
+                                    <p className="text-white/75 mb-4 text-xs leading-relaxed font-medium">
                                         {heroSlides[currentSlide].subtitle}
                                     </p>
                                     <div className="flex gap-3">
