@@ -173,8 +173,8 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                             />
                         </AnimatePresence>
 
-                        {/* Dark gradient overlay for text readability */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10"></div>
+                        {/* Dark gradient overlay - stronger and taller */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent"></div>
 
                         {/* Mobile Arrows */}
                         <button onClick={prevSlide} className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/20 backdrop-blur-sm p-2.5 rounded-full text-white shadow-md z-30 border border-white/30">
@@ -185,7 +185,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                         </button>
 
                         {/* Text overlaid on image at bottom */}
-                        <div className="absolute bottom-0 left-0 right-0 px-5 pb-8 pt-16 z-20">
+                        <div className="absolute bottom-0 left-0 right-0 px-5 pb-6 pt-32 z-20">
                             <AnimatePresence mode="wait">
                                 <motion.div 
                                     key={currentSlide}
