@@ -32,7 +32,7 @@ export default function GuestLayout({ children }) {
                         />
                     </div>
                     <h1 className="text-3xl font-extrabold text-slate-800 tracking-tight text-center drop-shadow-sm">
-                        Sisira Driving School
+                        Sisila Driving School
                     </h1>
                     <p className="mt-2 text-sm font-bold text-indigo-600 tracking-widest uppercase">
                         Management System

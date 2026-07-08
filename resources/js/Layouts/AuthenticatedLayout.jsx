@@ -159,7 +159,7 @@ export default function AuthenticatedLayout({ header, children }) {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [dropdownOpen, setDropdownOpen] = useState(false);
 
-    const centerName = 'Sisira Driving Training School';
+    const centerName = 'Sisila Driving School';
     const defaultLogo = '/images/dashboardlogo.png';
     const logoPath = settings?.logo_path ? `/storage/${settings.logo_path}` : defaultLogo;
 
@@ -256,14 +256,6 @@ export default function AuthenticatedLayout({ header, children }) {
 
     const SidebarContent = () => (
         <div className="flex flex-col h-full text-blue-50 relative overflow-hidden shadow-[4px_0_24px_rgba(255,255,255,0.1)] border-r border-white/5" style={{ backgroundColor: '#1933C6' }}>
-            {/* Low-Poly Geometric Background Pattern */}
-            <div className="absolute inset-0 pointer-events-none opacity-20" style={{ mixBlendMode: 'overlay' }}>
-                <div className="absolute -top-10 -left-10 w-64 h-64 bg-white" style={{ clipPath: 'polygon(0 0, 100% 0, 60% 100%, 0 60%)' }}></div>
-                <div className="absolute top-20 right-0 w-48 h-48 bg-white" style={{ clipPath: 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)' }}></div>
-                <div className="absolute top-64 -left-10 w-72 h-72 bg-blue-300" style={{ clipPath: 'polygon(20% 0%, 100% 20%, 80% 100%, 0% 80%)' }}></div>
-                <div className="absolute bottom-10 right-0 w-56 h-56 bg-cyan-200" style={{ clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)' }}></div>
-                <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-white" style={{ clipPath: 'polygon(0 40%, 60% 0, 100% 60%, 40% 100%)' }}></div>
-            </div>
 
             {/* Logo */}
             <div className="relative flex flex-col items-center py-7 px-4 border-b-2 border-white/20 z-10">

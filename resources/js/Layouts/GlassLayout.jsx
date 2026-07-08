@@ -111,7 +111,7 @@ export default function GlassLayout({ children, header }) {
                             </div>
                             <div>
                                 <h1 className="text-sm md:text-base lg:text-lg font-bold text-gray-900 dark:text-white leading-tight truncate">
-                                    Sisira Driving Training School
+                                    Sisila Driving School
                                 </h1>
                                 <p className="text-xs text-gray-600 dark:text-gray-400">Super Admin</p>
                             </div>
