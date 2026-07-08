@@ -153,18 +153,18 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             </AnimatePresence>
 
             {/* Hero Slider Section */}
-            <section id="home" className="relative w-full h-[600px] md:h-[750px] flex items-center overflow-hidden bg-slate-100">
+            <section id="home" className="relative w-full h-[500px] sm:h-[600px] md:h-[750px] flex items-center overflow-hidden bg-slate-100">
                 {/* Background Images */}
                 <AnimatePresence mode="wait">
                     <motion.img 
                         key={currentSlide}
                         src={heroSlides[currentSlide].image}
                         alt="Hero Background"
-                        initial={{ opacity: 0, scale: 1.05 }}
+                        initial={{ opacity: 0, scale: 1.02 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.8 }}
-                        className="absolute inset-0 w-full h-full object-cover"
+                        className="absolute inset-0 w-full h-full object-cover object-[70%_center] md:object-center"
                     />
                 </AnimatePresence>
                 
@@ -172,15 +172,15 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                 <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-transparent w-full md:w-3/4 lg:w-2/3"></div>
                 
                 {/* Slider Controls (Arrows) */}
-                <button onClick={prevSlide} className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 bg-white p-3 rounded-full text-slate-800 hover:bg-slate-100 shadow-xl z-30 transition">
-                    <ChevronLeft className="w-6 h-6" />
+                <button onClick={prevSlide} className="absolute left-2 md:left-8 top-1/2 -translate-y-1/2 bg-white/80 md:bg-white p-2 md:p-3 rounded-full text-slate-800 hover:bg-slate-100 shadow-xl z-30 transition">
+                    <ChevronLeft className="w-5 h-5 md:w-6 md:h-6" />
                 </button>
-                <button onClick={nextSlide} className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 bg-white p-3 rounded-full text-slate-800 hover:bg-slate-100 shadow-xl z-30 transition">
-                    <ChevronRight className="w-6 h-6" />
+                <button onClick={nextSlide} className="absolute right-2 md:right-8 top-1/2 -translate-y-1/2 bg-white/80 md:bg-white p-2 md:p-3 rounded-full text-slate-800 hover:bg-slate-100 shadow-xl z-30 transition">
+                    <ChevronRight className="w-5 h-5 md:w-6 md:h-6" />
                 </button>
 
                 {/* Content */}
-                <div className="container mx-auto px-12 md:px-20 max-w-7xl relative z-10 pt-10">
+                <div className="container mx-auto px-10 sm:px-12 md:px-20 max-w-7xl relative z-10 pt-8 md:pt-10">
                     <div className="max-w-xl">
                         <AnimatePresence mode="wait">
                             <motion.div 
@@ -190,24 +190,24 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                 exit={{ opacity: 0, x: 30 }}
                                 transition={{ duration: 0.5 }}
                             >
-                                <p className="text-[#be1212] font-bold text-xs md:text-sm tracking-widest uppercase mb-4">SAFE DRIVING FOR A BETTER TOMORROW</p>
-                                <h1 className="text-4xl md:text-5xl lg:text-[56px] font-black text-[#0b1f5c] leading-[1.1] mb-6 tracking-tight">
+                                <p className="text-[#be1212] font-bold text-[10px] md:text-sm tracking-widest uppercase mb-3 md:mb-4">SAFE DRIVING FOR A BETTER TOMORROW</p>
+                                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[56px] font-black text-[#0b1f5c] leading-[1.15] md:leading-[1.1] mb-4 md:mb-6 tracking-tight">
                                     {heroSlides[currentSlide].title.split('Starts Here.')[0]}
                                     {heroSlides[currentSlide].title.includes('Starts Here.') && <span className="text-[#be1212]">Starts Here.</span>}
                                 </h1>
-                                <p className="text-slate-800 mb-10 text-base md:text-lg leading-relaxed font-medium max-w-md">
+                                <p className="text-slate-800 mb-6 md:mb-10 text-sm md:text-lg leading-relaxed font-medium max-w-[250px] sm:max-w-sm md:max-w-md">
                                     {heroSlides[currentSlide].subtitle}
                                 </p>
-                                <div className="flex flex-wrap gap-4 items-center">
-                                    <Link href="/login" className="bg-[#be1212] text-white px-8 py-3.5 rounded-md font-bold hover:bg-red-800 transition shadow-lg">
+                                <div className="flex flex-wrap gap-3 md:gap-4 items-center">
+                                    <Link href="/login" className="bg-[#be1212] text-white px-6 md:px-8 py-2.5 md:py-3.5 rounded-md font-bold text-sm md:text-base hover:bg-red-800 transition shadow-lg">
                                         Start Today
                                     </Link>
-                                    <button onClick={() => scrollTo('packages')} className="bg-white text-slate-800 border-2 border-slate-300 px-8 py-3.5 rounded-md font-bold hover:bg-slate-50 transition shadow-sm">
+                                    <button onClick={() => scrollTo('packages')} className="bg-white text-slate-800 border-2 border-slate-300 px-6 md:px-8 py-2.5 md:py-3.5 rounded-md font-bold text-sm md:text-base hover:bg-slate-50 transition shadow-sm">
                                         View Packages
                                     </button>
                                 </div>
                                 {/* Slider Dots */}
-                                <div className="flex gap-2 mt-12">
+                                <div className="flex gap-2 mt-8 md:mt-12">
                                     {heroSlides.map((_, i) => (
                                         <button 
                                             key={i} 
