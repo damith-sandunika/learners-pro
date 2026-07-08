@@ -17,22 +17,22 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
         {
             title: "Your Journey to a Driving License Starts Here.",
             subtitle: "Professional driving lessons with experienced instructors. Join SISIRA Driving Training School and become a safe and confident driver.",
-            image: "/images/1(1).jpeg"
+            image: "/images/1%20(1).jpeg"
         },
         {
             title: "Learn from the Best Instructors in Town.",
             subtitle: "We provide personalized training to ensure you pass your driving test on the first try with absolute confidence.",
-            image: "/images/1(2).jpeg"
+            image: "/images/1%20(2).jpeg"
         },
         {
             title: "Modern Vehicles for Safe Training.",
             subtitle: "Experience driving in our fleet of modern, well-maintained vehicles equipped with dual controls for your safety.",
-            image: "/images/1(3).jpeg"
+            image: "/images/1%20(3).jpeg"
         },
         {
             title: "Get Your License Quickly & Safely.",
             subtitle: "Join our expert training programs today and confidently drive anywhere in Sri Lanka.",
-            image: "/images/1(4).jpeg"
+            image: "/images/1%20(4).jpeg"
         }
     ];
 
