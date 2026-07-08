@@ -172,8 +172,8 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                             />
                         </AnimatePresence>
 
-                        {/* White gradient fade - bottom only */}
-                        <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-white via-white/80 to-transparent z-10" style={{maskImage: 'radial-gradient(ellipse 80% 100% at 50% 100%, black 60%, transparent 100%)', WebkitMaskImage: 'radial-gradient(ellipse 80% 100% at 50% 100%, black 60%, transparent 100%)'}}></div>
+                        {/* White gradient fade - bottom */}
+                        <div className="absolute bottom-0 left-0 right-0 h-[55%] bg-gradient-to-t from-white via-white/95 to-transparent z-10"></div>
 
                         <div className="absolute bottom-0 left-0 right-0 px-6 pb-6 z-20 text-center">
                             <AnimatePresence mode="wait">
