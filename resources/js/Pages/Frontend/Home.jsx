@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
     Phone, Mail, Clock, Facebook, Twitter, Instagram, MapPin, 
     CheckCircle2, ChevronDown, Menu, X, Star, Users, Car,
-    ShieldCheck, BookOpen, ChevronLeft, ChevronRight
+    ShieldCheck, BookOpen, ChevronLeft, ChevronRight, Building
 } from 'lucide-react';
 
 export default function Home({ categories, branches, teamInstructors, stats }) {
