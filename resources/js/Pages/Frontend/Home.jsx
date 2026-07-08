@@ -17,17 +17,22 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
         {
             title: "Your Journey to a Driving License Starts Here.",
             subtitle: "Professional driving lessons with experienced instructors. Join SISIRA Driving Training School and become a safe and confident driver.",
-            image: "https://via.placeholder.com/1200x800?text=Hero+Image+1"
+            image: "/images/1(1).jpeg"
         },
         {
             title: "Learn from the Best Instructors in Town.",
             subtitle: "We provide personalized training to ensure you pass your driving test on the first try with absolute confidence.",
-            image: "https://via.placeholder.com/1200x800?text=Hero+Image+2"
+            image: "/images/1(2).jpeg"
         },
         {
             title: "Modern Vehicles for Safe Training.",
             subtitle: "Experience driving in our fleet of modern, well-maintained vehicles equipped with dual controls for your safety.",
-            image: "https://via.placeholder.com/1200x800?text=Hero+Image+3"
+            image: "/images/1(3).jpeg"
+        },
+        {
+            title: "Get Your License Quickly & Safely.",
+            subtitle: "Join our expert training programs today and confidently drive anywhere in Sri Lanka.",
+            image: "/images/1(4).jpeg"
         }
     ];
 
@@ -103,7 +108,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-white shadow-md py-3' : 'bg-white py-4 md:py-5 top-0 md:top-[34px]'}`}>
                 <div className="container mx-auto px-4 max-w-7xl flex justify-between items-center">
                     <div className="flex items-center">
-                        <img src="/images/dashboardlogo.png" alt="Sisira Logo" className="h-10 md:h-12 object-contain" />
+                        <img src="/images/app%20logo.jpeg" alt="Sisira Logo" className="h-10 md:h-12 object-contain" />
                     </div>
 
                     {/* Desktop Menu */}
@@ -148,78 +153,71 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             </AnimatePresence>
 
             {/* Hero Slider Section */}
-            <section id="home" className="pt-24 md:pt-36 pb-16 px-4 relative overflow-hidden bg-white min-h-[600px] flex items-center">
-                <div className="absolute top-0 right-0 w-1/2 h-full bg-[#0b1f5c] rounded-bl-[100px] hidden lg:block" style={{ transform: 'skewX(-10deg) translateX(10%)' }}></div>
+            <section id="home" className="relative w-full h-[600px] md:h-[750px] flex items-center overflow-hidden bg-slate-100">
+                {/* Background Images */}
+                <AnimatePresence mode="wait">
+                    <motion.img 
+                        key={currentSlide}
+                        src={heroSlides[currentSlide].image}
+                        alt="Hero Background"
+                        initial={{ opacity: 0, scale: 1.05 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.8 }}
+                        className="absolute inset-0 w-full h-full object-cover"
+                    />
+                </AnimatePresence>
                 
-                <div className="container mx-auto max-w-7xl relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center h-full">
-                    
-                    {/* Slider Text */}
-                    <div className="relative h-full flex flex-col justify-center min-h-[300px]">
+                {/* Gradient Overlay for Text Readability */}
+                <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-transparent w-full md:w-3/4 lg:w-2/3"></div>
+                
+                {/* Slider Controls (Arrows) */}
+                <button onClick={prevSlide} className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 bg-white p-3 rounded-full text-slate-800 hover:bg-slate-100 shadow-xl z-30 transition">
+                    <ChevronLeft className="w-6 h-6" />
+                </button>
+                <button onClick={nextSlide} className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 bg-white p-3 rounded-full text-slate-800 hover:bg-slate-100 shadow-xl z-30 transition">
+                    <ChevronRight className="w-6 h-6" />
+                </button>
+
+                {/* Content */}
+                <div className="container mx-auto px-12 md:px-20 max-w-7xl relative z-10 pt-10">
+                    <div className="max-w-xl">
                         <AnimatePresence mode="wait">
                             <motion.div 
                                 key={currentSlide}
-                                initial={{ opacity: 0, x: -50 }}
+                                initial={{ opacity: 0, x: -30 }}
                                 animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: 50 }}
+                                exit={{ opacity: 0, x: 30 }}
                                 transition={{ duration: 0.5 }}
                             >
-                                <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-3">SAFE DRIVING FOR A BETTER TOMORROW</p>
-                                <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-[#0b1f5c] leading-tight mb-6 tracking-tight">
+                                <p className="text-[#be1212] font-bold text-xs md:text-sm tracking-widest uppercase mb-4">SAFE DRIVING FOR A BETTER TOMORROW</p>
+                                <h1 className="text-4xl md:text-5xl lg:text-[56px] font-black text-[#0b1f5c] leading-[1.1] mb-6 tracking-tight">
                                     {heroSlides[currentSlide].title.split('Starts Here.')[0]}
                                     {heroSlides[currentSlide].title.includes('Starts Here.') && <span className="text-[#be1212]">Starts Here.</span>}
                                 </h1>
-                                <p className="text-slate-600 mb-8 max-w-lg leading-relaxed font-medium">
+                                <p className="text-slate-800 mb-10 text-base md:text-lg leading-relaxed font-medium max-w-md">
                                     {heroSlides[currentSlide].subtitle}
                                 </p>
-                                <div className="flex flex-wrap gap-4">
-                                    <Link href="/login" className="bg-[#be1212] text-white px-8 py-3.5 rounded-md font-bold hover:bg-red-800 transition shadow-md">
+                                <div className="flex flex-wrap gap-4 items-center">
+                                    <Link href="/login" className="bg-[#be1212] text-white px-8 py-3.5 rounded-md font-bold hover:bg-red-800 transition shadow-lg">
                                         Start Today
                                     </Link>
-                                    <button onClick={() => scrollTo('packages')} className="bg-white text-slate-800 border border-slate-300 px-8 py-3.5 rounded-md font-bold hover:bg-slate-50 transition shadow-sm">
+                                    <button onClick={() => scrollTo('packages')} className="bg-white text-slate-800 border-2 border-slate-300 px-8 py-3.5 rounded-md font-bold hover:bg-slate-50 transition shadow-sm">
                                         View Packages
                                     </button>
                                 </div>
+                                {/* Slider Dots */}
+                                <div className="flex gap-2 mt-12">
+                                    {heroSlides.map((_, i) => (
+                                        <button 
+                                            key={i} 
+                                            onClick={() => setCurrentSlide(i)}
+                                            className={`h-2.5 rounded-full transition-all shadow-sm ${currentSlide === i ? 'w-8 bg-[#be1212]' : 'w-2.5 bg-white border border-slate-300 hover:bg-slate-200'}`}
+                                        />
+                                    ))}
+                                </div>
                             </motion.div>
                         </AnimatePresence>
-                    </div>
-
-                    {/* Slider Image */}
-                    <div className="relative h-full flex items-center justify-center">
-                        <div className="aspect-[4/3] w-full bg-slate-200 rounded-2xl shadow-2xl overflow-hidden relative group">
-                            <AnimatePresence mode="wait">
-                                <motion.img 
-                                    key={currentSlide}
-                                    src={heroSlides[currentSlide].image}
-                                    alt="Hero"
-                                    initial={{ opacity: 0, scale: 1.05 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    exit={{ opacity: 0 }}
-                                    transition={{ duration: 0.6 }}
-                                    className="w-full h-full object-cover"
-                                />
-                            </AnimatePresence>
-                            
-                            {/* Decorative curved shape at bottom right as per design */}
-                            <div className="absolute -bottom-10 -right-10 w-32 h-32 bg-[#be1212] rounded-full opacity-80 z-20"></div>
-                            <div className="absolute -top-10 -left-10 w-24 h-24 bg-[#0b1f5c] rounded-full opacity-20 z-20"></div>
-
-                            {/* Slider Controls */}
-                            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-30">
-                                {heroSlides.map((_, i) => (
-                                    <button 
-                                        key={i} 
-                                        onClick={() => setCurrentSlide(i)}
-                                        className={`h-2 rounded-full transition-all ${currentSlide === i ? 'w-8 bg-[#be1212]' : 'w-2 bg-white/70 hover:bg-white'}`}
-                                    />
-                                ))}
-                            </div>
-                            <button onClick={prevSlide} className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/50 hover:bg-white p-2 rounded-full text-[#0b1f5c] opacity-0 group-hover:opacity-100 transition z-30 shadow-md">
-                                <ChevronLeft className="w-6 h-6" />
-                            </button>
-                            <button onClick={nextSlide} className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/50 hover:bg-white p-2 rounded-full text-[#0b1f5c] opacity-0 group-hover:opacity-100 transition z-30 shadow-md">
-                                <ChevronRight className="w-6 h-6" />
-                            </button>
-                        </div>
                     </div>
                 </div>
             </section>
