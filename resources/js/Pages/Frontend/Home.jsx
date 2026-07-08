@@ -86,9 +86,10 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
         <div className="font-sans text-slate-800 antialiased overflow-x-hidden bg-slate-50">
             <Head title="Sisira Driving Training School" />
 
-            {/* Top Bar */}
-            <div className="bg-[#0b1f5c] text-white text-xs py-2 hidden md:block">
-                <div className="container mx-auto px-4 max-w-7xl flex justify-between items-center">
+            {/* Sticky Header Wrapper */}
+            <div className="sticky top-0 z-50 w-full shadow-sm bg-white">
+                {/* Top Bar */}
+                <div className={`bg-[#0b1f5c] text-white text-xs transition-all duration-300 overflow-hidden hidden md:flex items-center justify-between container mx-auto px-4 max-w-7xl ${isScrolled ? 'h-0 py-0 opacity-0' : 'h-8 py-2 opacity-100'}`}>
                     <div className="flex items-center space-x-6">
                         <span className="flex items-center"><Phone className="w-3.5 h-3.5 mr-2" /> +94 77 123 4567</span>
                         <span className="flex items-center"><Mail className="w-3.5 h-3.5 mr-2" /> info@sisira.lk</span>
@@ -102,35 +103,35 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                         </div>
                     </div>
                 </div>
+
+                {/* Navbar */}
+                <nav className={`bg-white transition-all duration-300 ${isScrolled ? 'py-3' : 'py-4 md:py-5'}`}>
+                    <div className="container mx-auto px-4 max-w-7xl flex justify-between items-center">
+                        <div className="flex items-center">
+                            <img src="/images/app%20logo.jpeg" alt="Sisira Logo" className="h-10 md:h-12 object-contain" />
+                        </div>
+
+                        {/* Desktop Menu */}
+                        <div className="hidden md:flex items-center space-x-8 text-sm font-bold text-slate-700">
+                            <button onClick={() => scrollTo('home')} className="text-[#be1212] hover:text-[#be1212] transition">Home</button>
+                            <button onClick={() => scrollTo('about')} className="hover:text-[#be1212] transition">About Us</button>
+                            <button onClick={() => scrollTo('packages')} className="hover:text-[#be1212] transition">Packages</button>
+                            <button onClick={() => scrollTo('branches')} className="hover:text-[#be1212] transition">Branches</button>
+                            <button onClick={() => scrollTo('instructors')} className="hover:text-[#be1212] transition">Instructors</button>
+                            <button onClick={() => scrollTo('gallery')} className="hover:text-[#be1212] transition">Gallery</button>
+                            <button onClick={() => scrollTo('contact')} className="hover:text-[#be1212] transition">Contact</button>
+                            <Link href="/login" className="bg-[#be1212] text-white px-6 py-2.5 rounded-md font-bold hover:bg-red-800 transition shadow-sm">
+                                Enroll Now
+                            </Link>
+                        </div>
+
+                        {/* Mobile Menu Button */}
+                        <button className="md:hidden text-slate-800" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+                            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                        </button>
+                    </div>
+                </nav>
             </div>
-
-            {/* Navbar */}
-            <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-white shadow-md py-3' : 'bg-white py-4 md:py-5 top-0 md:top-[34px]'}`}>
-                <div className="container mx-auto px-4 max-w-7xl flex justify-between items-center">
-                    <div className="flex items-center">
-                        <img src="/images/app%20logo.jpeg" alt="Sisira Logo" className="h-10 md:h-12 object-contain" />
-                    </div>
-
-                    {/* Desktop Menu */}
-                    <div className="hidden md:flex items-center space-x-8 text-sm font-bold text-slate-700">
-                        <button onClick={() => scrollTo('home')} className="text-[#be1212] hover:text-[#be1212] transition">Home</button>
-                        <button onClick={() => scrollTo('about')} className="hover:text-[#be1212] transition">About Us</button>
-                        <button onClick={() => scrollTo('packages')} className="hover:text-[#be1212] transition">Packages</button>
-                        <button onClick={() => scrollTo('branches')} className="hover:text-[#be1212] transition">Branches</button>
-                        <button onClick={() => scrollTo('instructors')} className="hover:text-[#be1212] transition">Instructors</button>
-                        <button onClick={() => scrollTo('gallery')} className="hover:text-[#be1212] transition">Gallery</button>
-                        <button onClick={() => scrollTo('contact')} className="hover:text-[#be1212] transition">Contact</button>
-                        <Link href="/login" className="bg-[#be1212] text-white px-6 py-2.5 rounded-md font-bold hover:bg-red-800 transition shadow-sm">
-                            Enroll Now
-                        </Link>
-                    </div>
-
-                    {/* Mobile Menu Button */}
-                    <button className="md:hidden text-slate-800" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-                        {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-                    </button>
-                </div>
-            </nav>
 
             {/* Mobile Menu Dropdown */}
             <AnimatePresence>
@@ -153,71 +154,142 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             </AnimatePresence>
 
             {/* Hero Slider Section */}
-            <section id="home" className="relative w-full h-[500px] sm:h-[600px] md:h-[750px] flex items-center overflow-hidden bg-slate-100">
-                {/* Background Images */}
-                <AnimatePresence mode="wait">
-                    <motion.img 
-                        key={currentSlide}
-                        src={heroSlides[currentSlide].image}
-                        alt="Hero Background"
-                        initial={{ opacity: 0, scale: 1.02 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.8 }}
-                        className="absolute inset-0 w-full h-full object-cover object-[70%_center] md:object-center"
-                    />
-                </AnimatePresence>
+            <section id="home" className="relative w-full bg-slate-50 flex flex-col md:block">
                 
-                {/* Gradient Overlay for Text Readability */}
-                <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-transparent w-full md:w-3/4 lg:w-2/3"></div>
-                
-                {/* Slider Controls (Arrows) */}
-                <button onClick={prevSlide} className="absolute left-2 md:left-8 top-1/2 -translate-y-1/2 bg-white/80 md:bg-white p-2 md:p-3 rounded-full text-slate-800 hover:bg-slate-100 shadow-xl z-30 transition">
-                    <ChevronLeft className="w-5 h-5 md:w-6 md:h-6" />
-                </button>
-                <button onClick={nextSlide} className="absolute right-2 md:right-8 top-1/2 -translate-y-1/2 bg-white/80 md:bg-white p-2 md:p-3 rounded-full text-slate-800 hover:bg-slate-100 shadow-xl z-30 transition">
-                    <ChevronRight className="w-5 h-5 md:w-6 md:h-6" />
-                </button>
+                {/* --- MOBILE VIEW --- */}
+                <div className="md:hidden flex flex-col w-full relative z-0">
+                    {/* Mobile Slider Image */}
+                    <div className="relative w-full h-[350px] bg-slate-200">
+                        <AnimatePresence mode="wait">
+                            <motion.img 
+                                key={currentSlide}
+                                src={heroSlides[currentSlide].image}
+                                alt="Hero Background"
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: 0.5 }}
+                                className="absolute inset-0 w-full h-full object-cover object-center"
+                            />
+                        </AnimatePresence>
+                        
+                        {/* Mobile Arrows */}
+                        <button onClick={prevSlide} className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/90 p-2.5 rounded-full text-slate-800 shadow-md z-30">
+                            <ChevronLeft className="w-5 h-5" />
+                        </button>
+                        <button onClick={nextSlide} className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/90 p-2.5 rounded-full text-slate-800 shadow-md z-30">
+                            <ChevronRight className="w-5 h-5" />
+                        </button>
+                    </div>
 
-                {/* Content */}
-                <div className="container mx-auto px-10 sm:px-12 md:px-20 max-w-7xl relative z-10 pt-8 md:pt-10">
-                    <div className="max-w-xl">
+                    {/* Mobile Text */}
+                    <div className="w-full bg-white px-6 py-10 relative z-10 shadow-sm border-b border-slate-100">
                         <AnimatePresence mode="wait">
                             <motion.div 
                                 key={currentSlide}
-                                initial={{ opacity: 0, x: -30 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: 30 }}
-                                transition={{ duration: 0.5 }}
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -10 }}
+                                transition={{ duration: 0.3 }}
                             >
-                                <p className="text-[#be1212] font-bold text-[10px] md:text-sm tracking-widest uppercase mb-3 md:mb-4">SAFE DRIVING FOR A BETTER TOMORROW</p>
-                                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[56px] font-black text-[#0b1f5c] leading-[1.15] md:leading-[1.1] mb-4 md:mb-6 tracking-tight">
+                                <p className="text-[#be1212] font-bold text-[10px] tracking-widest uppercase mb-3">SAFE DRIVING FOR A BETTER TOMORROW</p>
+                                <h1 className="text-3xl font-black text-[#0b1f5c] leading-[1.15] mb-4 tracking-tight">
                                     {heroSlides[currentSlide].title.split('Starts Here.')[0]}
                                     {heroSlides[currentSlide].title.includes('Starts Here.') && <span className="text-[#be1212]">Starts Here.</span>}
                                 </h1>
-                                <p className="text-slate-800 mb-6 md:mb-10 text-sm md:text-lg leading-relaxed font-medium max-w-[250px] sm:max-w-sm md:max-w-md">
+                                <p className="text-slate-600 mb-6 text-sm leading-relaxed font-medium">
                                     {heroSlides[currentSlide].subtitle}
                                 </p>
-                                <div className="flex flex-wrap gap-3 md:gap-4 items-center">
-                                    <Link href="/login" className="bg-[#be1212] text-white px-6 md:px-8 py-2.5 md:py-3.5 rounded-md font-bold text-sm md:text-base hover:bg-red-800 transition shadow-lg">
+                                <div className="flex flex-col gap-3">
+                                    <Link href="/login" className="bg-[#be1212] text-center text-white px-6 py-3.5 rounded-md font-bold text-sm shadow-md">
                                         Start Today
                                     </Link>
-                                    <button onClick={() => scrollTo('packages')} className="bg-white text-slate-800 border-2 border-slate-300 px-6 md:px-8 py-2.5 md:py-3.5 rounded-md font-bold text-sm md:text-base hover:bg-slate-50 transition shadow-sm">
+                                    <button onClick={() => scrollTo('packages')} className="bg-white text-center text-slate-800 border-2 border-slate-200 px-6 py-3.5 rounded-md font-bold text-sm">
                                         View Packages
                                     </button>
                                 </div>
-                                {/* Slider Dots */}
-                                <div className="flex gap-2 mt-8 md:mt-12">
+                                {/* Mobile Dots */}
+                                <div className="flex justify-center gap-2 mt-8">
                                     {heroSlides.map((_, i) => (
                                         <button 
                                             key={i} 
                                             onClick={() => setCurrentSlide(i)}
-                                            className={`h-2.5 rounded-full transition-all shadow-sm ${currentSlide === i ? 'w-8 bg-[#be1212]' : 'w-2.5 bg-white border border-slate-300 hover:bg-slate-200'}`}
+                                            className={`h-2 rounded-full transition-all ${currentSlide === i ? 'w-6 bg-[#be1212]' : 'w-2 bg-slate-300'}`}
                                         />
                                     ))}
                                 </div>
                             </motion.div>
                         </AnimatePresence>
+                    </div>
+                </div>
+
+                {/* --- DESKTOP VIEW --- */}
+                <div className="hidden md:flex relative w-full h-[750px] items-center overflow-hidden bg-slate-100">
+                    {/* Background Images */}
+                    <AnimatePresence mode="wait">
+                        <motion.img 
+                            key={currentSlide}
+                            src={heroSlides[currentSlide].image}
+                            alt="Hero Background"
+                            initial={{ opacity: 0, scale: 1.02 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.8 }}
+                            className="absolute inset-0 w-full h-full object-cover object-center"
+                        />
+                    </AnimatePresence>
+                    
+                    {/* Gradient Overlay for Text Readability */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-transparent w-3/4 lg:w-2/3"></div>
+                    
+                    {/* Slider Controls (Arrows) */}
+                    <button onClick={prevSlide} className="absolute left-8 top-1/2 -translate-y-1/2 bg-white p-3 rounded-full text-slate-800 hover:bg-slate-100 shadow-xl z-30 transition">
+                        <ChevronLeft className="w-6 h-6" />
+                    </button>
+                    <button onClick={nextSlide} className="absolute right-8 top-1/2 -translate-y-1/2 bg-white p-3 rounded-full text-slate-800 hover:bg-slate-100 shadow-xl z-30 transition">
+                        <ChevronRight className="w-6 h-6" />
+                    </button>
+
+                    {/* Content */}
+                    <div className="container mx-auto px-20 max-w-7xl relative z-10 pt-10">
+                        <div className="max-w-xl">
+                            <AnimatePresence mode="wait">
+                                <motion.div 
+                                    key={currentSlide}
+                                    initial={{ opacity: 0, x: -30 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    exit={{ opacity: 0, x: 30 }}
+                                    transition={{ duration: 0.5 }}
+                                >
+                                    <p className="text-[#be1212] font-bold text-sm tracking-widest uppercase mb-4">SAFE DRIVING FOR A BETTER TOMORROW</p>
+                                    <h1 className="text-5xl lg:text-[56px] font-black text-[#0b1f5c] leading-[1.1] mb-6 tracking-tight">
+                                        {heroSlides[currentSlide].title.split('Starts Here.')[0]}
+                                        {heroSlides[currentSlide].title.includes('Starts Here.') && <span className="text-[#be1212]">Starts Here.</span>}
+                                    </h1>
+                                    <p className="text-slate-800 mb-10 text-lg leading-relaxed font-medium max-w-md">
+                                        {heroSlides[currentSlide].subtitle}
+                                    </p>
+                                    <div className="flex flex-wrap gap-4 items-center">
+                                        <Link href="/login" className="bg-[#be1212] text-white px-8 py-3.5 rounded-md font-bold text-base hover:bg-red-800 transition shadow-lg">
+                                            Start Today
+                                        </Link>
+                                        <button onClick={() => scrollTo('packages')} className="bg-white text-slate-800 border-2 border-slate-300 px-8 py-3.5 rounded-md font-bold text-base hover:bg-slate-50 transition shadow-sm">
+                                            View Packages
+                                        </button>
+                                    </div>
+                                    {/* Slider Dots */}
+                                    <div className="flex gap-2 mt-12">
+                                        {heroSlides.map((_, i) => (
+                                            <button 
+                                                key={i} 
+                                                onClick={() => setCurrentSlide(i)}
+                                                className={`h-2.5 rounded-full transition-all shadow-sm ${currentSlide === i ? 'w-8 bg-[#be1212]' : 'w-2.5 bg-white border border-slate-300 hover:bg-slate-200'}`}
+                                            />
+                                        ))}
+                                    </div>
+                                </motion.div>
+                            </AnimatePresence>
+                        </div>
                     </div>
                 </div>
             </section>
