@@ -157,9 +157,9 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             <section id="home" className="relative w-full bg-slate-50 flex flex-col md:block">
                 
                 {/* --- MOBILE VIEW --- */}
-                <div className="md:hidden flex flex-col w-full relative z-0">
-                    {/* Mobile Slider Image */}
-                    <div className="relative w-full h-[350px] bg-slate-200">
+                <div className="md:hidden w-full relative">
+                    {/* Full-screen background image with overlay */}
+                    <div className="relative w-full h-screen max-h-[700px] bg-slate-900 overflow-hidden">
                         <AnimatePresence mode="wait">
                             <motion.img 
                                 key={currentSlide}
@@ -172,54 +172,57 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                 className="absolute inset-0 w-full h-full object-cover object-center"
                             />
                         </AnimatePresence>
-                        
+
+                        {/* Dark gradient overlay for text readability */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10"></div>
+
                         {/* Mobile Arrows */}
-                        <button onClick={prevSlide} className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/90 p-2.5 rounded-full text-slate-800 shadow-md z-30">
+                        <button onClick={prevSlide} className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/20 backdrop-blur-sm p-2.5 rounded-full text-white shadow-md z-30 border border-white/30">
                             <ChevronLeft className="w-5 h-5" />
                         </button>
-                        <button onClick={nextSlide} className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/90 p-2.5 rounded-full text-slate-800 shadow-md z-30">
+                        <button onClick={nextSlide} className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/20 backdrop-blur-sm p-2.5 rounded-full text-white shadow-md z-30 border border-white/30">
                             <ChevronRight className="w-5 h-5" />
                         </button>
-                    </div>
 
-                    {/* Mobile Text */}
-                    <div className="w-full bg-white px-6 py-10 relative z-10 shadow-sm border-b border-slate-100">
-                        <AnimatePresence mode="wait">
-                            <motion.div 
-                                key={currentSlide}
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -10 }}
-                                transition={{ duration: 0.3 }}
-                            >
-                                <p className="text-[#be1212] font-bold text-[10px] tracking-widest uppercase mb-3">SAFE DRIVING FOR A BETTER TOMORROW</p>
-                                <h1 className="text-3xl font-black text-[#0b1f5c] leading-[1.15] mb-4 tracking-tight">
-                                    {heroSlides[currentSlide].title.split('Starts Here.')[0]}
-                                    {heroSlides[currentSlide].title.includes('Starts Here.') && <span className="text-[#be1212]">Starts Here.</span>}
-                                </h1>
-                                <p className="text-slate-600 mb-6 text-sm leading-relaxed font-medium">
-                                    {heroSlides[currentSlide].subtitle}
-                                </p>
-                                <div className="flex flex-col gap-3">
-                                    <Link href="/login" className="bg-[#be1212] text-center text-white px-6 py-3.5 rounded-md font-bold text-sm shadow-md">
-                                        Start Today
-                                    </Link>
-                                    <button onClick={() => scrollTo('packages')} className="bg-white text-center text-slate-800 border-2 border-slate-200 px-6 py-3.5 rounded-md font-bold text-sm">
-                                        View Packages
-                                    </button>
-                                </div>
-                                {/* Mobile Dots */}
-                                <div className="flex justify-center gap-2 mt-8">
-                                    {heroSlides.map((_, i) => (
-                                        <button 
-                                            key={i} 
-                                            onClick={() => setCurrentSlide(i)}
-                                            className={`h-2 rounded-full transition-all ${currentSlide === i ? 'w-6 bg-[#be1212]' : 'w-2 bg-slate-300'}`}
-                                        />
-                                    ))}
-                                </div>
-                            </motion.div>
-                        </AnimatePresence>
+                        {/* Text overlaid on image at bottom */}
+                        <div className="absolute bottom-0 left-0 right-0 px-6 pb-10 pt-20 z-20">
+                            <AnimatePresence mode="wait">
+                                <motion.div 
+                                    key={currentSlide}
+                                    initial={{ opacity: 0, y: 20 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -10 }}
+                                    transition={{ duration: 0.4 }}
+                                >
+                                    <p className="text-red-400 font-bold text-[10px] tracking-widest uppercase mb-2">SAFE DRIVING FOR A BETTER TOMORROW</p>
+                                    <h1 className="text-3xl font-black text-white leading-[1.15] mb-3 tracking-tight">
+                                        {heroSlides[currentSlide].title.split('Starts Here.')[0]}
+                                        {heroSlides[currentSlide].title.includes('Starts Here.') && <span className="text-[#ff4444]">Starts Here.</span>}
+                                    </h1>
+                                    <p className="text-white/80 mb-6 text-sm leading-relaxed font-medium">
+                                        {heroSlides[currentSlide].subtitle}
+                                    </p>
+                                    <div className="flex gap-3">
+                                        <Link href="/login" className="flex-1 bg-[#be1212] text-center text-white px-4 py-3 rounded-md font-bold text-sm shadow-md">
+                                            Start Today
+                                        </Link>
+                                        <button onClick={() => scrollTo('packages')} className="flex-1 bg-white/20 backdrop-blur-sm text-center text-white border border-white/40 px-4 py-3 rounded-md font-bold text-sm">
+                                            View Packages
+                                        </button>
+                                    </div>
+                                    {/* Mobile Dots */}
+                                    <div className="flex justify-center gap-2 mt-6">
+                                        {heroSlides.map((_, i) => (
+                                            <button 
+                                                key={i} 
+                                                onClick={() => setCurrentSlide(i)}
+                                                className={`h-1.5 rounded-full transition-all ${currentSlide === i ? 'w-6 bg-white' : 'w-1.5 bg-white/40'}`}
+                                            />
+                                        ))}
+                                    </div>
+                                </motion.div>
+                            </AnimatePresence>
+                        </div>
                     </div>
                 </div>
 
