@@ -783,24 +783,19 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                             {/* Controller to fit map to all bounds */}
                             <FitBoundsController coordsList={
                                 branches && branches.length > 0 
-                                ? branches.map((_, i) => [
-                                    [7.2906, 80.6337], [6.9271, 79.8612], [6.0535, 80.2210], 
-                                    [8.3496, 80.4070], [6.8480, 81.0118], [7.7102, 81.6924], 
-                                    [6.9744, 79.9116], [6.8402, 79.9953]
-                                ][i % 8])
+                                ? branches
+                                    .filter(b => b.latitude && b.longitude)
+                                    .map(b => [parseFloat(b.latitude), parseFloat(b.longitude)])
                                 : []
                             } />
 
-                            {branches && branches.length > 0 && branches.map((branch, i) => {
-                                const coords = [
-                                    [7.2906, 80.6337], [6.9271, 79.8612], [6.0535, 80.2210], 
-                                    [8.3496, 80.4070], [6.8480, 81.0118], [7.7102, 81.6924], 
-                                    [6.9744, 79.9116], [6.8402, 79.9953]
-                                ][i % 8];
-                                
+                            {branches && branches.length > 0 && branches
+                                .filter(b => b.latitude && b.longitude)
+                                .map((branch, i) => {
+                                const coords = [parseFloat(branch.latitude), parseFloat(branch.longitude)];
                                 return (
                                     <BranchMarker 
-                                        key={i} 
+                                        key={branch.id || i} 
                                         branch={branch}
                                         coords={coords}
                                         isActive={activeMapPin === i}

@@ -52,6 +52,8 @@ class HomeController extends Controller
                 'email' => $b->email,
                 'image' => $b->image ? '/storage/' . ltrim($b->image, '/') : null,
                 'map_url' => $b->map_url,
+                'latitude' => $b->latitude,
+                'longitude' => $b->longitude,
             ];
         })->toArray();
 

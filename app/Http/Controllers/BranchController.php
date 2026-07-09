@@ -93,12 +93,14 @@ class BranchController extends Controller
             'email' => ['nullable', 'email', 'max:255'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:5120'],
             'map_url' => ['nullable', 'string', 'max:500'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
         ], [
             'name.required' => 'Branch name is required.',
             'image.image' => 'Branch image must be an image file.',
         ]);
 
-        $data = $request->only(['name', 'address', 'phone', 'email', 'map_url']);
+        $data = $request->only(['name', 'address', 'phone', 'email', 'map_url', 'latitude', 'longitude']);
         if ($request->hasFile('image')) {
             $manager = new ImageManager(new Driver());
             $file = $request->file('image');
@@ -191,12 +193,14 @@ class BranchController extends Controller
             'email' => ['nullable', 'email', 'max:255'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:5120'],
             'map_url' => ['nullable', 'string', 'max:500'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
         ], [
             'name.required' => 'Branch name is required.',
             'image.image' => 'Branch image must be an image file.',
         ]);
 
-        $data = $request->only(['name', 'address', 'phone', 'email', 'map_url']);
+        $data = $request->only(['name', 'address', 'phone', 'email', 'map_url', 'latitude', 'longitude']);
         if ($request->hasFile('image')) {
             $manager = new ImageManager(new Driver());
             $file = $request->file('image');

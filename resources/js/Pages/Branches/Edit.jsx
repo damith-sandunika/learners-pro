@@ -18,6 +18,8 @@ export default function Edit({ branch }) {
         phone: branch.phone || '',
         email: branch.email || '',
         map_url: branch.map_url || '',
+        latitude: branch.latitude || '',
+        longitude: branch.longitude || '',
         image: null,
         _method: 'PUT',
     });
@@ -180,6 +182,45 @@ export default function Edit({ branch }) {
                                     <p className="mt-1 text-sm text-red-600">{errors.map_url}</p>
                                 )}
                             </div>
+
+                            {/* Coordinates */}
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label htmlFor="latitude" className="block text-sm font-medium text-slate-900 mb-2">
+                                        Latitude
+                                    </label>
+                                    <input
+                                        id="latitude"
+                                        type="number"
+                                        step="any"
+                                        value={data.latitude}
+                                        onChange={(e) => setData('latitude', e.target.value)}
+                                        className="w-full px-4 py-3 bg-white backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                                        placeholder="e.g. 6.9271"
+                                    />
+                                    {errors.latitude && (
+                                        <p className="mt-1 text-sm text-red-600">{errors.latitude}</p>
+                                    )}
+                                </div>
+                                <div>
+                                    <label htmlFor="longitude" className="block text-sm font-medium text-slate-900 mb-2">
+                                        Longitude
+                                    </label>
+                                    <input
+                                        id="longitude"
+                                        type="number"
+                                        step="any"
+                                        value={data.longitude}
+                                        onChange={(e) => setData('longitude', e.target.value)}
+                                        className="w-full px-4 py-3 bg-white backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                                        placeholder="e.g. 79.8612"
+                                    />
+                                    {errors.longitude && (
+                                        <p className="mt-1 text-sm text-red-600">{errors.longitude}</p>
+                                    )}
+                                </div>
+                            </div>
+                            <p className="-mt-4 text-xs text-slate-400">💡 Google Maps open කරලා branch location එකේ right-click කරලා coordinates copy කරගන්න.</p>
 
                             {/* Branch Image */}
                             <div>
