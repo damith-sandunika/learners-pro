@@ -603,7 +603,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                 <div className="container mx-auto max-w-7xl grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center relative z-10">
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="relative">
                         <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border-8 border-white">
-                            <img src="/images/logo%20home.jpg" alt="Training Car" className="w-full h-full object-contain bg-slate-100 hover:scale-105 transition-transform duration-700" />
+                            <img src="/images/about.jpeg" alt="Training Car" className="w-full h-full object-cover bg-slate-100 hover:scale-105 transition-transform duration-700" />
                         </div>
                         <motion.div 
                             initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.3, type: "spring" }}
@@ -912,12 +912,9 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                 whileInView={{ opacity: 1, scale: 1 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: i * 0.1 }}
-                                className="bg-slate-800 aspect-square rounded-2xl overflow-hidden group cursor-pointer relative"
+                                className="bg-slate-800 aspect-square rounded-2xl overflow-hidden group relative"
                             >
-                                <img src="/images/logo%20home.jpg" alt={`Gallery ${n}`} className="w-full h-full object-contain bg-slate-100 p-8 group-hover:scale-110 transition-transform duration-700 opacity-80 group-hover:opacity-100"/>
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-6">
-                                    <p className="font-bold">Happy Student {n}</p>
-                                </div>
+                                <img src={`/images/students (${n}).jpeg`} alt={`Gallery ${n}`} className="w-full h-full object-cover bg-slate-100 group-hover:scale-110 transition-transform duration-700"/>
                             </motion.div>
                         ))}
                     </div>
