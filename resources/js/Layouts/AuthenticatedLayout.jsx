@@ -312,9 +312,8 @@ export default function AuthenticatedLayout({ header, children }) {
             </nav>
 
             {/* Footer */}
-            <div className="relative px-4 py-2 mt-auto border-t border-white/10 text-center z-10 bg-white/5 backdrop-blur-md overflow-hidden">
+            <div className="relative px-4 py-2 mt-auto border-t border-white/10 text-center z-10 bg-[#1933C6] overflow-hidden">
                 <div className="absolute inset-0 pointer-events-none opacity-50 bg-gradient-to-t from-white/10 to-transparent"></div>
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-16 bg-white/20 rounded-full blur-2xl"></div>
 
                 <div className="absolute inset-0 pointer-events-none opacity-30 overflow-hidden">
                     <div className="absolute top-1 left-2 w-6 h-6 rounded-full border border-white/40"></div>
@@ -335,7 +334,7 @@ export default function AuthenticatedLayout({ header, children }) {
 
             {sidebarOpen && (
                 <div
-                    className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-20 md:hidden"
+                    className="fixed inset-0 bg-slate-900/80 z-20 md:hidden"
                     onClick={() => setSidebarOpen(false)}
                 />
             )}
@@ -344,7 +343,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 <SidebarContent />
             </aside>
 
-            <aside className={`md:hidden fixed top-0 left-0 h-full w-64 flex flex-col z-30 transform-gpu will-change-transform transition-transform duration-300 shadow-2xl ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+            <aside className={`md:hidden fixed top-0 left-0 h-full w-64 flex flex-col z-30 transition-transform duration-300 shadow-2xl ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
                 <SidebarContent />
             </aside>
 
