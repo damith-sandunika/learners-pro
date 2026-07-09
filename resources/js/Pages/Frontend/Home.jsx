@@ -79,14 +79,15 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
     const [lang, setLang] = useState('en');
     const [activeMapPin, setActiveMapPin] = useState(0);
 
-    // Map pin animation loop
+    // Map pin animation loop - only cycle through branches that have coordinates
+    const mappableBranches = branches ? branches.filter(b => b.latitude && b.longitude) : [];
     useEffect(() => {
-        if (!branches || branches.length === 0) return;
+        if (!mappableBranches.length) return;
         const timer = setInterval(() => {
-            setActiveMapPin(prev => (prev + 1) % branches.length);
-        }, 4000); // changes every 4 seconds
+            setActiveMapPin(prev => (prev + 1) % mappableBranches.length);
+        }, 4000);
         return () => clearInterval(timer);
-    }, [branches]);
+    }, [mappableBranches.length]);
 
     const translations = {
         en: {
@@ -763,7 +764,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                 </div>
                 
                 {/* Custom Animated Map Section - FULL WIDTH */}
-                <div className="w-full h-[500px] md:h-[600px] mt-24 relative bg-[#f1f5f9] group overflow-hidden border-t border-b border-slate-200">
+                <div className="w-full h-[500px] md:h-[600px] mt-24 relative bg-[#f1f5f9] group border-t border-b border-slate-200">
                     
                     <div className="absolute inset-0 z-10 pointer-events-auto">
                         <MapContainer 
@@ -782,16 +783,12 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                             
                             {/* Controller to fit map to all bounds */}
                             <FitBoundsController coordsList={
-                                branches && branches.length > 0 
-                                ? branches
-                                    .filter(b => b.latitude && b.longitude)
-                                    .map(b => [parseFloat(b.latitude), parseFloat(b.longitude)])
+                                mappableBranches.length > 0 
+                                ? mappableBranches.map(b => [parseFloat(b.latitude), parseFloat(b.longitude)])
                                 : []
                             } />
 
-                            {branches && branches.length > 0 && branches
-                                .filter(b => b.latitude && b.longitude)
-                                .map((branch, i) => {
+                            {mappableBranches.map((branch, i) => {
                                 const coords = [parseFloat(branch.latitude), parseFloat(branch.longitude)];
                                 return (
                                     <BranchMarker 
@@ -807,12 +804,11 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                         </MapContainer>
                     </div>
 
-                    {/* White Shading on 4 sides for 3D/blend effect OVER the map */}
-                    <div className="absolute inset-0 shadow-[inset_0_0_150px_100px_#ffffff] pointer-events-none z-20 mix-blend-normal"></div>
-                    <div className="absolute inset-0 shadow-[inset_0_0_80px_40px_#ffffff] pointer-events-none z-20 mix-blend-normal"></div>
+                    {/* White Shading on 4 sides for 3D/blend effect */}
+                    <div className="absolute inset-0 shadow-[inset_0_0_120px_80px_#ffffff] pointer-events-none z-[1000] mix-blend-normal"></div>
 
-                    {(!branches || branches.length === 0) && (
-                        <div className="absolute inset-0 z-30 flex items-center justify-center text-slate-400 font-bold bg-[#f1f5f9]/80">No locations found</div>
+                    {mappableBranches.length === 0 && (
+                        <div className="absolute inset-0 z-30 flex items-center justify-center text-slate-400 font-bold bg-[#f1f5f9]/80">Add coordinates to branches to see them on the map</div>
                     )}
                 </div>
             </section>
