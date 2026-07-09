@@ -762,6 +762,16 @@ export default function Show({ student }) {
                                         <span>View Credentials</span>
                                     </button>
                                 )}
+                                
+                                {isAdmin && (
+                                    <button
+                                        onClick={() => setShowPaymentModal(true)}
+                                        className="inline-flex items-center space-x-2 px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-xl text-sm font-bold transition-all shadow-md hover:shadow-xl w-full md:w-auto justify-center"
+                                    >
+                                        <DollarSign className="w-4 h-4" />
+                                        <span>Add Payment</span>
+                                    </button>
+                                )}
                             </div>
                         </div>
                     </div>
