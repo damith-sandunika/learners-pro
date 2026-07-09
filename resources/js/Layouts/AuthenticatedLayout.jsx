@@ -278,7 +278,7 @@ export default function AuthenticatedLayout({ header, children }) {
             </div>
 
             {/* Navigation */}
-            <nav className="relative flex-1 overflow-y-auto py-4 px-3 space-y-1 z-10 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <nav className="relative flex-1 overflow-y-auto min-h-0 py-4 px-3 space-y-1 z-10 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                 {menuItems.map((item) => (
                     <Link
                         key={item.name}
@@ -339,11 +339,11 @@ export default function AuthenticatedLayout({ header, children }) {
                 />
             )}
 
-            <aside className="hidden md:flex w-64 flex-col fixed h-full z-10 shadow-2xl shadow-slate-900/10">
+            <aside className="hidden md:flex w-64 flex-col fixed inset-y-0 z-10 shadow-2xl shadow-slate-900/10">
                 <SidebarContent />
             </aside>
 
-            <aside className={`md:hidden fixed top-0 left-0 h-full w-64 flex flex-col z-30 transition-transform duration-300 shadow-2xl ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+            <aside className={`md:hidden fixed inset-y-0 left-0 w-64 flex flex-col z-30 transition-transform duration-300 shadow-2xl ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
                 <SidebarContent />
             </aside>
 
