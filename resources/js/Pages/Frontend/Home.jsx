@@ -6,6 +6,36 @@ import {
     CheckCircle2, ChevronDown, Menu, X, Star, Users, Car,
     ShieldCheck, BookOpen, ChevronLeft, ChevronRight, Building
 } from 'lucide-react';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
+
+const MapController = ({ center }) => {
+    const map = useMap();
+    useEffect(() => {
+        if (center) {
+            map.flyTo(center, 14, { duration: 1.5 });
+        }
+    }, [center, map]);
+    return null;
+};
+
+const createCustomIcon = (isActive) => {
+    return L.divIcon({
+        className: 'custom-map-icon',
+        html: `
+            <div style="position:relative; display:flex; flex-direction:column; align-items:center;">
+                ${isActive ? '<div style="position:absolute; width:48px; height:48px; background-color:#ef4444; border-radius:50%; animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite; opacity:0.6; bottom:0; margin-bottom:8px;"></div>' : ''}
+                <div style="color:#be1212; filter:drop-shadow(0 10px 8px rgb(0 0 0 / 0.04)); transform: ${isActive ? 'scale(1.2)' : 'scale(1)'}; transition: transform 0.3s; transform-origin: bottom;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3" fill="white"/></svg>
+                </div>
+            </div>
+        `,
+        iconSize: [48, 48],
+        iconAnchor: [24, 48],
+        popupAnchor: [0, -50]
+    });
+};
 
 export default function Home({ categories, branches, teamInstructors, stats }) {
     const [isLoading, setIsLoading] = useState(true);
@@ -703,82 +733,72 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                 {/* Custom Animated Map Section - FULL WIDTH */}
                 <div className="w-full h-[500px] md:h-[600px] mt-24 relative bg-[#f1f5f9] group overflow-hidden border-t border-b border-slate-200">
                     
-                    {/* Map Background Image (Sri Lanka SVG) */}
-                    <div className="absolute inset-0 flex items-center justify-center py-8 opacity-[0.15] mix-blend-multiply pointer-events-none">
-                        <img src="/images/sri-lanka.svg" alt="Sri Lanka Map" className="w-auto h-full object-contain filter drop-shadow-xl grayscale" />
-                    </div>
+                    <div className="absolute inset-0 z-10 pointer-events-auto">
+                        <MapContainer 
+                            center={[7.8731, 80.7718]} 
+                            zoom={8} 
+                            scrollWheelZoom={false} 
+                            dragging={false}
+                            zoomControl={false}
+                            doubleClickZoom={false}
+                            style={{ height: '100%', width: '100%', backgroundColor: '#f1f5f9' }}
+                        >
+                            <TileLayer
+                                url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+                                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+                            />
+                            
+                            {/* Controller to fly to active branch */}
+                            <MapController center={
+                                branches && branches.length > 0 && activeMapPin < branches.length 
+                                    ? [
+                                        // Fake coordinates for demo since DB only has map_url
+                                        [7.2906, 80.6337], [6.9271, 79.8612], [6.0535, 80.2210], 
+                                        [8.3496, 80.4070], [6.8480, 81.0118], [7.7102, 81.6924], 
+                                        [6.9744, 79.9116], [6.8402, 79.9953]
+                                      ][activeMapPin % 8]
+                                    : null
+                            } />
 
-                    {/* White Shading on 4 sides for 3D/blend effect */}
-                    <div className="absolute inset-0 shadow-[inset_0_0_150px_100px_#ffffff] pointer-events-none z-20"></div>
-                    <div className="absolute inset-0 shadow-[inset_0_0_80px_40px_#ffffff] pointer-events-none z-20"></div>
-
-                    {/* Dynamic Pins */}
-                    <div className="absolute inset-0 z-30 max-w-5xl mx-auto relative">
-                        {branches && branches.length > 0 ? branches.map((branch, i) => {
-                            // Scatter coordinates for Sri Lanka map bounds
-                            const positions = [
-                                { top: '35%', left: '35%' },
-                                { top: '65%', left: '45%' },
-                                { top: '45%', left: '55%' },
-                                { top: '75%', left: '40%' },
-                                { top: '25%', left: '50%' },
-                                { top: '55%', left: '30%' },
-                                { top: '85%', left: '55%' },
-                                { top: '30%', left: '60%' },
-                            ];
-                            const pos = positions[i % positions.length];
-                            const isActive = activeMapPin === i;
-
-                            return (
-                                <div key={i} className="absolute" style={{ top: pos.top, left: pos.left, transform: 'translate(-50%, -100%)' }}>
-                                    {/* The Pin */}
-                                    <div className={`relative flex flex-col items-center justify-center cursor-pointer transition-all duration-500 ${isActive ? 'scale-110 z-40' : 'scale-90 opacity-70 z-10 hover:scale-100 hover:opacity-100'}`} onClick={() => setActiveMapPin(i)}>
-                                        
-                                        {/* Pulse Animation when active */}
-                                        {isActive && (
-                                            <div className="absolute w-12 h-12 bg-red-500 rounded-full animate-ping opacity-60 bottom-0 mb-2"></div>
-                                        )}
-                                        
-                                        {/* Straight Location Icon */}
-                                        <div className="relative z-10 text-[#be1212] drop-shadow-lg filter transform origin-bottom hover:-translate-y-1 transition-transform">
-                                            <MapPin className="w-12 h-12 fill-current text-white stroke-[1.5]" />
-                                        </div>
-                                        <div className="w-6 h-1.5 bg-black/20 rounded-[100%] blur-[2px] mt-0"></div>
-
-                                                {/* Info Card */}
-                                                <AnimatePresence>
-                                                    {isActive && (
-                                                        <motion.div 
-                                                            initial={{ opacity: 0, y: 15, scale: 0.8 }}
-                                                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                                                            exit={{ opacity: 0, y: 15, scale: 0.8 }}
-                                                            transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                                                            className="absolute bottom-full mb-3 w-64 bg-white rounded-2xl shadow-2xl overflow-hidden"
-                                                            style={{ transformOrigin: 'bottom center' }}
-                                                        >
-                                                            <div className="h-1.5 bg-[#be1212]"></div>
-                                                            <div className="p-5">
-                                                                <h4 className="font-black text-[#0b1f5c] text-lg mb-2 leading-tight">{branch.name}</h4>
-                                                                <p className="text-xs text-slate-500 font-medium mb-4 flex items-start gap-1.5">
-                                                                    <MapPin className="w-4 h-4 flex-shrink-0 mt-0 text-[#be1212]" />
-                                                                    {branch.address}
-                                                                </p>
-                                                                <a href={branch.map_url || '#'} target="_blank" rel="noreferrer" className="flex items-center justify-center w-full py-2.5 bg-[#0b1f5c] text-white text-xs font-bold rounded-xl hover:bg-blue-900 transition-colors shadow-md">
-                                                                    {t.viewMap || 'Get Directions'} <ChevronRight className="w-4 h-4 ml-1" />
-                                                                </a>
-                                                            </div>
-                                                            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white rotate-45 transform origin-center"></div>
-                                                        </motion.div>
-                                                    )}
-                                                </AnimatePresence>
+                            {branches && branches.length > 0 && branches.map((branch, i) => {
+                                const coords = [
+                                    [7.2906, 80.6337], [6.9271, 79.8612], [6.0535, 80.2210], 
+                                    [8.3496, 80.4070], [6.8480, 81.0118], [7.7102, 81.6924], 
+                                    [6.9744, 79.9116], [6.8402, 79.9953]
+                                ][i % 8];
+                                
+                                return (
+                                    <Marker 
+                                        key={i} 
+                                        position={coords} 
+                                        icon={createCustomIcon(activeMapPin === i)}
+                                        eventHandlers={{ click: () => setActiveMapPin(i) }}
+                                    >
+                                        <Popup closeButton={false} className="custom-branch-popup" offset={[0, -20]}>
+                                            <div className="w-56 p-1">
+                                                <h4 className="font-black text-[#0b1f5c] text-lg mb-2 leading-tight m-0">{branch.name}</h4>
+                                                <p className="text-xs text-slate-500 font-medium mb-3 mt-1 flex items-start gap-1.5 m-0 leading-tight">
+                                                    {branch.address}
+                                                </p>
+                                                <a href={branch.map_url || '#'} target="_blank" rel="noreferrer" className="flex items-center justify-center w-full py-2 bg-[#0b1f5c] text-white text-xs font-bold rounded-lg hover:bg-blue-900 transition-colors shadow-md no-underline">
+                                                    {t.viewMap || 'Get Directions'}
+                                                </a>
                                             </div>
-                                    </div>
+                                        </Popup>
+                                    </Marker>
                                 );
-                            }) : (
-                                <div className="w-full h-full flex items-center justify-center text-slate-400 font-bold">No locations found</div>
-                            )}
-                        </div>
+                            })}
+                        </MapContainer>
                     </div>
+
+                    {/* White Shading on 4 sides for 3D/blend effect OVER the map */}
+                    <div className="absolute inset-0 shadow-[inset_0_0_150px_100px_#ffffff] pointer-events-none z-20 mix-blend-normal"></div>
+                    <div className="absolute inset-0 shadow-[inset_0_0_80px_40px_#ffffff] pointer-events-none z-20 mix-blend-normal"></div>
+
+                    {(!branches || branches.length === 0) && (
+                        <div className="absolute inset-0 z-30 flex items-center justify-center text-slate-400 font-bold bg-[#f1f5f9]/80">No locations found</div>
+                    )}
+                </div>
             </section>
 
             {/* Instructors */}
