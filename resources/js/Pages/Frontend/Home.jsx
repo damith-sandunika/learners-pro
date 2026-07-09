@@ -522,8 +522,10 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             </motion.div>
 
             {/* About / Why Choose Us */}
-            <section id="about" className="py-20 md:py-28 px-4 bg-white">
-                <div className="container mx-auto max-w-7xl grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center">
+            <section id="about" className="py-20 md:py-28 px-4 bg-white relative overflow-hidden">
+                <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(#0b1f5c 1.5px, transparent 1.5px)', backgroundSize: '30px 30px' }}></div>
+                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-50 rounded-full blur-[100px] opacity-60 -translate-y-1/2 translate-x-1/3"></div>
+                <div className="container mx-auto max-w-7xl grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center relative z-10">
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="relative">
                         <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border-8 border-white">
                             <img src="/images/logo%20home.jpg" alt="Training Car" className="w-full h-full object-contain bg-slate-100 hover:scale-105 transition-transform duration-700" />
@@ -561,8 +563,15 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             </section>
 
             {/* Packages (Dynamic from Admin Dashboard) */}
-            <section id="packages" className="py-24 bg-slate-50 px-4 border-t border-slate-200">
-                <div className="container mx-auto max-w-7xl">
+            <section id="packages" className="py-24 bg-slate-50 px-4 border-t border-slate-200 relative overflow-hidden">
+                <div className="absolute inset-0 opacity-10">
+                    <img src="/images/1%20(3).jpeg" alt="Background" className="w-full h-full object-cover" />
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-b from-slate-50 via-slate-50/95 to-slate-50"></div>
+                <div className="absolute -left-40 top-20 w-96 h-96 bg-blue-200 rounded-full mix-blend-multiply filter blur-[80px] opacity-40"></div>
+                <div className="absolute -right-40 bottom-20 w-96 h-96 bg-red-200 rounded-full mix-blend-multiply filter blur-[80px] opacity-30"></div>
+                
+                <div className="container mx-auto max-w-7xl relative z-10">
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
                         <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">{t.pkgTitle}</p>
                         <h2 className="text-3xl md:text-4xl font-black text-[#0b1f5c] tracking-tight">{t.pkgHead}</h2>
@@ -636,8 +645,9 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             </section>
 
             {/* Branches */}
-            <section id="branches" className="py-24 bg-white px-4 border-t border-slate-200">
-                <div className="container mx-auto max-w-7xl">
+            <section id="branches" className="py-24 bg-white px-4 border-t border-slate-200 relative overflow-hidden">
+                <div className="absolute inset-0 opacity-[0.02]" style={{ backgroundImage: 'linear-gradient(to right, #808080 1px, transparent 1px), linear-gradient(to bottom, #808080 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
+                <div className="container mx-auto max-w-7xl relative z-10">
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
                         <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">{t.branchTitle}</p>
                         <h2 className="text-3xl font-black text-[#0b1f5c] tracking-tight">{t.branchHead}</h2>
@@ -678,12 +688,19 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                             <div className="col-span-full text-center text-slate-500 font-medium py-10">Branch details will be loaded from the system.</div>
                         )}
                     </div>
+
+                    {/* Google Map Section */}
+                    <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="w-full h-[350px] md:h-[450px] mt-16 rounded-[2rem] overflow-hidden shadow-2xl relative border-[8px] border-white z-10 bg-slate-100">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.7984671122137!2d79.84973307584102!3d6.91468289308436!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae259423c4a2503%3A0xc3f8319f303a27f6!2sColombo%2003%2C%20Colombo!5e0!3m2!1sen!2slk!4v1710345678901!5m2!1sen!2slk" width="100%" height="100%" style={{ border: 0 }} allowFullScreen="" loading="lazy" referrerPolicy="no-referrer-when-downgrade"></iframe>
+                    </motion.div>
                 </div>
             </section>
 
             {/* Instructors */}
-            <section id="instructors" className="py-24 bg-slate-50 px-4 border-t border-slate-200">
-                <div className="container mx-auto max-w-7xl">
+            <section id="instructors" className="py-24 bg-slate-50 px-4 border-t border-slate-200 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-2/3 h-full bg-[#0b1f5c]/[0.03] rounded-l-full blur-[80px] transform translate-x-1/3"></div>
+                <div className="absolute bottom-0 left-0 w-1/2 h-full bg-[#be1212]/[0.03] rounded-r-full blur-[80px] transform -translate-x-1/3"></div>
+                <div className="container mx-auto max-w-7xl relative z-10">
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
                         <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">{t.instTitle}</p>
                         <h2 className="text-3xl font-black text-[#0b1f5c] tracking-tight">{t.instHead}</h2>
@@ -715,7 +732,11 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             </section>
 
             {/* Learning Process */}
-            <section className="py-24 bg-white px-4 border-t border-slate-200 text-center relative overflow-hidden">
+            <section className="py-24 px-4 border-t border-slate-200 text-center relative overflow-hidden">
+                <div className="absolute inset-0">
+                    <img src="/images/1%20(2).jpeg" alt="Background" className="w-full h-full object-cover opacity-30" />
+                    <div className="absolute inset-0 bg-white/90 backdrop-blur-sm"></div>
+                </div>
                 <div className="container mx-auto max-w-7xl relative z-10">
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
                         <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">{t.stepsTitle}</p>
@@ -778,8 +799,9 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             </section>
 
             {/* FULL WIDTH TESTIMONIALS */}
-            <section className="py-24 bg-slate-50 px-4">
-                <div className="container mx-auto max-w-7xl">
+            <section className="py-24 bg-slate-50 px-4 relative overflow-hidden">
+                <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(45deg, #0b1f5c 25%, transparent 25%, transparent 75%, #0b1f5c 75%, #0b1f5c), linear-gradient(45deg, #0b1f5c 25%, transparent 25%, transparent 75%, #0b1f5c 75%, #0b1f5c)', backgroundSize: '40px 40px', backgroundPosition: '0 0, 20px 20px' }}></div>
+                <div className="container mx-auto max-w-7xl relative z-10">
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
                         <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">{t.testiTitle}</p>
                         <h2 className="text-3xl md:text-4xl font-black text-[#0b1f5c] tracking-tight">{t.testiHead}</h2>
@@ -817,9 +839,11 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                 </div>
             </section>
 
-            {/* FAQ & Contact Form (Removed Map) */}
-            <section id="contact" className="py-24 bg-white px-4 border-t border-slate-200">
-                <div className="container mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+            {/* FAQ & Contact Form */}
+            <section id="contact" className="py-24 bg-white px-4 border-t border-slate-200 relative overflow-hidden">
+                <div className="absolute -top-40 -right-40 w-[600px] h-[600px] bg-blue-50/50 rounded-full blur-[100px] pointer-events-none"></div>
+                <div className="absolute -bottom-40 -left-40 w-[600px] h-[600px] bg-red-50/50 rounded-full blur-[100px] pointer-events-none"></div>
+                <div className="container mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-16 items-start relative z-10">
                     {/* FAQ */}
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
                         <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">{t.faqTitle}</p>
@@ -877,12 +901,19 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
             </section>
 
             {/* Footer */}
-            <footer className="bg-slate-950 text-slate-300 pt-20 pb-6 px-4">
-                <div className="container mx-auto max-w-7xl">
+            <footer className="bg-slate-950 text-slate-300 pt-20 pb-6 px-4 relative overflow-hidden border-t-[6px] border-[#be1212]">
+                <div className="absolute inset-0 opacity-10">
+                    <img src="/images/1%20(4).jpeg" alt="Footer bg" className="w-full h-full object-cover" />
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/95 to-slate-950/80"></div>
+                
+                <div className="container mx-auto max-w-7xl relative z-10">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
                         {/* Column 1 */}
                         <div>
-                            <img src="/images/dashboardlogo.png" alt="Sisira" className="h-14 bg-white p-2.5 rounded-xl mb-6" />
+                            <div className="bg-white/10 backdrop-blur-md p-3 rounded-2xl inline-block mb-6 border border-white/10">
+                                <img src="/images/app%20logo.jpeg" alt="Sisila" className="h-12 w-auto rounded-lg" />
+                            </div>
                             <p className="text-sm font-medium mb-6 leading-relaxed opacity-80">
                                 We are committed to providing high quality driving education and making Sri Lankan roads safer.
                             </p>
