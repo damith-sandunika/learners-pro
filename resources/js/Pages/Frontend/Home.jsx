@@ -705,7 +705,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                     
                     {/* Map Background Image (Sri Lanka SVG) */}
                     <div className="absolute inset-0 flex items-center justify-center py-8 opacity-[0.15] mix-blend-multiply pointer-events-none">
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/1/14/Sri_Lanka_location_map.svg" alt="Sri Lanka Map" className="w-auto h-full object-contain filter drop-shadow-xl grayscale" />
+                        <img src="/images/sri-lanka.svg" alt="Sri Lanka Map" className="w-auto h-full object-contain filter drop-shadow-xl grayscale" />
                     </div>
 
                     {/* White Shading on 4 sides for 3D/blend effect */}
