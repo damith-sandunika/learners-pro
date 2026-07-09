@@ -255,22 +255,13 @@ export default function AuthenticatedLayout({ header, children }) {
     };
 
     const SidebarContent = () => (
-        <div className="flex flex-col h-full text-blue-50 relative overflow-hidden shadow-[4px_0_24px_rgba(255,255,255,0.1)] border-r border-white/5" style={{ backgroundColor: '#1933C6' }}>
-            {/* Low-Poly Geometric Background Pattern */}
-            <div className="absolute inset-0 pointer-events-none opacity-20" style={{ mixBlendMode: 'overlay' }}>
-                <div className="absolute -top-10 -left-10 w-64 h-64 bg-white" style={{ clipPath: 'polygon(0 0, 100% 0, 60% 100%, 0 60%)' }}></div>
-                <div className="absolute top-20 right-0 w-48 h-48 bg-white" style={{ clipPath: 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)' }}></div>
-                <div className="absolute top-64 -left-10 w-72 h-72 bg-blue-300" style={{ clipPath: 'polygon(20% 0%, 100% 20%, 80% 100%, 0% 80%)' }}></div>
-                <div className="absolute bottom-10 right-0 w-56 h-56 bg-cyan-200" style={{ clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)' }}></div>
-                <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-white" style={{ clipPath: 'polygon(0 40%, 60% 0, 100% 60%, 40% 100%)' }}></div>
-            </div>
-
+        <div className="flex flex-col h-full bg-white relative overflow-hidden border-r border-gray-200">
             {/* Logo */}
-            <div className="relative flex flex-col items-center py-7 px-4 border-b border-white/10 z-10">
+            <div className="relative flex flex-col items-center py-7 px-4 border-b border-gray-100 z-10">
                 <img
                     src={logoPath}
                     alt="Logo"
-                    className="h-16 w-auto max-w-[140px] object-contain mb-4 drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]"
+                    className="h-16 w-auto max-w-[140px] object-contain mb-4"
                     onError={(e) => {
                         if (e.target.src !== defaultLogo) {
                             e.target.src = defaultLogo;
@@ -279,8 +270,8 @@ export default function AuthenticatedLayout({ header, children }) {
                         }
                     }}
                 />
-                <h1 className="text-sm font-black text-white text-center leading-tight drop-shadow-sm">{centerName}</h1>
-                <span className="mt-1 text-[10px] font-bold text-blue-200 uppercase tracking-widest bg-black/20 px-2 py-0.5 rounded-full">
+                <h1 className="text-sm font-black text-blue-900 text-center leading-tight">{centerName}</h1>
+                <span className="mt-1 text-[10px] font-bold text-blue-700 uppercase tracking-widest bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
                     {user?.is_super_admin ? 'Super Admin' : user?.is_branch_manager ? 'Branch Manager' : user?.is_instructor ? 'Instructor' : user?.is_student ? 'Student Portal' : 'Management System'}
                 </span>
             </div>
@@ -293,23 +284,16 @@ export default function AuthenticatedLayout({ header, children }) {
                         href={getRoute(item.route)}
                         onClick={() => setSidebarOpen(false)}
                         className={`group relative flex items-center gap-3 px-3 py-2.5 text-sm rounded-xl transition-all duration-200 font-semibold overflow-hidden ${isActive(item.route)
-                                ? 'bg-white text-[#1933C6] shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-1 ring-black/5'
-                                : 'text-blue-100/80 hover:bg-white/10 hover:text-white hover:translate-x-1'
+                                ? 'bg-blue-50 text-blue-700 shadow-sm border border-blue-100'
+                                : 'text-gray-600 hover:bg-gray-50 hover:text-blue-600'
                             }`}
                     >
-                        {isActive(item.route) && (
-                            <div className="absolute right-0 top-0 bottom-0 w-24 pointer-events-none" style={{ background: 'linear-gradient(to left, rgba(25,51,198,0.35), transparent)' }}></div>
-                        )}
-                        {!isActive(item.route) && (
-                            <div className="absolute bottom-0 left-2 right-2 h-px rounded-full pointer-events-none" style={{ background: 'linear-gradient(to right, transparent, rgba(255,255,255,0.35), transparent)' }}></div>
-                        )}
-                        
-                        <div className={`relative z-10 flex-shrink-0 [&>svg]:w-5 [&>svg]:h-5 transition-transform duration-200 ${isActive(item.route) ? 'text-[#1933C6]' : 'group-hover:scale-110'}`}>
+                        <div className={`relative z-10 flex-shrink-0 [&>svg]:w-5 [&>svg]:h-5 transition-transform duration-200 ${isActive(item.route) ? 'text-blue-700' : 'group-hover:scale-110 text-gray-400 group-hover:text-blue-500'}`}>
                             {item.icon}
                         </div>
 
                         <span className="relative z-10 flex-1">{item.name}</span>
-                        {isActive(item.route) && <span className="relative z-10 h-1.5 w-1.5 rounded-full bg-[#1933C6] animate-pulse" />}
+                        {isActive(item.route) && <span className="relative z-10 h-1.5 w-1.5 rounded-full bg-blue-600" />}
                         {!isActive(item.route) && (
                             <svg className="relative z-10 w-3.5 h-3.5 opacity-30 group-hover:opacity-70 transition-opacity duration-200 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
@@ -320,19 +304,9 @@ export default function AuthenticatedLayout({ header, children }) {
             </nav>
 
             {/* Footer */}
-            <div className="relative px-4 py-2 mt-auto border-t border-white/10 text-center z-10 bg-white/5 backdrop-blur-md overflow-hidden">
-                <div className="absolute inset-0 pointer-events-none opacity-50 bg-gradient-to-t from-white/10 to-transparent"></div>
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-16 bg-white/20 rounded-full blur-2xl"></div>
-
-                <div className="absolute inset-0 pointer-events-none opacity-30 overflow-hidden">
-                    <div className="absolute top-1 left-2 w-6 h-6 rounded-full border border-white/40"></div>
-                    <div className="absolute -bottom-2 right-4 w-10 h-10 rounded-full border-2 border-white/20"></div>
-                    <div className="absolute top-2 right-1 w-2 h-2 rounded-full bg-white/50"></div>
-                    <div className="absolute bottom-1 left-6 w-3 h-3 rounded-full border border-white/60"></div>
-                </div>
-
-                <p className="relative z-10 text-[8px] text-blue-100 uppercase tracking-widest font-bold mb-0.5">Powered by</p>
-                <p className="relative z-10 text-xs font-black text-white tracking-widest uppercase drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]">DSRZone</p>
+            <div className="relative px-4 py-3 mt-auto border-t border-gray-100 text-center z-10 bg-gray-50">
+                <p className="relative z-10 text-[9px] text-gray-500 uppercase tracking-widest font-bold mb-0.5">Powered by</p>
+                <p className="relative z-10 text-xs font-black text-blue-900 tracking-widest uppercase">DSRZone</p>
             </div>
         </div>
     );
@@ -342,18 +316,18 @@ export default function AuthenticatedLayout({ header, children }) {
             {/* Mobile Overlay */}
             {sidebarOpen && (
                 <div
-                    className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-20 md:hidden"
+                    className="fixed inset-0 bg-slate-900/60 z-20 md:hidden"
                     onClick={() => setSidebarOpen(false)}
                 />
             )}
 
             {/* Sidebar - Desktop */}
-            <aside className="hidden md:flex w-64 flex-col fixed h-full z-10 shadow-2xl shadow-slate-900/10">
+            <aside className="hidden md:flex w-64 flex-col fixed inset-y-0 z-10 bg-white border-r border-gray-200">
                 <SidebarContent />
             </aside>
 
             {/* Sidebar - Mobile */}
-            <aside className={`md:hidden fixed top-0 left-0 h-full w-64 flex flex-col z-30 transform transition-transform duration-300 shadow-2xl ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+            <aside className={`md:hidden fixed top-0 left-0 bottom-0 w-64 flex flex-col z-30 bg-white transition-transform duration-300 shadow-2xl ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
                 <SidebarContent />
             </aside>
 
