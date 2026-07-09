@@ -9,6 +9,7 @@ use Inertia\Response;
 use Inertia\Inertia;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\Encoders\WebpEncoder;
 
 /**
  * Branch Controller
@@ -102,8 +103,8 @@ class BranchController extends Controller
             $manager = new ImageManager(new Driver());
             $file = $request->file('image');
             $filename = time() . '_branch_' . \Illuminate\Support\Str::random(5) . '.webp';
-            $image = $manager->read($file)->scaleDown(width: 1200);
-            $encoded = $image->toWebp(40);
+            $image = $manager->decode($file)->scaleDown(width: 1200);
+            $encoded = $image->encode(new WebpEncoder(quality: 40));
             \Illuminate\Support\Facades\Storage::disk('public')->put('branches/' . $filename, $encoded->toString());
             $data['image'] = 'branches/' . $filename;
         }
@@ -200,8 +201,8 @@ class BranchController extends Controller
             $manager = new ImageManager(new Driver());
             $file = $request->file('image');
             $filename = time() . '_branch_' . $id . '.webp';
-            $image = $manager->read($file)->scaleDown(width: 1200);
-            $encoded = $image->toWebp(40);
+            $image = $manager->decode($file)->scaleDown(width: 1200);
+            $encoded = $image->encode(new WebpEncoder(quality: 40));
             \Illuminate\Support\Facades\Storage::disk('public')->put('branches/' . $filename, $encoded->toString());
             $data['image'] = 'branches/' . $filename;
         }

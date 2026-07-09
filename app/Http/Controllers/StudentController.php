@@ -12,6 +12,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\Encoders\WebpEncoder;
 
 /**
  * Student Controller
@@ -445,10 +446,10 @@ class StudentController extends Controller
                 }
                 
                 $filename = time() . '_' . $prefix . '_' . $studentId . '.webp';
-                $image = $manager->read($file);
+                $image = $manager->decode($file);
                 // Resize if too large and compress heavily
                 $image->scaleDown(width: 1200);
-                $encoded = $image->toWebp(40); // 40% quality for maximum compression
+                $encoded = $image->encode(new WebpEncoder(quality: 40)); // 40% quality for maximum compression
                 
                 \Storage::disk('public')->put('student_documents/' . $filename, $encoded->toString());
                 return 'student_documents/' . $filename;

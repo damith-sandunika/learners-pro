@@ -15,6 +15,16 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
     const [activeFaq, setActiveFaq] = useState(null);
     const [currentSlide, setCurrentSlide] = useState(0);
     const [lang, setLang] = useState('en');
+    const [activeMapPin, setActiveMapPin] = useState(0);
+
+    // Map pin animation loop
+    useEffect(() => {
+        if (!branches || branches.length === 0) return;
+        const timer = setInterval(() => {
+            setActiveMapPin(prev => (prev + 1) % branches.length);
+        }, 4000); // changes every 4 seconds
+        return () => clearInterval(timer);
+    }, [branches]);
 
     const translations = {
         en: {
@@ -685,14 +695,89 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                 </div>
                             </motion.div>
                         )) : (
-                            <div className="col-span-full text-center text-slate-500 font-medium py-10">Branch details will be loaded from the system.</div>
                         )}
                     </div>
+                </div>
+                
+                {/* Custom Animated Map Section - FULL WIDTH */}
+                <div className="w-full h-[500px] md:h-[600px] mt-24 relative bg-[#f1f5f9] group overflow-hidden border-t border-b border-slate-200">
+                    
+                    {/* Map Background Image (Sri Lanka SVG) */}
+                    <div className="absolute inset-0 flex items-center justify-center py-8 opacity-[0.15] mix-blend-multiply pointer-events-none">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/1/14/Sri_Lanka_location_map.svg" alt="Sri Lanka Map" className="w-auto h-full object-contain filter drop-shadow-xl grayscale" />
+                    </div>
 
-                    {/* Google Map Section */}
-                    <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="w-full h-[350px] md:h-[450px] mt-16 rounded-[2rem] overflow-hidden shadow-2xl relative border-[8px] border-white z-10 bg-slate-100">
-                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.7984671122137!2d79.84973307584102!3d6.91468289308436!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae259423c4a2503%3A0xc3f8319f303a27f6!2sColombo%2003%2C%20Colombo!5e0!3m2!1sen!2slk!4v1710345678901!5m2!1sen!2slk" width="100%" height="100%" style={{ border: 0 }} allowFullScreen="" loading="lazy" referrerPolicy="no-referrer-when-downgrade"></iframe>
-                    </motion.div>
+                    {/* White Shading on 4 sides for 3D/blend effect */}
+                    <div className="absolute inset-0 shadow-[inset_0_0_150px_100px_#ffffff] pointer-events-none z-20"></div>
+                    <div className="absolute inset-0 shadow-[inset_0_0_80px_40px_#ffffff] pointer-events-none z-20"></div>
+
+                    {/* Dynamic Pins */}
+                    <div className="absolute inset-0 z-30 max-w-5xl mx-auto relative">
+                        {branches && branches.length > 0 ? branches.map((branch, i) => {
+                            // Scatter coordinates for Sri Lanka map bounds
+                            const positions = [
+                                { top: '35%', left: '35%' },
+                                { top: '65%', left: '45%' },
+                                { top: '45%', left: '55%' },
+                                { top: '75%', left: '40%' },
+                                { top: '25%', left: '50%' },
+                                { top: '55%', left: '30%' },
+                                { top: '85%', left: '55%' },
+                                { top: '30%', left: '60%' },
+                            ];
+                            const pos = positions[i % positions.length];
+                            const isActive = activeMapPin === i;
+
+                            return (
+                                <div key={i} className="absolute" style={{ top: pos.top, left: pos.left, transform: 'translate(-50%, -100%)' }}>
+                                    {/* The Pin */}
+                                    <div className={`relative flex flex-col items-center justify-center cursor-pointer transition-all duration-500 ${isActive ? 'scale-110 z-40' : 'scale-90 opacity-70 z-10 hover:scale-100 hover:opacity-100'}`} onClick={() => setActiveMapPin(i)}>
+                                        
+                                        {/* Pulse Animation when active */}
+                                        {isActive && (
+                                            <div className="absolute w-12 h-12 bg-red-500 rounded-full animate-ping opacity-60 bottom-0 mb-2"></div>
+                                        )}
+                                        
+                                        {/* Straight Location Icon */}
+                                        <div className="relative z-10 text-[#be1212] drop-shadow-lg filter transform origin-bottom hover:-translate-y-1 transition-transform">
+                                            <MapPin className="w-12 h-12 fill-current text-white stroke-[1.5]" />
+                                        </div>
+                                        <div className="w-6 h-1.5 bg-black/20 rounded-[100%] blur-[2px] mt-0"></div>
+
+                                                {/* Info Card */}
+                                                <AnimatePresence>
+                                                    {isActive && (
+                                                        <motion.div 
+                                                            initial={{ opacity: 0, y: 15, scale: 0.8 }}
+                                                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                                                            exit={{ opacity: 0, y: 15, scale: 0.8 }}
+                                                            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                                                            className="absolute bottom-full mb-3 w-64 bg-white rounded-2xl shadow-2xl overflow-hidden"
+                                                            style={{ transformOrigin: 'bottom center' }}
+                                                        >
+                                                            <div className="h-1.5 bg-[#be1212]"></div>
+                                                            <div className="p-5">
+                                                                <h4 className="font-black text-[#0b1f5c] text-lg mb-2 leading-tight">{branch.name}</h4>
+                                                                <p className="text-xs text-slate-500 font-medium mb-4 flex items-start gap-1.5">
+                                                                    <MapPin className="w-4 h-4 flex-shrink-0 mt-0 text-[#be1212]" />
+                                                                    {branch.address}
+                                                                </p>
+                                                                <a href={branch.map_url || '#'} target="_blank" rel="noreferrer" className="flex items-center justify-center w-full py-2.5 bg-[#0b1f5c] text-white text-xs font-bold rounded-xl hover:bg-blue-900 transition-colors shadow-md">
+                                                                    {t.viewMap || 'Get Directions'} <ChevronRight className="w-4 h-4 ml-1" />
+                                                                </a>
+                                                            </div>
+                                                            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white rotate-45 transform origin-center"></div>
+                                                        </motion.div>
+                                                    )}
+                                                </AnimatePresence>
+                                            </div>
+                                    </div>
+                                );
+                            }) : (
+                                <div className="w-full h-full flex items-center justify-center text-slate-400 font-bold">No locations found</div>
+                            )}
+                        </div>
+                    </div>
                 </div>
             </section>
 
