@@ -779,7 +779,6 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                             )}
                         </div>
                     </div>
-                </div>
             </section>
 
             {/* Instructors */}
