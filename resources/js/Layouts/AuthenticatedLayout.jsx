@@ -256,9 +256,17 @@ export default function AuthenticatedLayout({ header, children }) {
 
     const SidebarContent = () => (
         <div className="flex flex-col h-full text-blue-50 relative overflow-hidden shadow-[4px_0_24px_rgba(255,255,255,0.1)] border-r border-white/5" style={{ backgroundColor: '#1933C6' }}>
+            {/* Low-Poly Geometric Background Pattern */}
+            <div className="absolute inset-0 pointer-events-none opacity-20" style={{ mixBlendMode: 'overlay' }}>
+                <div className="absolute -top-10 -left-10 w-64 h-64 bg-white" style={{ clipPath: 'polygon(0 0, 100% 0, 60% 100%, 0 60%)' }}></div>
+                <div className="absolute top-20 right-0 w-48 h-48 bg-white" style={{ clipPath: 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)' }}></div>
+                <div className="absolute top-64 -left-10 w-72 h-72 bg-blue-300" style={{ clipPath: 'polygon(20% 0%, 100% 20%, 80% 100%, 0% 80%)' }}></div>
+                <div className="absolute bottom-10 right-0 w-56 h-56 bg-cyan-200" style={{ clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)' }}></div>
+                <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-white" style={{ clipPath: 'polygon(0 40%, 60% 0, 100% 60%, 40% 100%)' }}></div>
+            </div>
 
             {/* Logo */}
-            <div className="relative flex flex-col items-center py-7 px-4 border-b-2 border-white/20 z-10">
+            <div className="relative flex flex-col items-center py-7 px-4 border-b border-white/10 z-10">
                 <img
                     src={logoPath}
                     alt="Logo"
@@ -278,15 +286,15 @@ export default function AuthenticatedLayout({ header, children }) {
             </div>
 
             {/* Navigation */}
-            <nav className="relative flex-1 overflow-y-auto min-h-0 py-4 px-3 space-y-1 z-10 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <nav className="relative flex-1 overflow-y-auto py-4 px-3 space-y-1 custom-scrollbar z-10">
                 {menuItems.map((item) => (
                     <Link
                         key={item.name}
                         href={getRoute(item.route)}
                         onClick={() => setSidebarOpen(false)}
                         className={`group relative flex items-center gap-3 px-3 py-2.5 text-sm rounded-xl transition-all duration-200 font-semibold overflow-hidden ${isActive(item.route)
-                            ? 'bg-white text-[#1933C6] shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-1 ring-black/5'
-                            : 'text-blue-100/80 hover:bg-white/10 hover:text-white hover:translate-x-1'
+                                ? 'bg-white text-[#1933C6] shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-1 ring-black/5'
+                                : 'text-blue-100/80 hover:bg-white/10 hover:text-white hover:translate-x-1'
                             }`}
                     >
                         {isActive(item.route) && (
@@ -295,7 +303,7 @@ export default function AuthenticatedLayout({ header, children }) {
                         {!isActive(item.route) && (
                             <div className="absolute bottom-0 left-2 right-2 h-px rounded-full pointer-events-none" style={{ background: 'linear-gradient(to right, transparent, rgba(255,255,255,0.35), transparent)' }}></div>
                         )}
-
+                        
                         <div className={`relative z-10 flex-shrink-0 [&>svg]:w-5 [&>svg]:h-5 transition-transform duration-200 ${isActive(item.route) ? 'text-[#1933C6]' : 'group-hover:scale-110'}`}>
                             {item.icon}
                         </div>
@@ -312,8 +320,9 @@ export default function AuthenticatedLayout({ header, children }) {
             </nav>
 
             {/* Footer */}
-            <div className="relative px-4 py-2 mt-auto border-t border-white/10 text-center z-10 bg-[#1933C6] overflow-hidden">
+            <div className="relative px-4 py-2 mt-auto border-t border-white/10 text-center z-10 bg-white/5 backdrop-blur-md overflow-hidden">
                 <div className="absolute inset-0 pointer-events-none opacity-50 bg-gradient-to-t from-white/10 to-transparent"></div>
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-16 bg-white/20 rounded-full blur-2xl"></div>
 
                 <div className="absolute inset-0 pointer-events-none opacity-30 overflow-hidden">
                     <div className="absolute top-1 left-2 w-6 h-6 rounded-full border border-white/40"></div>
@@ -330,25 +339,29 @@ export default function AuthenticatedLayout({ header, children }) {
 
     return (
         <div className="min-h-screen flex overflow-x-hidden max-w-[100vw] relative bg-blue-50">
-            <style>{BG_STYLE}</style>
-
+            {/* Mobile Overlay */}
             {sidebarOpen && (
                 <div
-                    className="fixed inset-0 bg-slate-900/80 z-20 md:hidden"
+                    className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-20 md:hidden"
                     onClick={() => setSidebarOpen(false)}
                 />
             )}
 
-            <aside className="hidden md:flex w-64 flex-col fixed inset-y-0 z-10 shadow-2xl shadow-slate-900/10">
+            {/* Sidebar - Desktop */}
+            <aside className="hidden md:flex w-64 flex-col fixed h-full z-10 shadow-2xl shadow-slate-900/10">
                 <SidebarContent />
             </aside>
 
-            <aside className={`md:hidden fixed inset-y-0 left-0 w-64 flex flex-col z-30 transition-transform duration-300 shadow-2xl ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+            {/* Sidebar - Mobile */}
+            <aside className={`md:hidden fixed top-0 left-0 h-full w-64 flex flex-col z-30 transform transition-transform duration-300 shadow-2xl ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
                 <SidebarContent />
             </aside>
 
+            {/* Main */}
             <div className="flex-1 md:ml-64 flex flex-col min-h-screen min-w-0 relative z-10">
-                <header className="min-h-[4rem] py-2 sticky top-0 z-20 flex items-center justify-between px-2 md:px-4 relative shadow-md" style={{ backgroundColor: '#090087' }}>
+                {/* Top Header */}
+                <header className="h-16 sticky top-0 z-20 flex items-center justify-between px-4 md:px-6 relative shadow-md" style={{ backgroundColor: '#090087' }}>
+                    {/* White Circles Pattern */}
                     <div className="absolute inset-0 pointer-events-none opacity-30 flex items-center justify-around overflow-hidden">
                         <div className="w-48 h-48 rounded-full border-[16px] border-white/10 -translate-y-12"></div>
                         <div className="w-24 h-24 rounded-full border-8 border-white/20 translate-y-8"></div>
@@ -356,20 +369,25 @@ export default function AuthenticatedLayout({ header, children }) {
                         <div className="w-16 h-16 rounded-full border-4 border-white/30 translate-y-6"></div>
                     </div>
 
-                    <div className="flex items-center z-10 flex-shrink-0 w-10 md:w-0">
+                    {/* Left: Hamburger (mobile) + Center name */}
+                    <div className="flex items-center gap-3 z-10">
                         <button
                             onClick={() => setSidebarOpen(!sidebarOpen)}
-                            className="md:hidden p-1.5 rounded-xl text-blue-100 hover:bg-white/10 transition-colors"
+                            className="md:hidden p-2 -ml-1 rounded-xl text-blue-100 hover:bg-white/10 transition-colors"
                         >
-                            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
                             </svg>
                         </button>
+                        <div className="hidden md:block">
+                            <p className="text-base font-black text-white leading-none tracking-tight">{centerName}</p>
+                            <p className="text-[10px] font-bold text-blue-200 uppercase tracking-widest mt-0.5">Learners Management System</p>
+                        </div>
                     </div>
 
-                    <div className="flex-1 flex flex-col items-center justify-center pointer-events-none px-2 z-10 text-center">
-                        <p className="text-sm sm:text-base font-black text-white leading-tight break-words">{centerName}</p>
-                        <p className="text-[9px] sm:text-[10px] font-bold text-blue-200 uppercase tracking-widest mt-0.5">Learners Management System</p>
+                    {/* Center: Mobile Name */}
+                    <div className="md:hidden absolute inset-0 flex items-center justify-center pointer-events-none px-12 z-10">
+                        <p className="text-sm font-black text-white truncate">{centerName}</p>
                     </div>
 
                     <div className="flex items-center justify-end gap-2 sm:gap-3 z-10 flex-shrink-0">
