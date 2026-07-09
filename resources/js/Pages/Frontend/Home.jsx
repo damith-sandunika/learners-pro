@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -10,14 +10,46 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
-const MapController = ({ center }) => {
+const FitBoundsController = ({ coordsList }) => {
     const map = useMap();
     useEffect(() => {
-        if (center) {
-            map.flyTo(center, 14, { duration: 1.5 });
+        if (coordsList && coordsList.length > 0) {
+            const bounds = L.latLngBounds(coordsList);
+            map.fitBounds(bounds, { padding: [50, 50], maxZoom: 8 });
         }
-    }, [center, map]);
+    }, [coordsList, map]);
     return null;
+};
+
+const BranchMarker = ({ branch, coords, isActive, onClick, viewMapText }) => {
+    const markerRef = useRef(null);
+    useEffect(() => {
+        if (markerRef.current) {
+            if (isActive) markerRef.current.openPopup();
+            else markerRef.current.closePopup();
+        }
+    }, [isActive]);
+    
+    return (
+        <Marker 
+            position={coords} 
+            icon={createCustomIcon(isActive)}
+            eventHandlers={{ click: onClick }}
+            ref={markerRef}
+        >
+            <Popup autoPan={false} closeButton={false} className="custom-branch-popup" offset={[0, -20]}>
+                <div className="w-56 p-1">
+                    <h4 className="font-black text-[#0b1f5c] text-lg mb-2 leading-tight m-0">{branch.name}</h4>
+                    <p className="text-xs text-slate-500 font-medium mb-3 mt-1 flex items-start gap-1.5 m-0 leading-tight">
+                        {branch.address}
+                    </p>
+                    <a href={branch.map_url || '#'} target="_blank" rel="noreferrer" className="flex items-center justify-center w-full py-2 bg-[#0b1f5c] text-white text-xs font-bold rounded-lg hover:bg-blue-900 transition-colors shadow-md no-underline">
+                        {viewMapText || 'Get Directions'}
+                    </a>
+                </div>
+            </Popup>
+        </Marker>
+    );
 };
 
 const createCustomIcon = (isActive) => {
@@ -748,16 +780,15 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
                             />
                             
-                            {/* Controller to fly to active branch */}
-                            <MapController center={
-                                branches && branches.length > 0 && activeMapPin < branches.length 
-                                    ? [
-                                        // Fake coordinates for demo since DB only has map_url
-                                        [7.2906, 80.6337], [6.9271, 79.8612], [6.0535, 80.2210], 
-                                        [8.3496, 80.4070], [6.8480, 81.0118], [7.7102, 81.6924], 
-                                        [6.9744, 79.9116], [6.8402, 79.9953]
-                                      ][activeMapPin % 8]
-                                    : null
+                            {/* Controller to fit map to all bounds */}
+                            <FitBoundsController coordsList={
+                                branches && branches.length > 0 
+                                ? branches.map((_, i) => [
+                                    [7.2906, 80.6337], [6.9271, 79.8612], [6.0535, 80.2210], 
+                                    [8.3496, 80.4070], [6.8480, 81.0118], [7.7102, 81.6924], 
+                                    [6.9744, 79.9116], [6.8402, 79.9953]
+                                ][i % 8])
+                                : []
                             } />
 
                             {branches && branches.length > 0 && branches.map((branch, i) => {
@@ -768,24 +799,14 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                 ][i % 8];
                                 
                                 return (
-                                    <Marker 
+                                    <BranchMarker 
                                         key={i} 
-                                        position={coords} 
-                                        icon={createCustomIcon(activeMapPin === i)}
-                                        eventHandlers={{ click: () => setActiveMapPin(i) }}
-                                    >
-                                        <Popup closeButton={false} className="custom-branch-popup" offset={[0, -20]}>
-                                            <div className="w-56 p-1">
-                                                <h4 className="font-black text-[#0b1f5c] text-lg mb-2 leading-tight m-0">{branch.name}</h4>
-                                                <p className="text-xs text-slate-500 font-medium mb-3 mt-1 flex items-start gap-1.5 m-0 leading-tight">
-                                                    {branch.address}
-                                                </p>
-                                                <a href={branch.map_url || '#'} target="_blank" rel="noreferrer" className="flex items-center justify-center w-full py-2 bg-[#0b1f5c] text-white text-xs font-bold rounded-lg hover:bg-blue-900 transition-colors shadow-md no-underline">
-                                                    {t.viewMap || 'Get Directions'}
-                                                </a>
-                                            </div>
-                                        </Popup>
-                                    </Marker>
+                                        branch={branch}
+                                        coords={coords}
+                                        isActive={activeMapPin === i}
+                                        onClick={() => setActiveMapPin(i)}
+                                        viewMapText={t.viewMap}
+                                    />
                                 );
                             })}
                         </MapContainer>
