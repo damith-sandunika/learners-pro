@@ -35,6 +35,8 @@ class Branch extends Model
         'email',
         'image',
         'map_url',
+        'latitude',
+        'longitude',
     ];
 
     /**
