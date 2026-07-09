@@ -1,6 +1,6 @@
 // Service Worker for Sisira Driving Training School PWA
-const CACHE_NAME = 'sisira-dts-v2';
-const RUNTIME_CACHE = 'sisira-dts-runtime-v2';
+const CACHE_NAME = 'sisira-dts-v3';
+const RUNTIME_CACHE = 'sisira-dts-runtime-v3';
 
 // Assets to cache on install
 const STATIC_ASSETS = [
