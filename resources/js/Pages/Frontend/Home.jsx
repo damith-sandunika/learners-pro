@@ -13,11 +13,13 @@ import L from 'leaflet';
 const FitBoundsController = ({ coordsList }) => {
     const map = useMap();
     useEffect(() => {
-        if (coordsList && coordsList.length > 0) {
+        if (coordsList && coordsList.length === 1) {
+            map.setView(coordsList[0], 12);
+        } else if (coordsList && coordsList.length > 1) {
             const bounds = L.latLngBounds(coordsList);
-            map.fitBounds(bounds, { padding: [50, 50], maxZoom: 8 });
+            map.fitBounds(bounds, { padding: [80, 80], maxZoom: 10 });
         }
-    }, [coordsList, map]);
+    }, [JSON.stringify(coordsList), map]);
     return null;
 };
 
@@ -735,13 +737,23 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                 transition={{ delay: i * 0.1 }}
                                 className="bg-slate-50 rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-xl transition-all duration-300 group"
                             >
-                                <div className="h-48 bg-slate-200 relative overflow-hidden">
+                                <div className="h-52 bg-slate-200 relative overflow-hidden">
                                     {branch.image ? (
                                         <img src={branch.image} alt={branch.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center text-slate-400 bg-slate-200 group-hover:scale-110 transition-transform duration-500"><Building className="w-12 h-12" /></div>
                                     )}
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                                    {/* Permanent bottom shade */}
+                                    <div className="absolute inset-0 bg-gradient-to-t from-[#0b1f5c]/80 via-black/20 to-transparent"></div>
+                                    {/* Branch name on image */}
+                                    <div className="absolute bottom-0 left-0 right-0 p-4">
+                                        <h3 className="text-white font-black text-lg leading-tight drop-shadow-lg">{branch.name}</h3>
+                                        {branch.address && (
+                                            <p className="text-white/75 text-xs mt-1 flex items-center gap-1 line-clamp-1">
+                                                <MapPin className="w-3 h-3 flex-shrink-0" />{branch.address}
+                                            </p>
+                                        )}
+                                    </div>
                                 </div>
                                 <div className="p-6">
                                     <h3 className="text-xl font-black text-[#0b1f5c] mb-4">{branch.name}</h3>
