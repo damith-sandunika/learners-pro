@@ -695,6 +695,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                 </div>
                             </motion.div>
                         )) : (
+                            <div className="col-span-full text-center text-slate-500 font-medium py-10">Branch details will be loaded from the system.</div>
                         )}
                     </div>
                 </div>
