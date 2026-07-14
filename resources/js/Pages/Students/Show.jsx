@@ -419,7 +419,7 @@ export default function Show({ student }) {
         // Step-specific requirements
         switch (currentStep) {
             case "registration":
-                return student.nic_verified && student.medical_verified;
+                return true; // Auto-pass registration since documents are removed
             case "written_exam":
                 return student.exam_status === "Passed";
             case "trial":
@@ -867,913 +867,119 @@ export default function Show({ student }) {
                                 </button>
                             </div>
                         )}
-
-                        {/* Registration Information */}
-                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6">
-                            <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6">
-                                📌 Registration Details
-                            </h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {/* Student Details Card */}
+                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+                            <div className="bg-indigo-50 border-b border-indigo-100 p-4 md:p-6 flex items-center justify-between">
                                 <div>
-                                    <label className="block text-sm font-bold text-slate-900 mb-2">
+                                    <h3 className="text-sm sm:text-lg lg:text-xl font-black text-indigo-900">
+                                        📌 Registration Details
+                                    </h3>
+                                    <p className="text-xs sm:text-sm text-indigo-700 mt-1 font-medium">
+                                        Student Information and Enrollment Summary
+                                    </p>
+                                </div>
+                                <div className="hidden sm:block p-3 bg-white rounded-xl shadow-sm">
+                                    <FileText className="w-8 h-8 text-indigo-500" />
+                                </div>
+                            </div>
+                            
+                            <div className="p-4 md:p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {/* Name */}
+                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+                                        Full Name
+                                    </label>
+                                    <p className="text-sm sm:text-base font-bold text-slate-900">
+                                        {student.full_name || "N/A"}
+                                    </p>
+                                </div>
+
+                                {/* NIC Number */}
+                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
                                         NIC Number
                                     </label>
-                                    <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
+                                    <p className="text-sm sm:text-base font-bold text-slate-900 flex items-center">
                                         {student.nic || "Not provided"}
                                     </p>
                                 </div>
-                                <div>
-                                    <label className="block text-sm font-bold text-slate-900 mb-2 whitespace-nowrap">
+
+                                {/* Phone */}
+                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+                                        Phone Number
+                                    </label>
+                                    <p className="text-sm sm:text-base font-bold text-slate-900">
+                                        {student.phone || "Not provided"}
+                                    </p>
+                                </div>
+
+                                {/* Address */}
+                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 md:col-span-2 lg:col-span-3">
+                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+                                        Address
+                                    </label>
+                                    <p className="text-sm sm:text-base font-bold text-slate-900">
+                                        {student.address || "Not provided"}
+                                    </p>
+                                </div>
+
+                                {/* Registration Date */}
+                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
                                         Registration Date
                                     </label>
-                                    <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
+                                    <p className="text-sm sm:text-base font-bold text-slate-900">
                                         {formatDate(student.admission_date)}
                                     </p>
                                 </div>
-                            </div>
 
-                            {/* NIC Front Upload & Verification */}
-                            <div className="mt-6 pt-6 border-t border-slate-300">
-                                <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">
-                                    📄 NIC Front
-                                </h4>
-                                {(() => {
-                                    const doc = getDocumentByType("NIC_Front");
-                                    return doc && doc.file_path ? (
-                                        <>
-                                            <div className="flex items-center justify-between p-4 bg-white/50 border border-slate-300 rounded-lg">
-                                                <div className="flex items-center space-x-3 flex-1 min-w-0">
-                                                    <FileText className="w-5 h-5 text-indigo-600 flex-shrink-0" />
-                                                    <div className="flex-1 min-w-0">
-                                                        <p className="font-bold text-slate-900">
-                                                            NIC Front Uploaded
-                                                        </p>
-                                                        <p
-                                                            className="text-xs text-slate-600 truncate max-w-[200px] md:max-w-none"
-                                                            title={
-                                                                doc.file_name
-                                                            }
-                                                        >
-                                                            {doc.file_name
-                                                                .length > 40
-                                                                ? doc.file_name.substring(
-                                                                      0,
-                                                                      40,
-                                                                  ) + "..."
-                                                                : doc.file_name}
-                                                        </p>
-                                                    </div>
-                                                    <span
-                                                        className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-bold ml-2 ${
-                                                            student.nic_front_verified
-                                                                ? "bg-green-100 text-green-800 border border-green-300"
-                                                                : "bg-yellow-100 text-yellow-800 border border-yellow-300"
-                                                        }`}
-                                                    >
-                                                        {student.nic_front_verified
-                                                            ? "✅ Verified"
-                                                            : "🕒 Pending Approval"}
-                                                    </span>
-                                                </div>
-                                                <div className="flex items-center space-x-2">
-                                                    <a
-                                                        href={route(
-                                                            "documents.view",
-                                                            doc.id,
-                                                        )}
-                                                        target="_blank"
-                                                        className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-all"
-                                                        title="View"
-                                                    >
-                                                        <Eye className="w-4 h-4" />
-                                                    </a>
-                                                    {(isAdmin ||
-                                                        user?.id ===
-                                                            student.user_id) && (
-                                                        <>
-                                                            {isAdmin && (
-                                                                <button
-                                                                    onClick={() =>
-                                                                        handleDocumentVerification(
-                                                                            "NIC_Front",
-                                                                            !student.nic_front_verified,
-                                                                        )
-                                                                    }
-                                                                    className={`p-2 rounded-lg transition-all ${
-                                                                        student.nic_front_verified
-                                                                            ? "bg-green-100 hover:bg-green-200 text-green-700"
-                                                                            : "bg-gray-100 hover:bg-gray-200 text-gray-700"
-                                                                    }`}
-                                                                    title={
-                                                                        student.nic_front_verified
-                                                                            ? "Unverify"
-                                                                            : "Verify"
-                                                                    }
-                                                                >
-                                                                    {student.nic_front_verified ? (
-                                                                        <CheckCircle2 className="w-4 h-4" />
-                                                                    ) : (
-                                                                        <Clock className="w-4 h-4" />
-                                                                    )}
-                                                                </button>
-                                                            )}
-                                                            <button
-                                                                onClick={() =>
-                                                                    router.delete(
-                                                                        route(
-                                                                            "documents.destroy",
-                                                                            doc.id,
-                                                                        ),
-                                                                        {
-                                                                            preserveScroll: true,
-                                                                        },
-                                                                    )
-                                                                }
-                                                                className="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
-                                                                title="Delete"
-                                                            >
-                                                                <Trash2 className="w-4 h-4" />
-                                                            </button>
-                                                        </>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <div>
-                                            <label className="flex items-center justify-center w-full h-32 border-2 border-dashed border-slate-400 rounded-lg bg-white hover:border-indigo-500 transition-colors cursor-pointer">
-                                                <div className="text-center">
-                                                    <Upload className="w-8 h-8 text-slate-500 mx-auto mb-2" />
-                                                    <span className="text-sm font-bold text-slate-700">
-                                                        Click to upload NIC
-                                                        Front
-                                                    </span>
-                                                </div>
-                                                <input
-                                                    type="file"
-                                                    accept="image/jpeg,image/jpg,image/png"
-                                                    onChange={(e) => {
-                                                        setNicFrontFile(
-                                                            e.target.files[0],
-                                                        );
-                                                        if (e.target.files[0]) {
-                                                            handleDocumentUpload(
-                                                                "NIC_Front",
-                                                                e.target
-                                                                    .files[0],
-                                                            );
-                                                        }
-                                                    }}
-                                                    className="hidden"
-                                                />
-                                            </label>
-                                        </div>
-                                    );
-                                })()}
-                            </div>
-
-                            {/* NIC Back Upload & Verification */}
-                            <div className="mt-6 pt-6 border-t border-slate-300">
-                                <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">
-                                    📄 NIC Back
-                                </h4>
-                                {(() => {
-                                    const doc = getDocumentByType("NIC_Back");
-                                    return doc && doc.file_path ? (
-                                        <>
-                                            <div className="flex items-center justify-between p-4 bg-white/50 border border-slate-300 rounded-lg">
-                                                <div className="flex items-center space-x-3 flex-1 min-w-0">
-                                                    <FileText className="w-5 h-5 text-indigo-600 flex-shrink-0" />
-                                                    <div className="flex-1 min-w-0">
-                                                        <p className="font-bold text-slate-900">
-                                                            NIC Back Uploaded
-                                                        </p>
-                                                        <p
-                                                            className="text-xs text-slate-600 truncate max-w-[200px] md:max-w-none"
-                                                            title={
-                                                                doc.file_name
-                                                            }
-                                                        >
-                                                            {doc.file_name
-                                                                .length > 40
-                                                                ? doc.file_name.substring(
-                                                                      0,
-                                                                      40,
-                                                                  ) + "..."
-                                                                : doc.file_name}
-                                                        </p>
-                                                    </div>
-                                                    <span
-                                                        className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-bold ml-2 ${
-                                                            student.nic_back_verified
-                                                                ? "bg-green-100 text-green-800 border border-green-300"
-                                                                : "bg-yellow-100 text-yellow-800 border border-yellow-300"
-                                                        }`}
-                                                    >
-                                                        {student.nic_back_verified
-                                                            ? "✅ Verified"
-                                                            : "🕒 Pending Approval"}
-                                                    </span>
-                                                </div>
-                                                <div className="flex items-center space-x-2">
-                                                    <a
-                                                        href={route(
-                                                            "documents.view",
-                                                            doc.id,
-                                                        )}
-                                                        target="_blank"
-                                                        className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-all"
-                                                        title="View"
-                                                    >
-                                                        <Eye className="w-4 h-4" />
-                                                    </a>
-                                                    {(isAdmin ||
-                                                        user?.id ===
-                                                            student.user_id) && (
-                                                        <>
-                                                            {isAdmin && (
-                                                                <button
-                                                                    onClick={() =>
-                                                                        handleDocumentVerification(
-                                                                            "NIC_Back",
-                                                                            !student.nic_back_verified,
-                                                                        )
-                                                                    }
-                                                                    className={`p-2 rounded-lg transition-all ${
-                                                                        student.nic_back_verified
-                                                                            ? "bg-green-100 hover:bg-green-200 text-green-700"
-                                                                            : "bg-gray-100 hover:bg-gray-200 text-gray-700"
-                                                                    }`}
-                                                                    title={
-                                                                        student.nic_back_verified
-                                                                            ? "Unverify"
-                                                                            : "Verify"
-                                                                    }
-                                                                >
-                                                                    {student.nic_back_verified ? (
-                                                                        <CheckCircle2 className="w-4 h-4" />
-                                                                    ) : (
-                                                                        <Clock className="w-4 h-4" />
-                                                                    )}
-                                                                </button>
-                                                            )}
-                                                            <button
-                                                                onClick={() =>
-                                                                    router.delete(
-                                                                        route(
-                                                                            "documents.destroy",
-                                                                            doc.id,
-                                                                        ),
-                                                                        {
-                                                                            preserveScroll: true,
-                                                                        },
-                                                                    )
-                                                                }
-                                                                className="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
-                                                                title="Delete"
-                                                            >
-                                                                <Trash2 className="w-4 h-4" />
-                                                            </button>
-                                                        </>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <div>
-                                            <label className="flex items-center justify-center w-full h-32 border-2 border-dashed border-slate-400 rounded-lg bg-white hover:border-indigo-500 transition-colors cursor-pointer">
-                                                <div className="text-center">
-                                                    <Upload className="w-8 h-8 text-slate-500 mx-auto mb-2" />
-                                                    <span className="text-sm font-bold text-slate-700">
-                                                        Click to upload NIC Back
-                                                    </span>
-                                                </div>
-                                                <input
-                                                    type="file"
-                                                    accept="image/jpeg,image/jpg,image/png"
-                                                    onChange={(e) => {
-                                                        setNicBackFile(
-                                                            e.target.files[0],
-                                                        );
-                                                        if (e.target.files[0]) {
-                                                            handleDocumentUpload(
-                                                                "NIC_Back",
-                                                                e.target
-                                                                    .files[0],
-                                                            );
-                                                        }
-                                                    }}
-                                                    className="hidden"
-                                                />
-                                            </label>
-                                        </div>
-                                    );
-                                })()}
-                            </div>
-
-                            {/* Medical Report Upload & Verification */}
-                            <div className="mt-6 pt-6 border-t border-slate-300">
-                                <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">
-                                    🏥 Medical Report
-                                </h4>
-                                {(() => {
-                                    const doc = getDocumentByType("Medical");
-                                    return doc && doc.file_path ? (
-                                        <>
-                                            <div className="flex items-center justify-between p-4 bg-white/50 border border-slate-300 rounded-lg">
-                                                <div className="flex items-center space-x-3 flex-1 min-w-0">
-                                                    <FileText className="w-5 h-5 text-indigo-600 flex-shrink-0" />
-                                                    <div className="flex-1 min-w-0">
-                                                        <p className="font-bold text-slate-900">
-                                                            Medical Report
-                                                            Uploaded
-                                                        </p>
-                                                        <p
-                                                            className="text-xs text-slate-600 truncate max-w-[200px] md:max-w-none"
-                                                            title={
-                                                                doc.file_name
-                                                            }
-                                                        >
-                                                            {doc.file_name
-                                                                .length > 40
-                                                                ? doc.file_name.substring(
-                                                                      0,
-                                                                      40,
-                                                                  ) + "..."
-                                                                : doc.file_name}
-                                                        </p>
-                                                    </div>
-                                                    <span
-                                                        className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-bold ml-2 ${
-                                                            student.medical_report_verified
-                                                                ? "bg-green-100 text-green-800 border border-green-300"
-                                                                : "bg-yellow-100 text-yellow-800 border border-yellow-300"
-                                                        }`}
-                                                    >
-                                                        {student.medical_report_verified
-                                                            ? "✅ Verified"
-                                                            : "🕒 Pending Approval"}
-                                                    </span>
-                                                </div>
-                                                <div className="flex items-center space-x-2">
-                                                    <a
-                                                        href={route(
-                                                            "documents.view",
-                                                            doc.id,
-                                                        )}
-                                                        target="_blank"
-                                                        className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-all"
-                                                        title="View"
-                                                    >
-                                                        <Eye className="w-4 h-4" />
-                                                    </a>
-                                                    {(isAdmin ||
-                                                        user?.id ===
-                                                            student.user_id) && (
-                                                        <>
-                                                            {isAdmin && (
-                                                                <button
-                                                                    onClick={() =>
-                                                                        handleDocumentVerification(
-                                                                            "Medical",
-                                                                            !student.medical_report_verified,
-                                                                        )
-                                                                    }
-                                                                    className={`p-2 rounded-lg transition-all ${
-                                                                        student.medical_report_verified
-                                                                            ? "bg-green-100 hover:bg-green-200 text-green-700"
-                                                                            : "bg-gray-100 hover:bg-gray-200 text-gray-700"
-                                                                    }`}
-                                                                    title={
-                                                                        student.medical_report_verified
-                                                                            ? "Unverify"
-                                                                            : "Verify"
-                                                                    }
-                                                                >
-                                                                    {student.medical_report_verified ? (
-                                                                        <CheckCircle2 className="w-4 h-4" />
-                                                                    ) : (
-                                                                        <Clock className="w-4 h-4" />
-                                                                    )}
-                                                                </button>
-                                                            )}
-                                                            <button
-                                                                onClick={() =>
-                                                                    router.delete(
-                                                                        route(
-                                                                            "documents.destroy",
-                                                                            doc.id,
-                                                                        ),
-                                                                        {
-                                                                            preserveScroll: true,
-                                                                        },
-                                                                    )
-                                                                }
-                                                                className="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
-                                                                title="Delete"
-                                                            >
-                                                                <Trash2 className="w-4 h-4" />
-                                                            </button>
-                                                        </>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <div>
-                                            <label className="flex items-center justify-center w-full h-32 border-2 border-dashed border-slate-400 rounded-lg bg-white hover:border-indigo-500 transition-colors cursor-pointer">
-                                                <div className="text-center">
-                                                    <Upload className="w-8 h-8 text-slate-500 mx-auto mb-2" />
-                                                    <span className="text-sm font-bold text-slate-700">
-                                                        Click to upload Medical
-                                                        Report
-                                                    </span>
-                                                </div>
-                                                <input
-                                                    type="file"
-                                                    accept="image/jpeg,image/jpg,image/png"
-                                                    onChange={(e) => {
-                                                        setMedicalReportFile(
-                                                            e.target.files[0],
-                                                        );
-                                                        if (e.target.files[0]) {
-                                                            handleDocumentUpload(
-                                                                "Medical",
-                                                                e.target
-                                                                    .files[0],
-                                                            );
-                                                        }
-                                                    }}
-                                                    className="hidden"
-                                                />
-                                            </label>
-                                        </div>
-                                    );
-                                })()}
-                            </div>
-
-                            {/* Profile Picture Upload & Verification */}
-                            <div className="mt-6 pt-6 border-t border-slate-300">
-                                <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">
-                                    📷 Profile Picture{" "}
-                                    <span className="text-red-600">*</span>
-                                </h4>
-                                {student.profile_picture ? (
-                                    <div className="flex items-center justify-between p-4 bg-white/50 border border-slate-300 rounded-lg">
-                                        <div className="flex items-center space-x-3 flex-1 min-w-0">
-                                            <img
-                                                src={getProfilePictureUrl(
-                                                    student.profile_picture,
-                                                )}
-                                                alt="Profile"
-                                                className="w-16 h-16 rounded-lg object-cover border-2 border-slate-300"
-                                                onError={(e) => {
-                                                    e.target.style.display =
-                                                        "none";
-                                                }}
-                                            />
-                                            <div className="flex-1 min-w-0">
-                                                <p className="font-bold text-slate-900">
-                                                    Profile Picture Uploaded
-                                                </p>
-                                                <p className="text-xs text-slate-600">
-                                                    Profile photo is set
-                                                </p>
-                                            </div>
-                                            <span
-                                                className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-bold ml-2 ${
-                                                    student.profile_picture_verified
-                                                        ? "bg-green-100 text-green-800 border border-green-300"
-                                                        : "bg-yellow-100 text-yellow-800 border border-yellow-300"
-                                                }`}
-                                            >
-                                                {student.profile_picture_verified
-                                                    ? "✅ Verified"
-                                                    : "🕒 Pending Approval"}
-                                            </span>
-                                        </div>
-                                        <div className="flex items-center space-x-2">
-                                            <a
-                                                href={getProfilePictureUrl(
-                                                    student.profile_picture,
-                                                )}
-                                                target="_blank"
-                                                className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-all"
-                                                title="View"
-                                            >
-                                                <Eye className="w-4 h-4" />
-                                            </a>
-                                            {isAdmin && (
-                                                <button
-                                                    onClick={() =>
-                                                        handleDocumentVerification(
-                                                            "Profile_Picture",
-                                                            !student.profile_picture_verified,
-                                                        )
-                                                    }
-                                                    className={`p-2 rounded-lg transition-all ${
-                                                        student.profile_picture_verified
-                                                            ? "bg-green-100 hover:bg-green-200 text-green-700"
-                                                            : "bg-gray-100 hover:bg-gray-200 text-gray-700"
-                                                    }`}
-                                                    title={
-                                                        student.profile_picture_verified
-                                                            ? "Unverify"
-                                                            : "Verify"
-                                                    }
-                                                >
-                                                    {student.profile_picture_verified ? (
-                                                        <CheckCircle2 className="w-4 h-4" />
-                                                    ) : (
-                                                        <Clock className="w-4 h-4" />
-                                                    )}
-                                                </button>
-                                            )}
-                                            {(isAdmin ||
-                                                user?.id ===
-                                                    student.user_id) && (
-                                                <button
-                                                    onClick={() => {
-                                                        const formData =
-                                                            new FormData();
-                                                        formData.append(
-                                                            "profile_picture",
-                                                            "",
-                                                        );
-                                                        formData.append(
-                                                            "_method",
-                                                            "PATCH",
-                                                        );
-                                                        router.post(
-                                                            route(
-                                                                "students.update",
-                                                                student.id,
-                                                            ),
-                                                            formData,
-                                                            {
-                                                                preserveScroll: true,
-                                                                forceFormData: true,
-                                                            },
-                                                        );
-                                                    }}
-                                                    className="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
-                                                    title="Remove"
-                                                >
-                                                    <Trash2 className="w-4 h-4" />
-                                                </button>
-                                            )}
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div>
-                                        <label className="flex items-center justify-center w-full h-32 border-2 border-dashed border-slate-400 rounded-lg bg-white hover:border-indigo-500 transition-colors cursor-pointer">
-                                            <div className="text-center">
-                                                <Upload className="w-8 h-8 text-slate-500 mx-auto mb-2" />
-                                                <span className="text-sm font-bold text-slate-700">
-                                                    Click to upload Profile
-                                                    Picture
-                                                </span>
-                                                <p className="text-xs text-slate-600 mt-1">
-                                                    JPG, JPEG, PNG only. Max 2MB
-                                                </p>
-                                            </div>
-                                            <input
-                                                type="file"
-                                                accept="image/jpeg,image/jpg,image/png"
-                                                required
-                                                onChange={(e) => {
-                                                    const file =
-                                                        e.target.files[0];
-                                                    if (file) {
-                                                        if (
-                                                            file.size >
-                                                            2048 * 1024
-                                                        ) {
-                                                            alert(
-                                                                "Profile picture must be less than 2MB.",
-                                                            );
-                                                            e.target.value = "";
-                                                            return;
-                                                        }
-                                                        const formData =
-                                                            new FormData();
-                                                        formData.append(
-                                                            "profile_picture",
-                                                            file,
-                                                        );
-                                                        formData.append(
-                                                            "_method",
-                                                            "PATCH",
-                                                        );
-                                                        router.post(
-                                                            route(
-                                                                "students.update",
-                                                                student.id,
-                                                            ),
-                                                            formData,
-                                                            {
-                                                                preserveScroll: true,
-                                                                forceFormData: true,
-                                                            },
-                                                        );
-                                                    }
-                                                }}
-                                                className="hidden"
-                                            />
-                                        </label>
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Application Form Upload & Verification */}
-                            <div className="mt-6 pt-6 border-t border-slate-300">
-                                <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">
-                                    📋 Application Form
-                                </h4>
-                                {(() => {
-                                    const doc =
-                                        getDocumentByType("Application");
-                                    return doc && doc.file_path ? (
-                                        <>
-                                            <div className="flex items-center justify-between p-4 bg-white/50 border border-slate-300 rounded-lg">
-                                                <div className="flex items-center space-x-3 flex-1 min-w-0">
-                                                    <FileText className="w-5 h-5 text-indigo-600 flex-shrink-0" />
-                                                    <div className="flex-1 min-w-0">
-                                                        <p className="font-bold text-slate-900">
-                                                            Application Form
-                                                            Uploaded
-                                                        </p>
-                                                        <p
-                                                            className="text-xs text-slate-600 truncate max-w-[200px] md:max-w-none"
-                                                            title={
-                                                                doc.file_name
-                                                            }
-                                                        >
-                                                            {doc.file_name
-                                                                .length > 40
-                                                                ? doc.file_name.substring(
-                                                                      0,
-                                                                      40,
-                                                                  ) + "..."
-                                                                : doc.file_name}
-                                                        </p>
-                                                    </div>
-                                                    <span
-                                                        className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-bold ml-2 ${
-                                                            student.application_form_verified
-                                                                ? "bg-green-100 text-green-800 border border-green-300"
-                                                                : "bg-yellow-100 text-yellow-800 border border-yellow-300"
-                                                        }`}
-                                                    >
-                                                        {student.application_form_verified
-                                                            ? "✅ Verified"
-                                                            : "🕒 Pending Approval"}
-                                                    </span>
-                                                </div>
-                                                <div className="flex items-center space-x-2">
-                                                    <a
-                                                        href={route(
-                                                            "documents.view",
-                                                            doc.id,
-                                                        )}
-                                                        target="_blank"
-                                                        className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-all"
-                                                        title="View"
-                                                    >
-                                                        <Eye className="w-4 h-4" />
-                                                    </a>
-                                                    {(isAdmin ||
-                                                        user?.id ===
-                                                            student.user_id) && (
-                                                        <>
-                                                            {isAdmin && (
-                                                                <button
-                                                                    onClick={() =>
-                                                                        handleDocumentVerification(
-                                                                            "Application",
-                                                                            !student.application_form_verified,
-                                                                        )
-                                                                    }
-                                                                    className={`p-2 rounded-lg transition-all ${
-                                                                        student.application_form_verified
-                                                                            ? "bg-green-100 hover:bg-green-200 text-green-700"
-                                                                            : "bg-gray-100 hover:bg-gray-200 text-gray-700"
-                                                                    }`}
-                                                                    title={
-                                                                        student.application_form_verified
-                                                                            ? "Unverify"
-                                                                            : "Verify"
-                                                                    }
-                                                                >
-                                                                    {student.application_form_verified ? (
-                                                                        <CheckCircle2 className="w-4 h-4" />
-                                                                    ) : (
-                                                                        <Clock className="w-4 h-4" />
-                                                                    )}
-                                                                </button>
-                                                            )}
-                                                            <button
-                                                                onClick={() =>
-                                                                    router.delete(
-                                                                        route(
-                                                                            "documents.destroy",
-                                                                            doc.id,
-                                                                        ),
-                                                                        {
-                                                                            preserveScroll: true,
-                                                                        },
-                                                                    )
-                                                                }
-                                                                className="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
-                                                                title="Delete"
-                                                            >
-                                                                <Trash2 className="w-4 h-4" />
-                                                            </button>
-                                                        </>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <div>
-                                            <label className="flex items-center justify-center w-full h-32 border-2 border-dashed border-slate-400 rounded-lg bg-white hover:border-indigo-500 transition-colors cursor-pointer">
-                                                <div className="text-center">
-                                                    <Upload className="w-8 h-8 text-slate-500 mx-auto mb-2" />
-                                                    <span className="text-sm font-bold text-slate-700">
-                                                        Click to upload
-                                                        Application Form
-                                                    </span>
-                                                </div>
-                                                <input
-                                                    type="file"
-                                                    accept="image/jpeg,image/jpg,image/png"
-                                                    onChange={(e) => {
-                                                        setApplicationFormFile(
-                                                            e.target.files[0],
-                                                        );
-                                                        if (e.target.files[0]) {
-                                                            handleDocumentUpload(
-                                                                "Application",
-                                                                e.target
-                                                                    .files[0],
-                                                            );
-                                                        }
-                                                    }}
-                                                    className="hidden"
-                                                />
-                                            </label>
-                                        </div>
-                                    );
-                                })()}
-                            </div>
-
-                            {/* Status Summary */}
-                            <div className="mt-6 pt-6 border-t border-slate-300">
-                                <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-                                    <div>
-                                        <label className="block text-sm font-bold text-slate-900 mb-2">
-                                            NIC Front
-                                        </label>
-                                        <div className="flex items-center space-x-2">
-                                            {student.nic_front_verified ? (
-                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-green-100 text-green-800 border border-green-300">
-                                                    <CheckCircle2 className="w-4 h-4 mr-1" />
-                                                    Verified
-                                                </span>
-                                            ) : (
-                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-gray-100 text-gray-800 border border-gray-300">
-                                                    <Clock className="w-4 h-4 mr-1" />
-                                                    Pending
-                                                </span>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label className="block text-sm font-bold text-slate-900 mb-2">
-                                            NIC Back
-                                        </label>
-                                        <div className="flex items-center space-x-2">
-                                            {student.nic_back_verified ? (
-                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-green-100 text-green-800 border border-green-300">
-                                                    <CheckCircle2 className="w-4 h-4 mr-1" />
-                                                    Verified
-                                                </span>
-                                            ) : (
-                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-gray-100 text-gray-800 border border-gray-300">
-                                                    <Clock className="w-4 h-4 mr-1" />
-                                                    Pending
-                                                </span>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label className="block text-sm font-bold text-slate-900 mb-2">
-                                            Medical Report
-                                        </label>
-                                        <div className="flex items-center space-x-2">
-                                            {student.medical_report_verified ? (
-                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-green-100 text-green-800 border border-green-300">
-                                                    <CheckCircle2 className="w-4 h-4 mr-1" />
-                                                    Verified
-                                                </span>
-                                            ) : (
-                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-gray-100 text-gray-800 border border-gray-300">
-                                                    <Clock className="w-4 h-4 mr-1" />
-                                                    Pending
-                                                </span>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label className="block text-sm font-bold text-slate-900 mb-2">
-                                            Application Form
-                                        </label>
-                                        <div className="flex items-center space-x-2">
-                                            {student.application_form_verified ? (
-                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-green-100 text-green-800 border border-green-300">
-                                                    <CheckCircle2 className="w-4 h-4 mr-1" />
-                                                    Verified
-                                                </span>
-                                            ) : (
-                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-gray-100 text-gray-800 border border-gray-300">
-                                                    <Clock className="w-4 h-4 mr-1" />
-                                                    Pending
-                                                </span>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label className="block text-sm font-bold text-slate-900 mb-2">
-                                            Profile Picture Status
-                                        </label>
-                                        <div className="flex items-center space-x-2">
-                                            {student.profile_picture_verified ? (
-                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-green-100 text-green-800 border border-green-300">
-                                                    <CheckCircle2 className="w-4 h-4 mr-1" />
-                                                    Verified
-                                                </span>
-                                            ) : (
-                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-gray-100 text-gray-800 border border-gray-300">
-                                                    <Clock className="w-4 h-4 mr-1" />
-                                                    Pending
-                                                </span>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Admin Action Button */}
-                            {isAdmin && currentStep === "registration" && (
-                                <div className="mt-6 pt-6 border-t border-slate-300">
-                                    <p className="text-sm font-bold text-slate-700 mb-4">
-                                        {student.nic_front_verified &&
-                                        student.nic_back_verified &&
-                                        student.medical_report_verified &&
-                                        student.application_form_verified &&
-                                        student.profile_picture_verified
-                                            ? "✅ All documents verified. Student is ready to proceed to Written Exam."
-                                            : "⚠️ Please verify all five documents (NIC Front, NIC Back, Medical Report, Application Form, Profile Picture) before moving to next step."}
+                                {/* Package Price */}
+                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+                                        Package Price
+                                    </label>
+                                    <p className="text-sm sm:text-base font-bold text-slate-900">
+                                        {formatCurrency(student.package_price || 0)}
                                     </p>
-                                    <button
-                                        onClick={() =>
-                                            handleStepProgression(
-                                                "written_exam",
-                                            )
-                                        }
-                                        disabled={
-                                            !student.nic_front_verified ||
-                                            !student.nic_back_verified ||
-                                            !student.medical_report_verified ||
-                                            !student.application_form_verified ||
-                                            !student.profile_picture_verified
-                                        }
-                                        className="inline-flex items-center space-x-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all duration-200 shadow-sm hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
-                                    >
-                                        <CheckCircle2 className="w-5 h-5" />
-                                        <span>
-                                            Mark as Ready for Written Exam
-                                        </span>
-                                    </button>
                                 </div>
-                            )}
-
-                            {/* Student Encouragement Message */}
-                            {!isAdmin && currentStep === "registration" && (
-                                <div className="mt-6 pt-6 border-t border-slate-300">
-                                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                                        <p className="text-slate-900 font-bold">
-                                            🚀 You're doing great! Next step:
-                                            Written Exam
-                                        </p>
-                                        <p className="text-sm font-medium text-slate-700 mt-1">
-                                            Upload your documents and wait for
-                                            admin verification to proceed.
-                                        </p>
-                                    </div>
-                                </div>
-                            )}
+                            </div>
                         </div>
+
+                        {/* Admin Action Button */}
+                        {isAdmin && currentStep === "registration" && (
+                            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6 text-center">
+                                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mb-4">
+                                    <CheckCircle2 className="w-8 h-8 text-green-600" />
+                                </div>
+                                <h3 className="text-lg font-black text-slate-900 mb-2">Registration Complete</h3>
+                                <p className="text-sm font-medium text-slate-500 mb-6 max-w-md mx-auto">
+                                    The student's details are saved and registration is successful. You can now move them to the next step.
+                                </p>
+                                <button
+                                    onClick={() => handleStepProgression("written_exam")}
+                                    className="inline-flex items-center space-x-2 px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold transition-all duration-200 shadow-md hover:shadow-xl"
+                                >
+                                    <span>Proceed to Written Exam</span>
+                                    <svg className="w-5 h-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                    </svg>
+                                </button>
+                            </div>
+                        )}
+
+                        {/* Student Encouragement Message */}
+                        {!isAdmin && currentStep === "registration" && (
+                            <div className="rounded-2xl bg-blue-50 border border-blue-200 p-6 text-center shadow-sm">
+                                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 mb-4">
+                                    <span className="text-3xl">🚀</span>
+                                </div>
+                                <h3 className="text-lg font-black text-blue-900 mb-2">Registration Done!</h3>
+                                <p className="text-sm font-medium text-blue-700">
+                                    Your registration is completely done. An administrator will move you to the Written Exam stage shortly.
+                                </p>
+                            </div>
+                        )}
                     </div>
                 )}
 
