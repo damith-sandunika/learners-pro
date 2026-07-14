@@ -129,6 +129,10 @@ class StudentService extends BaseService
         if (!isset($data['status'])) {
             $data['status'] = 'active';
         }
+        
+        if (!isset($data['current_step'])) {
+            $data['current_step'] = 'written_exam';
+        }
 
         if (!isset($data['admission_date'])) {
             $data['admission_date'] = now();
