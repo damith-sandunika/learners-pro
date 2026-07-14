@@ -286,7 +286,7 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
                 </div>
 
                 {/* Quick Stats */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Financial Summary */}
                     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
                         <div className="flex items-center justify-between mb-4">
@@ -306,22 +306,6 @@ export default function Dashboard({ student, upcomingExam, upcomingTrial, recent
                         )}
                     </div>
 
-                    {/* Available Quizzes */}
-                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                        <div className="flex items-center justify-between mb-4">
-                            <h4 className="text-sm font-medium text-slate-700">Available Quizzes</h4>
-                            <BookOpen className="w-5 h-5 text-slate-600" />
-                        </div>
-                        <p className="text-base sm:text-xl lg:text-2xl font-bold text-slate-900">
-                            {availableQuizzes?.length || 0}
-                        </p>
-                        <Link
-                            href={route('student.quizzes')}
-                            className="mt-4 inline-block text-sm font-bold text-slate-900 hover:text-slate-700"
-                        >
-                            Take Quiz →
-                        </Link>
-                    </div>
 
                     {/* Progress Status */}
                     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">

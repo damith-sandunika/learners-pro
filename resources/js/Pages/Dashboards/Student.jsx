@@ -100,7 +100,6 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
     const tabs = [
         { id: 'overview', name: 'Overview', icon: GraduationCap },
         { id: 'payments', name: 'Payments', icon: DollarSign },
-        { id: 'quiz', name: 'Quiz', icon: BookOpen },
     ];
     
     return (
@@ -478,23 +477,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                     </div>
                 )}
 
-                {/* Quiz Tab */}
-                {activeTab === 'quiz' && (
-                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                        <div className="text-center py-12">
-                            <BookOpen className="w-16 h-16 text-indigo-600 mx-auto mb-4" />
-                            <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-2">Theory Quiz Practice</h3>
-                            <p className="text-slate-900 font-semibold mb-6">Test your knowledge with multiple choice questions.</p>
-                            <Link
-                                href={getRoute('quiz.available')}
-                                className="inline-flex items-center space-x-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
-                            >
-                                <BookOpen className="w-5 h-5" />
-                                <span>Take Quiz</span>
-                            </Link>
-                        </div>
-                    </div>
-                )}
+
             </div>
         </AuthenticatedLayout>
     );
