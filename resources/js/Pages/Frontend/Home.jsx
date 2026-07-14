@@ -924,41 +924,65 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                 </div>
             </section>
 
-            {/* FULL WIDTH TESTIMONIALS */}
-            <section className="py-24 bg-slate-50 px-4 relative overflow-hidden">
-                <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(45deg, #0b1f5c 25%, transparent 25%, transparent 75%, #0b1f5c 75%, #0b1f5c), linear-gradient(45deg, #0b1f5c 25%, transparent 25%, transparent 75%, #0b1f5c 75%, #0b1f5c)', backgroundSize: '40px 40px', backgroundPosition: '0 0, 20px 20px' }}></div>
+            {/* FULL WIDTH GOOGLE REVIEWS */}
+            <section className="py-24 bg-white px-4 relative overflow-hidden">
+                <div className="absolute inset-0 opacity-[0.02]" style={{ backgroundImage: 'radial-gradient(#0b1f5c 1px, transparent 1px)', backgroundSize: '30px 30px' }}></div>
                 <div className="container mx-auto max-w-7xl relative z-10">
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-16">
-                        <p className="text-[#be1212] font-bold text-xs tracking-widest uppercase mb-2">{t.testiTitle}</p>
-                        <h2 className="text-3xl md:text-4xl font-black text-[#0b1f5c] tracking-tight">{t.testiHead}</h2>
+                        <div className="flex items-center justify-center gap-3 mb-4">
+                            <svg viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                            </svg>
+                            <h2 className="text-3xl md:text-4xl font-black text-slate-800 tracking-tight">Google Reviews</h2>
+                        </div>
+                        <div className="flex items-center justify-center gap-2 mb-2">
+                            <span className="text-2xl font-bold text-slate-900">4.9</span>
+                            <div className="flex text-amber-500">
+                                {[1,2,3,4,5].map(s => <Star key={s} className="w-5 h-5 fill-current" />)}
+                            </div>
+                        </div>
+                        <p className="text-slate-500 font-medium">{t.testiHead} based on 250+ reviews</p>
                     </motion.div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        {[1, 2, 3].map((n, i) => (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        {[
+                            { name: "Kavindu Dilshan", date: "2 months ago", text: "Best driving school in Moneragala. Instructors are very friendly and helpful. I passed my exam on first attempt!", img: "https://ui-avatars.com/api/?name=Kavindu+Dilshan&background=0D8ABC&color=fff&size=128" },
+                            { name: "Sameera Perera", date: "4 months ago", text: "Highly professional service and very clear instructions. The vehicles are in great condition. Highly recommended!", img: "https://ui-avatars.com/api/?name=Sameera+Perera&background=ef4444&color=fff&size=128" },
+                            { name: "Nimali Fernando", date: "5 months ago", text: "I was very nervous to drive but their instructors were extremely patient. Got my license without any hassle. Thank you!", img: "https://ui-avatars.com/api/?name=Nimali+Fernando&background=10b981&color=fff&size=128" },
+                            { name: "Kasun Silva", date: "8 months ago", text: "Great experience. The process is very smooth. They managed all my paperwork perfectly. Highly recommended for beginners.", img: "https://ui-avatars.com/api/?name=Kasun+Silva&background=f59e0b&color=fff&size=128" }
+                        ].map((review, i) => (
                             <motion.div 
-                                key={n}
-                                initial={{ opacity: 0, y: 30 }}
+                                key={i}
+                                initial={{ opacity: 0, y: 20 }}
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: i * 0.1 }}
-                                className="bg-white p-8 rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/40 relative"
+                                className="bg-white p-6 rounded-2xl border border-slate-200 shadow-lg shadow-slate-200/50 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
                             >
-                                <div className="absolute top-6 right-8 text-6xl text-[#be1212] opacity-10 font-serif leading-none">"</div>
-                                <div className="flex text-amber-400 mb-6">
-                                    {[1,2,3,4,5].map(s => <Star key={s} className="w-4 h-4 fill-current" />)}
-                                </div>
-                                <p className="text-base font-medium text-slate-600 italic mb-8 leading-relaxed relative z-10">
-                                    "Best driving school in Moneragala. Instructors are very friendly and helpful. I passed my exam on first attempt!"
-                                </p>
-                                <div className="flex items-center gap-4">
-                                    <div className="w-12 h-12 bg-slate-200 rounded-full overflow-hidden">
-                                        <img src="/images/logo%20home.jpg" alt="Student" className="w-full h-full object-contain bg-white p-1" />
-                                    </div>
+                                <div className="flex items-start gap-4 mb-4">
+                                    <img src={review.img} alt={review.name} className="w-12 h-12 rounded-full object-cover shadow-sm" />
                                     <div>
-                                        <p className="font-bold text-slate-900">Kavindu Dilshan</p>
-                                        <p className="text-xs font-semibold text-slate-500">Passed in 2024</p>
+                                        <h4 className="font-bold text-slate-900 text-sm">{review.name}</h4>
+                                        <p className="text-xs text-slate-500 font-medium">{review.date}</p>
+                                    </div>
+                                    <div className="ml-auto flex-shrink-0">
+                                        <svg viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                                            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                                            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                                            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                                        </svg>
                                     </div>
                                 </div>
+                                <div className="flex text-amber-500 mb-3 gap-0.5">
+                                    {[1,2,3,4,5].map(s => <Star key={s} className="w-3.5 h-3.5 fill-current" />)}
+                                </div>
+                                <p className="text-sm font-medium text-slate-700 leading-relaxed line-clamp-4">
+                                    "{review.text}"
+                                </p>
                             </motion.div>
                         ))}
                     </div>
