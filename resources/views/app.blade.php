@@ -7,6 +7,19 @@
 
         <title inertia>{{ config('app.name', 'Sisira Driving Training School') }}</title>
 
+        <!-- SEO Meta Tags -->
+        <meta name="description" content="Sisira Driving Training School provides professional driving lessons in Sri Lanka. Government approved, experienced instructors, and modern vehicles to help you get your driving license safely and quickly.">
+        <meta name="keywords" content="Driving School Sri Lanka, Sisira Learners, Driving License, Driving Lessons, Moneragala Driving School, Professional Driving Instructors">
+        <meta name="author" content="Sisira Driving Training School">
+        <link rel="canonical" href="https://sisiradrivingtrainingschool.lk" />
+        
+        <!-- Open Graph / Social Media Meta Tags -->
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="https://sisiradrivingtrainingschool.lk/">
+        <meta property="og:title" content="Sisira Driving Training School | Professional Driving Education">
+        <meta property="og:description" content="Join Sisira Driving Training School for government-approved driving lessons, professional instructors, and modern vehicles. Get your license safely.">
+        <meta property="og:image" content="{{ asset('images/app%20logo.jpeg') }}">
+
         <!-- PWA Meta Tags -->
         <meta name="theme-color" content="#4F46E5">
         <meta name="mobile-web-app-capable" content="yes">
