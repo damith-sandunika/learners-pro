@@ -192,6 +192,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 { name: 'Expenses', route: 'expenses.index', icon: <FileText /> },
                 { name: 'Vehicles', route: 'vehicles.index', icon: <Car /> },
                 { name: 'Sessions', route: 'sessions.index', icon: <Calendar /> },
+                { name: 'Examination', route: 'examination.index', icon: <BookOpen /> },
                 { name: 'Reports & Analytics', route: 'reports.index', icon: <BarChart3 /> },
                 { name: 'DSR Reports', route: 'dsr-reports.index', icon: <FileText /> },
             ];
@@ -206,6 +207,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 { name: 'Expenses', route: 'expenses.index', icon: <FileText /> },
                 { name: 'Vehicles', route: 'vehicles.index', icon: <Car /> },
                 { name: 'Sessions', route: 'sessions.index', icon: <Calendar /> },
+                { name: 'Quiz Results', route: 'quiz-results.index', icon: <BookOpen /> },
                 { name: 'Reports & Analytics', route: 'reports.index', icon: <BarChart3 /> },
                 { name: 'DSR Reports', route: 'dsr-reports.index', icon: <FileText /> },
             ];
@@ -224,6 +226,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 { name: 'Dashboard', route: 'student.dashboard', icon: <LayoutDashboard /> },
                 { name: 'My Progress', route: 'student.progress', icon: <Calendar /> },
                 { name: 'Payments', route: 'student.payments', icon: <DollarSign /> },
+                { name: 'Theory Quizzes', route: 'student.quizzes', icon: <BookOpen /> },
             ];
         }
 

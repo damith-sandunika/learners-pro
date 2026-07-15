@@ -35,6 +35,7 @@ Route::get('/student/dashboard', [DashboardController::class, 'studentDashboard'
 Route::middleware(['auth', 'verified', 'role:student'])->prefix('student')->name('student.')->group(function () {
     Route::get('/progress', [DashboardController::class, 'studentProgress'])->name('progress');
     Route::get('/payments', [DashboardController::class, 'studentPayments'])->name('payments');
+    Route::get('/quizzes', [DashboardController::class, 'studentQuizzes'])->name('quizzes');
 });
 
 // Instructor routes - Instructor role only
@@ -126,7 +127,35 @@ Route::middleware('auth')->group(function () {
         Route::post('/sessions/bulk', [\App\Http\Controllers\SessionController::class, 'storeBulk'])->name('sessions.bulk');
     });
 
+    // Examination routes - Super Admin: Paper Management
+    Route::prefix('examination')->name('examination.')->middleware('super_admin')->group(function () {
+        Route::get('/', [\App\Http\Controllers\QuizController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\QuizController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\QuizController::class, 'store'])->name('store');
+        Route::get('/{quiz}', [\App\Http\Controllers\QuizController::class, 'show'])->name('show');
+        Route::get('/{quiz}/edit', [\App\Http\Controllers\QuizController::class, 'edit'])->name('edit');
+        Route::match(['patch', 'post'], '/{quiz}', [\App\Http\Controllers\QuizController::class, 'update'])->name('update');
+        Route::delete('/{quiz}', [\App\Http\Controllers\QuizController::class, 'destroy'])->name('destroy');
+        
+        // Questions management for a specific quiz
+        Route::get('/{quiz}/questions', [\App\Http\Controllers\QuestionController::class, 'index'])->name('questions.index');
+        Route::get('/{quiz}/questions/create', [\App\Http\Controllers\QuestionController::class, 'create'])->name('questions.create');
+        Route::post('/{quiz}/questions', [\App\Http\Controllers\QuestionController::class, 'store'])->name('questions.store');
+        Route::get('/questions/{question}/edit', [\App\Http\Controllers\QuestionController::class, 'edit'])->name('questions.edit');
+        Route::match(['patch', 'post'], '/questions/{question}', [\App\Http\Controllers\QuestionController::class, 'update'])->name('questions.update');
+        Route::delete('/questions/{question}', [\App\Http\Controllers\QuestionController::class, 'destroy'])->name('questions.destroy');
+    });
 
+    // Quiz routes - Student functionality for taking timed exams
+    Route::prefix('quiz')->name('quiz.')->group(function () {
+        Route::get('/available', [\App\Http\Controllers\QuizController::class, 'available'])->name('available');
+        Route::get('/{quiz}/start', [\App\Http\Controllers\QuizController::class, 'start'])->name('start');
+        Route::post('/{quiz}/submit', [\App\Http\Controllers\QuizController::class, 'submit'])->name('submit');
+        Route::get('/result/{result}', [\App\Http\Controllers\QuizResultController::class, 'show'])->name('result');
+    });
+
+    // Quiz Results routes - View results
+    Route::get('/quiz-results', [\App\Http\Controllers\QuizResultController::class, 'index'])->name('quiz-results.index');
 
     // Reports routes - Admin/Manager only (Students blocked)
     Route::prefix('reports')->name('reports.')->middleware('role:super_admin,branch_manager')->group(function () {
