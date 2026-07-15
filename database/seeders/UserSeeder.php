@@ -52,7 +52,7 @@ class UserSeeder extends Seeder
                 'email' => 'colombo.admin@learners.com',
                 'password' => Hash::make('password123'),
                 'branch_id' => $mainBranch->id,
-                'role' => UserRole::BRANCH_ADMIN->value,
+                'role' => UserRole::BRANCH_MANAGER->value,
             ]);
 
             // Main Branch Receptionist
@@ -81,7 +81,7 @@ class UserSeeder extends Seeder
                 'email' => 'kandy.admin@learners.com',
                 'password' => Hash::make('password123'),
                 'branch_id' => $northBranch->id,
-                'role' => UserRole::BRANCH_ADMIN->value,
+                'role' => UserRole::BRANCH_MANAGER->value,
             ]);
         }
     }
