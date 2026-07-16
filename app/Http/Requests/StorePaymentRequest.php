@@ -35,7 +35,7 @@ class StorePaymentRequest extends FormRequest
             'student_id' => ['required', 'exists:students,id'],
             'amount' => ['required', 'numeric', 'min:0.01', 'max:999999.99'],
             'payment_date' => ['required', 'date', 'before_or_equal:today'],
-            'payment_method' => ['nullable', 'string', 'max:50', 'in:Cash,Bank Transfer,Cheque,Card,Other'],
+            'payment_method' => ['nullable', 'string', 'max:50', 'in:Cash,Bank,Bank Transfer,Cheque,Card,Other'],
             'remarks' => ['nullable', 'string', 'max:500'],
         ];
     }

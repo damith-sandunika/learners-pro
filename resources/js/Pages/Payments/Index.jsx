@@ -154,19 +154,24 @@ export default function Index({ payments, filters }) {
                                     </tr>
                                 ) : (
                                     payments.data.map((payment) => (
-                                        <tr key={payment.id} className="hover:bg-white/60 transition-colors">
+                                        <tr key={payment.id} className={`transition-colors ${payment.deleted_at ? 'bg-red-50/50 hover:bg-red-50' : 'hover:bg-white/60'}`}>
                                             <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm text-slate-900">
                                                 {formatDate(payment.payment_date)}
+                                                {payment.deleted_at && (
+                                                    <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 border border-red-200">
+                                                        Reversed
+                                                    </span>
+                                                )}
                                             </td>
                                             <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap">
                                                 <Link
                                                     href={route('students.show', payment.student_id)}
-                                                    className="text-sm font-medium text-blue-600 hover:text-blue-700"
+                                                    className={`text-sm font-medium ${payment.deleted_at ? 'text-slate-500 hover:text-slate-700' : 'text-blue-600 hover:text-blue-700'}`}
                                                 >
                                                     {payment.student?.full_name || 'N/A'}
                                                 </Link>
                                             </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">
+                                            <td className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${payment.deleted_at ? 'text-slate-500 line-through' : 'text-slate-900'}`}>
                                                 {formatCurrency(payment.amount)}
                                             </td>
                                             <td className="px-3 py-2 md:px-6 md:py-4 text-xs md:text-sm text-slate-700">
@@ -179,16 +184,20 @@ export default function Index({ payments, filters }) {
                                                 >
                                                     Print
                                                 </button>
-                                                <button
-                                                    onClick={() => {
-                                                        if (confirm('Are you sure you want to delete this payment?')) {
-                                                            router.delete(route('payments.destroy', payment.id));
-                                                        }
-                                                    }}
-                                                    className="text-red-600 hover:text-red-700 font-bold"
-                                                >
-                                                    Delete
-                                                </button>
+                                                {!payment.deleted_at ? (
+                                                    <button
+                                                        onClick={() => {
+                                                            if (confirm('Are you sure you want to reverse this payment? This will deduct the amount from the student\'s balance.')) {
+                                                                router.delete(route('payments.destroy', payment.id));
+                                                            }
+                                                        }}
+                                                        className="text-red-600 hover:text-red-700 font-bold"
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                ) : (
+                                                    <span className="text-slate-400 font-medium">Reversed</span>
+                                                )}
                                             </td>
                                         </tr>
                                     ))

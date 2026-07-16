@@ -180,9 +180,9 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                         >
                             <User className="w-10 h-10 md:w-12 md:h-12 text-white" />
                         </div>
-                        <div className="flex-1">
-                            <h2 className="text-3xl md:text-4xl font-bold mb-2">Welcome {student.full_name}!</h2>
-                            <p className="text-lg md:text-xl text-white/90">Track your learning journey and stay updated on your progress.</p>
+                        <div className="flex-1 min-w-0">
+                            <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold mb-2 truncate">Welcome {student.full_name}!</h2>
+                            <p className="text-sm sm:text-base md:text-lg text-white/90">Track your learning journey and stay updated on your progress.</p>
                             <div className="mt-4">
                                 <Link
                                     href={getRoute('student.progress')}
@@ -293,8 +293,8 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
 
                 {/* Tabs */}
                 <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-                    <div className="border-b border-slate-200">
-                        <nav className="flex space-x-8 px-6" aria-label="Tabs">
+                    <div className="border-b border-slate-200 overflow-x-auto no-scrollbar">
+                        <nav className="flex space-x-6 px-4 sm:space-x-8 sm:px-6 whitespace-nowrap min-w-max" aria-label="Tabs">
                             {tabs.map((tab) => {
                                 const Icon = tab.icon;
                                 const isActive = activeTab === tab.id;

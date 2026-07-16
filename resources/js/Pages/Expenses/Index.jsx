@@ -317,6 +317,8 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                 <tr>
                                     <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Date</th>
                                     <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Category</th>
+                                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Branch</th>
+                                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">User</th>
                                     <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Amount</th>
                                     <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Description</th>
                                     <th className="px-6 py-3 text-right text-xs font-bold text-slate-900 uppercase">Actions</th>
@@ -325,7 +327,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                             <tbody className="bg-white divide-y divide-slate-200">
                                 {expenses.data && expenses.data.length === 0 ? (
                                     <tr>
-                                        <td colSpan="5" className="px-6 py-12 text-center">
+                                        <td colSpan="7" className="px-6 py-12 text-center">
                                             <div className="flex flex-col items-center justify-center">
                                                 <FileText className="w-16 h-16 text-slate-400 mb-4" />
                                                 <p className="text-slate-700 font-medium text-lg mb-1">No expenses found</p>
@@ -343,6 +345,12 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 border border-indigo-300">
                                                     {expense.category}
                                                 </span>
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-700 font-medium">
+                                                {expense.branch?.name || '-'}
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-700 font-medium">
+                                                {expense.staff?.name || '-'}
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-900">
                                                 {formatCurrency(expense.amount)}
@@ -365,7 +373,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                             {expenses.data && expenses.data.length > 0 && (
                                 <tfoot className="bg-slate-200/50 backdrop-blur-sm">
                                     <tr>
-                                        <td colSpan="2" className="px-6 py-3 text-sm font-bold text-slate-900">
+                                        <td colSpan="4" className="px-6 py-3 text-sm font-bold text-slate-900">
                                             Total Expenses
                                         </td>
                                         <td className="px-6 py-3 text-sm font-bold text-slate-900">

@@ -31,7 +31,7 @@ class PaymentService extends BaseService
      */
     public function getAllPayments(array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
-        $query = Payment::query();
+        $query = Payment::query()->withTrashed();
 
         // Apply filters
         if (isset($filters['student_id'])) {
@@ -145,9 +145,25 @@ class PaymentService extends BaseService
      */
     public function deletePayment(int $id): bool
     {
-        // Global Scope ensures this payment belongs to user's branch
-        $payment = $this->getPaymentById($id);
-        return $payment->delete();
+        return DB::transaction(function () use ($id) {
+            // Global Scope ensures this payment belongs to user's branch
+            // Use withTrashed in case it's already deleted, though findOrFail won't find it normally without withTrashed
+            $payment = Payment::with(['student'])->findOrFail($id);
+            
+            // Adjust student balance
+            if ($payment->student && !$payment->trashed()) {
+                $student = $payment->student;
+                $student->paid_amount -= $payment->amount;
+                // Ensure paid_amount doesn't go below 0 (just in case)
+                if ($student->paid_amount < 0) {
+                    $student->paid_amount = 0;
+                }
+                $student->balance = $student->package_price - $student->paid_amount;
+                $student->save();
+            }
+
+            return $payment->delete();
+        });
     }
 
     /**

@@ -32,13 +32,14 @@
         .uppercase { text-transform: uppercase; }
         
         .header-title {
-            color: #8B0000;
-            font-size: 13pt;
-            margin-bottom: 2mm;
+            color: #000000;
+            font-size: 11pt;
+            margin-bottom: 1mm;
+            white-space: nowrap;
         }
         
         .total-section {
-            font-size: 11pt;
+            font-size: 10pt;
             padding: 2mm 0;
         }
         
@@ -59,7 +60,7 @@
         }
         
         .btn-print {
-            background-color: #8B0000;
+            background-color: #000;
             color: white;
         }
         
@@ -90,13 +91,26 @@
     </div>
 
     <div class="text-center">
+        <!-- Logo Image -->
+        <img src="/images/reciptlogo.png" alt="Logo" style="width: 45mm; max-width: 80%; height: auto; margin: 0 auto 2mm auto; display: block;" onerror="this.style.display='none'">
+        
         <div class="header-title font-bold uppercase">
             SISIRA DRIVING TRAINING SCHOOL
         </div>
-        <div class="font-bold uppercase" style="color: #8B0000; font-size: 12pt;">
+        <div class="font-bold uppercase" style="color: #000; font-size: 10pt; margin-bottom: 1mm;">
             {{ $student->branch->name ?? 'MAIN BRANCH' }}
         </div>
-        <div class="mb-1" style="font-size: 9pt;">Payment Receipt</div>
+        
+        @if(isset($student->branch))
+            <div style="font-size: 8pt; margin-bottom: 0.5mm;">
+                {{ $student->branch->address }}
+            </div>
+            <div style="font-size: 8pt; margin-bottom: 2mm;">
+                Tel: {{ $student->branch->phone }}
+            </div>
+        @endif
+        
+        <div class="font-bold uppercase" style="font-size: 10pt; text-decoration: underline; margin-top: 2mm;">Payment Receipt</div>
     </div>
 
     <div class="border-b my-2"></div>
@@ -165,7 +179,7 @@
     <div class="total-section font-bold" style="border-top: 1px solid #000; margin-top: 1mm;">
         <div class="flex justify-between">
             <span>NEW BALANCE:</span>
-            <span style="{{ $new_balance <= 0 ? 'color: #16a34a;' : '' }}">
+            <span>
                 LKR {{ number_format($new_balance, 2) }}
             </span>
         </div>
