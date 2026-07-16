@@ -94,7 +94,6 @@ function AppWithLoading({ App, props }) {
 
         return () => {
             unsubscribe();
-            clearTimeout(splashTimer);
             document.removeEventListener('change', handleFileInput, true);
         };
     }, []);

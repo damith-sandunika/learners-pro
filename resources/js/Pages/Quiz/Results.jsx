@@ -85,10 +85,7 @@ export default function Results({ results, filters }) {
                                                             className={`font-black ml-1 ${isPassed ? "text-emerald-600" : "text-rose-600"}`}
                                                         >
                                                             {" "}
-                                                            {(
-                                                                result?.score ||
-                                                                0
-                                                            ).toFixed(1)}
+                                                            {parseFloat(result?.score || 0).toFixed(1)}
                                                             %{" "}
                                                         </span>{" "}
                                                     </span>{" "}
