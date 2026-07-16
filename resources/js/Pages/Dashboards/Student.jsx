@@ -24,6 +24,19 @@ const getProfilePictureUrl = (profilePicture) => {
 export default function Student({ student, error, categoryTasks = [], examTasks = [], bestQuizScore = null, availableQuizzes = [] }) {
     const [activeTab, setActiveTab] = useState('overview');
 
+    const { data: bookingData, setData: setBookingData, post: postBooking, processing: bookingProcessing, errors: bookingErrors, reset: resetBooking, recentlySuccessful: bookingSuccessful } = useForm({
+        booking_date: '',
+        booking_time: '',
+    });
+
+    const submitBooking = (e) => {
+        e.preventDefault();
+        postBooking(route('online-bookings.store'), {
+            preserveScroll: true,
+            onSuccess: () => resetBooking(),
+        });
+    };
+
     // Safe route helper with fallback
     const getRoute = (routeName) => {
         try {
@@ -101,6 +114,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
         { id: 'overview', name: 'Overview', icon: GraduationCap },
         { id: 'payments', name: 'Payments', icon: DollarSign },
         { id: 'quiz', name: 'Quiz', icon: BookOpen },
+        { id: 'booking', name: 'Online Booking', icon: Calendar },
     ];
     
     return (
@@ -306,6 +320,66 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                 </div>
 
                 {/* Tab Content */}
+                {/* Online Booking Tab */}
+                {activeTab === 'booking' && (
+                    <div className="space-y-6">
+                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
+                            <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6 flex items-center space-x-2">
+                                <Calendar className="w-6 h-6 text-indigo-600" />
+                                <span>Request a New Session</span>
+                            </h3>
+
+                            {bookingSuccessful && (
+                                <div className="mb-6 px-4 py-3 bg-green-50 border border-green-200 rounded-lg flex items-center space-x-3">
+                                    <CheckCircle2 className="w-5 h-5 text-green-600" />
+                                    <p className="text-sm font-medium text-green-800">Your session has been requested successfully! Your branch will be notified.</p>
+                                </div>
+                            )}
+
+                            <form onSubmit={submitBooking} className="max-w-md space-y-4">
+                                <div>
+                                    <label htmlFor="booking_date" className="block text-sm font-bold text-slate-900 mb-2">
+                                        Date
+                                    </label>
+                                    <input
+                                        type="date"
+                                        id="booking_date"
+                                        value={bookingData.booking_date}
+                                        onChange={(e) => setBookingData('booking_date', e.target.value)}
+                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm"
+                                        required
+                                        min={new Date().toISOString().split('T')[0]}
+                                    />
+                                    {bookingErrors.booking_date && <p className="mt-1 text-sm text-red-600">{bookingErrors.booking_date}</p>}
+                                </div>
+                                <div>
+                                    <label htmlFor="booking_time" className="block text-sm font-bold text-slate-900 mb-2">
+                                        Time
+                                    </label>
+                                    <input
+                                        type="time"
+                                        id="booking_time"
+                                        value={bookingData.booking_time}
+                                        onChange={(e) => setBookingData('booking_time', e.target.value)}
+                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm"
+                                        required
+                                    />
+                                    {bookingErrors.booking_time && <p className="mt-1 text-sm text-red-600">{bookingErrors.booking_time}</p>}
+                                </div>
+                                <div className="pt-2">
+                                    <button
+                                        type="submit"
+                                        disabled={bookingProcessing}
+                                        className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                                    >
+                                        {bookingProcessing ? 'Requesting...' : 'Request Session'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                )}
+
                 {/* Overview Tab */}
                 {activeTab === 'overview' && (
                     <div className="space-y-6">

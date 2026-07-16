@@ -162,10 +162,7 @@ export default function PaymentModal({ student, onClose }) {
                                     required
                                 >
                                     <option value="Cash">Cash</option>
-                                    <option value="Bank Transfer">Bank Transfer</option>
-                                    <option value="Cheque">Cheque</option>
-                                    <option value="Card">Card</option>
-                                    <option value="Other">Other</option>
+                                    <option value="Bank">Bank</option>
                                 </select>
                                 {errors.payment_method && (
                                     <p className="mt-1 text-sm text-red-600">{errors.payment_method}</p>

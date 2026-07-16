@@ -106,10 +106,12 @@ class DashboardController extends Controller
     {
         $revenueTimeRange = $request->get('revenue_time_range', 'last_week');
         $enrollmentTimeRange = $request->get('enrollment_time_range', 'last_6_months');
+        $branchId = $request->get('branch_id') ? (int) $request->get('branch_id') : null;
         
-        $globalStats = $this->superAdminService->getGlobalStats($revenueTimeRange);
-        $revenueChartData = $this->superAdminService->getRevenueByTimeRange($revenueTimeRange);
-        $enrollmentChartData = $this->superAdminService->getStudentEnrollmentsByTimeRange($enrollmentTimeRange);
+        $globalStats = $this->superAdminService->getGlobalStats($branchId);
+        $revenueChartData = $this->superAdminService->getRevenueByTimeRange($revenueTimeRange, $branchId);
+        $enrollmentChartData = $this->superAdminService->getStudentEnrollmentsByTimeRange($enrollmentTimeRange, $branchId);
+        $branches = \App\Models\Branch::withoutGlobalScopes()->get(['id', 'name']);
         $expiringVehicles = $this->vehicleService->getExpiringSoonVehicles(14);
         
         // Get latest notifications for Super Admin with read status
@@ -124,6 +126,8 @@ class DashboardController extends Controller
             'enrollmentChartData' => $enrollmentChartData,
             'revenueTimeRange' => $revenueTimeRange,
             'enrollmentTimeRange' => $enrollmentTimeRange,
+            'selectedBranchId' => $branchId,
+            'branches' => $branches,
             'expiringVehicles' => $expiringVehicles,
             'latestNotifications' => $latestNotifications,
         ]);

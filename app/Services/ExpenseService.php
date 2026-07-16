@@ -51,6 +51,14 @@ class ExpenseService extends BaseService
             });
         }
 
+        if (isset($filters['branch_id']) && $filters['branch_id'] !== '') {
+            $query->where('branch_id', $filters['branch_id']);
+        }
+
+        if (isset($filters['staff_id']) && $filters['staff_id'] !== '') {
+            $query->where('staff_id', $filters['staff_id']);
+        }
+
         $query->with(['branch', 'vehicle', 'staff'])
             ->orderBy('expense_date', 'desc')
             ->orderBy('created_at', 'desc');

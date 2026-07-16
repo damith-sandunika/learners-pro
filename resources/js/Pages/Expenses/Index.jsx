@@ -22,6 +22,8 @@ export default function Index({ expenses, filters, categories, branches, vehicle
     const [dateTo, setDateTo] = useState(filters?.date_to || '');
     const [categoryFilter, setCategoryFilter] = useState(filters?.category || '');
     const [searchQuery, setSearchQuery] = useState(filters?.search || '');
+    const [branchFilter, setBranchFilter] = useState(filters?.branch_id || '');
+    const [staffFilter, setStaffFilter] = useState(filters?.staff_id || '');
 
     const { data, setData, post, processing, errors, reset } = useForm({
         branch_id: isSuperAdmin ? '' : (userBranchId || ''),
@@ -54,6 +56,13 @@ export default function Index({ expenses, filters, categories, branches, vehicle
         return staff.filter(member => member.branch_id == selectedBranchId);
     }, [data.branch_id, staff, userBranchId]);
 
+    // Filter staff options for the filter dropdown based on selected branch filter
+    const filterStaffOptions = useMemo(() => {
+        if (!staff || !Array.isArray(staff)) return [];
+        if (!branchFilter) return staff;
+        return staff.filter(member => member.branch_id == branchFilter);
+    }, [branchFilter, staff]);
+
     // Reset dependent fields when branch changes
     useEffect(() => {
         if (data.branch_id) {
@@ -80,6 +89,8 @@ export default function Index({ expenses, filters, categories, branches, vehicle
             date_from: dateFrom || null,
             date_to: dateTo || null,
             search: searchQuery || null,
+            branch_id: branchFilter || null,
+            staff_id: staffFilter || null,
         }, {
             preserveState: true,
             replace: true,
@@ -187,8 +198,51 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                             <Filter className="w-5 h-5 text-slate-900" />
                             <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">Filter Expenses</h3>
                         </div>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
-                            <div>
+                        <div className="grid grid-cols-2 md:grid-cols-6 gap-2 sm:gap-4 items-end">
+                            {isSuperAdmin && (
+                                <div className="col-span-2 md:col-span-1">
+                                    <label htmlFor="branch_filter" className="block text-sm font-bold text-slate-900 mb-2">
+                                        Branch
+                                    </label>
+                                    <select
+                                        id="branch_filter"
+                                        value={branchFilter}
+                                        onChange={(e) => {
+                                            setBranchFilter(e.target.value);
+                                            setStaffFilter('');
+                                        }}
+                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
+                                    >
+                                        <option value="" className="bg-white text-slate-900">All Branches</option>
+                                        {branches && branches.map((branch) => (
+                                            <option key={branch.id} value={branch.id} className="bg-white text-slate-900">
+                                                {branch.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
+                            
+                            <div className="col-span-2 md:col-span-1">
+                                <label htmlFor="staff_filter" className="block text-sm font-bold text-slate-900 mb-2">
+                                    User / Staff
+                                </label>
+                                <select
+                                    id="staff_filter"
+                                    value={staffFilter}
+                                    onChange={(e) => setStaffFilter(e.target.value)}
+                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
+                                >
+                                    <option value="" className="bg-white text-slate-900">All Users</option>
+                                    {filterStaffOptions.map((member) => (
+                                        <option key={member.id} value={member.id} className="bg-white text-slate-900">
+                                            {member.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div className="col-span-2 md:col-span-1">
                                 <label htmlFor="category" className="block text-sm font-bold text-slate-900 mb-2">
                                     Category
                                 </label>
@@ -206,7 +260,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                     ))}
                                 </select>
                             </div>
-                            <div>
+                            <div className="col-span-1">
                                 <label htmlFor="date_from" className="block text-sm font-bold text-slate-900 mb-2">
                                     From Date
                                 </label>
@@ -218,7 +272,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                     className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
                                 />
                             </div>
-                            <div>
+                            <div className="col-span-1">
                                 <label htmlFor="date_to" className="block text-sm font-bold text-slate-900 mb-2">
                                     To Date
                                 </label>
@@ -230,7 +284,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                     className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm"
                                 />
                             </div>
-                            <div className="flex items-end">
+                            <div className="col-span-2 md:col-span-1 flex items-end h-full mt-2 md:mt-0">
                                 <button
                                     type="submit"
                                     className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"

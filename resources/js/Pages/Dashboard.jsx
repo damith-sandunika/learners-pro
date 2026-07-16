@@ -11,14 +11,14 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { AreaChart, Area, LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { Building2, GraduationCap, DollarSign, UserPlus, Loader2, AlertTriangle, Car, TrendingUp, TrendingDown, Circle, Eye } from 'lucide-react';
+import { Building2, GraduationCap, DollarSign, UserPlus, Users, Loader2, AlertTriangle, Car, TrendingUp, TrendingDown, Circle, Eye } from 'lucide-react';
 import { Link } from '@inertiajs/react';
 import VehicleAlertDetailModal from '@/Components/VehicleAlertDetailModal';
 import BranchCloseModal from '@/Components/BranchCloseModal';
 import { toast } from 'react-toastify';
 import axios from 'axios';
 
-export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7Days, recentActivity, monthlyRevenue, studentEnrollments, revenueChartData, enrollmentChartData, revenueTimeRange: initialRevenueTimeRange = 'last_week', enrollmentTimeRange: initialEnrollmentTimeRange = 'last_6_months', expiringVehicles = [] }) {
+export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7Days, recentActivity, monthlyRevenue, studentEnrollments, revenueChartData, enrollmentChartData, revenueTimeRange: initialRevenueTimeRange = 'last_week', enrollmentTimeRange: initialEnrollmentTimeRange = 'last_6_months', expiringVehicles = [], selectedBranchId = null, branches = [] }) {
     // Fallback to studentEnrollments if enrollmentChartData is not provided (for backwards compatibility)
     const displayEnrollmentData = enrollmentChartData || studentEnrollments || [];
     const [revenueTimeRange, setRevenueTimeRange] = useState(initialRevenueTimeRange);
@@ -51,6 +51,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
         router.get(route('dashboard'), {
             revenue_time_range: range,
             enrollment_time_range: enrollmentTimeRange,
+            branch_id: selectedBranchId,
         }, {
             preserveState: true,
             only: ['revenueChartData', 'revenueTimeRange', 'stats'], // Include stats to update expense/profit cards
@@ -73,12 +74,28 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
         router.get(route('dashboard'), {
             revenue_time_range: revenueTimeRange,
             enrollment_time_range: range,
+            branch_id: selectedBranchId,
         }, {
             preserveState: true,
             only: ['enrollmentChartData', 'enrollmentTimeRange'],
             onFinish: () => {
                 setIsLoadingEnrollment(false);
             },
+        });
+    };
+
+    /**
+     * Handle branch filter change
+     */
+    const handleBranchChange = (e) => {
+        const branchId = e.target.value;
+        router.get(route('dashboard'), {
+            revenue_time_range: revenueTimeRange,
+            enrollment_time_range: enrollmentTimeRange,
+            branch_id: branchId || null,
+        }, {
+            preserveState: true,
+            only: ['stats', 'revenueChartData', 'enrollmentChartData', 'selectedBranchId'],
         });
     };
 
@@ -159,16 +176,18 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
         totalBranches: stats?.total_branches || 0,
         totalStudents: stats?.total_students || 0,
         totalRevenue: stats?.total_revenue || 0,
-        todayRegistrations: stats?.today_registrations || 0,
+        pendingPayments: stats?.pending_payments || 0,
         revenueData: stats?.revenue_last_30_days || [],
         branchPerformance: stats?.branch_performance || [],
     } : {
-        totalStudents: stats?.totalStudents || 0,
-        revenueToday: stats?.revenueToday || 0,
-        revenueThisMonth: stats?.revenueThisMonth || 0,
-        pendingPayments: stats?.pendingPayments || 0,
+        totalStudents: stats?.total_students || 0,
+        totalStaff: stats?.total_staff || 0,
+        revenueToday: stats?.revenue_today || 0,
+        pendingPayments: stats?.pending_payments_total || 0,
         totalExpenses: stats?.total_expenses || 0,
         netProfit: stats?.net_profit || 0,
+        cashBalance: stats?.cash_balance || 0,
+        recentStudents: stats?.recent_students || [],
         revenueData: revenueLast7Days || [],
     };
 
@@ -188,6 +207,23 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                 <div className="relative z-10 flex-1">
                     <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Dashboard Overview</h2>
                     <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">System Analytics & Performance</p>
+                    
+                    {isSuperAdmin && branches && branches.length > 0 && (
+                        <div className="mt-4 max-w-xs">
+                            <select
+                                value={selectedBranchId || ''}
+                                onChange={handleBranchChange}
+                                className="w-full text-sm font-semibold rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 shadow-sm"
+                            >
+                                <option value="">All Branches</option>
+                                {branches.map((branch) => (
+                                    <option key={branch.id} value={branch.id}>
+                                        {branch.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                    )}
                 </div>
                 
                     <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
@@ -397,11 +433,11 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                             <div className="relative p-4 sm:p-6">
                                 <div className="flex items-center justify-between mb-2 sm:mb-4">
                                     <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-gradient-to-br from-yellow-500 to-orange-600 flex items-center justify-center shadow-sm">
-                                        <DollarSign className="w-4 h-4 sm:w-6 sm:h-6 text-white" />
+                                        <Users className="w-4 h-4 sm:w-6 sm:h-6 text-white" />
                                     </div>
                                 </div>
-                                <h3 className="text-[10px] sm:text-sm font-bold text-slate-500 uppercase tracking-wider mb-0.5 sm:mb-1 truncate">Revenue This Month</h3>
-                                <p className="text-base sm:text-2xl lg:text-3xl font-black text-slate-900 truncate">{formatCurrency(displayStats.revenueThisMonth)}</p>
+                                <h3 className="text-[10px] sm:text-sm font-bold text-slate-500 uppercase tracking-wider mb-0.5 sm:mb-1 truncate">Total Staff</h3>
+                                <p className="text-base sm:text-2xl lg:text-3xl font-black text-slate-900 truncate">{displayStats.totalStaff}</p>
                             </div>
                         </div>
                     )}
@@ -416,8 +452,8 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                         <UserPlus className="w-4 h-4 sm:w-6 sm:h-6 text-white" />
                                     </div>
                                 </div>
-                                <h3 className="text-[10px] sm:text-sm font-bold text-slate-500 uppercase tracking-wider mb-0.5 sm:mb-1 truncate">Today's Registrations</h3>
-                                <p className="text-base sm:text-2xl lg:text-3xl font-black text-slate-900 truncate">{displayStats.todayRegistrations}</p>
+                                <h3 className="text-[10px] sm:text-sm font-bold text-slate-500 uppercase tracking-wider mb-0.5 sm:mb-1 truncate">Pending Payments</h3>
+                                <p className="text-base sm:text-2xl lg:text-3xl font-black text-slate-900 truncate">{formatCurrency(displayStats.pendingPayments)}</p>
                             </div>
                         </div>
                     ) : (
@@ -454,28 +490,28 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                             </div>
                         </div>
 
-                        {/* Net Profit Card */}
-                        <div className={`group relative overflow-hidden rounded-xl sm:rounded-2xl bg-white border shadow-sm hover:shadow-xl transition-all duration-300 hover:scale-105 ${displayStats.netProfit < 0 ? 'border-red-300' : 'border-green-300'
+                        {/* Total Balance Card */}
+                        <div className={`group relative overflow-hidden rounded-xl sm:rounded-2xl bg-white border shadow-sm hover:shadow-xl transition-all duration-300 hover:scale-105 ${displayStats.cashBalance < 0 ? 'border-red-300' : 'border-green-300'
                             }`}>
-                            <div className={`absolute inset-0 transition-opacity duration-300 ${displayStats.netProfit < 0
+                            <div className={`absolute inset-0 transition-opacity duration-300 ${displayStats.cashBalance < 0
                                 ? 'bg-gradient-to-br from-red-500/10 to-rose-600/10 opacity-0 group-hover:opacity-100'
                                 : 'bg-gradient-to-br from-green-500/10 to-emerald-600/10 opacity-0 group-hover:opacity-100'
                                 }`} />
                             <div className="relative p-4 sm:p-6">
                                 <div className="flex items-center justify-between mb-2 sm:mb-4">
-                                    <div className={`w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${displayStats.netProfit < 0
+                                    <div className={`w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm ${displayStats.cashBalance < 0
                                         ? 'bg-gradient-to-br from-red-500 to-rose-600'
                                         : 'bg-gradient-to-br from-green-500 to-emerald-600'
                                         }`}>
                                         <TrendingUp className="w-4 h-4 sm:w-6 sm:h-6 text-white" />
                                     </div>
                                 </div>
-                                <h3 className="text-[10px] sm:text-sm font-bold text-slate-500 uppercase tracking-wider mb-0.5 sm:mb-1 truncate">Net Profit</h3>
-                                <p className={`text-lg sm:text-3xl font-black truncate ${displayStats.netProfit < 0 ? 'text-red-600' : 'text-green-600'
+                                <h3 className="text-[10px] sm:text-sm font-bold text-slate-500 uppercase tracking-wider mb-0.5 sm:mb-1 truncate">Total Balance</h3>
+                                <p className={`text-lg sm:text-3xl font-black truncate ${displayStats.cashBalance < 0 ? 'text-red-600' : 'text-green-600'
                                     }`}>
-                                    {formatCurrency(displayStats.netProfit)}
+                                    {formatCurrency(displayStats.cashBalance)}
                                 </p>
-                                <p className="text-[9px] sm:text-xs text-slate-500 mt-1 sm:mt-2 truncate">Revenue - Expenses</p>
+                                <p className="text-[9px] sm:text-xs text-slate-500 mt-1 sm:mt-2 truncate">Cash In Hand (Cash Revenue - Expenses)</p>
                             </div>
                         </div>
                     </div>
@@ -713,6 +749,74 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                                             </td>
                                             <td className="py-4 px-4 text-right text-slate-900 font-bold">
                                                 {formatCurrency(branch.monthly_revenue)}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                )}
+
+                {/* Recent Students List (Regular Users Only) */}
+                {!isSuperAdmin && displayStats.recentStudents && displayStats.recentStudents.length > 0 && (
+                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 sm:p-6 mt-6">
+                        <div className="flex items-center justify-between mb-4 sm:mb-6">
+                            <h2 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Recent Students</h2>
+                            <Link href={route('students.index')} className="text-xs sm:text-sm font-semibold text-indigo-600 hover:text-indigo-800">View All</Link>
+                        </div>
+                        <div className="overflow-x-auto">
+                            <table className="w-full divide-y divide-slate-200">
+                                <thead>
+                                    <tr className="bg-slate-200/50 backdrop-blur-sm">
+                                        <th className="text-left py-3 px-4 text-sm font-semibold text-slate-900 font-bold">Student Name</th>
+                                        <th className="text-left py-3 px-4 text-sm font-semibold text-slate-900 font-bold">Phone Number</th>
+                                        <th className="text-left py-3 px-4 text-sm font-semibold text-slate-900 font-bold">Category</th>
+                                        <th className="text-right py-3 px-4 text-sm font-semibold text-slate-900 font-bold">Balance</th>
+                                        <th className="text-center py-3 px-4 text-sm font-semibold text-slate-900 font-bold">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="bg-white divide-y divide-slate-200">
+                                    {displayStats.recentStudents.map((student) => (
+                                        <tr
+                                            key={student.id}
+                                            className="hover:bg-white/60 transition-colors"
+                                        >
+                                            <td className="py-4 px-4">
+                                                <div className="flex items-center space-x-3">
+                                                    <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden border border-slate-200">
+                                                        {student.profile_picture ? (
+                                                            <img src={`/storage/${student.profile_picture}`} alt={student.full_name} className="w-full h-full object-cover" />
+                                                        ) : (
+                                                            <UserPlus className="w-4 h-4 text-slate-400" />
+                                                        )}
+                                                    </div>
+                                                    <div>
+                                                        <span className="block font-bold text-slate-900">{student.full_name}</span>
+                                                        <span className="block text-xs font-semibold text-slate-500">{student.index_number}</span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td className="py-4 px-4 text-left text-slate-700 font-medium">
+                                                {student.phone || 'N/A'}
+                                            </td>
+                                            <td className="py-4 px-4 text-left">
+                                                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-indigo-100 text-indigo-800">
+                                                    {student.license_category}
+                                                </span>
+                                            </td>
+                                            <td className="py-4 px-4 text-right text-slate-900 font-bold">
+                                                <span className={student.balance > 0 ? 'text-rose-600' : 'text-emerald-600'}>
+                                                    {formatCurrency(student.balance)}
+                                                </span>
+                                            </td>
+                                            <td className="py-4 px-4 text-center">
+                                                <Link
+                                                    href={route('students.show', student.id)}
+                                                    className="inline-flex items-center p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                                                >
+                                                    <Eye className="w-5 h-5" />
+                                                </Link>
                                             </td>
                                         </tr>
                                     ))}

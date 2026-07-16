@@ -50,6 +50,8 @@ class ExpenseController extends Controller
             'date_from' => $request->get('date_from'),
             'date_to' => $request->get('date_to'),
             'search' => $request->get('search'),
+            'branch_id' => $request->get('branch_id'),
+            'staff_id' => $request->get('staff_id'),
         ];
 
         $expenses = $this->expenseService->getAllExpenses($filters, 15);

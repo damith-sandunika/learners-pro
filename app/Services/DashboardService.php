@@ -74,22 +74,29 @@ class DashboardService extends BaseService
 
         // Get revenue for the same time range
         $revenue = 0;
+        $cashRevenue = 0;
         if ($startDate && $endDate) {
             $revenue = Payment::whereBetween('payment_date', [
                 $startDate->toDateString(),
                 $endDate->toDateString()
             ])->sum('amount') ?? 0;
+            
+            $cashRevenue = Payment::whereBetween('payment_date', [
+                $startDate->toDateString(),
+                $endDate->toDateString()
+            ])->where('payment_method', 'cash')->sum('amount') ?? 0;
         }
 
         // Get expenses for the same time range
         $expenseService = app(ExpenseService::class);
         $expenses = $expenseService->getTotalExpenses($startDate, $endDate);
 
-        // Calculate net profit
-        $netProfit = $revenue - $expenses;
+        // Calculate cash balance (Total Balance = Cash Revenue - Expenses)
+        $cashBalance = $cashRevenue - $expenses;
 
         return [
             'total_students' => $this->getTotalStudents(),
+            'total_staff' => $this->getTotalStaff(),
             'revenue_today' => $this->getRevenueToday(),
             'revenue_this_month' => $this->getRevenueThisMonth(),
             'pending_payments_total' => $this->getPendingPaymentsTotal(),
@@ -98,9 +105,20 @@ class DashboardService extends BaseService
             'recent_students' => $this->getRecentStudents(5),
             'recent_payments' => $this->getRecentPayments(5),
             'total_expenses' => $expenses,
-            'net_profit' => $netProfit,
+            'net_profit' => $revenue - $expenses, // Kept for fallback
+            'cash_balance' => $cashBalance,
             'time_range' => $timeRange,
         ];
+    }
+
+    /**
+     * Get total staff count.
+     * 
+     * @return int
+     */
+    public function getTotalStaff(): int
+    {
+        return \App\Models\User::where('role', '!=', 'student')->count();
     }
 
     /**

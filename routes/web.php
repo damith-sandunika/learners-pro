@@ -125,7 +125,13 @@ Route::middleware('auth')->group(function () {
         Route::resource('sessions', \App\Http\Controllers\SessionController::class);
         Route::post('/sessions/{id}/update-progress', [\App\Http\Controllers\SessionController::class, 'updateProgress'])->name('sessions.update-progress');
         Route::post('/sessions/bulk', [\App\Http\Controllers\SessionController::class, 'storeBulk'])->name('sessions.bulk');
+        
+        // Online bookings management for admins/managers
+        Route::get('/online-bookings', [\App\Http\Controllers\OnlineBookingController::class, 'index'])->name('online-bookings.index');
     });
+
+    // Online booking creation for students
+    Route::post('/online-bookings', [\App\Http\Controllers\OnlineBookingController::class, 'store'])->name('online-bookings.store');
 
     // Examination routes - Super Admin: Paper Management
     Route::prefix('examination')->name('examination.')->middleware('super_admin')->group(function () {
