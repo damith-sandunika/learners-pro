@@ -12,6 +12,7 @@ import { Clock, AlertCircle } from 'lucide-react';
 import { useState, useEffect, useRef, useCallback } from 'react';
 
 export default function Take({ quiz, result }) {
+    const [showSubmitModal, setShowSubmitModal] = useState(false);
     // Safety checks
     if (!quiz) {
         return (
@@ -120,14 +121,16 @@ export default function Take({ quiz, result }) {
     const handleSubmit = (e) => {
         e.preventDefault();
         if (isSubmitting) return;
-        
-        if (confirm('Are you sure you want to submit? You cannot change your answers after submission.')) {
-            setIsSubmitting(true);
-            if (timerRef.current) {
-                clearInterval(timerRef.current);
-            }
-            submitQuiz();
+        setShowSubmitModal(true);
+    };
+
+    const confirmSubmit = () => {
+        setShowSubmitModal(false);
+        setIsSubmitting(true);
+        if (timerRef.current) {
+            clearInterval(timerRef.current);
         }
+        submitQuiz();
     };
 
     const getTimeColor = () => {
@@ -320,6 +323,40 @@ export default function Take({ quiz, result }) {
                     </div>
                 </form>
             </div>
+
+            {/* Custom Submit Modal */}
+            {showSubmitModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={() => setShowSubmitModal(false)}></div>
+                    <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md relative z-10 overflow-hidden transform transition-all">
+                        <div className="p-6 text-center">
+                            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <AlertCircle className="w-8 h-8 text-red-600" />
+                            </div>
+                            <h3 className="text-xl font-black text-slate-900 mb-2">Submit Exam?</h3>
+                            <p className="text-slate-600 font-medium mb-6">
+                                Are you sure you want to submit? You cannot change your answers after submission.
+                            </p>
+                            <div className="flex items-center gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowSubmitModal(false)}
+                                    className="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition-all"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={confirmSubmit}
+                                    className="flex-1 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold transition-all shadow-sm"
+                                >
+                                    Yes, Submit
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </AuthenticatedLayout>
     );
 }

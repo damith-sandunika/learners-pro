@@ -201,10 +201,10 @@ export default function Result({ result }) {
                                     }`}
                                 >
                                     <div className="flex items-start space-x-3 mb-4">
-                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${
+                                        <div className={`w-6 h-6 flex-shrink-0 rounded-full flex items-center justify-center text-xs font-black shadow-sm ${
                                             isCorrect
-                                                ? 'bg-green-600 text-white'
-                                                : 'bg-red-600 text-white'
+                                                ? 'bg-green-100 text-green-700 border border-green-300'
+                                                : 'bg-red-100 text-red-700 border border-red-300'
                                         }`}>
                                             {index + 1}
                                         </div>
@@ -226,7 +226,7 @@ export default function Result({ result }) {
                                                 <img
                                                     src={`/storage/${question.question_image}`}
                                                     alt="Question"
-                                                    className="max-w-md rounded-lg border-2 border-slate-400 shadow-md mb-4"
+                                                    className="w-full max-w-xs sm:max-w-sm rounded-lg border border-slate-200 shadow-sm mb-4 object-contain"
                                                     onError={(e) => {
                                                         e.target.style.display = 'none';
                                                     }}
@@ -285,7 +285,7 @@ export default function Result({ result }) {
                                                                 <img
                                                                     src={`/storage/${optionImage}`}
                                                                     alt={`Option ${option}`}
-                                                                    className="mt-2 max-w-xs rounded-lg border-2 border-slate-400 shadow-md"
+                                                                    className="mt-2 w-24 sm:w-32 rounded-lg border border-slate-200 shadow-sm object-contain"
                                                                     onError={(e) => {
                                                                         e.target.style.display = 'none';
                                                                     }}
