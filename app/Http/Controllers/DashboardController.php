@@ -104,7 +104,7 @@ class DashboardController extends Controller
      */
     protected function superAdminDashboard(Request $request): Response
     {
-        $revenueTimeRange = $request->get('revenue_time_range', 'last_week');
+        $revenueTimeRange = $request->get('revenue_time_range', 'today');
         $enrollmentTimeRange = $request->get('enrollment_time_range', 'last_6_months');
         $branchId = $request->get('branch_id') ? (int) $request->get('branch_id') : null;
         
@@ -141,7 +141,7 @@ class DashboardController extends Controller
      */
     protected function branchManagerDashboard(Request $request): Response
     {
-        $revenueTimeRange = $request->get('revenue_time_range', 'last_week');
+        $revenueTimeRange = $request->get('revenue_time_range', 'today');
         $enrollmentTimeRange = $request->get('enrollment_time_range', 'last_6_months');
         
         $stats = $this->dashboardService->getDashboardStats($revenueTimeRange);

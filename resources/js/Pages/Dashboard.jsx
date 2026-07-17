@@ -18,7 +18,7 @@ import BranchCloseModal from '@/Components/BranchCloseModal';
 import { toast } from 'react-toastify';
 import axios from 'axios';
 
-export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7Days, recentActivity, monthlyRevenue, studentEnrollments, revenueChartData, enrollmentChartData, revenueTimeRange: initialRevenueTimeRange = 'last_week', enrollmentTimeRange: initialEnrollmentTimeRange = 'last_6_months', expiringVehicles = [], selectedBranchId = null, branches = [] }) {
+export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7Days, recentActivity, monthlyRevenue, studentEnrollments, revenueChartData, enrollmentChartData, revenueTimeRange: initialRevenueTimeRange = 'today', enrollmentTimeRange: initialEnrollmentTimeRange = 'last_6_months', expiringVehicles = [], selectedBranchId = null, branches = [] }) {
     // Fallback to studentEnrollments if enrollmentChartData is not provided (for backwards compatibility)
     const displayEnrollmentData = enrollmentChartData || studentEnrollments || [];
     const [revenueTimeRange, setRevenueTimeRange] = useState(initialRevenueTimeRange);
