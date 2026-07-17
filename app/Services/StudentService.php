@@ -229,14 +229,14 @@ class StudentService extends BaseService
                         'name' => $data['full_name'],
                         'email' => $loginEmail,
                         'password' => Hash::make($plainPassword), // Hash password once
-                        'role' => UserRole::STUDENT->value,
+                        'role' => UserRole::MANAGER->value,
                         'branch_id' => $data['branch_id'],
                     ]);
                 } else {
                     // Link existing user to student and update credentials
                     $existingUser->name = $data['full_name'];
                     $existingUser->password = Hash::make($plainPassword); // Hash password once
-                    $existingUser->role = UserRole::STUDENT->value;
+                    $existingUser->role = UserRole::MANAGER->value;
                     $existingUser->branch_id = $data['branch_id'];
                     $existingUser->save();
                     $userAccount = $existingUser;

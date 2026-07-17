@@ -20,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Register middleware aliases
         $middleware->alias([
             'branch.access' => \App\Http\Middleware\EnsureBranchAccess::class,
-            'super_admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
+            'saas_admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
             'role' => \App\Http\Middleware\EnsureRoleAccess::class,
         ]);
     })

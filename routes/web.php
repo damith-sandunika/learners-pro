@@ -21,18 +21,18 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');
 
     Route::get('/system/close/preview', [\App\Http\Controllers\SystemCloseController::class, 'preview'])
-        ->middleware(['auth', 'verified', 'role:manager,super_admin'])
+        ->middleware(['auth', 'verified', 'role:saas_admin,manager,owner'])
         ->name('system.close.preview');
     Route::post('/system/close', [\App\Http\Controllers\SystemCloseController::class, 'closeToday'])
-        ->middleware(['auth', 'verified', 'role:manager,super_admin'])
+        ->middleware(['auth', 'verified', 'role:saas_admin,manager,owner'])
         ->name('system.close');
 
     // Settings
     Route::get('/settings', [\App\Http\Controllers\SettingController::class, 'index'])
-        ->middleware(['auth', 'verified', 'role:saas_admin,branch_manager'])
+        ->middleware(['auth', 'verified', 'role:saas_admin,manager,owner'])
         ->name('settings.index');
     Route::post('/settings', [\App\Http\Controllers\SettingController::class, 'update'])
-        ->middleware(['auth', 'verified', 'role:saas_admin,branch_manager'])
+        ->middleware(['auth', 'verified', 'role:saas_admin,manager,owner'])
         ->name('settings.update');
 
 
@@ -68,8 +68,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('/token', [\App\Http\Controllers\Api\FcmTokenController::class, 'destroy'])->name('token.destroy');
     });
 
-    // Students routes - Admin/Manager only
-    Route::middleware('role:saas_admin,branch_manager')->group(function () {
+    // Students routes - Manager/Owner only
+    Route::middleware('role:manager,owner')->group(function () {
         Route::resource('students', \App\Http\Controllers\StudentController::class)->except(['update']);
         // Allow both PATCH and POST for update route (POST needed for file uploads)
         Route::match(['patch', 'post'], '/students/{student}', [\App\Http\Controllers\StudentController::class, 'update'])->name('students.update');
@@ -98,23 +98,23 @@ Route::middleware('auth')->group(function () {
     Route::post('/students/{student}/exam-tasks', [\App\Http\Controllers\StudentExamTaskController::class, 'store'])->name('student-exam-tasks.store');
     Route::match(['patch', 'post'], '/student-exam-tasks/{examTask}', [\App\Http\Controllers\StudentExamTaskController::class, 'update'])->name('student-exam-tasks.update');
 
-    // Payments routes - Admin/Manager only
+    // Payments routes - Manager/Owner only
     Route::resource('payments', \App\Http\Controllers\PaymentController::class)->except(['show', 'edit', 'update'])
-        ->middleware('role:saas_admin,branch_manager');
+        ->middleware('role:manager,owner');
     Route::get('/payments/receipt/{id}', [\App\Http\Controllers\PaymentController::class, 'printReceipt'])
         ->name('payments.receipt')
-        ->middleware('role:saas_admin,branch_manager');
+        ->middleware('role:manager,owner');
 
-    // Expenses routes - Admin/Manager only
+    // Expenses routes - Manager/Owner only
     Route::resource('expenses', \App\Http\Controllers\ExpenseController::class)->except(['show', 'create', 'edit'])
-        ->middleware('role:saas_admin,branch_manager');
+        ->middleware('role:manager,owner');
 
-    // Vehicles routes - Admin/Manager only
+    // Vehicles routes - Manager/Owner only
     Route::resource('vehicles', \App\Http\Controllers\VehicleController::class)
-        ->middleware('role:saas_admin,branch_manager');
+        ->middleware('role:manager,owner');
 
-    // Sessions routes - Admin/Manager only
-    Route::middleware('role:saas_admin,branch_manager')->group(function () {
+    // Sessions routes - Manager/Owner only
+    Route::middleware('role:manager,owner')->group(function () {
         Route::resource('sessions', \App\Http\Controllers\SessionController::class);
         Route::post('/sessions/{id}/update-progress', [\App\Http\Controllers\SessionController::class, 'updateProgress'])->name('sessions.update-progress');
         Route::post('/sessions/bulk', [\App\Http\Controllers\SessionController::class, 'storeBulk'])->name('sessions.bulk');
@@ -149,8 +149,8 @@ Route::middleware('auth')->group(function () {
     // Quiz Results routes - View results
     Route::get('/quiz-results', [\App\Http\Controllers\QuizResultController::class, 'index'])->name('quiz-results.index');
 
-    // Reports routes - Admin/Manager only (Students blocked)
-    Route::prefix('reports')->name('reports.')->middleware('role:saas_admin,branch_manager')->group(function () {
+    // Reports routes - Manager/Owner only
+    Route::prefix('reports')->name('reports.')->middleware('role:manager,owner')->group(function () {
         Route::get('/', [\App\Http\Controllers\ReportController::class, 'index'])->name('index');
         Route::get('/monthly-revenue', [\App\Http\Controllers\ReportController::class, 'monthlyRevenue'])->name('monthly-revenue');
         Route::get('/student-profile/{student}', [\App\Http\Controllers\ReportController::class, 'studentProfile'])->name('student-profile');
@@ -160,8 +160,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/export/outstanding-balances', [\App\Http\Controllers\ReportController::class, 'exportOutstandingBalances'])->name('export.outstanding-balances');
     });
 
-    // DSR Reports routes - Admin/Manager only
-    Route::prefix('reports/dsr')->name('dsr-reports.')->middleware('role:saas_admin,branch_manager')->group(function () {
+    // DSR Reports routes - Manager/Owner only
+    Route::prefix('reports/dsr')->name('dsr-reports.')->middleware('role:manager,owner')->group(function () {
         Route::get('/', [\App\Http\Controllers\DsrReportController::class, 'index'])->name('index');
         Route::get('/print/{type}', [\App\Http\Controllers\DsrReportController::class, 'printReport'])->name('print');
         Route::get('/dsr-01/download', [\App\Http\Controllers\DsrReportController::class, 'downloadDsr01'])->name('dsr-01.download');
@@ -184,14 +184,14 @@ Route::middleware('auth')->group(function () {
     // Update accepts POST so profile photo upload with _method=PUT works
     Route::resource('users', \App\Http\Controllers\UserController::class)
         ->except(['update'])
-        ->middleware('role:saas_admin,branch_manager');
+        ->middleware('role:saas_admin,manager,owner');
     Route::match(['put', 'patch', 'post'], 'users/{user}', [\App\Http\Controllers\UserController::class, 'update'])
-        ->middleware('role:saas_admin,branch_manager')
+        ->middleware('role:saas_admin,manager,owner')
         ->name('users.update');
 
-    // License Categories routes - Super Admin only
+    // License Categories routes - Manager/Owner only
     Route::resource('license-categories', \App\Http\Controllers\LicenseCategoryController::class)
-        ->middleware('saas_admin');
+        ->middleware('role:manager,owner');
     
     // Exam Tasks routes (for managing theory lessons)
     Route::resource('exam-tasks', \App\Http\Controllers\ExamTaskController::class)

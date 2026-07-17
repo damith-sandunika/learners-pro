@@ -668,7 +668,7 @@ class StudentController extends Controller
                             'name' => $student->full_name,
                             'email' => $student->email,
                             'password' => \Hash::make($password),
-                            'role' => \App\UserRole::STUDENT->value,
+                            'role' => \App\UserRole::MANAGER->value,
                             'branch_id' => $student->branch_id,
                         ]);
                     } else {
@@ -872,7 +872,7 @@ class StudentController extends Controller
                         'name' => $validatedData['full_name'] ?? $student->full_name,
                         'email' => $loginEmail,
                         'password' => \Hash::make($plainPassword),
-                        'role' => \App\UserRole::STUDENT->value,
+                        'role' => \App\UserRole::MANAGER->value,
                         'branch_id' => $student->branch_id,
                     ]);
                     

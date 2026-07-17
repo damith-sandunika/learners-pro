@@ -31,8 +31,8 @@ class StudentPolicy
         return in_array($user->role, [
             UserRole::SAAS_ADMIN,
             UserRole::BRANCH_ADMIN,
-            UserRole::INSTRUCTOR,
-            UserRole::RECEPTIONIST,
+            UserRole::MANAGER,
+            UserRole::MANAGER,
         ], true);
     }
 
@@ -70,7 +70,7 @@ class StudentPolicy
         return in_array($user->role, [
             UserRole::SAAS_ADMIN,
             UserRole::BRANCH_ADMIN,
-            UserRole::RECEPTIONIST,
+            UserRole::MANAGER,
         ], true);
     }
 
@@ -97,7 +97,7 @@ class StudentPolicy
 
         return in_array($user->role, [
             UserRole::BRANCH_ADMIN,
-            UserRole::RECEPTIONIST,
+            UserRole::MANAGER,
         ], true);
     }
 

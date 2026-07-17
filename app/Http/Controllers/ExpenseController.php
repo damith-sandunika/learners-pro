@@ -82,9 +82,9 @@ class ExpenseController extends Controller
 
         // Get staff for Salary expenses - include branch_id for filtering
         $staffQuery = \App\Models\User::whereIn('role', [
-            \App\UserRole::INSTRUCTOR->value,
             \App\UserRole::MANAGER->value,
-            \App\UserRole::RECEPTIONIST->value,
+            \App\UserRole::MANAGER->value,
+            \App\UserRole::MANAGER->value,
         ]);
         
         // For non-super-admins, filter by their branch

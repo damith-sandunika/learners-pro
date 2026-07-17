@@ -41,10 +41,10 @@ class UserService extends BaseService
         }
 
         // Exclude students from staff list - they are managed separately
-        $query->where('role', '!=', UserRole::STUDENT->value);
+        $query->where('role', '!=', UserRole::MANAGER->value);
 
         // Filter out invalid roles to prevent enum casting errors
-        $validRoles = array_filter(UserRole::values(), fn($role) => $role !== UserRole::STUDENT->value);
+        $validRoles = array_filter(UserRole::values(), fn($role) => $role !== UserRole::MANAGER->value);
         $query->whereIn('role', $validRoles);
 
         // Apply filters
@@ -125,14 +125,14 @@ class UserService extends BaseService
 
         // Set default role if not provided
         if (!isset($data['role'])) {
-            $data['role'] = UserRole::INSTRUCTOR->value;
+            $data['role'] = UserRole::MANAGER->value;
         }
 
         $user = User::create($data);
 
         // Send welcome email to staff (not for super_admin or student)
         $role = $data['role'] ?? $user->getRawOriginal('role');
-        if (!in_array($role, [UserRole::SAAS_ADMIN->value, UserRole::STUDENT->value], true)) {
+        if (!in_array($role, [UserRole::SAAS_ADMIN->value, UserRole::MANAGER->value], true)) {
             if (!empty($user->email) && filter_var($user->email, FILTER_VALIDATE_EMAIL)) {
                 try {
                     Mail::to($user->email)->send(new WelcomeStaffMail($user));

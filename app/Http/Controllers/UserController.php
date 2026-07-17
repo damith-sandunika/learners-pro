@@ -98,26 +98,13 @@ class UserController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'branch_id' => ['nullable', 'exists:branches,id'],
-            'role' => ['required', 'string', 'in:super_admin,branch_manager,instructor,receptionist,student'],
-            'profile_photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
-            'experience' => ['nullable', 'string', 'max:100'],
-            'bio' => ['nullable', 'string', 'max:500'],
+            'role' => ['required', 'string', 'in:saas_admin,owner,manager'],
         ], [
             'name.required' => 'Name is required.',
             'email.required' => 'Email is required.',
-            'profile_photo.image' => 'Profile photo must be an image file.',
         ]);
 
-        $data = $request->only(['name', 'email', 'password', 'branch_id', 'role', 'experience', 'bio']);
-        if ($request->hasFile('profile_photo')) {
-            $manager = new ImageManager(new Driver());
-            $file = $request->file('profile_photo');
-            $filename = time() . '_user_' . \Illuminate\Support\Str::random(5) . '.webp';
-            $image = $manager->decode($file)->scaleDown(width: 800);
-            $encoded = $image->encode(new WebpEncoder(quality: 40));
-            \Illuminate\Support\Facades\Storage::disk('public')->put('profiles/' . $filename, $encoded->toString());
-            $data['profile_photo_path'] = 'profiles/' . $filename;
-        }
+        $data = $request->only(['name', 'email', 'password', 'branch_id', 'role']);
 
         try {
             $this->userService->createUser($data);
@@ -184,26 +171,13 @@ class UserController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $id],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'branch_id' => ['nullable', 'exists:branches,id'],
-            'role' => ['required', 'string', 'in:super_admin,branch_manager,instructor,receptionist,student'],
-            'profile_photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
-            'experience' => ['nullable', 'string', 'max:100'],
-            'bio' => ['nullable', 'string', 'max:500'],
+            'role' => ['required', 'string', 'in:saas_admin,owner,manager'],
         ], [
             'name.required' => 'Name is required.',
             'email.required' => 'Email is required.',
-            'profile_photo.image' => 'Profile photo must be an image file.',
         ]);
 
-        $data = $request->only(['name', 'email', 'password', 'branch_id', 'role', 'experience', 'bio']);
-        if ($request->hasFile('profile_photo')) {
-            $manager = new ImageManager(new Driver());
-            $file = $request->file('profile_photo');
-            $filename = time() . '_user_' . $id . '.webp';
-            $image = $manager->decode($file)->scaleDown(width: 800);
-            $encoded = $image->encode(new WebpEncoder(quality: 40));
-            \Illuminate\Support\Facades\Storage::disk('public')->put('profiles/' . $filename, $encoded->toString());
-            $data['profile_photo_path'] = 'profiles/' . $filename;
-        }
+        $data = $request->only(['name', 'email', 'password', 'branch_id', 'role']);
 
         try {
             $this->userService->updateUser($id, $data);

@@ -97,7 +97,7 @@ class BranchService extends BaseService
      * @return Branch
      * @throws \Exception
      */
-    public function createBranch(array $data): Branch
+    public function createBranchWithOwner(array $data, array $ownerData): Branch
     {
         $user = $this->getUser();
 
@@ -105,7 +105,19 @@ class BranchService extends BaseService
             throw new \Exception('Only super admins can create branches.');
         }
 
-        return Branch::create($data);
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($data, $ownerData) {
+            $branch = Branch::create($data);
+
+            User::create([
+                'name' => $ownerData['owner_name'],
+                'email' => $ownerData['owner_email'],
+                'password' => \Illuminate\Support\Facades\Hash::make($ownerData['owner_password']),
+                'role' => \App\UserRole::OWNER->value,
+                'branch_id' => $branch->id,
+            ]);
+
+            return $branch;
+        });
     }
 
     /**

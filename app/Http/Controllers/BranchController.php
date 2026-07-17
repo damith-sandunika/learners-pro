@@ -90,29 +90,19 @@ class BranchController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'address' => ['nullable', 'string', 'max:500'],
             'phone' => ['nullable', 'string', 'max:20'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:5120'],
-            'map_url' => ['nullable', 'string', 'max:500'],
-            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'owner_name' => ['required', 'string', 'max:255'],
+            'owner_email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'owner_password' => ['required', 'string', 'min:6'],
         ], [
             'name.required' => 'Branch name is required.',
-            'image.image' => 'Branch image must be an image file.',
+            'owner_email.unique' => 'An account with this email already exists.',
         ]);
 
-        $data = $request->only(['name', 'address', 'phone', 'email', 'map_url', 'latitude', 'longitude']);
-        if ($request->hasFile('image')) {
-            $manager = new ImageManager(new Driver());
-            $file = $request->file('image');
-            $filename = time() . '_branch_' . \Illuminate\Support\Str::random(5) . '.webp';
-            $image = $manager->decode($file)->scaleDown(width: 1200);
-            $encoded = $image->encode(new WebpEncoder(quality: 40));
-            \Illuminate\Support\Facades\Storage::disk('public')->put('branches/' . $filename, $encoded->toString());
-            $data['image'] = 'branches/' . $filename;
-        }
+        $data = $request->only(['name', 'address', 'phone']);
+        $ownerData = $request->only(['owner_name', 'owner_email', 'owner_password']);
 
         try {
-            $this->branchService->createBranch($data);
+            $this->branchService->createBranchWithOwner($data, $ownerData);
 
             return redirect()->route('branches.index')
                 ->with('success', 'Branch created successfully.');
@@ -190,26 +180,11 @@ class BranchController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'address' => ['nullable', 'string', 'max:500'],
             'phone' => ['nullable', 'string', 'max:20'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:5120'],
-            'map_url' => ['nullable', 'string', 'max:500'],
-            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
         ], [
             'name.required' => 'Branch name is required.',
-            'image.image' => 'Branch image must be an image file.',
         ]);
 
-        $data = $request->only(['name', 'address', 'phone', 'email', 'map_url', 'latitude', 'longitude']);
-        if ($request->hasFile('image')) {
-            $manager = new ImageManager(new Driver());
-            $file = $request->file('image');
-            $filename = time() . '_branch_' . $id . '.webp';
-            $image = $manager->decode($file)->scaleDown(width: 1200);
-            $encoded = $image->encode(new WebpEncoder(quality: 40));
-            \Illuminate\Support\Facades\Storage::disk('public')->put('branches/' . $filename, $encoded->toString());
-            $data['image'] = 'branches/' . $filename;
-        }
+        $data = $request->only(['name', 'address', 'phone']);
 
         try {
             $this->branchService->updateBranch($id, $data);

@@ -40,9 +40,7 @@ class EnsureRoleAccess
         if (!in_array($userRole, $allowedRoles)) {
             // Redirect based on user role with error message
             $redirectRoute = match($userRole) {
-                'student' => 'student.dashboard',
-                'instructor' => 'instructor.logbook',
-                'manager', 'saas_admin' => 'dashboard',
+                'saas_admin', 'owner', 'manager' => 'dashboard',
                 default => 'dashboard',
             };
 

@@ -185,17 +185,8 @@ export default function AuthenticatedLayout({ header, children }) {
             return [
                 { name: 'Dashboard', route: 'dashboard', icon: <LayoutDashboard /> },
                 { name: 'Branches', route: 'branches.index', icon: <Building2 /> },
-                { name: 'Staff Management', route: 'users.index', icon: <Users /> },
-                { name: 'Student Central', route: 'students.index', icon: <GraduationCap /> },
-                { name: 'License Categories', route: 'license-categories.index', icon: <Award /> },
-                { name: 'Financials', route: 'payments.index', icon: <DollarSign /> },
-                { name: 'Expenses', route: 'expenses.index', icon: <FileText /> },
-                { name: 'Vehicles', route: 'vehicles.index', icon: <Car /> },
-                { name: 'Sessions', route: 'sessions.index', icon: <Calendar /> },
-                { name: 'Examination', route: 'examination.index', icon: <BookOpen /> },
-                { name: 'Reports & Analytics', route: 'reports.index', icon: <BarChart3 /> },
-                { name: 'DSR Reports', route: 'dsr-reports.index', icon: <FileText /> },
-                { name: 'Settings', route: 'settings.index', icon: <Settings /> },
+                { name: 'System Users', route: 'users.index', icon: <Users /> },
+                { name: 'Global Settings', route: 'settings.index', icon: <Settings /> },
             ];
         }
 
@@ -203,6 +194,7 @@ export default function AuthenticatedLayout({ header, children }) {
             return [
                 { name: 'Dashboard', route: 'dashboard', icon: <LayoutDashboard /> },
                 { name: 'Student Central', route: 'students.index', icon: <GraduationCap /> },
+                { name: 'License Categories', route: 'license-categories.index', icon: <Award /> },
                 { name: 'Staff Management', route: 'users.index', icon: <Users /> },
                 { name: 'Financials', route: 'payments.index', icon: <DollarSign /> },
                 { name: 'Expenses', route: 'expenses.index', icon: <FileText /> },
@@ -211,7 +203,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 { name: 'Quiz Results', route: 'quiz-results.index', icon: <BookOpen /> },
                 { name: 'Reports & Analytics', route: 'reports.index', icon: <BarChart3 /> },
                 { name: 'DSR Reports', route: 'dsr-reports.index', icon: <FileText /> },
-                { name: 'Settings', route: 'settings.index', icon: <Settings /> },
+                { name: 'Branch Settings', route: 'settings.index', icon: <Settings /> },
             ];
         }
 

@@ -39,9 +39,6 @@ class User extends Authenticatable
         'password',
         'branch_id',
         'role',
-        'profile_photo_path',
-        'experience',
-        'bio',
     ];
 
     /**
@@ -77,14 +74,14 @@ class User extends Authenticatable
     public function getRoleAttribute($value): UserRole
     {
         if ($value === null) {
-            return UserRole::INSTRUCTOR; // Default role
+            return UserRole::MANAGER; // Default role
         }
 
         try {
             return UserRole::from($value);
         } catch (\ValueError $e) {
             // Log the error and fix the database value
-            Log::warning("Invalid user role '{$value}' for user ID {$this->id}. Fixing to INSTRUCTOR.", [
+            Log::warning("Invalid user role '{$value}' for user ID {$this->id}. Fixing to MANAGER.", [
                 'user_id' => $this->id ?? 'unknown',
                 'invalid_role' => $value,
             ]);
@@ -93,12 +90,12 @@ class User extends Authenticatable
             if (isset($this->attributes['id'])) {
                 DB::table('users')
                     ->where('id', $this->attributes['id'])
-                    ->update(['role' => UserRole::INSTRUCTOR->value]);
-                $this->attributes['role'] = UserRole::INSTRUCTOR->value;
+                    ->update(['role' => UserRole::MANAGER->value]);
+                $this->attributes['role'] = UserRole::MANAGER->value;
             }
             
             // Return default role to prevent crashes
-            return UserRole::INSTRUCTOR;
+            return UserRole::MANAGER;
         }
     }
 
@@ -192,23 +189,23 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if the user is an instructor.
+     * Check if the user is an instructor (Deprecated).
      * 
      * @return bool
      */
     public function isInstructor(): bool
     {
-        return $this->role === UserRole::INSTRUCTOR;
+        return false;
     }
 
     /**
-     * Check if the user is a student.
+     * Check if the user is a student (Deprecated).
      * 
      * @return bool
      */
     public function isStudent(): bool
     {
-        return $this->role === UserRole::STUDENT;
+        return false;
     }
 
     /**
@@ -245,14 +242,6 @@ class User extends Authenticatable
      */
     protected static function booted(): void
     {
-        static::deleting(function ($user) {
-            if ($user->profile_photo_path) {
-                try {
-                    \Illuminate\Support\Facades\Storage::disk('public')->delete($user->profile_photo_path);
-                } catch (\Exception $e) {
-                    \Illuminate\Support\Facades\Log::warning("Failed to delete profile photo for deleted user: {$user->profile_photo_path}");
-                }
-            }
-        });
+        // No specific booted logic for now
     }
 }

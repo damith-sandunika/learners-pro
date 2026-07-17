@@ -30,7 +30,7 @@ class PaymentPolicy
         return in_array($user->role, [
             UserRole::SAAS_ADMIN,
             UserRole::BRANCH_ADMIN,
-            UserRole::RECEPTIONIST,
+            UserRole::MANAGER,
         ], true);
     }
 
@@ -67,7 +67,7 @@ class PaymentPolicy
         return in_array($user->role, [
             UserRole::SAAS_ADMIN,
             UserRole::BRANCH_ADMIN,
-            UserRole::RECEPTIONIST,
+            UserRole::MANAGER,
         ], true);
     }
 
@@ -98,7 +98,7 @@ class PaymentPolicy
         }
 
         // Receptionists can only update payments they recorded
-        return $user->role === UserRole::RECEPTIONIST 
+        return $user->role === UserRole::MANAGER 
             && $payment->recorded_by === $user->id;
     }
 
