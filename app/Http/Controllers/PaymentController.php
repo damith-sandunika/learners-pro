@@ -128,9 +128,9 @@ class PaymentController extends Controller
 
                 // Recalculate student balance
                 $student->refresh();
-                $totalPaid = $student->payments()->sum('amount');
+                $totalPaid = round($student->payments()->sum('amount'), 2);
                 $student->paid_amount = $totalPaid;
-                $student->balance = $student->package_price - $totalPaid;
+                $student->balance = round($student->package_price - $totalPaid, 2);
                 $student->save();
 
                 return redirect()
@@ -161,8 +161,8 @@ class PaymentController extends Controller
         $payment->load(['student.branch', 'student.licenseCategories']);
         
         // Calculate historical balance (Balance at the time of this payment)
-        $totalPaidUntilNow = $this->paymentService->calculateTotalPaidUntil($payment->id, $payment->student_id);
-        $historicalBalance = $payment->student->package_price - $totalPaidUntilNow;
+        $totalPaidUntilNow = round($this->paymentService->calculateTotalPaidUntil($payment->id, $payment->student_id), 2);
+        $historicalBalance = round($payment->student->package_price - $totalPaidUntilNow, 2);
 
         return view('payments.print.receipt', [
             'payment' => $payment,

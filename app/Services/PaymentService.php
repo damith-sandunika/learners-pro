@@ -100,8 +100,8 @@ class PaymentService extends BaseService
             $payment = Payment::create($data);
 
             // Update student's paid amount and balance
-            $student->paid_amount += $data['amount'];
-            $student->balance = $student->package_price - $student->paid_amount;
+            $student->paid_amount = round($student->paid_amount + $data['amount'], 2);
+            $student->balance = round($student->package_price - $student->paid_amount, 2);
             $student->save();
 
             // Reload student to get updated balance
@@ -153,12 +153,12 @@ class PaymentService extends BaseService
             // Adjust student balance
             if ($payment->student && !$payment->trashed()) {
                 $student = $payment->student;
-                $student->paid_amount -= $payment->amount;
+                $student->paid_amount = round($student->paid_amount - $payment->amount, 2);
                 // Ensure paid_amount doesn't go below 0 (just in case)
                 if ($student->paid_amount < 0) {
                     $student->paid_amount = 0;
                 }
-                $student->balance = $student->package_price - $student->paid_amount;
+                $student->balance = round($student->package_price - $student->paid_amount, 2);
                 $student->save();
             }
 
