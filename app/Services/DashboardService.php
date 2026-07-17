@@ -118,7 +118,14 @@ class DashboardService extends BaseService
      */
     public function getTotalStaff(): int
     {
-        return \App\Models\User::where('role', '!=', 'student')->count();
+        $query = \App\Models\User::where('role', '!=', 'student');
+        
+        $user = auth()->user();
+        if ($user && !$user->isSuperAdmin()) {
+            $query->where('branch_id', $user->branch_id);
+        }
+        
+        return $query->count();
     }
 
     /**
