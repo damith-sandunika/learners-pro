@@ -16,7 +16,7 @@ class OnlineBookingController extends Controller
     {
         $user = auth()->user();
         
-        $query = OnlineBooking::with(['student', 'branch'])->orderBy('created_at', 'desc');
+        $query = OnlineBooking::with(['student', 'studentRecord', 'branch'])->orderBy('created_at', 'desc');
         
         if (!$user->isSuperAdmin()) {
             $query->where('branch_id', $user->branch_id);

@@ -102,13 +102,20 @@ export default function OnlineBookings({ bookings }) {
                                                 {formatTime(booking.booking_time)}
                                             </td>
                                             <td className="px-4 md:px-6 py-4 whitespace-nowrap">
-                                                <Link
-                                                    href={route('students.show', booking.student_id)}
-                                                    className="text-sm font-bold text-indigo-600 hover:text-indigo-700 flex items-center space-x-2"
-                                                >
-                                                    <User className="w-4 h-4" />
-                                                    <span>{booking.student?.full_name || 'N/A'}</span>
-                                                </Link>
+                                                {booking.student_record ? (
+                                                    <Link
+                                                        href={route('students.show', booking.student_record.id)}
+                                                        className="text-sm font-bold text-indigo-600 hover:text-indigo-700 flex items-center space-x-2"
+                                                    >
+                                                        <User className="w-4 h-4" />
+                                                        <span>{booking.student_record.full_name}</span>
+                                                    </Link>
+                                                ) : (
+                                                    <div className="text-sm font-bold text-slate-600 flex items-center space-x-2">
+                                                        <User className="w-4 h-4" />
+                                                        <span>{booking.student?.name || 'N/A'}</span>
+                                                    </div>
+                                                )}
                                             </td>
                                             <td className="px-4 md:px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-900">
                                                 <div className="flex items-center space-x-1">

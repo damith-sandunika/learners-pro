@@ -23,6 +23,11 @@ class OnlineBooking extends Model
         return $this->belongsTo(User::class, 'student_id');
     }
 
+    public function studentRecord(): BelongsTo
+    {
+        return $this->belongsTo(Student::class, 'student_id', 'user_id');
+    }
+
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
