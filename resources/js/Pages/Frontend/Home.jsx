@@ -603,7 +603,7 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                 <div className="container mx-auto max-w-7xl grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center relative z-10">
                     <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="relative">
                         <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border-8 border-white">
-                            <img src="/images/about.jpeg" alt="Training Car" className="w-full h-full object-cover bg-slate-100 hover:scale-105 transition-transform duration-700" />
+                            <img src="/images/new.jpg" alt="Training Car" className="w-full h-full object-cover bg-slate-100 hover:scale-105 transition-transform duration-700" />
                         </div>
                         <motion.div 
                             initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.3, type: "spring" }}
