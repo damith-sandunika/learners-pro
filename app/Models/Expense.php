@@ -33,6 +33,7 @@ class Expense extends Model
         'description',
         'expense_date',
         'reference_period',
+        'created_by',
     ];
 
     /**
@@ -91,5 +92,15 @@ class Expense extends Model
     public function staff(): BelongsTo
     {
         return $this->belongsTo(User::class, 'staff_id');
+    }
+
+    /**
+     * Get the user who added this expense.
+     * 
+     * @return BelongsTo
+     */
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 }

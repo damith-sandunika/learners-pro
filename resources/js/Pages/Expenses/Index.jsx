@@ -319,6 +319,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                     <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Category</th>
                                     <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Branch</th>
                                     <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">User</th>
+                                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Added By</th>
                                     <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Amount</th>
                                     <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Description</th>
                                     <th className="px-6 py-3 text-right text-xs font-bold text-slate-900 uppercase">Actions</th>
@@ -352,6 +353,9 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-700 font-medium">
                                                 {expense.staff?.name || '-'}
                                             </td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                                {expense.created_by?.name || '-'}
+                                            </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-900">
                                                 {formatCurrency(expense.amount)}
                                             </td>
@@ -373,7 +377,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                             {expenses.data && expenses.data.length > 0 && (
                                 <tfoot className="bg-slate-200/50 backdrop-blur-sm">
                                     <tr>
-                                        <td colSpan="4" className="px-6 py-3 text-sm font-bold text-slate-900">
+                                        <td colSpan="5" className="px-6 py-3 text-sm font-bold text-slate-900">
                                             Total Expenses
                                         </td>
                                         <td className="px-6 py-3 text-sm font-bold text-slate-900">

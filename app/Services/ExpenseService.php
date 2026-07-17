@@ -59,7 +59,7 @@ class ExpenseService extends BaseService
             $query->where('staff_id', $filters['staff_id']);
         }
 
-        $query->with(['branch', 'vehicle', 'staff'])
+        $query->with(['branch', 'vehicle', 'staff', 'createdBy'])
             ->orderBy('expense_date', 'desc')
             ->orderBy('created_at', 'desc');
 
@@ -83,7 +83,7 @@ class ExpenseService extends BaseService
     public function getExpenseById(int $id): Expense
     {
         // Global Scope automatically filters by branch_id
-        return Expense::with(['branch', 'vehicle', 'staff'])->findOrFail($id);
+        return Expense::with(['branch', 'vehicle', 'staff', 'createdBy'])->findOrFail($id);
     }
 
     /**
@@ -132,6 +132,9 @@ class ExpenseService extends BaseService
         if (!in_array($category, ['Rent', 'Bills'])) {
             $data['reference_period'] = null;
         }
+
+        // Set the user who created the expense
+        $data['created_by'] = $user->id;
 
         return Expense::create($data);
     }
