@@ -52,11 +52,11 @@ const getProfilePictureUrl = (profilePicture) => {
 export default function Show({ student }) {
     const page = usePage();
     const user = page?.props?.auth?.user || null;
-    const isAdmin = user?.is_super_admin || user?.is_branch_manager || false;
+    const isAdmin = user?.is_super_admin || user?.is_branch_manager || user?.role === 'saas_admin' || user?.role === 'manager' || user?.role === 'owner' || false;
     const isInstructor = user?.role === "instructor" || false;
 
     const [showPaymentModal, setShowPaymentModal] = useState(false);
-    const [activeTab, setActiveTab] = useState("registration");
+    const [activeTab, setActiveTab] = useState("payments");
     const { flash } = usePage().props;
     const [lastPaymentId, setLastPaymentId] = useState(null);
 
@@ -358,10 +358,16 @@ export default function Show({ student }) {
     // 4-Step Progress Tabs
     const progressTabs = [
         {
-            id: "registration",
-            name: "Registration",
-            emoji: "📌",
-            icon: FileText,
+            id: "registration", // Keep this ID so the stepper logic still works!
+            name: "Payments",
+            emoji: "💳",
+            icon: DollarSign,
+        },
+        {
+            id: "registration_details",
+            name: "Reg Details",
+            emoji: "📝",
+            icon: ClipboardList,
         },
         {
             id: "written_exam",
@@ -387,77 +393,6 @@ export default function Show({ student }) {
             setActiveTab(currentStep);
         }
     }, [currentStep, activeTab]);
-
-    // Check if a step is locked (can't access future steps)
-    const isStepLocked = (stepId) => {
-        const stepOrder = [
-            "registration",
-            "written_exam",
-            "trial",
-            "license_issued",
-        ];
-        const stepIndex = stepOrder.indexOf(stepId);
-        const currentIndex = stepOrder.indexOf(currentStep);
-        return stepIndex > currentIndex;
-    };
-
-    // Check if student can proceed to next step (for admin)
-    const canProceedToStep = (nextStep) => {
-        if (!isAdmin) return false;
-
-        const stepOrder = [
-            "registration",
-            "written_exam",
-            "trial",
-            "license_issued",
-        ];
-        const currentIndex = stepOrder.indexOf(currentStep);
-        const nextIndex = stepOrder.indexOf(nextStep);
-
-        if (nextIndex !== currentIndex + 1) return false;
-
-        // Step-specific requirements
-        switch (currentStep) {
-            case "registration":
-                return true; // Auto-pass registration since documents are removed
-            case "written_exam":
-                return student.exam_status === "Passed";
-            case "trial":
-                const totalTasks = student.tasks?.length || 0;
-                const completedTasks =
-                    student.tasks?.filter((t) => t.is_completed).length || 0;
-                return totalTasks > 0 && totalTasks === completedTasks;
-            default:
-                return false;
-        }
-    };
-
-    // Handle step progression (Admin only)
-    const handleStepProgression = (nextStep) => {
-        if (!isAdmin) return;
-
-        if (!canProceedToStep(nextStep)) {
-            alert(
-                "Cannot proceed to this step. Please complete the previous step requirements.",
-            );
-            return;
-        }
-
-        if (confirm(`Move student to "${nextStep}" step?`)) {
-            router.patch(
-                route("students.update", student.id),
-                {
-                    current_step: nextStep,
-                },
-                {
-                    preserveScroll: true,
-                    onSuccess: () => {
-                        setActiveTab(nextStep);
-                    },
-                },
-            );
-        }
-    };
 
     // Helper function to get document by type
     const getDocumentByType = (type) => {
@@ -671,9 +606,9 @@ export default function Show({ student }) {
 
             <div className="space-y-6 max-w-7xl mx-auto">
                 {/* Header Card - Student Info */}
-                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden relative mb-6">
-                    <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50"></div>
-                    <div className="p-4 md:p-8 relative pt-16 md:pt-16">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden relative mb-4">
+                    <div className="absolute top-0 left-0 w-full h-20 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50"></div>
+                    <div className="p-3 md:p-5 relative pt-10 md:pt-10">
                         <div className="flex flex-col md:flex-row items-center md:items-end justify-between gap-6">
                             <div className="flex flex-col md:flex-row items-center md:items-end space-y-4 md:space-y-0 md:space-x-6 w-full md:w-auto">
                                 <div className="relative">
@@ -686,7 +621,7 @@ export default function Show({ student }) {
                                             <img
                                                 src={profilePicUrl}
                                                 alt={student.full_name}
-                                                className="w-32 h-32 md:w-40 md:h-40 rounded-2xl object-cover border-4 border-white shadow-sm bg-white relative z-10"
+                                                className="w-20 h-20 md:w-24 md:h-24 rounded-2xl object-cover border-4 border-white shadow-sm bg-white relative z-10"
                                                 onError={(e) => {
                                                     e.target.style.display =
                                                         "none";
@@ -697,14 +632,14 @@ export default function Show({ student }) {
                                         ) : null;
                                     })()}
                                     <div
-                                        className={`${student.profile_picture ? "hidden" : "flex"} w-32 h-32 md:w-40 md:h-40 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 items-center justify-center shadow-sm border-4 border-white relative z-10`}
+                                        className={`${student.profile_picture ? "hidden" : "flex"} w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 items-center justify-center shadow-sm border-4 border-white relative z-10`}
                                     >
-                                        <User className="w-16 h-16 md:w-20 md:h-20 text-white opacity-90" />
+                                        <User className="w-10 h-10 md:w-12 md:h-12 text-white opacity-90" />
                                     </div>
                                 </div>
                                 <div className="text-center md:text-left">
                                     <div className="flex flex-col md:flex-row items-center md:items-center space-y-2 md:space-y-0 md:space-x-3 mb-3">
-                                        <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
+                                        <h1 className="text-lg md:text-xl font-black text-slate-900 tracking-tight">
                                             {student.full_name}
                                         </h1>
                                         {student.is_archived && (
@@ -743,7 +678,7 @@ export default function Show({ student }) {
                             <div className="flex flex-col items-center md:items-end space-y-3 w-full md:w-auto pb-2">
                                 <div className="flex items-center space-x-3">
                                     <span
-                                        className={`inline-flex items-center px-4 py-1.5 text-sm font-bold uppercase tracking-widest rounded-full shadow-sm border ${student.status === "active" ? "bg-green-50 text-green-700 border-green-200" : student.status === "completed" ? "bg-blue-50 text-blue-700 border-blue-200" : student.status === "suspended" ? "bg-red-50 text-red-700 border-red-200" : "bg-slate-50 text-slate-700 border-slate-200"}`}
+                                        className={`inline-flex items-center px-2 py-1 text-xs font-bold uppercase tracking-widest rounded-full shadow-sm border ${student.status === "active" ? "bg-green-50 text-green-700 border-green-200" : student.status === "completed" ? "bg-blue-50 text-blue-700 border-blue-200" : student.status === "suspended" ? "bg-red-50 text-red-700 border-red-200" : "bg-slate-50 text-slate-700 border-slate-200"}`}
                                     >
                                         <div
                                             className={`w-2 h-2 rounded-full mr-2 ${student.status === "active" ? "bg-green-500" : student.status === "completed" ? "bg-blue-500" : student.status === "suspended" ? "bg-red-500" : "bg-slate-500"}`}
@@ -751,22 +686,12 @@ export default function Show({ student }) {
                                         {student.status}
                                     </span>
                                 </div>
-                                {isAdmin && student.username && (
-                                    <button
-                                        onClick={() =>
-                                            setShowCredentialsModal(true)
-                                        }
-                                        className="inline-flex items-center space-x-2 px-5 py-2.5 bg-slate-900 hover:bg-indigo-600 text-white rounded-xl text-sm font-bold transition-all shadow-md hover:shadow-xl w-full md:w-auto justify-center"
-                                    >
-                                        <Key className="w-4 h-4" />
-                                        <span>View Credentials</span>
-                                    </button>
-                                )}
+
                                 
                                 {isAdmin && (
                                     <button
                                         onClick={() => setShowPaymentModal(true)}
-                                        className="inline-flex items-center space-x-2 px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-xl text-sm font-bold transition-all shadow-md hover:shadow-xl w-full md:w-auto justify-center"
+                                        className="inline-flex items-center space-x-2 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-bold transition-all shadow-md hover:shadow-xl w-full md:w-auto justify-center"
                                     >
                                         <DollarSign className="w-4 h-4" />
                                         <span>Add Payment</span>
@@ -776,11 +701,7 @@ export default function Show({ student }) {
                         </div>
                     </div>
                 </div>
-                {/* Progress Stepper */}
-                <ProgressStepper
-                    currentStep={currentStep}
-                    isStudent={!isAdmin}
-                />
+
 
                 {/* Progress Tabs */}
                 <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
@@ -800,42 +721,31 @@ export default function Show({ student }) {
                                 );
                                 const isCompleted = stepIndex < currentIndex;
                                 const isCurrent = stepIndex === currentIndex;
-                                const isLocked = isStepLocked(tab.id);
+                                const isLocked = false; // Unlocked for easy admin access
 
                                 return (
                                     <button
                                         key={tab.id}
                                         onClick={() =>
-                                            !isLocked && setActiveTab(tab.id)
+                                            setActiveTab(tab.id)
                                         }
-                                        disabled={isLocked}
                                         className={`
                                             flex items-center space-x-2 py-4 px-1 border-b-2 font-bold text-sm transition-all
                                             ${
-                                                isLocked
-                                                    ? "border-transparent text-slate-400 cursor-not-allowed opacity-50 blur-sm"
-                                                    : isActive
+                                                      isActive
                                                       ? "border-indigo-500 text-slate-900"
                                                       : "border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300"
                                             }
                                         `}
-                                        title={
-                                            isLocked
-                                                ? "This step is locked. Complete previous steps first."
-                                                : ""
-                                        }
                                     >
                                         <span className="text-lg">
                                             {tab.emoji}
                                         </span>
                                         <span>{tab.name}</span>
-                                        {isLocked && (
-                                            <Lock className="w-4 h-4" />
-                                        )}
-                                        {isCompleted && !isLocked && (
+                                        {isCompleted && (
                                             <CheckCircle2 className="w-4 h-4 text-green-600" />
                                         )}
-                                        {isCurrent && !isLocked && (
+                                        {isCurrent && (
                                             <Clock className="w-4 h-4 text-blue-600" />
                                         )}
                                     </button>
@@ -845,116 +755,90 @@ export default function Show({ student }) {
                     </div>
                 </div>
 
-                {/* Tab Content - Registration Step */}
+                {/* Tab Content - Payments Step (formerly Registration) */}
                 {activeTab === "registration" && (
                     <div className="space-y-4 md:space-y-6">
-                        {/* Credential Generation (Admin only) */}
-                        {isAdmin && !student.username && (
-                            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6">
-                                <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4">
-                                    🔑 Generate Student Login Credentials
-                                </h3>
-                                <p className="text-sm font-medium text-slate-700 mb-4">
-                                    Generate a unique username and password for
-                                    this student to access their dashboard.
-                                </p>
-                                <button
-                                    onClick={handleGenerateCredentials}
-                                    className="inline-flex items-center space-x-1 md:space-x-2 px-4 py-2 md:px-6 md:py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
-                                >
-                                    <Key className="w-4 h-4 md:w-5 md:h-5" />
-                                    <span>Generate Credentials</span>
-                                </button>
-                            </div>
-                        )}
-                        {/* Student Details Card */}
+                        {/* Payment History Section inside the tab */}
                         <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-                            <div className="bg-indigo-50 border-b border-indigo-100 p-4 md:p-6 flex items-center justify-between">
+                            <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border-b border-emerald-100 p-4 md:p-6 flex items-center justify-between">
                                 <div>
-                                    <h3 className="text-sm sm:text-lg lg:text-xl font-black text-indigo-900">
-                                        📌 Registration Details
+                                    <h3 className="text-sm sm:text-lg lg:text-xl font-black text-emerald-900">
+                                        💳 Payment History
                                     </h3>
-                                    <p className="text-xs sm:text-sm text-indigo-700 mt-1 font-medium">
-                                        Student Information and Enrollment Summary
+                                    <p className="text-xs sm:text-sm text-emerald-700 mt-1 font-medium">
+                                        Student's Transaction Records and Receipts
                                     </p>
                                 </div>
                                 <div className="hidden sm:block p-3 bg-white rounded-xl shadow-sm">
-                                    <FileText className="w-8 h-8 text-indigo-500" />
+                                    <DollarSign className="w-8 h-8 text-emerald-500" />
                                 </div>
                             </div>
                             
-                            <div className="p-4 md:p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                {/* Name */}
-                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
-                                        Full Name
-                                    </label>
-                                    <p className="text-sm sm:text-base font-bold text-slate-900">
-                                        {student.full_name || "N/A"}
-                                    </p>
-                                </div>
-
-                                {/* NIC Number */}
-                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
-                                        NIC Number
-                                    </label>
-                                    <p className="text-sm sm:text-base font-bold text-slate-900 flex items-center">
-                                        {student.nic || "Not provided"}
-                                    </p>
-                                </div>
-
-                                {/* Phone */}
-                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
-                                        Phone Number
-                                    </label>
-                                    <p className="text-sm sm:text-base font-bold text-slate-900">
-                                        {student.phone || "Not provided"}
-                                    </p>
-                                </div>
-
-                                {/* Address */}
-                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 md:col-span-2 lg:col-span-3">
-                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
-                                        Address
-                                    </label>
-                                    <p className="text-sm sm:text-base font-bold text-slate-900">
-                                        {student.address || "Not provided"}
-                                    </p>
-                                </div>
-
-                                {/* Registration Date */}
-                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
-                                        Registration Date
-                                    </label>
-                                    <p className="text-sm sm:text-base font-bold text-slate-900">
-                                        {formatDate(student.admission_date)}
-                                    </p>
-                                </div>
-
-                                {/* Package Price */}
-                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
-                                        Package Price
-                                    </label>
-                                    <p className="text-sm sm:text-base font-bold text-slate-900">
-                                        {formatCurrency(student.package_price || 0)}
-                                    </p>
-                                </div>
+                            <div className="p-4 md:p-6">
+                                {student.payments && student.payments.length > 0 ? (
+                                    <div className="overflow-x-auto">
+                                        <table className="min-w-full divide-y divide-slate-200">
+                                            <thead className="bg-slate-50">
+                                                <tr>
+                                                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Date</th>
+                                                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Receipt No</th>
+                                                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Amount</th>
+                                                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Method</th>
+                                                    <th className="px-6 py-3 text-right text-xs font-bold text-slate-500 uppercase tracking-wider">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="bg-white divide-y divide-slate-200">
+                                                {student.payments.map((payment) => (
+                                                    <tr key={payment.id} className="hover:bg-slate-50 transition-colors">
+                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900 font-medium">
+                                                            {formatDate(payment.payment_date)}
+                                                        </td>
+                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900 font-bold">
+                                                            #{String(payment.id).padStart(6, "0")}
+                                                        </td>
+                                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-black text-emerald-600">
+                                                            {formatCurrency(payment.amount)}
+                                                        </td>
+                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-medium">
+                                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800">
+                                                                {payment.payment_method || 'Cash'}
+                                                            </span>
+                                                        </td>
+                                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                            <button
+                                                                onClick={() => window.open(route("payments.receipt", payment.id), "_blank")}
+                                                                className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-bold rounded-lg text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors shadow-sm hover:shadow"
+                                                            >
+                                                                <FileText className="w-3.5 h-3.5 mr-1.5" />
+                                                                Print Receipt
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                ) : (
+                                    <div className="text-center py-12 bg-slate-50 rounded-xl border-2 border-dashed border-slate-200">
+                                        <DollarSign className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+                                        <h3 className="text-lg font-bold text-slate-900 mb-1">No Payments Yet</h3>
+                                        <p className="text-slate-500 font-medium">
+                                            Record a payment to see the transaction history here.
+                                        </p>
+                                    </div>
+                                )}
                             </div>
                         </div>
 
-                        {/* Admin Action Button */}
+                        {/* Admin Action Button (if they need to pass the registration step manually still) */}
                         {isAdmin && currentStep === "registration" && (
                             <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6 text-center">
                                 <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mb-4">
                                     <CheckCircle2 className="w-8 h-8 text-green-600" />
                                 </div>
-                                <h3 className="text-lg font-black text-slate-900 mb-2">Registration Complete</h3>
+                                <h3 className="text-lg font-black text-slate-900 mb-2">Move to Next Step</h3>
                                 <p className="text-sm font-medium text-slate-500 mb-6 max-w-md mx-auto">
-                                    The student's details are saved and registration is successful. You can now move them to the next step.
+                                    The student's registration is complete. You can now move them to the Written Exam stage.
                                 </p>
                                 <button
                                     onClick={() => handleStepProgression("written_exam")}
@@ -967,19 +851,67 @@ export default function Show({ student }) {
                                 </button>
                             </div>
                         )}
+                    </div>
+                )}
 
-                        {/* Student Encouragement Message */}
-                        {!isAdmin && currentStep === "registration" && (
-                            <div className="rounded-2xl bg-blue-50 border border-blue-200 p-6 text-center shadow-sm">
-                                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 mb-4">
-                                    <span className="text-3xl">🚀</span>
+                {/* Tab Content - Registration Details */}
+                {activeTab === "registration_details" && (
+                    <div className="space-y-4 md:space-y-6">
+                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6">
+                            <div className="flex items-center space-x-3 mb-6 border-b border-slate-100 pb-4">
+                                <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+                                    <ClipboardList className="w-5 h-5" />
                                 </div>
-                                <h3 className="text-lg font-black text-blue-900 mb-2">Registration Done!</h3>
-                                <p className="text-sm font-medium text-blue-700">
-                                    Your registration is completely done. An administrator will move you to the Written Exam stage shortly.
-                                </p>
+                                <h3 className="text-sm md:text-base font-bold text-slate-900">
+                                    Registration Information
+                                </h3>
                             </div>
-                        )}
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <div className="space-y-4">
+                                    <div>
+                                        <p className="text-xs font-bold text-slate-500 mb-1">Full Name</p>
+                                        <p className="text-sm font-bold text-slate-900">{student.full_name}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-bold text-slate-500 mb-1">NIC Number</p>
+                                        <p className="text-sm font-bold text-slate-900">{student.nic}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-bold text-slate-500 mb-1">Date of Birth</p>
+                                        <p className="text-sm font-bold text-slate-900">{student.date_of_birth ? formatDate(student.date_of_birth) : "N/A"}</p>
+                                    </div>
+                                </div>
+                                <div className="space-y-4">
+                                    <div>
+                                        <p className="text-xs font-bold text-slate-500 mb-1">Phone Number</p>
+                                        <p className="text-sm font-bold text-slate-900">{student.phone}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-bold text-slate-500 mb-1">Email Address</p>
+                                        <p className="text-sm font-bold text-slate-900">{student.email || "N/A"}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-bold text-slate-500 mb-1">Address</p>
+                                        <p className="text-sm font-bold text-slate-900 whitespace-pre-wrap">{student.address || "N/A"}</p>
+                                    </div>
+                                </div>
+                                <div className="space-y-4">
+                                    <div>
+                                        <p className="text-xs font-bold text-slate-500 mb-1">Admission Date</p>
+                                        <p className="text-sm font-bold text-slate-900">{student.admission_date ? formatDate(student.admission_date) : "N/A"}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-bold text-slate-500 mb-1">BC Number</p>
+                                        <p className="text-sm font-bold text-slate-900">{student.bc_number || "N/A"}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-bold text-slate-500 mb-1">Medical Report Number</p>
+                                        <p className="text-sm font-bold text-slate-900">{student.medical_report_number || "N/A"}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 )}
 
@@ -990,8 +922,8 @@ export default function Show({ student }) {
                         <>
                             {/* Exam Date Picker - Admin Only (Hidden for Instructors) */}
                             {isAdmin && (
-                                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6">
-                                    <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4">
+                                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-3 md:p-4">
+                                    <h3 className="text-sm font-bold text-slate-900 mb-2">
                                         📅 Schedule Exam Date
                                     </h3>
                                     {!student.exam_scheduled_date ? (
@@ -1008,7 +940,7 @@ export default function Show({ student }) {
                                                         e.target.value,
                                                     )
                                                 }
-                                                className="w-full sm:w-auto px-4 py-2 bg-white border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
+                                                className="w-full sm:w-auto px-3 py-1.5 text-xs bg-white border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
                                             />
                                             <button
                                                 onClick={(e) => {
@@ -1030,17 +962,17 @@ export default function Show({ student }) {
                                                 disabled={
                                                     !data.exam_scheduled_date
                                                 }
-                                                className="w-full sm:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                                className="w-full sm:w-auto px-3 py-1.5 text-xs bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                                             >
                                                 Save Exam Date
                                             </button>
                                         </div>
                                     ) : (
-                                        <div className="p-4 bg-indigo-50 border-2 border-indigo-300 rounded-lg">
-                                            <p className="text-sm font-bold text-slate-900 mb-2">
+                                        <div className="p-3 bg-indigo-50 border-2 border-indigo-300 rounded-lg flex items-center justify-between">
+                                            <p className="text-sm font-bold text-slate-900">
                                                 Exam Scheduled:
                                             </p>
-                                            <p className="text-sm sm:text-lg lg:text-xl font-bold text-indigo-700">
+                                            <p className="text-sm font-bold text-indigo-700">
                                                 {formatDate(
                                                     student.exam_scheduled_date,
                                                 )}
@@ -1050,17 +982,7 @@ export default function Show({ student }) {
                                 </div>
                             )}
 
-                            {/* Waiting Message - If no date set (Only for students) */}
-                            {!student.exam_scheduled_date &&
-                                !isAdmin &&
-                                !isInstructor && (
-                                    <div className="rounded-2xl bg-yellow-50 border-2 border-yellow-300 shadow-sm p-6 text-center">
-                                        <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
-                                            🕒 Waiting for admin to schedule
-                                            your exam time.
-                                        </p>
-                                    </div>
-                                )}
+
 
                             {/* Exam Tasks Checklist - Show for admins and instructors */}
                             {examTasks &&
@@ -1068,9 +990,9 @@ export default function Show({ student }) {
                                 (student.exam_scheduled_date ||
                                     isAdmin ||
                                     isInstructor) && (
-                                    <div className="rounded-2xl bg-white border border-slate-300 shadow-sm p-4 md:p-6">
-                                        <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6 flex items-center space-x-2">
-                                            <BookOpen className="w-6 h-6 text-indigo-600" />
+                                    <div className="rounded-2xl bg-white border border-slate-300 shadow-sm p-3 md:p-4">
+                                        <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center space-x-2">
+                                            <BookOpen className="w-4 h-4 text-indigo-600" />
                                             <span>Theory/Exam Lessons</span>
                                         </h3>
                                         <div className="space-y-3">
@@ -1105,26 +1027,26 @@ export default function Show({ student }) {
                                                 return (
                                                     <div
                                                         key={task.id}
-                                                        className={`p-3 md:p-4 rounded-lg border-2 transition-all ${
+                                                        className={`p-2 rounded-lg border transition-all ${
                                                             isCompleted
                                                                 ? "bg-green-50 border-green-500"
                                                                 : "bg-white/50 border-slate-300"
                                                         }`}
                                                     >
-                                                        <div className="flex items-start justify-between">
-                                                            <div className="flex items-start space-x-3 flex-1 min-w-0">
+                                                        <div className="flex items-center justify-between">
+                                                            <div className="flex items-center space-x-2 flex-1 min-w-0">
                                                                 <div
-                                                                    className={`mt-1 flex-shrink-0 ${isCompleted ? "text-green-600" : "text-slate-400"}`}
+                                                                    className={`flex-shrink-0 ${isCompleted ? "text-green-600" : "text-slate-400"}`}
                                                                 >
                                                                     {isCompleted ? (
-                                                                        <CheckCircle2 className="w-6 h-6 md:w-7 md:h-7" />
+                                                                        <CheckCircle2 className="w-4 h-4" />
                                                                     ) : (
-                                                                        <Clock className="w-6 h-6 md:w-7 md:h-7" />
+                                                                        <Clock className="w-4 h-4" />
                                                                     )}
                                                                 </div>
                                                                 <div className="flex-1 min-w-0">
                                                                     <h4
-                                                                        className={`text-base md:text-lg font-bold text-slate-900 ${
+                                                                        className={`text-xs font-bold text-slate-900 ${
                                                                             isCompleted
                                                                                 ? "text-green-900"
                                                                                 : ""
@@ -1134,13 +1056,7 @@ export default function Show({ student }) {
                                                                             task.task_name
                                                                         }
                                                                     </h4>
-                                                                    {task.description && (
-                                                                        <p className="text-xs md:text-sm font-medium text-slate-700 mt-1">
-                                                                            {
-                                                                                task.description
-                                                                            }
-                                                                        </p>
-                                                                    )}
+
                                                                     {isCompleted &&
                                                                         completedBy && (
                                                                             <p className="text-xs font-semibold text-slate-900 leading-relaxed mt-2">
@@ -1200,7 +1116,7 @@ export default function Show({ student }) {
                                                                                 );
                                                                             }
                                                                         }}
-                                                                        className={`p-2 md:p-3 rounded-lg transition-all shadow-md hover:shadow-sm ${
+                                                                        className={`p-1.5 rounded-lg transition-all shadow-sm ${
                                                                             isCompleted
                                                                                 ? "bg-yellow-100 hover:bg-yellow-200 text-yellow-700"
                                                                                 : "bg-green-100 hover:bg-green-200 text-green-700"
@@ -1212,14 +1128,14 @@ export default function Show({ student }) {
                                                                         }
                                                                     >
                                                                         {isCompleted ? (
-                                                                            <Clock className="w-5 h-5 md:w-6 md:h-6" />
+                                                                            <Clock className="w-4 h-4" />
                                                                         ) : (
-                                                                            <CheckCircle2 className="w-5 h-5 md:w-6 md:h-6" />
+                                                                            <CheckCircle2 className="w-4 h-4" />
                                                                         )}
                                                                     </button>
                                                                 ) : (
                                                                     <span
-                                                                        className={`text-sm font-bold px-3 py-2 rounded-lg ${
+                                                                        className={`text-xs font-bold px-2 py-1 rounded-md ${
                                                                             isCompleted
                                                                                 ? "text-green-700 bg-green-50"
                                                                                 : "text-slate-900 bg-slate-50"
@@ -1243,24 +1159,24 @@ export default function Show({ student }) {
                             {student.exam_scheduled_date && isAdmin && (
                                 <>
                                     {/* Exam Date Countdown */}
-                                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6">
-                                        <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4">
+                                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-3 md:p-4">
+                                        <h3 className="text-sm font-bold text-slate-900 mb-3">
                                             📅 Exam Countdown
                                         </h3>
-                                        <div className="p-4 bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-300 rounded-lg">
-                                            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                                        <div className="p-3 bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-300 rounded-lg">
+                                            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
                                                 <div>
-                                                    <label className="block text-sm font-bold text-slate-900 mb-2">
+                                                    <label className="block text-xs font-bold text-slate-900 mb-1">
                                                         Exam Date
                                                     </label>
-                                                    <p className="text-base sm:text-xl lg:text-2xl font-bold text-indigo-700">
+                                                    <p className="text-sm font-bold text-indigo-700">
                                                         {formatDate(
                                                             student.exam_scheduled_date,
                                                         )}
                                                     </p>
                                                 </div>
                                                 <div className="text-left md:text-right">
-                                                    <label className="block text-sm font-bold text-slate-900 mb-2">
+                                                    <label className="block text-xs font-bold text-slate-900 mb-1">
                                                         ⏰ Time Remaining
                                                     </label>
                                                     {(() => {
@@ -1270,24 +1186,24 @@ export default function Show({ student }) {
                                                             );
                                                         if (days === null)
                                                             return (
-                                                                <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
+                                                                <p className="text-sm font-bold text-slate-900">
                                                                     N/A
                                                                 </p>
                                                             );
                                                         if (days < 0)
                                                             return (
-                                                                <p className="text-sm sm:text-base lg:text-lg font-bold text-red-700">
+                                                                <p className="text-sm font-bold text-red-700">
                                                                     Past Due
                                                                 </p>
                                                             );
                                                         if (days === 0)
                                                             return (
-                                                                <p className="text-sm sm:text-base lg:text-lg font-bold text-orange-700 animate-pulse">
+                                                                <p className="text-sm font-bold text-orange-700 animate-pulse">
                                                                     Today!
                                                                 </p>
                                                             );
                                                         return (
-                                                            <p className="text-base sm:text-xl lg:text-2xl font-bold text-indigo-700">
+                                                            <p className="text-sm font-bold text-indigo-700">
                                                                 {days}{" "}
                                                                 {days === 1
                                                                     ? "Day"
@@ -1304,8 +1220,8 @@ export default function Show({ student }) {
 
                             {/* Exam Status Controls - Admin Only (Hidden for Instructors) */}
                             {isAdmin && (
-                                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6">
-                                    <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4">
+                                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-3 md:p-4">
+                                    <h3 className="text-sm font-bold text-slate-900 mb-3">
                                         Exam Status
                                     </h3>
                                     <div className="flex flex-col sm:flex-row gap-2">
@@ -1324,7 +1240,7 @@ export default function Show({ student }) {
                                                     },
                                                 );
                                             }}
-                                            className="flex-1 px-4 py-2 rounded-lg font-bold transition-all bg-green-100 hover:bg-green-200 text-green-800 border-2 border-green-300"
+                                            className="flex-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-green-100 hover:bg-green-200 text-green-800 border border-green-300"
                                         >
                                             ✅ Pass
                                         </button>
@@ -1343,7 +1259,7 @@ export default function Show({ student }) {
                                                     },
                                                 );
                                             }}
-                                            className="flex-1 px-4 py-2 rounded-lg font-bold transition-all bg-red-100 hover:bg-red-200 text-red-800 border-2 border-red-300"
+                                            className="flex-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-red-100 hover:bg-red-200 text-red-800 border border-red-300"
                                         >
                                             ❌ Fail
                                         </button>
@@ -1353,11 +1269,11 @@ export default function Show({ student }) {
 
                             {/* Show Exam Status Info if Passed (Admin Only) */}
                             {student.exam_status === "Passed" && isAdmin && (
-                                <div className="rounded-2xl bg-green-50 border-2 border-green-300 shadow-sm p-4 md:p-6">
-                                    <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-2">
+                                <div className="rounded-2xl bg-green-50 border border-green-300 shadow-sm p-3 md:p-4">
+                                    <h3 className="text-sm font-bold text-slate-900 mb-1">
                                         ✅ Exam Status: Passed
                                     </h3>
-                                    <p className="text-sm font-bold text-slate-700">
+                                    <p className="text-xs font-bold text-slate-700">
                                         Student has successfully passed the
                                         Written Exam.
                                     </p>
@@ -1372,18 +1288,18 @@ export default function Show({ student }) {
                     <div className="space-y-6">
                         {/* Trial Information - Admin Only (Hidden for Instructors) */}
                         {isAdmin && (
-                            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6">
-                                <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6">
+                            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-3 md:p-4">
+                                <h3 className="text-sm font-bold text-slate-900 mb-3">
                                     🚗 Trial Information
                                 </h3>
 
                                 {/* Training Period Info & Set Button */}
-                                <div className="mb-6 flex items-center justify-between p-4 bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-300 rounded-lg">
+                                <div className="mb-4 flex items-center justify-between p-3 bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-300 rounded-lg">
                                     <div>
-                                        <label className="block text-sm font-bold text-slate-900 mb-1">
+                                        <label className="block text-xs font-bold text-slate-900 mb-1">
                                             📚 Training Time Period
                                         </label>
-                                        <p className="text-sm sm:text-lg lg:text-xl font-bold text-indigo-700">
+                                        <p className="text-sm font-bold text-indigo-700">
                                             {trainingPeriod > 0
                                                 ? `${trainingPeriod} Days`
                                                 : "Not Set"}
@@ -1394,7 +1310,7 @@ export default function Show({ student }) {
                                             onClick={() =>
                                                 setShowTrainingPeriodModal(true)
                                             }
-                                            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-md hover:shadow-sm"
+                                            className="px-3 py-1.5 text-xs bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-sm"
                                         >
                                             Set Training Period
                                         </button>
@@ -1403,20 +1319,20 @@ export default function Show({ student }) {
 
                                 {/* Trial Date Countdown */}
                                 {student.trial_date && (
-                                    <div className="mb-6 p-4 bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-300 rounded-lg">
+                                    <div className="mb-4 p-3 bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-300 rounded-lg">
                                         <div className="flex items-center justify-between">
                                             <div>
-                                                <label className="block text-sm font-bold text-slate-900 mb-2">
+                                                <label className="block text-xs font-bold text-slate-900 mb-1">
                                                     📅 Trial Date
                                                 </label>
-                                                <p className="text-base sm:text-xl lg:text-2xl font-bold text-indigo-700">
+                                                <p className="text-sm font-bold text-indigo-700">
                                                     {formatDate(
                                                         student.trial_date,
                                                     )}
                                                 </p>
                                             </div>
                                             <div className="text-right">
-                                                <label className="block text-sm font-bold text-slate-900 mb-2">
+                                                <label className="block text-xs font-bold text-slate-900 mb-1">
                                                     ⏰ Countdown
                                                 </label>
                                                 {(() => {
@@ -1426,24 +1342,24 @@ export default function Show({ student }) {
                                                         );
                                                     if (days === null)
                                                         return (
-                                                            <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-700">
+                                                            <p className="text-sm font-bold text-slate-700">
                                                                 N/A
                                                             </p>
                                                         );
                                                     if (days < 0)
                                                         return (
-                                                            <p className="text-sm sm:text-base lg:text-lg font-bold text-green-700">
+                                                            <p className="text-sm font-bold text-green-700">
                                                                 Completed!
                                                             </p>
                                                         );
                                                     if (days === 0)
                                                         return (
-                                                            <p className="text-sm sm:text-base lg:text-lg font-bold text-orange-600 animate-pulse">
+                                                            <p className="text-sm font-bold text-orange-600 animate-pulse">
                                                                 Today!
                                                             </p>
                                                         );
                                                     return (
-                                                        <p className="text-base sm:text-xl lg:text-2xl font-bold text-indigo-700">
+                                                        <p className="text-sm font-bold text-indigo-700">
                                                             {days}{" "}
                                                             {days === 1
                                                                 ? "Day"
@@ -1456,83 +1372,22 @@ export default function Show({ student }) {
                                     </div>
                                 )}
 
-                                {/* Warning if training period not set */}
-                                {!canSetTrialDate && (
-                                    <div className="mb-6 p-4 bg-yellow-50 border-2 border-yellow-300 rounded-lg">
-                                        <p className="text-sm font-bold text-yellow-800">
-                                            ⚠️ Please fill the Training Time
-                                            Period before scheduling the trial.
-                                        </p>
-                                    </div>
-                                )}
-
-                                {/* Payment Gate Warning */}
-                                {isAdmin && student.balance > 0 && (
-                                    <div className="rounded-2xl bg-red-50/80 backdrop-blur-xl border-2 border-red-300 shadow-sm p-4 md:p-6 mb-6">
-                                        <div className="flex items-start space-x-3">
-                                            <div className="flex-shrink-0">
-                                                <span className="text-2xl">
-                                                    ⚠️
-                                                </span>
-                                            </div>
-                                            <div className="flex-1">
-                                                <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-2">
-                                                    Full Payment Required
-                                                </h3>
-                                                <p className="text-base font-bold text-slate-900 mb-4">
-                                                    You must clear the
-                                                    outstanding balance of{" "}
-                                                    <span className="text-red-700">
-                                                        LKR{" "}
-                                                        {new Intl.NumberFormat(
-                                                            "en-LK",
-                                                            {
-                                                                minimumFractionDigits: 2,
-                                                                maximumFractionDigits: 2,
-                                                            },
-                                                        ).format(
-                                                            student.balance ||
-                                                                0,
-                                                        )}
-                                                    </span>{" "}
-                                                    before scheduling the
-                                                    Practical Trial.
-                                                </p>
-                                                <button
-                                                    onClick={() =>
-                                                        setShowPaymentModal(
-                                                            true,
-                                                        )
-                                                    }
-                                                    className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold transition-all shadow-sm flex items-center space-x-2"
-                                                >
-                                                    <span>💳</span>
-                                                    <span>
-                                                        Settle Balance to
-                                                        Schedule Trial
-                                                    </span>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-
                                 {/* Trial Date & Status Admin Controls */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-sm font-bold text-slate-900 mb-2">
+                                        <label className="block text-xs font-bold text-slate-900 mb-1">
                                             Trial Date
                                         </label>
                                         {isAdmin ? (
                                             <div className="space-y-2">
                                                 {student.trial_status ===
                                                 "Passed" ? (
-                                                    <div className="p-3 bg-green-50 border-2 border-green-300 rounded-lg">
-                                                        <p className="text-sm font-bold text-green-700">
+                                                    <div className="p-3 bg-green-50 border border-green-300 rounded-lg">
+                                                        <p className="text-xs font-bold text-green-700">
                                                             ✅ Trial Passed -
                                                             Date is locked
                                                         </p>
-                                                        <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mt-1">
+                                                        <p className="text-sm font-bold text-slate-900 mt-1">
                                                             {student.trial_date
                                                                 ? formatDate(
                                                                       student.trial_date,
@@ -1554,26 +1409,13 @@ export default function Show({ student }) {
                                                                         .value,
                                                                 )
                                                             }
-                                                            disabled={
-                                                                !canSetTrialDate ||
-                                                                student.balance >
-                                                                    0
-                                                            }
-                                                            className={`w-full px-4 py-2 bg-white border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-medium ${
-                                                                !canSetTrialDate ||
-                                                                student.balance >
-                                                                    0
-                                                                    ? "opacity-50 cursor-not-allowed"
-                                                                    : ""
-                                                            }`}
+                                                            className="w-full px-3 py-1.5 text-xs bg-white border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
                                                         />
                                                         <button
                                                             onClick={(e) => {
                                                                 e.preventDefault();
                                                                 if (
-                                                                    canSetTrialDate &&
-                                                                    student.balance <=
-                                                                        0
+                                                                    true
                                                                 ) {
                                                                     patch(
                                                                         route(
@@ -1586,18 +1428,7 @@ export default function Show({ student }) {
                                                                     );
                                                                 }
                                                             }}
-                                                            disabled={
-                                                                !canSetTrialDate ||
-                                                                student.balance >
-                                                                    0
-                                                            }
-                                                            className={`px-4 py-2 rounded-lg font-bold transition-all ${
-                                                                canSetTrialDate &&
-                                                                student.balance <=
-                                                                    0
-                                                                    ? "bg-indigo-600 hover:bg-indigo-700 text-white"
-                                                                    : "bg-gray-400 text-gray-600 cursor-not-allowed"
-                                                            }`}
+                                                            className="px-3 py-1.5 mt-2 rounded-lg text-xs font-bold transition-all bg-indigo-600 hover:bg-indigo-700 text-white"
                                                         >
                                                             Update Date
                                                         </button>
@@ -1606,7 +1437,7 @@ export default function Show({ student }) {
                                             </div>
                                         ) : isInstructor ? (
                                             // Instructor: Read-only display
-                                            <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
+                                            <p className="text-sm font-bold text-slate-900">
                                                 {student.trial_date
                                                     ? formatDate(
                                                           student.trial_date,
@@ -1614,7 +1445,7 @@ export default function Show({ student }) {
                                                     : "Not scheduled"}
                                             </p>
                                         ) : (
-                                            <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
+                                            <p className="text-sm font-bold text-slate-900">
                                                 {student.trial_date
                                                     ? formatDate(
                                                           student.trial_date,
@@ -1628,9 +1459,9 @@ export default function Show({ student }) {
                         )}
 
                         {/* Practical Training Tasks with Tabbed Navigation */}
-                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6">
-                            <div className="flex items-center justify-between mb-6">
-                                <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">
+                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-3 md:p-4">
+                            <div className="flex items-center justify-between mb-4">
+                                <h3 className="text-sm font-bold text-slate-900">
                                     ✅ Practical Training Tasks
                                 </h3>
                             </div>
@@ -1665,16 +1496,16 @@ export default function Show({ student }) {
                                                             category.id,
                                                         )
                                                     }
-                                                    className={`px-4 py-2 rounded-lg font-bold text-sm md:text-base transition-all flex items-center space-x-2 ${
+                                                    className={`px-3 py-1.5 rounded-lg font-bold text-xs transition-all flex items-center space-x-1.5 ${
                                                         isActive
-                                                            ? "bg-indigo-100/80 backdrop-blur-xl border-2 border-indigo-500 text-slate-900 shadow-md"
-                                                            : "bg-white border border-slate-300 text-slate-900 hover:bg-white/70"
+                                                            ? "bg-indigo-100/80 backdrop-blur-xl border border-indigo-500 text-slate-900 shadow-sm"
+                                                            : "bg-white border border-slate-300 text-slate-900 hover:bg-slate-50"
                                                     }`}
                                                 >
-                                                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-lg shadow-sm">
+                                                    <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-indigo-600 text-white font-bold text-sm shadow-sm">
                                                         {category.letter}
                                                     </span>
-                                                    <span className="text-xs md:text-sm font-bold text-slate-900">
+                                                    <span className="text-xs font-bold text-slate-900">
                                                         ({completedCount}/
                                                         {totalCount})
                                                     </span>
@@ -1778,17 +1609,17 @@ export default function Show({ student }) {
                                                                         <div className="flex items-start justify-between">
                                                                             <div className="flex items-start space-x-3 flex-1 min-w-0">
                                                                                 <div
-                                                                                    className={`mt-1 flex-shrink-0 ${task.is_completed ? "text-green-600" : "text-slate-400"}`}
+                                                                                    className={`flex-shrink-0 ${task.is_completed ? "text-green-600" : "text-slate-400"}`}
                                                                                 >
                                                                                     {task.is_completed ? (
-                                                                                        <CheckCircle2 className="w-6 h-6 md:w-7 md:h-7" />
+                                                                                        <CheckCircle2 className="w-4 h-4" />
                                                                                     ) : (
-                                                                                        <Clock className="w-6 h-6 md:w-7 md:h-7" />
+                                                                                        <Clock className="w-4 h-4" />
                                                                                     )}
                                                                                 </div>
                                                                                 <div className="flex-1 min-w-0">
                                                                                     <h4
-                                                                                        className={`text-base md:text-lg font-bold ${
+                                                                                        className={`text-xs font-bold ${
                                                                                             task.is_completed
                                                                                                 ? "text-green-900"
                                                                                                 : "text-slate-900"
@@ -1798,13 +1629,7 @@ export default function Show({ student }) {
                                                                                             task.task_name
                                                                                         }
                                                                                     </h4>
-                                                                                    {task.description && (
-                                                                                        <p className="text-xs md:text-sm font-medium text-slate-700 mt-1">
-                                                                                            {
-                                                                                                task.description
-                                                                                            }
-                                                                                        </p>
-                                                                                    )}
+
                                                                                     {task.is_completed &&
                                                                                         task.completed_by && (
                                                                                             <p className="text-xs font-semibold text-slate-700 leading-relaxed mt-2">
@@ -1841,7 +1666,7 @@ export default function Show({ student }) {
                                                                                                 !task.is_completed,
                                                                                             )
                                                                                         }
-                                                                                        className={`p-2 md:p-3 rounded-lg transition-all shadow-md hover:shadow-sm ${
+                                                                                        className={`p-1.5 rounded-lg transition-all shadow-sm ${
                                                                                             task.is_completed
                                                                                                 ? "bg-yellow-100 hover:bg-yellow-200 text-yellow-700"
                                                                                                 : "bg-green-100 hover:bg-green-200 text-green-700"
@@ -1853,18 +1678,18 @@ export default function Show({ student }) {
                                                                                         }
                                                                                     >
                                                                                         {task.is_completed ? (
-                                                                                            <Clock className="w-5 h-5 md:w-6 md:h-6" />
+                                                                                            <Clock className="w-4 h-4" />
                                                                                         ) : (
-                                                                                            <CheckCircle2 className="w-5 h-5 md:w-6 md:h-6" />
+                                                                                            <CheckCircle2 className="w-4 h-4" />
                                                                                         )}
                                                                                     </button>
                                                                                 ) : (
                                                                                     isTaskLocked && (
                                                                                         <div
-                                                                                            className="p-2 md:p-3 rounded-lg bg-gray-100 text-gray-500 cursor-not-allowed border border-gray-300"
+                                                                                            className="p-1.5 rounded-lg bg-gray-100 text-gray-500 cursor-not-allowed border border-gray-300"
                                                                                             title="🔒 Locked - Task is completed and cannot be modified"
                                                                                         >
-                                                                                            <Lock className="w-5 h-5 md:w-6 md:h-6" />
+                                                                                            <Lock className="w-4 h-4" />
                                                                                         </div>
                                                                                     )
                                                                                 )}
@@ -1889,12 +1714,8 @@ export default function Show({ student }) {
                                                 {categoryTasks.length > 0 && (
                                                     <div className="mt-6 pt-6 border-t border-slate-300">
                                                         <div className="flex items-center justify-between mb-4">
-                                                            <span className="text-sm font-bold text-slate-900">
-                                                                Category
-                                                                Progress
-                                                            </span>
-                                                            <span className="text-base md:text-lg font-bold text-slate-900">
-                                                                {
+                                                            <span className="text-xs font-bold text-slate-900">
+                                                                Category Progress: {
                                                                     categoryTasks.filter(
                                                                         (t) =>
                                                                             t.is_completed,
@@ -1916,15 +1737,6 @@ export default function Show({ student }) {
                                                                         <div className="flex items-center space-x-2">
                                                                             <button
                                                                                 onClick={() => {
-                                                                                    if (
-                                                                                        student.balance >
-                                                                                        0
-                                                                                    ) {
-                                                                                        alert(
-                                                                                            "Full payment required. You must clear the outstanding balance before marking trial results.",
-                                                                                        );
-                                                                                        return;
-                                                                                    }
                                                                                     router.patch(
                                                                                         route(
                                                                                             "students.update-trial-category",
@@ -1949,31 +1761,13 @@ export default function Show({ student }) {
                                                                                         },
                                                                                     );
                                                                                 }}
-                                                                                disabled={
-                                                                                    student.balance >
-                                                                                    0
-                                                                                }
-                                                                                className={`flex-1 px-4 py-2 rounded-lg text-sm font-bold transition-all ${
-                                                                                    student.balance >
-                                                                                    0
-                                                                                        ? "bg-gray-400 text-gray-600 cursor-not-allowed"
-                                                                                        : "bg-green-600 hover:bg-green-700 text-white"
-                                                                                }`}
+                                                                                className="flex-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-green-600 hover:bg-green-700 text-white"
                                                                             >
                                                                                 ✅
                                                                                 Pass
                                                                             </button>
                                                                             <button
                                                                                 onClick={() => {
-                                                                                    if (
-                                                                                        student.balance >
-                                                                                        0
-                                                                                    ) {
-                                                                                        alert(
-                                                                                            "Full payment required. You must clear the outstanding balance before marking trial results.",
-                                                                                        );
-                                                                                        return;
-                                                                                    }
                                                                                     router.patch(
                                                                                         route(
                                                                                             "students.update-trial-category",
@@ -1998,16 +1792,7 @@ export default function Show({ student }) {
                                                                                         },
                                                                                     );
                                                                                 }}
-                                                                                disabled={
-                                                                                    student.balance >
-                                                                                    0
-                                                                                }
-                                                                                className={`flex-1 px-4 py-2 rounded-lg text-sm font-bold transition-all ${
-                                                                                    student.balance >
-                                                                                    0
-                                                                                        ? "bg-gray-400 text-gray-600 cursor-not-allowed"
-                                                                                        : "bg-red-600 hover:bg-red-700 text-white"
-                                                                                }`}
+                                                                                className="flex-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-red-600 hover:bg-red-700 text-white"
                                                                             >
                                                                                 ❌
                                                                                 Fail
@@ -2661,338 +2446,45 @@ export default function Show({ student }) {
 
                 {/* Tab Content - License Issued Step */}
                 {activeTab === "license_issued" && (
-                    <div className="space-y-4 md:space-y-6">
-                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6 md:p-12 text-center">
-                            {/* Conditional Messaging Based on license_pickup_date */}
-                            {!student.license_pickup_date ? (
-                                <div className="space-y-4">
-                                    <p className="text-xl md:text-2xl font-bold text-slate-900 mb-2">
-                                        All tasks completed. Waiting for license
-                                        issue.
-                                    </p>
-                                </div>
-                            ) : (
-                                <div className="space-y-4 md:space-y-6">
-                                    <p className="text-xl md:text-2xl font-bold text-slate-900 mb-4">
-                                        ✅ Your license is ready! Please come
-                                        and pick it up on{" "}
-                                        {formatDate(
-                                            student.license_pickup_date,
-                                        )}
-                                        .
-                                    </p>
-
-                                    {/* Pick-up Date in Green Glass Box with Countdown */}
-                                    <div className="mt-6 md:mt-8 rounded-2xl bg-green-50/80 backdrop-blur-xl border-2 border-green-300 shadow-sm p-4 md:p-8 text-center max-w-3xl mx-auto">
-                                        <div className="mb-4">
-                                            <p className="text-sm font-bold text-slate-900 mb-2">
-                                                📅 Pick-up Date
-                                            </p>
-                                            <p className="text-2xl md:text-3xl font-bold text-green-700 mb-6">
-                                                {formatDate(
-                                                    student.license_pickup_date,
-                                                )}
-                                            </p>
-                                        </div>
-
-                                        {/* Countdown Timer */}
-                                        <div className="mt-4">
-                                            <h3 className="text-lg md:text-xl font-bold text-slate-900 mb-4">
-                                                ⏰ Countdown
-                                            </h3>
-                                            {(() => {
-                                                const pickupDate = new Date(
-                                                    student.license_pickup_date,
-                                                );
-                                                const now = new Date();
-                                                const diff = pickupDate - now;
-                                                const days = Math.floor(
-                                                    diff /
-                                                        (1000 * 60 * 60 * 24),
-                                                );
-                                                const hours = Math.floor(
-                                                    (diff %
-                                                        (1000 * 60 * 60 * 24)) /
-                                                        (1000 * 60 * 60),
-                                                );
-                                                const minutes = Math.floor(
-                                                    (diff % (1000 * 60 * 60)) /
-                                                        (1000 * 60),
-                                                );
-
-                                                if (diff < 0) {
-                                                    return (
-                                                        <div className="p-4 bg-red-50 border-2 border-red-300 rounded-lg">
-                                                            <p className="text-2xl md:text-3xl font-bold text-red-700 mb-2">
-                                                                ⏰ Past Due
-                                                            </p>
-                                                            <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
-                                                                Pick-up date has
-                                                                passed
-                                                            </p>
-                                                        </div>
-                                                    );
-                                                }
-
-                                                return (
-                                                    <div className="grid grid-cols-3 gap-2 md:gap-4 max-w-2xl mx-auto">
-                                                        <div className="bg-white border-2 border-green-300 rounded-xl p-3 md:p-6">
-                                                            <p className="text-2xl md:text-4xl font-bold text-green-700">
-                                                                {days}
-                                                            </p>
-                                                            <p className="text-xs md:text-sm font-bold text-slate-900 mt-1 md:mt-2">
-                                                                Days
-                                                            </p>
-                                                        </div>
-                                                        <div className="bg-white border-2 border-green-300 rounded-xl p-3 md:p-6">
-                                                            <p className="text-2xl md:text-4xl font-bold text-green-700">
-                                                                {hours}
-                                                            </p>
-                                                            <p className="text-xs md:text-sm font-bold text-slate-900 mt-1 md:mt-2">
-                                                                Hours
-                                                            </p>
-                                                        </div>
-                                                        <div className="bg-white border-2 border-green-300 rounded-xl p-3 md:p-6">
-                                                            <p className="text-2xl md:text-4xl font-bold text-green-700">
-                                                                {minutes}
-                                                            </p>
-                                                            <p className="text-xs md:text-sm font-bold text-slate-900 mt-1 md:mt-2">
-                                                                Minutes
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })()}
-                                        </div>
+                    <div className="space-y-4">
+                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-6 text-center">
+                            
+                            {!student.is_archived ? (
+                                <div className="space-y-6 py-4">
+                                    <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-green-100 mb-2">
+                                        <Award className="w-10 h-10 text-green-600" />
                                     </div>
-                                </div>
-                            )}
-                            <div className="mt-6 md:mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-                                <div className="bg-white/50 border border-slate-300 rounded-xl p-4 md:p-6">
-                                    <Award className="w-8 h-8 text-indigo-600 mx-auto mb-2" />
-                                    <h3 className="font-bold text-slate-900 mb-1">
-                                        License Category
+                                    <h3 className="text-xl font-black text-slate-900">
+                                        License Issued Successfully!
                                     </h3>
-                                    <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-700">
-                                        {student.license_category || "N/A"}
+                                    <p className="text-sm font-medium text-slate-500 max-w-md mx-auto">
+                                        The student has successfully completed all stages. You can now finish the process to remove the student from the active list. Their details will be saved for reports.
                                     </p>
-                                </div>
-                                <div className="bg-white/50 border border-slate-300 rounded-xl p-4 md:p-6">
-                                    <Calendar className="w-8 h-8 text-indigo-600 mx-auto mb-2" />
-                                    <h3 className="font-bold text-slate-900 mb-1">
-                                        Registration Date
-                                    </h3>
-                                    <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-700">
-                                        {formatDate(student.admission_date)}
-                                    </p>
-                                </div>
-                                <div className="bg-white/50 border border-slate-300 rounded-xl p-4 md:p-6">
-                                    <CheckCircle2 className="w-8 h-8 text-green-600 mx-auto mb-2" />
-                                    <h3 className="font-bold text-slate-900 mb-1">
-                                        Status
-                                    </h3>
-                                    <p className="text-sm sm:text-base lg:text-lg font-bold text-green-700">
-                                        Completed
-                                    </p>
-                                </div>
-                            </div>
-
-                            {/* License Pick-up Countdown - Only show if license_pickup_date is set (already shown in conditional messaging above, so this section can be removed or kept for consistency) */}
-
-                            {/* License Number Section - Admin Only */}
-                            {isAdmin && (
-                                <div className="mt-6 md:mt-8 rounded-2xl bg-white border-2 border-slate-300 shadow-sm p-4 md:p-6">
-                                    <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4">
-                                        📋 License Information
-                                    </h3>
-                                    <div className="space-y-4">
-                                        <div>
-                                            <label className="block text-sm font-bold text-slate-900 mb-2">
-                                                License Number
-                                            </label>
-                                            <input
-                                                type="text"
-                                                value={
-                                                    data.license_number || ""
-                                                }
-                                                onChange={(e) =>
-                                                    setData(
-                                                        "license_number",
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                className="w-full px-4 py-2 bg-white border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
-                                                placeholder="Enter license number"
-                                            />
-                                            <button
-                                                onClick={(e) => {
-                                                    e.preventDefault();
-                                                    patch(
-                                                        route(
-                                                            "students.update",
-                                                            student.id,
-                                                        ),
-                                                        {
-                                                            preserveScroll: true,
-                                                        },
-                                                    );
-                                                }}
-                                                className="mt-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold transition-all"
-                                            >
-                                                Save License Number
-                                            </button>
-                                        </div>
-                                        {student.license_number && (
-                                            <div className="p-3 bg-green-50 border-2 border-green-300 rounded-lg">
-                                                <p className="text-sm font-bold text-slate-900">
-                                                    Current License Number:
-                                                </p>
-                                                <p className="text-sm sm:text-base lg:text-lg font-bold text-green-700">
-                                                    {student.license_number}
-                                                </p>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* License Pick-up Section - Admin Only (Hidden for Instructors) */}
-                            {isAdmin && (
-                                <div className="mt-6 md:mt-8 rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-300 shadow-sm p-4 md:p-6">
-                                    <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6">
-                                        📦 License Pick-up
-                                    </h3>
-
-                                    {student.license_picked_up ? (
-                                        <div className="p-4 bg-green-50 border border-green-300 rounded-lg">
-                                            <div className="flex items-center justify-center space-x-2 mb-2">
-                                                <CheckCircle2 className="w-6 h-6 text-green-600" />
-                                                <p className="text-sm sm:text-base lg:text-lg font-bold text-green-700">
-                                                    License Picked Up
-                                                </p>
-                                            </div>
-                                            {student.license_pickup_date && (
-                                                <p className="text-sm font-bold text-slate-900">
-                                                    Pick-up Date:{" "}
-                                                    {formatDate(
-                                                        student.license_pickup_date,
-                                                    )}
-                                                </p>
-                                            )}
-                                        </div>
-                                    ) : (
-                                        <div className="space-y-4">
-                                            <div>
-                                                <label className="block text-sm font-bold text-slate-900 mb-2">
-                                                    License Pick-up Date
-                                                </label>
-                                                {isAdmin ? (
-                                                    <div className="flex items-center justify-center space-x-2">
-                                                        <input
-                                                            type="date"
-                                                            value={
-                                                                data.license_pickup_date
-                                                            }
-                                                            onChange={(e) =>
-                                                                setData(
-                                                                    "license_pickup_date",
-                                                                    e.target
-                                                                        .value,
-                                                                )
-                                                            }
-                                                            className="px-4 py-2 bg-white border border-slate-400 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
-                                                        />
-                                                        <button
-                                                            onClick={(e) => {
-                                                                e.preventDefault();
-                                                                patch(
-                                                                    route(
-                                                                        "students.update",
-                                                                        student.id,
-                                                                    ),
-                                                                    {
-                                                                        preserveScroll: true,
-                                                                    },
-                                                                );
-                                                            }}
-                                                            className="px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-bold transition-all"
-                                                        >
-                                                            Set Date
-                                                        </button>
-                                                    </div>
-                                                ) : (
-                                                    <p className="text-sm sm:text-base lg:text-lg font-bold text-slate-700">
-                                                        {student.license_pickup_date
-                                                            ? formatDate(
-                                                                  student.license_pickup_date,
-                                                              )
-                                                            : "Not set"}
-                                                    </p>
-                                                )}
-                                            </div>
-
-                                            {isAdmin && (
-                                                <button
-                                                    onClick={
-                                                        handleLicensePickup
-                                                    }
-                                                    className="w-full px-4 py-2 md:px-6 md:py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
-                                                >
-                                                    ✅ Mark License as Picked Up
-                                                </button>
-                                            )}
-
-                                            {!isAdmin && (
-                                                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                                                    <p className="text-sm font-bold text-slate-900">
-                                                        📍 Please visit the
-                                                        office to pick up your
-                                                        license.
-                                                    </p>
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-
-                            {/* Archiving Section (Admin only) */}
-                            {isAdmin &&
-                                student.license_picked_up &&
-                                !student.is_archived && (
-                                    <div className="mt-6 md:mt-8 rounded-2xl bg-yellow-50 border-2 border-yellow-300 shadow-sm p-4 md:p-6">
-                                        <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4">
-                                            📦 Archive Student
-                                        </h3>
-                                        <p className="text-sm font-bold text-slate-700 mb-4">
-                                            Once the license is picked up, you
-                                            can archive this student to keep the
-                                            active list clean. Archived students
-                                            will be moved to a separate archive
-                                            view.
-                                        </p>
+                                    
+                                    {isAdmin && (
                                         <button
                                             onClick={handleArchive}
-                                            className="inline-flex items-center space-x-1 md:space-x-2 px-4 py-2 md:px-6 md:py-3 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
+                                            className="inline-flex items-center space-x-2 px-8 py-3.5 bg-green-600 hover:bg-green-700 text-white rounded-xl font-bold transition-all duration-200 shadow-md hover:shadow-xl mt-4"
                                         >
-                                            <Archive className="w-4 h-4 md:w-5 md:h-5" />
-                                            <span>Archive Student</span>
+                                            <Archive className="w-5 h-5" />
+                                            <span>Finish Now</span>
                                         </button>
+                                    )}
+                                </div>
+                            ) : (
+                                <div className="p-6 md:p-8 bg-slate-50 border border-slate-200 rounded-xl text-center">
+                                    <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-200 mb-4">
+                                        <Archive className="w-8 h-8 text-slate-500" />
                                     </div>
-                                )}
-
-                            {student.is_archived && (
-                                <div className="mt-6 md:mt-8 p-4 bg-gray-100 border border-gray-300 rounded-lg">
-                                    <div className="flex items-center justify-center space-x-2">
-                                        <Archive className="w-5 h-5 text-gray-600" />
-                                        <p className="text-sm sm:text-base lg:text-lg font-bold text-gray-700">
-                                            This student has been archived.
-                                        </p>
-                                    </div>
+                                    <h3 className="text-lg font-black text-slate-900 mb-2">
+                                        Process Completed
+                                    </h3>
+                                    <p className="text-sm font-medium text-slate-600 mb-4 max-w-md mx-auto">
+                                        This student has been successfully processed and removed from the active student central list. Details are preserved for reporting.
+                                    </p>
                                     {student.archived_at && (
-                                        <p className="text-sm font-medium text-gray-600 mt-2">
-                                            Archived on:{" "}
-                                            {formatDate(student.archived_at)}
+                                        <p className="text-xs font-bold text-slate-400">
+                                            Completed on: {formatDate(student.archived_at)}
                                         </p>
                                     )}
                                 </div>
@@ -3211,80 +2703,6 @@ export default function Show({ student }) {
                     </div>
                 </div>
             )}
-
-            {/* Payment History Section (Always Visible) */}
-            <div className="max-w-7xl mx-auto mt-6 mb-12">
-                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-                    <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border-b border-emerald-100 p-4 md:p-6 flex items-center justify-between">
-                        <div>
-                            <h3 className="text-sm sm:text-lg lg:text-xl font-black text-emerald-900">
-                                💳 Payment History
-                            </h3>
-                            <p className="text-xs sm:text-sm text-emerald-700 mt-1 font-medium">
-                                Student's Transaction Records and Receipts
-                            </p>
-                        </div>
-                        <div className="hidden sm:block p-3 bg-white rounded-xl shadow-sm">
-                            <DollarSign className="w-8 h-8 text-emerald-500" />
-                        </div>
-                    </div>
-                    
-                    <div className="p-4 md:p-6">
-                        {student.payments && student.payments.length > 0 ? (
-                            <div className="overflow-x-auto">
-                                <table className="min-w-full divide-y divide-slate-200">
-                                    <thead className="bg-slate-50">
-                                        <tr>
-                                            <th className="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Date</th>
-                                            <th className="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Receipt No</th>
-                                            <th className="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Amount</th>
-                                            <th className="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Method</th>
-                                            <th className="px-6 py-3 text-right text-xs font-bold text-slate-500 uppercase tracking-wider">Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="bg-white divide-y divide-slate-200">
-                                        {student.payments.map((payment) => (
-                                            <tr key={payment.id} className="hover:bg-slate-50 transition-colors">
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900 font-medium">
-                                                    {formatDate(payment.payment_date)}
-                                                </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900 font-bold">
-                                                    #{String(payment.id).padStart(6, "0")}
-                                                </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm font-black text-emerald-600">
-                                                    {formatCurrency(payment.amount)}
-                                                </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-medium">
-                                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800">
-                                                        {payment.payment_method || 'Cash'}
-                                                    </span>
-                                                </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                                    <button
-                                                        onClick={() => window.open(route("payments.receipt", payment.id), "_blank")}
-                                                        className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-bold rounded-lg text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors shadow-sm hover:shadow"
-                                                    >
-                                                        <FileText className="w-3.5 h-3.5 mr-1.5" />
-                                                        Print Receipt
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        ) : (
-                            <div className="text-center py-12 bg-slate-50 rounded-xl border-2 border-dashed border-slate-200">
-                                <DollarSign className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                                <h3 className="text-lg font-bold text-slate-900 mb-1">No Payments Yet</h3>
-                                <p className="text-slate-500 font-medium">
-                                    Record a payment to see the transaction history here.
-                                </p>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            </div>
 
             {/* Delete Confirmation Modal */}
             <DeleteConfirmationModal

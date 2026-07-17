@@ -30,11 +30,11 @@ class TaskService extends BaseService
      * @return StudentTask
      * @throws \Exception
      */
-    public function markTaskComplete(Student $student, $taskData, ?string $comment = null, bool $forceOverride = false): StudentTask
+    public function markTaskComplete(Student $student, $taskData, ?string $comment = null, bool $forceOverride = false, ?int $completedByUserId = null): StudentTask
     {
         $user = $this->getUser();
         
-        if (!$user) {
+        if (!$user && !$completedByUserId) {
             throw new \Exception('User must be authenticated to mark tasks as complete.');
         }
 
@@ -44,7 +44,7 @@ class TaskService extends BaseService
         $order = $taskData instanceof CategoryTask ? $taskData->order : ($taskData['order'] ?? 0);
         $licenseCategoryId = $taskData instanceof CategoryTask ? $taskData->category_id : ($taskData['license_category_id'] ?? $taskData['category_id'] ?? null);
 
-        return DB::transaction(function () use ($student, $taskName, $description, $order, $licenseCategoryId, $comment, $forceOverride, $user) {
+        return DB::transaction(function () use ($student, $taskName, $description, $order, $licenseCategoryId, $comment, $forceOverride, $user, $completedByUserId) {
             // Build where conditions for finding existing task
             $whereConditions = [
                 'student_id' => $student->id,
@@ -72,7 +72,7 @@ class TaskService extends BaseService
             );
 
             // Check if task is already completed (for permission checks)
-            if ($studentTask->is_completed && !$forceOverride) {
+            if ($studentTask->is_completed && !$forceOverride && $user) {
                 // Check permissions: Instructors cannot override admin completions
                 if ($user->isInstructor()) {
                     $completedBy = $studentTask->completedBy;
@@ -86,7 +86,7 @@ class TaskService extends BaseService
             if (!$studentTask->is_completed || $forceOverride) {
                 $studentTask->is_completed = true;
                 $studentTask->completed_at = now();
-                $studentTask->completed_by = $user->id;
+                $studentTask->completed_by = $completedByUserId ?? ($user ? $user->id : null);
             }
             
             // Append comment if provided

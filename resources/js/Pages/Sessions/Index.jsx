@@ -12,7 +12,7 @@ import { useState, useEffect } from 'react';
 import { Plus, Calendar, Clock, GraduationCap, Car, User, CheckCircle2, XCircle, Trash2, Users, X, Search } from 'lucide-react';
 import DeleteConfirmationModal from '@/Components/DeleteConfirmationModal';
 
-export default function Index({ sessions, filters, students, vehicles, instructors }) {
+export default function Index({ sessions, filters, students, vehicles, instructors, theoryTasks, practicalTasks }) {
     const user = usePage().props.auth.user;
     const [dateFrom, setDateFrom] = useState(filters?.date_from || '');
     const [dateTo, setDateTo] = useState(filters?.date_to || '');
@@ -24,6 +24,42 @@ export default function Index({ sessions, filters, students, vehicles, instructo
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedStudents, setSelectedStudents] = useState([]);
     
+    // Group Edit Modal State
+    const [showEditGroupModal, setShowEditGroupModal] = useState(false);
+    const [editingGroup, setEditingGroup] = useState(null);
+    const { data: editData, setData: setEditData, put: putEdit, processing: editProcessing, errors: editErrors, reset: resetEdit } = useForm({
+        session_ids: [],
+        session_date: '',
+        start_time: '',
+        end_time: '',
+        instructor_id: '',
+        vehicle_id: '',
+    });
+
+    // Group sessions by Date, Time, Session Type, Instructor, Vehicle
+    const groupedSessions = [];
+    if (sessions?.data) {
+        sessions.data.forEach((session) => {
+            const key = `${session.session_date}_${session.start_time}_${session.end_time}_${session.session_type}_${session.instructor_id || 'unassigned'}_${session.vehicle_id || 'none'}`;
+            const existing = groupedSessions.find((g) => g.key === key);
+            if (existing) {
+                existing.sessions.push(session);
+            } else {
+                groupedSessions.push({
+                    key,
+                    session_date: session.session_date,
+                    start_time: session.start_time,
+                    end_time: session.end_time,
+                    session_type: session.session_type,
+                    instructor: session.instructor,
+                    vehicle: session.vehicle,
+                    status: session.status,
+                    sessions: [session]
+                });
+            }
+        });
+    }
+    
     // Bulk booking form
     const { data: bulkData, setData: setBulkData, post: postBulk, processing: bulkProcessing, errors: bulkErrors, reset: resetBulk } = useForm({
         session_type: 'Practical',
@@ -33,6 +69,8 @@ export default function Index({ sessions, filters, students, vehicles, instructo
         instructor_id: '',
         vehicle_id: '',
         student_ids: [],
+        task_ids: [],
+        task_names: [],
     });
 
     // Sync selectedStudents with form data
@@ -108,8 +146,12 @@ export default function Index({ sessions, filters, students, vehicles, instructo
     /**
      * Handle delete button click
      */
-    const handleDeleteClick = (sessionId, sessionInfo) => {
-        setDeleteSessionId({ id: sessionId, info: sessionInfo });
+    const handleDeleteGroupClick = (group) => {
+        setDeleteSessionId({ id: group.sessions.map(s => s.id), info: {
+            date: formatDate(group.session_date),
+            time: `${formatTime(group.start_time)} - ${formatTime(group.end_time)}`,
+            student: `${group.sessions.length} student(s)`
+        } });
         setShowDeleteModal(true);
     };
 
@@ -120,7 +162,8 @@ export default function Index({ sessions, filters, students, vehicles, instructo
         if (!deleteSessionId) return;
         
         setDeleting(true);
-        router.delete(route('sessions.destroy', deleteSessionId.id), {
+        router.delete(route('sessions.bulk-destroy'), {
+            data: { session_ids: deleteSessionId.id },
             preserveScroll: true,
             onSuccess: () => {
                 setShowDeleteModal(false);
@@ -244,19 +287,18 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                                 <tr>
                                     <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Date</th>
                                     <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Time</th>
-                                    <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Student</th>
                                     <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Session Type</th>
                                     <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Vehicle</th>
                                     <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Instructor</th>
+                                    <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Students</th>
                                     <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Status</th>
-                                    <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Attendance</th>
                                     <th className="px-4 md:px-6 py-3 text-right text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="bg-white divide-y divide-slate-200">
-                                {sessions.data.length === 0 ? (
+                                {groupedSessions.length === 0 ? (
                                     <tr>
-                                        <td colSpan="9" className="px-4 md:px-6 py-12 text-center">
+                                        <td colSpan="8" className="px-4 md:px-6 py-12 text-center">
                                             <div className="flex flex-col items-center justify-center">
                                                 <Calendar className="w-16 h-16 text-slate-400 mb-4" />
                                                 <p className="text-slate-900 font-bold text-lg mb-1">No sessions found</p>
@@ -265,91 +307,85 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                                         </td>
                                     </tr>
                                 ) : (
-                                    sessions.data.map((session) => (
-                                        <tr key={session.id} className="hover:bg-white/60 transition-colors">
+                                    groupedSessions.map((group) => (
+                                        <tr key={group.key} className="hover:bg-white/60 transition-colors">
                                             <td className="px-4 md:px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-900">
-                                                {formatDate(session.session_date)}
+                                                {formatDate(group.session_date)}
                                             </td>
                                             <td className="px-4 md:px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-900">
-                                                {formatTime(session.start_time)} - {formatTime(session.end_time)}
-                                            </td>
-                                            <td className="px-4 md:px-6 py-4 whitespace-nowrap">
-                                                <Link
-                                                    href={route('students.show', session.student_id)}
-                                                    className="text-sm font-bold text-indigo-600 hover:text-indigo-700"
-                                                >
-                                                    {session.student?.full_name || 'N/A'}
-                                                </Link>
+                                                {formatTime(group.start_time)} - {formatTime(group.end_time)}
                                             </td>
                                             <td className="px-4 md:px-6 py-4 whitespace-nowrap">
                                                 <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-bold ${
-                                                    session.session_type === 'Theory'
+                                                    group.session_type === 'Theory'
                                                         ? 'bg-blue-100 text-blue-800 border border-blue-300'
                                                         : 'bg-purple-100 text-purple-800 border border-purple-300'
                                                 }`}>
-                                                    {session.session_type || 'Practical'}
+                                                    {group.session_type || 'Practical'}
                                                 </span>
                                             </td>
                                             <td className="px-4 md:px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-900">
-                                                {session.session_type === 'Theory' ? 'N/A' : (session.vehicle?.vehicle_number || 'N/A')}
+                                                {group.session_type === 'Theory' ? 'N/A' : (group.vehicle?.vehicle_number || 'N/A')}
                                             </td>
                                             <td className="px-4 md:px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-900">
-                                                {session.instructor?.name || 'Not Assigned'}
+                                                {group.instructor?.name || 'Not Assigned'}
+                                            </td>
+                                            <td className="px-4 md:px-6 py-4">
+                                                <div className="flex flex-wrap gap-2">
+                                                    {group.sessions.map(s => (
+                                                        <Link
+                                                            key={s.id}
+                                                            href={route('students.show', s.student_id)}
+                                                            title={s.student?.full_name}
+                                                            className={`inline-flex items-center px-2 py-1 text-xs font-bold rounded-full border transition-all ${
+                                                                s.is_present === true 
+                                                                    ? 'bg-green-100 text-green-800 border-green-300 hover:bg-green-200' 
+                                                                    : s.is_present === false 
+                                                                        ? 'bg-red-100 text-red-800 border-red-300 hover:bg-red-200' 
+                                                                        : 'bg-slate-100 text-slate-800 border-slate-300 hover:bg-slate-200'
+                                                            }`}
+                                                        >
+                                                            {s.student?.full_name?.split(' ')[0] || 'Unknown'}
+                                                        </Link>
+                                                    ))}
+                                                </div>
                                             </td>
                                             <td className="px-4 md:px-6 py-4 whitespace-nowrap">
-                                                <span className={`inline-flex px-2 py-1 text-xs font-bold rounded-full ${getStatusColor(session.status)}`}>
-                                                    {session.status}
+                                                <span className={`inline-flex px-2 py-1 text-xs font-bold rounded-full ${getStatusColor(group.status)}`}>
+                                                    {group.status}
                                                 </span>
-                                            </td>
-                                            <td className="px-4 md:px-6 py-4 whitespace-nowrap">
-                                                {session.is_present === true ? (
-                                                    <span className="inline-flex items-center space-x-1 px-2 py-1 text-xs font-bold rounded-full bg-green-100 text-green-800 border border-green-300">
-                                                        <CheckCircle2 className="w-3 h-3" />
-                                                        <span>Present</span>
-                                                    </span>
-                                                ) : session.is_present === false ? (
-                                                    <span className="inline-flex items-center space-x-1 px-2 py-1 text-xs font-bold rounded-full bg-red-100 text-red-800 border border-red-300">
-                                                        <XCircle className="w-3 h-3" />
-                                                        <span>Absent</span>
-                                                    </span>
-                                                ) : (
-                                                    <span className="inline-flex px-2 py-1 text-xs font-bold rounded-full bg-gray-100 text-gray-900 border border-gray-300">
-                                                        Not Marked
-                                                    </span>
-                                                )}
                                             </td>
                                             <td className="px-4 md:px-6 py-4 whitespace-nowrap text-right text-sm font-bold">
                                                 <div className="flex items-center justify-end space-x-2">
-                                                    {session.status === 'Scheduled' && session.is_present === null && (
-                                                        <>
-                                                            <button
-                                                                onClick={() => markAttendance(session.id, true)}
-                                                                className="inline-flex items-center space-x-1 px-3 py-1 text-xs font-medium text-green-700 bg-green-50 hover:bg-green-100 rounded-lg border border-green-300 transition-all"
-                                                            >
-                                                                <CheckCircle2 className="w-3 h-3" />
-                                                                <span>Present</span>
-                                                            </button>
-                                                            <button
-                                                                onClick={() => markAttendance(session.id, false)}
-                                                                className="inline-flex items-center space-x-1 px-3 py-1 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-lg border border-red-300 transition-all"
-                                                            >
-                                                                <XCircle className="w-3 h-3" />
-                                                                <span>Absent</span>
-                                                            </button>
-                                                        </>
-                                                    )}
-                                                    {session.is_present !== null && (
-                                                        <span className="text-xs text-slate-600">
-                                                            Marked
-                                                        </span>
-                                                    )}
-                                                    {(user?.is_saas_admin || user?.is_manager) && (
+                                                    {(user?.is_admin || user?.is_instructor) && (
                                                         <button
-                                                            onClick={() => handleDeleteClick(session.id, {
-                                                                date: formatDate(session.session_date),
-                                                                student: session.student?.full_name || 'N/A',
-                                                                time: `${formatTime(session.start_time)} - ${formatTime(session.end_time)}`,
-                                                            })}
+                                                            onClick={() => {
+                                                                setEditingGroup(group);
+                                                                setEditData({
+                                                                    session_ids: group.sessions.map(s => s.id),
+                                                                    student_ids: group.sessions.map(s => s.student_id),
+                                                                    session_date: group.session_date,
+                                                                    start_time: group.start_time,
+                                                                    end_time: group.end_time,
+                                                                    instructor_id: group.instructor?.id || '',
+                                                                    vehicle_id: group.vehicle?.id || '',
+                                                                    task_ids: [],
+                                                                    task_names: [],
+                                                                });
+                                                                setSearchQuery('');
+                                                                // Pre-fill selected students for the edit modal
+                                                                const preSelected = group.sessions.map(s => students.find(st => st.id === s.student_id)).filter(Boolean);
+                                                                setSelectedStudents(preSelected);
+                                                                setShowEditGroupModal(true);
+                                                            }}
+                                                            className="inline-flex items-center space-x-1 px-3 py-1 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-300 transition-all"
+                                                        >
+                                                            <span>Edit</span>
+                                                        </button>
+                                                    )}
+                                                    {user?.is_admin && (
+                                                        <button
+                                                            onClick={() => handleDeleteGroupClick(group)}
                                                             className="inline-flex items-center space-x-1 px-3 py-1 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-lg border border-red-300 transition-all"
                                                         >
                                                             <Trash2 className="w-3 h-3" />
@@ -391,6 +427,272 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                     )}
                 </div>
             </div>
+
+            {/* Edit Group Modal */}
+            {showEditGroupModal && editingGroup && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+                    <div className="bg-white/90 backdrop-blur-2xl border border-slate-300 rounded-2xl shadow-2xl w-full max-w-2xl m-4">
+                        <div className="p-6 border-b border-slate-300">
+                            <div className="flex items-center justify-between">
+                                <h3 className="text-xl font-bold text-slate-900">Edit Group Session</h3>
+                                <button
+                                    onClick={() => {
+                                        setShowEditGroupModal(false);
+                                        setEditingGroup(null);
+                                        resetEdit();
+                                        setSelectedStudents([]);
+                                        setSearchQuery('');
+                                    }}
+                                    className="text-slate-600 hover:text-slate-900 transition-colors"
+                                >
+                                    <X className="w-6 h-6" />
+                                </button>
+                            </div>
+                        </div>
+
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                if (selectedStudents.length === 0) {
+                                    alert('Please select at least one student.');
+                                    return;
+                                }
+                                const sIds = selectedStudents.map(s => s.id);
+                                setEditData('student_ids', sIds);
+                                
+                                putEdit(route('sessions.bulk-update'), {
+                                    preserveScroll: true,
+                                    data: { ...editData, student_ids: sIds },
+                                    onSuccess: () => {
+                                        setShowEditGroupModal(false);
+                                        setEditingGroup(null);
+                                        resetEdit();
+                                        setSelectedStudents([]);
+                                        setSearchQuery('');
+                                    },
+                                });
+                            }}
+                            className="p-6 space-y-4"
+                        >
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-900 mb-2">Session Date</label>
+                                    <input
+                                        type="date"
+                                        value={editData.session_date}
+                                        onChange={(e) => setEditData('session_date', e.target.value)}
+                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
+                                        required
+                                    />
+                                    {editErrors.session_date && <p className="text-xs text-red-600 font-bold mt-1">{editErrors.session_date}</p>}
+                                </div>
+                                
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-900 mb-2">Instructor (Optional)</label>
+                                    <select
+                                        value={editData.instructor_id}
+                                        onChange={(e) => setEditData('instructor_id', e.target.value)}
+                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
+                                    >
+                                        <option value="">Not Assigned</option>
+                                        {instructors?.map((instructor) => (
+                                            <option key={instructor.id} value={instructor.id}>{instructor.name}</option>
+                                        ))}
+                                    </select>
+                                    {editErrors.instructor_id && <p className="text-xs text-red-600 font-bold mt-1">{editErrors.instructor_id}</p>}
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-900 mb-2">Start Time</label>
+                                    <input
+                                        type="time"
+                                        value={editData.start_time}
+                                        onChange={(e) => setEditData('start_time', e.target.value)}
+                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
+                                        required
+                                    />
+                                    {editErrors.start_time && <p className="text-xs text-red-600 font-bold mt-1">{editErrors.start_time}</p>}
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-900 mb-2">End Time</label>
+                                    <input
+                                        type="time"
+                                        value={editData.end_time}
+                                        onChange={(e) => setEditData('end_time', e.target.value)}
+                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
+                                        required
+                                    />
+                                    {editErrors.end_time && <p className="text-xs text-red-600 font-bold mt-1">{editErrors.end_time}</p>}
+                                </div>
+                                
+                                {editingGroup.session_type === 'Practical' && (
+                                    <div>
+                                        <label className="block text-sm font-bold text-slate-900 mb-2">Vehicle</label>
+                                        <select
+                                            value={editData.vehicle_id}
+                                            onChange={(e) => setEditData('vehicle_id', e.target.value)}
+                                            className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
+                                            required
+                                        >
+                                            <option value="">Select Vehicle</option>
+                                            {vehicles?.map((v) => (
+                                                <option key={v.id} value={v.id}>{v.vehicle_number} - {v.model}</option>
+                                            ))}
+                                        </select>
+                                        {editErrors.vehicle_id && <p className="text-xs text-red-600 font-bold mt-1">{editErrors.vehicle_id}</p>}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Task Selection */}
+                            <div>
+                                <label className="block text-sm font-bold text-slate-900 mb-2">
+                                    <GraduationCap className="w-4 h-4 inline mr-1" />
+                                    Assign Tasks (Optional)
+                                </label>
+                                <p className="text-xs text-slate-500 mb-3">
+                                    Selected tasks will be marked as completed for all selected students. Unchecking a task here will NOT undo its completion.
+                                </p>
+                                
+                                <div className="max-h-48 overflow-y-auto border border-slate-300 rounded-lg bg-slate-50 p-3 space-y-2">
+                                    {editingGroup.session_type === 'Theory' ? (
+                                        theoryTasks && theoryTasks.length > 0 ? (
+                                            theoryTasks.map((task) => (
+                                                <label key={task.id} className="flex items-center space-x-3 p-2 hover:bg-slate-100 rounded-lg cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        value={task.id}
+                                                        checked={(editData.task_ids || []).includes(task.id)}
+                                                        onChange={(e) => {
+                                                            const currentIds = editData.task_ids || [];
+                                                            if (e.target.checked) {
+                                                                setEditData('task_ids', [...currentIds, task.id]);
+                                                            } else {
+                                                                setEditData('task_ids', currentIds.filter(id => id !== task.id));
+                                                            }
+                                                        }}
+                                                        className="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"
+                                                    />
+                                                    <span className="text-sm font-bold text-slate-900">{task.task_name}</span>
+                                                </label>
+                                            ))
+                                        ) : (
+                                            <p className="text-sm text-slate-500 p-2">No theory tasks available.</p>
+                                        )
+                                    ) : (
+                                        practicalTasks && practicalTasks.length > 0 ? (
+                                            practicalTasks.map((taskName, index) => (
+                                                <label key={index} className="flex items-center space-x-3 p-2 hover:bg-slate-100 rounded-lg cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        value={taskName}
+                                                        checked={(editData.task_names || []).includes(taskName)}
+                                                        onChange={(e) => {
+                                                            const currentNames = editData.task_names || [];
+                                                            if (e.target.checked) {
+                                                                setEditData('task_names', [...currentNames, taskName]);
+                                                            } else {
+                                                                setEditData('task_names', currentNames.filter(name => name !== taskName));
+                                                            }
+                                                        }}
+                                                        className="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"
+                                                    />
+                                                    <span className="text-sm font-bold text-slate-900">{taskName}</span>
+                                                </label>
+                                            ))
+                                        ) : (
+                                            <p className="text-sm text-slate-500 p-2">No practical tasks available.</p>
+                                        )
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Student Selection */}
+                            <div>
+                                <label className="block text-sm font-bold text-slate-900 mb-2">
+                                    <Users className="w-4 h-4 inline mr-1" />
+                                    Select Students
+                                </label>
+                                
+                                {/* Search Box */}
+                                <div className="relative mb-4">
+                                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
+                                    <input
+                                        type="text"
+                                        placeholder="Search by Index Number or Name..."
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
+                                        className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
+                                    />
+                                </div>
+
+                                {/* Student List */}
+                                <div className="max-h-60 overflow-y-auto border border-slate-300 rounded-lg bg-slate-50 p-2 space-y-2">
+                                    {students?.filter(student => {
+                                        if (!searchQuery) return true;
+                                        const query = searchQuery.toLowerCase();
+                                        return (
+                                            student.full_name?.toLowerCase().includes(query) ||
+                                            student.index_number?.toLowerCase().includes(query)
+                                        );
+                                    }).map((student) => {
+                                        const isSelected = selectedStudents.some(s => s.id === student.id);
+                                        return (
+                                            <div
+                                                key={student.id}
+                                                onClick={() => {
+                                                    if (isSelected) {
+                                                        setSelectedStudents(selectedStudents.filter(s => s.id !== student.id));
+                                                    } else {
+                                                        setSelectedStudents([...selectedStudents, student]);
+                                                    }
+                                                }}
+                                                className={`flex items-center justify-between p-3 rounded-lg cursor-pointer border transition-all duration-200 ${
+                                                    isSelected 
+                                                        ? 'bg-indigo-50 border-indigo-200 shadow-sm' 
+                                                        : 'bg-white border-transparent hover:border-slate-200 hover:bg-slate-50'
+                                                }`}
+                                            >
+                                                <div className="flex items-center space-x-3">
+                                                    <div className={`w-5 h-5 rounded border flex items-center justify-center ${
+                                                        isSelected ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-300'
+                                                    }`}>
+                                                        {isSelected && <CheckCircle2 className="w-3 h-3" />}
+                                                    </div>
+                                                    <div>
+                                                        <p className={`text-sm font-bold ${isSelected ? 'text-indigo-900' : 'text-slate-900'}`}>
+                                                            {student.full_name}
+                                                        </p>
+                                                        <p className="text-xs font-medium text-slate-500">
+                                                            ID: {student.index_number}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                                {editErrors.student_ids && (
+                                    <p className="text-xs text-red-600 font-bold mt-1">{editErrors.student_ids}</p>
+                                )}
+                            </div>
+                            
+                            <div className="flex justify-end space-x-3 pt-4 border-t border-slate-300">
+                                <button type="button" onClick={() => {
+                                    setShowEditGroupModal(false);
+                                    setEditingGroup(null);
+                                    resetEdit();
+                                    setSelectedStudents([]);
+                                    setSearchQuery('');
+                                }} className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-900 rounded-lg font-bold">Cancel</button>
+                                <button type="submit" disabled={editProcessing} className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold">
+                                    {editProcessing ? 'Saving...' : 'Save Changes'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
 
             {/* Delete Confirmation Modal */}
             <DeleteConfirmationModal
@@ -596,6 +898,69 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                                     </select>
                                     {bulkErrors.instructor_id && (
                                         <p className="text-xs text-red-600 font-bold mt-1">{bulkErrors.instructor_id}</p>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Task Selection */}
+                            <div>
+                                <label className="block text-sm font-bold text-slate-900 mb-2">
+                                    <GraduationCap className="w-4 h-4 inline mr-1" />
+                                    Assign Tasks (Optional)
+                                </label>
+                                <p className="text-xs text-slate-500 mb-3">
+                                    Selected tasks will be automatically marked as completed for all present students in this session.
+                                </p>
+                                
+                                <div className="max-h-48 overflow-y-auto border border-slate-300 rounded-lg bg-white p-3 space-y-2">
+                                    {bulkData.session_type === 'Theory' ? (
+                                        theoryTasks && theoryTasks.length > 0 ? (
+                                            theoryTasks.map((task) => (
+                                                <label key={task.id} className="flex items-center space-x-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        value={task.id}
+                                                        checked={(bulkData.task_ids || []).includes(task.id)}
+                                                        onChange={(e) => {
+                                                            const currentIds = bulkData.task_ids || [];
+                                                            if (e.target.checked) {
+                                                                setBulkData('task_ids', [...currentIds, task.id]);
+                                                            } else {
+                                                                setBulkData('task_ids', currentIds.filter(id => id !== task.id));
+                                                            }
+                                                        }}
+                                                        className="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"
+                                                    />
+                                                    <span className="text-sm font-bold text-slate-900">{task.task_name}</span>
+                                                </label>
+                                            ))
+                                        ) : (
+                                            <p className="text-sm text-slate-500 p-2">No theory tasks available.</p>
+                                        )
+                                    ) : (
+                                        practicalTasks && practicalTasks.length > 0 ? (
+                                            practicalTasks.map((taskName, index) => (
+                                                <label key={index} className="flex items-center space-x-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        value={taskName}
+                                                        checked={(bulkData.task_names || []).includes(taskName)}
+                                                        onChange={(e) => {
+                                                            const currentNames = bulkData.task_names || [];
+                                                            if (e.target.checked) {
+                                                                setBulkData('task_names', [...currentNames, taskName]);
+                                                            } else {
+                                                                setBulkData('task_names', currentNames.filter(name => name !== taskName));
+                                                            }
+                                                        }}
+                                                        className="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"
+                                                    />
+                                                    <span className="text-sm font-bold text-slate-900">{taskName}</span>
+                                                </label>
+                                            ))
+                                        ) : (
+                                            <p className="text-sm text-slate-500 p-2">No practical tasks available.</p>
+                                        )
                                     )}
                                 </div>
                             </div>

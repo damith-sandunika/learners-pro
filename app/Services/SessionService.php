@@ -225,7 +225,7 @@ class SessionService extends BaseService
      * @return PracticalSession
      * @throws \Exception
      */
-    public function updateSession(int $id, array $data): PracticalSession
+    public function updateSession(int $id, array $data, array $ignoreIds = []): PracticalSession
     {
         // Global Scope ensures this session belongs to user's branch
         $session = $this->getSessionById($id);
@@ -244,31 +244,38 @@ class SessionService extends BaseService
             $vehicleId = $data['vehicle_id'] ?? $session->vehicle_id;
             $instructorId = $data['instructor_id'] ?? $session->instructor_id;
             $branchId = $session->branch_id;
-
-            // Check for vehicle conflict (exclude current session)
-            $vehicleConflict = PracticalSession::where('branch_id', $branchId)
-                ->where('vehicle_id', $vehicleId)
-                ->where('session_date', $sessionDate)
-                ->where('id', '!=', $id) // Exclude current session
-                ->where('status', '!=', SessionStatus::CANCELED->value)
-                ->where(function ($query) use ($startTime, $endTime) {
-                    $query->whereRaw('? < end_time AND ? > start_time', [
-                        $startTime,
-                        $endTime
-                    ]);
-                })
-                ->exists();
-
-            if ($vehicleConflict) {
-                throw new \Exception('This vehicle is already booked for another session at the selected time.');
+            
+            // By default ignore the current session
+            if (!in_array($id, $ignoreIds)) {
+                $ignoreIds[] = $id;
             }
 
-            // Check for instructor conflict (exclude current session)
+            // Check for vehicle conflict (exclude current session/group)
+            if ($vehicleId) {
+                $vehicleConflict = PracticalSession::where('branch_id', $branchId)
+                    ->where('vehicle_id', $vehicleId)
+                    ->where('session_date', $sessionDate)
+                    ->whereNotIn('id', $ignoreIds)
+                    ->where('status', '!=', SessionStatus::CANCELED->value)
+                    ->where(function ($query) use ($startTime, $endTime) {
+                        $query->whereRaw('? < end_time AND ? > start_time', [
+                            $startTime,
+                            $endTime
+                        ]);
+                    })
+                    ->exists();
+
+                if ($vehicleConflict) {
+                    throw new \Exception('This vehicle is already booked for another session at the selected time.');
+                }
+            }
+
+            // Check for instructor conflict (exclude current session/group)
             if ($instructorId) {
                 $instructorConflict = PracticalSession::where('branch_id', $branchId)
                     ->where('instructor_id', $instructorId)
                     ->where('session_date', $sessionDate)
-                    ->where('id', '!=', $id) // Exclude current session
+                    ->whereNotIn('id', $ignoreIds)
                     ->where('status', '!=', SessionStatus::CANCELED->value)
                     ->where(function ($query) use ($startTime, $endTime) {
                         $query->whereRaw('? < end_time AND ? > start_time', [

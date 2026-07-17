@@ -12,14 +12,18 @@ import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { useState, useEffect } from 'react';
 import { Award, Plus, Edit, Trash2, CheckCircle2, X, XCircle, BookOpen } from 'lucide-react';
 import { toast } from 'react-toastify';
+import { useRef } from 'react';
 
 export default function Index({ categories, examTasks: initialExamTasks = [] }) {
     const page = usePage();
     const [showModal, setShowModal] = useState(false);
+    const [activeTab, setActiveTab] = useState('categories'); // 'categories' or 'tasks'
     const [showExamTasksModal, setShowExamTasksModal] = useState(false);
     const [editingCategory, setEditingCategory] = useState(null);
     const [editingExamTask, setEditingExamTask] = useState(null);
     const [examTasks, setExamTasks] = useState(initialExamTasks || []);
+    const examTaskInputRef = useRef(null);
+    const [showTaskModal, setShowTaskModal] = useState(false);
 
     const { data, setData, post, put, processing, errors, reset } = useForm({
         letter: '',
@@ -197,41 +201,66 @@ export default function Index({ categories, examTasks: initialExamTasks = [] }) 
                 </div>
                 
                     <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
-                        <button
-                            onClick={() => setShowExamTasksModal(true)}
-                            className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
-                        >
-                            <BookOpen className="w-4 h-4" />
-                            <span className="hidden sm:inline">Manage Exam Tasks</span>
-                            <span className="sm:hidden">Exam Tasks</span>
-                        </button>
-                    <button
-                            onClick={() => {
-                                setEditingCategory(null);
-                                reset();
-                                setData('tasks', [{ task_name: '', description: '' }]);
-                                setShowModal(true);
-                            }}
-                            className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
-                        >
-                            <Plus className="w-4 h-4" />
-                            <span className="hidden sm:inline">Add Category</span>
-                            <span className="sm:hidden">Add</span>
-                        </button>
+                        {activeTab === 'categories' && (
+                            <button
+                                onClick={() => {
+                                    setEditingCategory(null);
+                                    reset();
+                                    setData('tasks', [{ task_name: '', description: '' }]);
+                                    setShowModal(true);
+                                }}
+                                className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
+                            >
+                                <Plus className="w-4 h-4" />
+                                <span className="hidden sm:inline">Add Category</span>
+                                <span className="sm:hidden">Add</span>
+                            </button>
+                        )}
+                        {activeTab === 'tasks' && (
+                            <button
+                                onClick={() => {
+                                    setEditingExamTask(null);
+                                    setShowTaskModal(true);
+                                }}
+                                className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
+                            >
+                                <Plus className="w-4 h-4" />
+                                <span className="hidden sm:inline">Add New Exam Task</span>
+                                <span className="sm:hidden">Add Task</span>
+                            </button>
+                        )}
                     </div>
                 </div>
-                {/* Mobile & Tablet Action Buttons */}
-                <div className="flex lg:hidden justify-end mt-4">
-                    <div className="flex flex-wrap gap-2">
-                        <button
-                            onClick={() => setShowExamTasksModal(true)}
-                            className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
-                        >
-                            <BookOpen className="w-4 h-4" />
-                            <span className="hidden sm:inline">Manage Exam Tasks</span>
-                            <span className="sm:hidden">Exam Tasks</span>
-                        </button>
+                
+                {/* Tabs Navigation */}
+                <div className="flex border-b border-slate-200 mt-2 mb-4 space-x-6 px-1">
                     <button
+                        onClick={() => setActiveTab('categories')}
+                        className={`py-3 text-sm sm:text-base font-bold border-b-2 transition-all ${
+                            activeTab === 'categories'
+                                ? 'border-indigo-600 text-indigo-700'
+                                : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                        }`}
+                    >
+                        License Categories
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('tasks')}
+                        className={`py-3 text-sm sm:text-base font-bold border-b-2 transition-all ${
+                            activeTab === 'tasks'
+                                ? 'border-indigo-600 text-indigo-700'
+                                : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                        }`}
+                    >
+                        Exam Tasks (Theory Lessons)
+                    </button>
+                </div>
+
+                {/* Mobile & Tablet Action Buttons */}
+                <div className="flex lg:hidden justify-end mt-4 mb-4">
+                    <div className="flex flex-wrap gap-2">
+                        {activeTab === 'categories' && (
+                            <button
                             onClick={() => {
                                 setEditingCategory(null);
                                 reset();
@@ -244,12 +273,28 @@ export default function Index({ categories, examTasks: initialExamTasks = [] }) 
                             <span className="hidden sm:inline">Add Category</span>
                             <span className="sm:hidden">Add</span>
                         </button>
+                        )}
+                        {activeTab === 'tasks' && (
+                            <button
+                                onClick={() => {
+                                    setEditingExamTask(null);
+                                    setShowTaskModal(true);
+                                }}
+                                className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
+                            >
+                                <Plus className="w-4 h-4" />
+                                <span>Add Task</span>
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>
 
             <div className="space-y-4 md:space-y-6">
-                {categories && categories.length > 0 ? (
+                {/* CATEGORIES TAB */}
+                {activeTab === 'categories' && (
+                    <>
+                    {categories && categories.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
                         {categories.map((category) => (
                             <div
@@ -361,6 +406,20 @@ export default function Index({ categories, examTasks: initialExamTasks = [] }) 
                             <span className="sm:hidden">Create</span>
                         </button>
                     </div>
+                )}
+                </>
+                )}
+
+                {/* TASKS TAB */}
+                {activeTab === 'tasks' && (
+                    <ExamTasksTab
+                        examTasks={examTasks}
+                        setExamTasks={setExamTasks}
+                        editingExamTask={editingExamTask}
+                        setEditingExamTask={setEditingExamTask}
+                        showTaskModal={showTaskModal}
+                        setShowTaskModal={setShowTaskModal}
+                    />
                 )}
             </div>
 
@@ -551,27 +610,14 @@ export default function Index({ categories, examTasks: initialExamTasks = [] }) 
                 </div>
             )}
 
-            {/* Exam Tasks Management Modal */}
-            {showExamTasksModal && (
-                <ExamTasksModal
-                    examTasks={examTasks}
-                    setExamTasks={setExamTasks}
-                    editingExamTask={editingExamTask}
-                    setEditingExamTask={setEditingExamTask}
-                    onClose={() => {
-                        setShowExamTasksModal(false);
-                        setEditingExamTask(null);
-                    }}
-                />
-            )}
         </AuthenticatedLayout>
     );
 }
 
 /**
- * Exam Tasks Management Modal Component
+ * Exam Tasks Management Tab Component
  */
-function ExamTasksModal({ examTasks, setExamTasks, editingExamTask, setEditingExamTask, onClose }) {
+function ExamTasksTab({ examTasks, setExamTasks, editingExamTask, setEditingExamTask, showTaskModal, setShowTaskModal }) {
     const { data, setData, post, put, delete: deleteMethod, processing, errors, reset } = useForm({
         task_name: '',
         description: '',
@@ -585,6 +631,13 @@ function ExamTasksModal({ examTasks, setExamTasks, editingExamTask, setEditingEx
             description: task.description || '',
             order: task.order || 0,
         });
+        setShowTaskModal(true);
+    };
+
+    const handleCloseModal = () => {
+        setShowTaskModal(false);
+        setEditingExamTask(null);
+        reset();
     };
 
     const handleSubmit = (e) => {
@@ -596,6 +649,7 @@ function ExamTasksModal({ examTasks, setExamTasks, editingExamTask, setEditingEx
                 onSuccess: () => {
                     reset();
                     setEditingExamTask(null);
+                    setShowTaskModal(false);
                     router.reload({ only: ['examTasks'] });
                 },
             });
@@ -604,6 +658,7 @@ function ExamTasksModal({ examTasks, setExamTasks, editingExamTask, setEditingEx
                 preserveScroll: true,
                 onSuccess: () => {
                     reset();
+                    setShowTaskModal(false);
                     router.reload({ only: ['examTasks'] });
                 },
             });
@@ -622,69 +677,69 @@ function ExamTasksModal({ examTasks, setExamTasks, editingExamTask, setEditingEx
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-2 md:p-4">
-            <div className="rounded-2xl bg-white/90 backdrop-blur-xl border-2 border-slate-300 shadow-2xl p-4 md:p-8 max-w-4xl w-full max-h-[95vh] overflow-y-auto">
-                <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-base sm:text-xl lg:text-2xl font-bold text-slate-900">
-                        ⚠️ Manage Exam Tasks (Theory Lessons)
-                    </h3>
-                    <button
-                        onClick={onClose}
-                        className="p-2 hover:bg-slate-100 rounded-lg transition-all"
-                    >
-                        <XCircle className="w-5 h-5 text-slate-600" />
-                    </button>
-                </div>
-
-                <div className="space-y-6">
-                    {/* Exam Tasks List */}
-                    <div>
-                        <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">Existing Exam Tasks</h4>
-                        {examTasks && examTasks.length > 0 ? (
-                            <div className="space-y-2 max-h-60 overflow-y-auto">
-                                {examTasks.map((task) => (
-                                    <div
-                                        key={task.id}
-                                        className="flex items-center justify-between p-4 bg-white/50 border border-slate-300 rounded-lg"
-                                    >
-                                        <div className="flex-1">
-                                            <p className="text-sm font-bold text-slate-900">{task.task_name}</p>
-                                            {task.description && (
-                                                <p className="text-xs text-slate-600 mt-1">{task.description}</p>
-                                            )}
-                                        </div>
-                                        <div className="flex items-center space-x-2">
-                                            <button
-                                                onClick={() => handleEdit(task)}
-                                                className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-all"
-                                                title="Edit"
-                                            >
-                                                <Edit className="w-4 h-4" />
-                                            </button>
-                                            <button
-                                                onClick={() => handleDelete(task.id)}
-                                                className="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
-                                                title="Delete"
-                                            >
-                                                <Trash2 className="w-4 h-4" />
-                                            </button>
-                                        </div>
-                                    </div>
-                                ))}
+        <>
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 md:p-6 mb-6">
+            <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 mb-4">Theory Lessons / Exam Tasks</h4>
+            {examTasks && examTasks.length > 0 ? (
+                <div className="space-y-2">
+                    {examTasks.map((task) => (
+                        <div
+                            key={task.id}
+                            className="flex items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 transition-colors"
+                        >
+                            <div className="flex-1">
+                                <p className="text-sm font-bold text-slate-900">{task.task_name}</p>
+                                {task.description && (
+                                    <p className="text-xs text-slate-500 mt-1">{task.description}</p>
+                                )}
                             </div>
-                        ) : (
-                            <p className="text-sm text-slate-600 italic">No exam tasks defined yet.</p>
-                        )}
+                            <div className="flex items-center space-x-2">
+                                <button
+                                    onClick={() => handleEdit(task)}
+                                    className="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-all"
+                                    title="Edit"
+                                >
+                                    <Edit className="w-4 h-4" />
+                                </button>
+                                <button
+                                    onClick={() => handleDelete(task.id)}
+                                    className="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-all"
+                                    title="Delete"
+                                >
+                                    <Trash2 className="w-4 h-4" />
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            ) : (
+                <div className="text-center py-12 bg-slate-50 rounded-xl border-2 border-dashed border-slate-200">
+                    <BookOpen className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+                    <h3 className="text-base font-bold text-slate-900 mb-1">No Exam Tasks Yet</h3>
+                    <p className="text-slate-500 text-sm font-medium">Click "Add New Exam Task" above to get started.</p>
+                </div>
+            )}
+        </div>
+
+        {/* Add/Edit Task Modal */}
+        {showTaskModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+                <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 w-full max-w-md">
+                    <div className="flex items-center justify-between mb-6">
+                        <h3 className="text-lg font-black text-slate-900">
+                            {editingExamTask ? '✏️ Edit Exam Task' : '➕ Add New Exam Task'}
+                        </h3>
+                        <button
+                            onClick={handleCloseModal}
+                            className="p-2 hover:bg-slate-100 rounded-lg transition-all"
+                        >
+                            <XCircle className="w-5 h-5 text-slate-500" />
+                        </button>
                     </div>
 
-                    {/* Add/Edit Form */}
-                    <form onSubmit={handleSubmit} className="space-y-4 pt-4 border-t border-slate-300">
-                        <h4 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">
-                            {editingExamTask ? '✏️ Edit Exam Task' : '➕ Add New Exam Task'}
-                        </h4>
-                        
+                    <form onSubmit={handleSubmit} className="space-y-4">
                         <div>
-                            <label className="block text-sm font-bold text-slate-900 mb-2">
+                            <label className="block text-sm font-bold text-slate-700 mb-2">
                                 Task Name (Lesson Title) <span className="text-red-600">*</span>
                             </label>
                             <input
@@ -692,7 +747,8 @@ function ExamTasksModal({ examTasks, setExamTasks, editingExamTask, setEditingEx
                                 value={data.task_name}
                                 onChange={(e) => setData('task_name', e.target.value)}
                                 placeholder="e.g., Road Signs, Traffic Rules"
-                                className="w-full px-4 py-2 bg-white/50 border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
+                                className="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none font-medium"
+                                autoFocus
                                 required
                             />
                             {errors.task_name && (
@@ -701,7 +757,7 @@ function ExamTasksModal({ examTasks, setExamTasks, editingExamTask, setEditingEx
                         </div>
 
                         <div>
-                            <label className="block text-sm font-bold text-slate-900 mb-2">
+                            <label className="block text-sm font-bold text-slate-700 mb-2">
                                 Description
                             </label>
                             <textarea
@@ -709,37 +765,25 @@ function ExamTasksModal({ examTasks, setExamTasks, editingExamTask, setEditingEx
                                 onChange={(e) => setData('description', e.target.value)}
                                 placeholder="Optional description of the lesson"
                                 rows={3}
-                                className="w-full px-4 py-2 bg-white/50 border border-slate-400 rounded-lg text-slate-900 placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-medium resize-none"
+                                className="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none font-medium resize-none"
                             />
                             {errors.description && (
                                 <p className="mt-1 text-xs text-red-600 font-bold">{errors.description}</p>
                             )}
                         </div>
 
-                        <div className="flex items-center justify-end space-x-3 pt-4 border-t border-slate-300">
-                            {editingExamTask && (
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setEditingExamTask(null);
-                                        reset();
-                                    }}
-                                    className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-slate-900 rounded-lg font-bold transition-all"
-                                >
-                                    Cancel Edit
-                                </button>
-                            )}
+                        <div className="flex items-center justify-end space-x-3 pt-2">
                             <button
                                 type="button"
-                                onClick={onClose}
-                                className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-900 rounded-lg font-bold transition-all"
+                                onClick={handleCloseModal}
+                                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold transition-all"
                             >
-                                Close
+                                Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {processing ? 'Saving...' : (editingExamTask ? 'Update Task' : 'Add Task')}
                             </button>
@@ -747,7 +791,7 @@ function ExamTasksModal({ examTasks, setExamTasks, editingExamTask, setEditingEx
                     </form>
                 </div>
             </div>
-        </div>
+        )}
+        </>
     );
 }
-

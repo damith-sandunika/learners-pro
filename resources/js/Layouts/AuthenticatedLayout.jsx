@@ -5,7 +5,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import {
     LayoutDashboard, Building2, Users, GraduationCap, DollarSign, Car, BarChart3, Calendar,
     Search, Menu, X, LogOut, Settings, User as UserIcon, FileText, BookOpen, Award,
-    ClipboardList, Bell, Trash2, Plus
+    ClipboardList, Bell, Trash2, Plus, CheckSquare
 } from 'lucide-react';
 import ViewNotificationModal from '@/Components/ViewNotificationModal';
 import CreateNotificationModal from '@/Components/CreateNotificationModal';
@@ -200,6 +200,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 { name: 'Expenses', route: 'expenses.index', icon: <FileText /> },
                 { name: 'Vehicles', route: 'vehicles.index', icon: <Car /> },
                 { name: 'Sessions', route: 'sessions.index', icon: <Calendar /> },
+                { name: 'Exam & Trial', route: 'exam-trials.index', icon: <CheckSquare /> },
                 { name: 'Reports & Analytics', route: 'reports.index', icon: <BarChart3 /> },
                 { name: 'DSR Reports', route: 'dsr-reports.index', icon: <FileText /> },
                 { name: 'Branch Settings', route: 'settings.index', icon: <Settings /> },
@@ -210,10 +211,12 @@ export default function AuthenticatedLayout({ header, children }) {
             return [
                 { name: 'Dashboard', route: 'dashboard', icon: <LayoutDashboard /> },
                 { name: 'Student Central', route: 'students.index', icon: <GraduationCap /> },
+                { name: 'License Categories', route: 'license-categories.index', icon: <Award /> },
                 { name: 'Financials', route: 'payments.index', icon: <DollarSign /> },
                 { name: 'Expenses', route: 'expenses.index', icon: <FileText /> },
                 { name: 'Vehicles', route: 'vehicles.index', icon: <Car /> },
                 { name: 'Sessions', route: 'sessions.index', icon: <Calendar /> },
+                { name: 'Exam & Trial', route: 'exam-trials.index', icon: <CheckSquare /> },
                 { name: 'DSR Reports', route: 'dsr-reports.index', icon: <FileText /> },
             ];
         }

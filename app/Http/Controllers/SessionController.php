@@ -70,12 +70,17 @@ class SessionController extends Controller
             ->orderBy('name')
             ->get(['id', 'name']);
 
+        $theoryTasks = \App\Models\ExamTask::where('is_active', true)->orderBy('order')->get(['id', 'task_name']);
+        $practicalTasks = \App\Models\CategoryTask::select('task_name')->distinct()->orderBy('task_name')->pluck('task_name');
+
         return Inertia::render('Sessions/Index', [
             'sessions' => $sessions,
             'filters' => $filters,
             'students' => $students,
             'vehicles' => $vehicles,
             'instructors' => $instructors,
+            'theoryTasks' => $theoryTasks,
+            'practicalTasks' => $practicalTasks,
         ]);
     }
 
@@ -457,6 +462,8 @@ class SessionController extends Controller
             'session_type' => ['required', 'string', 'in:Theory,Practical'],
             'student_ids' => ['required', 'array', 'min:1'],
             'student_ids.*' => ['required', 'exists:students,id'],
+            'task_ids' => ['nullable', 'array'],
+            'task_names' => ['nullable', 'array'],
         ];
 
         // Vehicle is required only for Practical sessions
@@ -502,7 +509,10 @@ class SessionController extends Controller
                             'start_time' => $request->start_time,
                             'end_time' => $request->end_time,
                             'session_type' => $request->session_type,
-                            'status' => 'Scheduled',
+                            'status' => 'Completed',
+                            'is_present' => true,
+                            'marked_by' => $user->id,
+                            'attendance_marked_at' => now(),
                             'notes' => 'Bulk session booking',
                         ];
 
@@ -518,8 +528,99 @@ class SessionController extends Controller
                         }
 
                         // Book session using service (which handles branch assignment)
-                        $this->sessionService->bookSession($sessionData);
+                        $session = $this->sessionService->bookSession($sessionData);
                         $createdCount++;
+
+                        // Automatically mark selected tasks as completed
+                        $student = \App\Models\Student::find($studentId);
+                        
+                        if ($request->session_type === 'Practical' && $request->has('task_names') && is_array($request->task_names)) {
+                            // Assign practical tasks by matching task names across student's license categories
+                            $taskService = app(\App\Services\TaskService::class);
+                            
+                            foreach ($request->task_names as $taskName) {
+                                // Find if the student has a CategoryTask matching this name
+                                $categories = $student->licenseCategories;
+                                foreach ($categories as $category) {
+                                    $categoryTask = \App\Models\CategoryTask::where('category_id', $category->id)
+                                        ->where('task_name', $taskName)
+                                        ->first();
+                                        
+                                    if ($categoryTask) {
+                                        // Check if already completed
+                                        $existingTask = \App\Models\StudentTask::where('student_id', $student->id)
+                                            ->where('task_name', $taskName)
+                                            ->where('license_category_id', $category->id)
+                                            ->first();
+                                            
+                                        // If already completed, skip (as per requirement: "paran data tikm tiyl mek skip krnn oni")
+                                        if ($existingTask && $existingTask->is_completed) {
+                                            continue;
+                                        }
+                                        
+                                        $taskInfo = [
+                                            'task_name' => $categoryTask->task_name,
+                                            'description' => $categoryTask->description,
+                                            'order' => $categoryTask->order,
+                                            'license_category_id' => $category->id,
+                                        ];
+                                        
+                                        $taskService->markTaskComplete(
+                                            $student, 
+                                            $taskInfo, 
+                                            "Completed during bulk session on {$request->session_date}",
+                                            true, // force override just to be sure it creates the completion record
+                                            $request->instructor_id ?: $user->id
+                                        );
+                                    }
+                                }
+                            }
+                        } elseif ($request->session_type === 'Theory' && $request->has('task_ids') && is_array($request->task_ids)) {
+                            // Assign theory tasks by ID
+                            foreach ($request->task_ids as $taskId) {
+                                $examTask = \App\Models\ExamTask::find($taskId);
+                                if ($examTask) {
+                                    // Check if already completed
+                                    $existingExamTask = \App\Models\StudentExamTask::where('student_id', $student->id)
+                                        ->where('exam_task_id', $taskId)
+                                        ->first();
+                                        
+                                    if ($existingExamTask && $existingExamTask->is_completed) {
+                                        continue;
+                                    }
+                                    
+                                    // Create or update the exam task
+                                    if (!$existingExamTask) {
+                                        $existingExamTask = \App\Models\StudentExamTask::create([
+                                            'student_id' => $student->id,
+                                            'exam_task_id' => $taskId,
+                                            'is_completed' => true,
+                                            'completed_at' => now(),
+                                            'completed_by' => $request->instructor_id ?: $user->id,
+                                            'notes' => "Completed during bulk session on {$request->session_date}",
+                                        ]);
+                                    } else {
+                                        $existingExamTask->update([
+                                            'is_completed' => true,
+                                            'completed_at' => now(),
+                                            'completed_by' => $request->instructor_id ?: $user->id,
+                                        ]);
+                                    }
+                                    
+                                    // Also create completion record (DSR log)
+                                    \App\Models\StudentExamTaskCompletion::create([
+                                        'student_id' => $student->id,
+                                        'exam_task_id' => $taskId,
+                                        'date' => $request->session_date,
+                                        'start_time' => $request->start_time,
+                                        'end_time' => $request->end_time,
+                                        'instructor_id' => $request->instructor_id ?: $user->id,
+                                        'notes' => 'Bulk session task completion',
+                                    ]);
+                                }
+                            }
+                        }
+                        
                     } catch (\Exception $e) {
                         // Get student name for better error message
                         $student = \App\Models\Student::find($studentId);
@@ -557,6 +658,225 @@ class SessionController extends Controller
                 ->withInput()
                 ->withErrors(['bulk_booking' => $e->getMessage()])
                 ->with('error', 'Failed to book bulk sessions: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Update multiple sessions (bulk edit).
+     * 
+     * @param Request $request
+     * @return RedirectResponse
+     */
+    public function updateBulk(Request $request): RedirectResponse
+    {
+        $user = auth()->user();
+        if (!$user || (!$user->isSaasAdmin() && !$user->isManager() && !$user->isInstructor())) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $request->validate([
+            'session_ids' => ['required', 'array', 'min:1'],
+            'session_ids.*' => ['required', 'exists:practical_sessions,id'],
+            'student_ids' => ['required', 'array', 'min:1'],
+            'student_ids.*' => ['required', 'exists:students,id'],
+            'session_date' => ['required', 'date'],
+            'start_time' => ['required', 'date_format:H:i'],
+            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'instructor_id' => ['nullable', 'exists:users,id'],
+            'vehicle_id' => ['nullable', 'exists:vehicles,id'],
+            'task_ids' => ['nullable', 'array'],
+            'task_names' => ['nullable', 'array'],
+        ]);
+
+        try {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($request, $user) {
+                $existingSessions = \App\Models\PracticalSession::whereIn('id', $request->session_ids)->get();
+                if ($existingSessions->isEmpty()) {
+                    return;
+                }
+
+                $sessionType = $existingSessions->first()->session_type;
+                $branchId = $existingSessions->first()->branch_id;
+                
+                $oldStudentIds = $existingSessions->pluck('student_id')->toArray();
+                $newStudentIds = $request->student_ids;
+                
+                $toRemove = array_diff($oldStudentIds, $newStudentIds);
+                $toAdd = array_diff($newStudentIds, $oldStudentIds);
+                
+                $taskService = app(\App\Services\TaskService::class);
+                
+                // Update existing that remain
+                foreach ($existingSessions as $session) {
+                    if (in_array($session->student_id, $toRemove)) {
+                        $this->sessionService->deleteSession($session->id);
+                    } else {
+                        $updateData = [
+                            'session_date' => $request->session_date,
+                            'start_time' => $request->start_time,
+                            'end_time' => $request->end_time,
+                            'instructor_id' => $request->instructor_id,
+                        ];
+                        // Only update vehicle if it's a practical session
+                        if ($session->session_type === 'Practical') {
+                            $updateData['vehicle_id'] = $request->vehicle_id;
+                        }
+                        $this->sessionService->updateSession($session->id, $updateData, $request->session_ids);
+                        
+                        $student = \App\Models\Student::find($session->student_id);
+                        if ($student) {
+                            $this->applyTasksForStudent($student, $request, $sessionType, $user, $taskService);
+                        }
+                    }
+                }
+                
+                // Create new sessions for added students
+                foreach ($toAdd as $studentId) {
+                    $student = \App\Models\Student::find($studentId);
+                    if (!$student) continue;
+
+                    $sessionData = [
+                        'student_id' => $studentId,
+                        'branch_id' => $branchId,
+                        'session_date' => $request->session_date,
+                        'start_time' => $request->start_time,
+                        'end_time' => $request->end_time,
+                        'session_type' => $sessionType,
+                        'instructor_id' => $request->instructor_id,
+                        'is_present' => true,
+                        'attendance_marked_at' => now(),
+                        'marked_by' => $user->id,
+                        'status' => \App\Enums\SessionStatus::COMPLETED->value
+                    ];
+                    
+                    if ($sessionType === 'Practical') {
+                        $sessionData['vehicle_id'] = $request->vehicle_id;
+                    }
+                    
+                    $this->sessionService->createSession($sessionData);
+                    $this->applyTasksForStudent($student, $request, $sessionType, $user, $taskService);
+                }
+            });
+
+            return redirect()->back()->with('success', 'Group sessions updated successfully.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Failed to update group sessions: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Delete multiple sessions (bulk destroy).
+     * 
+     * @param Request $request
+     * @return RedirectResponse
+     */
+    public function destroyBulk(Request $request): RedirectResponse
+    {
+        $user = auth()->user();
+        if (!$user || (!$user->isSaasAdmin() && !$user->isManager())) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $request->validate([
+            'session_ids' => ['required', 'array', 'min:1'],
+        ]);
+
+        try {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
+                foreach ($request->session_ids as $id) {
+                    $this->sessionService->deleteSession($id);
+                }
+            });
+
+            return redirect()->back()->with('success', 'Group deleted successfully.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Failed to delete group: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Helper to apply tasks for a student during bulk update.
+     */
+    private function applyTasksForStudent($student, $request, string $sessionType, $user, $taskService)
+    {
+        if ($sessionType === 'Practical' && $request->has('task_names') && is_array($request->task_names)) {
+            $categories = \App\Models\LicenseCategory::whereHas('students', function($q) use ($student) {
+                $q->where('students.id', $student->id);
+            })->get();
+
+            foreach ($categories as $category) {
+                foreach ($request->task_names as $taskName) {
+                    $categoryTask = \App\Models\CategoryTask::where('category_id', $category->id)
+                        ->where('task_name', $taskName)
+                        ->first();
+                        
+                    if ($categoryTask) {
+                        $existingTask = \App\Models\StudentTask::where('student_id', $student->id)
+                            ->where('task_name', $taskName)
+                            ->where('license_category_id', $category->id)
+                            ->first();
+                            
+                        if ($existingTask && $existingTask->is_completed) {
+                            continue;
+                        }
+                        
+                        $taskInfo = [
+                            'task_name' => $categoryTask->task_name,
+                            'description' => $categoryTask->description,
+                            'order' => $categoryTask->order,
+                            'license_category_id' => $category->id,
+                        ];
+                        
+                        $taskService->markTaskComplete(
+                            $student, 
+                            $taskInfo, 
+                            "Completed during bulk session on {$request->session_date}",
+                            true,
+                            $request->instructor_id ?: $user->id
+                        );
+                    }
+                }
+            }
+        } elseif ($sessionType === 'Theory' && $request->has('task_ids') && is_array($request->task_ids)) {
+            foreach ($request->task_ids as $taskId) {
+                $examTask = \App\Models\ExamTask::find($taskId);
+                if ($examTask) {
+                    $existingExamTask = \App\Models\StudentExamTask::where('student_id', $student->id)
+                        ->where('exam_task_id', $taskId)
+                        ->first();
+                        
+                    if ($existingExamTask && $existingExamTask->is_completed) {
+                        continue;
+                    }
+                    
+                    if (!$existingExamTask) {
+                        \App\Models\StudentExamTask::create([
+                            'student_id' => $student->id,
+                            'exam_task_id' => $taskId,
+                            'is_completed' => true,
+                            'completed_at' => now(),
+                            'completed_by' => $request->instructor_id ?: $user->id,
+                            'notes' => "Completed during bulk session on {$request->session_date}",
+                        ]);
+                    } else {
+                        $existingExamTask->update([
+                            'is_completed' => true,
+                            'completed_at' => now(),
+                            'completed_by' => $request->instructor_id ?: $user->id,
+                        ]);
+                    }
+                    
+                    \App\Models\StudentExamTaskCompletion::create([
+                        'student_id' => $student->id,
+                        'exam_task_id' => $taskId,
+                        'date' => $request->session_date,
+                        'start_time' => $request->start_time,
+                        'end_time' => $request->end_time,
+                        'instructor_id' => $request->instructor_id ?: $user->id,
+                        'notes' => 'Bulk session task completion',
+                    ]);
+                }
+            }
         }
     }
 }

@@ -118,7 +118,15 @@ Route::middleware('auth')->group(function () {
         Route::resource('sessions', \App\Http\Controllers\SessionController::class);
         Route::post('/sessions/{id}/update-progress', [\App\Http\Controllers\SessionController::class, 'updateProgress'])->name('sessions.update-progress');
         Route::post('/sessions/bulk', [\App\Http\Controllers\SessionController::class, 'storeBulk'])->name('sessions.bulk');
+        Route::put('/sessions/bulk-update', [\App\Http\Controllers\SessionController::class, 'updateBulk'])->name('sessions.bulk-update');
+        Route::delete('/sessions/bulk-destroy', [\App\Http\Controllers\SessionController::class, 'destroyBulk'])->name('sessions.bulk-destroy');
         
+        // Exam & Trial
+        Route::get('/exam-trials', [\App\Http\Controllers\ExamTrialController::class, 'index'])->name('exam-trials.index');
+        Route::post('/exam-trials/exam/assign', [\App\Http\Controllers\ExamTrialController::class, 'assignExam'])->name('exam-trials.assign-exam');
+        Route::post('/exam-trials/trial/assign', [\App\Http\Controllers\ExamTrialController::class, 'assignTrial'])->name('exam-trials.assign-trial');
+        Route::post('/exam-trials/exam/result', [\App\Http\Controllers\ExamTrialController::class, 'markExamResult'])->name('exam-trials.mark-exam');
+        Route::post('/exam-trials/trial/result', [\App\Http\Controllers\ExamTrialController::class, 'markTrialResult'])->name('exam-trials.mark-trial');        
     });
 
 
@@ -184,13 +192,13 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:saas_admin,owner')
         ->name('users.update');
 
-    // License Categories routes - Owner only
+    // License Categories & Exam Tasks routes - Owner and Manager
     Route::resource('license-categories', \App\Http\Controllers\LicenseCategoryController::class)
-        ->middleware('role:owner');
+        ->middleware('role:owner,manager');
     
     // Exam Tasks routes (for managing theory lessons)
     Route::resource('exam-tasks', \App\Http\Controllers\ExamTaskController::class)
-        ->middleware('role:saas_admin,owner');
+        ->middleware('role:saas_admin,owner,manager');
 });
 
 require __DIR__.'/auth.php';

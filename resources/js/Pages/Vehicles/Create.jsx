@@ -178,39 +178,6 @@ export default function Create({ branches }) {
                                 )}
                             </div>
 
-                            {/* Vehicle Photo */}
-                            <div className="md:col-span-2">
-                                <label htmlFor="vehicle_photo" className="block text-sm font-bold text-slate-900 mb-2">
-                                    Vehicle Photo
-                                </label>
-                                <div className="flex items-center space-x-4">
-                                    <div className="flex-1">
-                                        <div className="flex items-center justify-center w-full h-32 border-2 border-dashed border-slate-400 rounded-lg bg-white/30 backdrop-blur-sm hover:border-indigo-500 transition-colors cursor-pointer">
-                                            <label htmlFor="vehicle_photo" className="flex flex-col items-center justify-center w-full h-full cursor-pointer">
-                                                {photoPreview ? (
-                                                    <img src={photoPreview} alt="Preview" className="h-full w-full object-cover rounded-lg" />
-                                                ) : (
-                                                    <>
-                                                        <Upload className="w-8 h-8 text-slate-500 mb-2" />
-                                                        <span className="text-sm text-slate-700 font-medium">Click to upload photo</span>
-                                                        <span className="text-xs text-slate-500">PNG, JPG, GIF up to 5MB</span>
-                                                    </>
-                                                )}
-                                                <input
-                                                    type="file"
-                                                    id="vehicle_photo"
-                                                    accept="image/*"
-                                                    onChange={handlePhotoChange}
-                                                    className="hidden"
-                                                />
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                                {errors.vehicle_photo && (
-                                    <p className="mt-1 text-sm text-red-600">{errors.vehicle_photo}</p>
-                                )}
-                            </div>
 
                             {/* Type */}
                             <div>
