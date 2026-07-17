@@ -27,6 +27,14 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
         ->middleware(['auth', 'verified', 'role:branch_manager,super_admin'])
         ->name('system.close');
 
+    // Settings
+    Route::get('/settings', [\App\Http\Controllers\SettingController::class, 'index'])
+        ->middleware(['auth', 'verified', 'role:super_admin,branch_manager'])
+        ->name('settings.index');
+    Route::post('/settings', [\App\Http\Controllers\SettingController::class, 'update'])
+        ->middleware(['auth', 'verified', 'role:super_admin,branch_manager'])
+        ->name('settings.update');
+
 Route::get('/student/dashboard', [DashboardController::class, 'studentDashboard'])
     ->middleware(['auth', 'verified'])
     ->name('student.dashboard');

@@ -195,6 +195,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 { name: 'Examination', route: 'examination.index', icon: <BookOpen /> },
                 { name: 'Reports & Analytics', route: 'reports.index', icon: <BarChart3 /> },
                 { name: 'DSR Reports', route: 'dsr-reports.index', icon: <FileText /> },
+                { name: 'Settings', route: 'settings.index', icon: <Settings /> },
             ];
         }
 
@@ -210,6 +211,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 { name: 'Quiz Results', route: 'quiz-results.index', icon: <BookOpen /> },
                 { name: 'Reports & Analytics', route: 'reports.index', icon: <BarChart3 /> },
                 { name: 'DSR Reports', route: 'dsr-reports.index', icon: <FileText /> },
+                { name: 'Settings', route: 'settings.index', icon: <Settings /> },
             ];
         }
 

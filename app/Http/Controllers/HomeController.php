@@ -106,6 +106,20 @@ class HomeController extends Controller
             'branches' => Branch::count(),
         ];
 
+        $settingsList = \App\Models\Setting::pluck('value', 'key')->toArray();
+        $defaultSettings = [
+            'phone' => '+94 77 123 4567',
+            'email' => 'info@sisira.lk',
+            'address' => 'No 123, Main Road, Colombo',
+            'open_time' => '8:00 AM',
+            'close_time' => '6:00 PM',
+            'whatsapp' => '+94771234567',
+            'facebook' => 'https://facebook.com',
+            'instagram' => 'https://instagram.com',
+            'tiktok' => 'https://tiktok.com',
+        ];
+        $settings = array_merge($defaultSettings, $settingsList);
+
         return [
             'categories' => $categories,
             'branches' => $branches,
@@ -113,6 +127,7 @@ class HomeController extends Controller
             'teamBranchManagers' => $teamBranchManagers,
             'teamInstructors' => $teamInstructors,
             'stats' => $stats,
+            'settings' => $settings,
             'canLogin' => Route::has('login'),
             'canRegister' => Route::has('register'),
             'laravelVersion' => Application::VERSION,

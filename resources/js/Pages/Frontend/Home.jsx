@@ -71,7 +71,7 @@ const createCustomIcon = (isActive) => {
     });
 };
 
-export default function Home({ categories, branches, teamInstructors, stats }) {
+export default function Home({ categories, branches, teamInstructors, stats, settings }) {
     const [isLoading, setIsLoading] = useState(true);
     const [loadProgress, setLoadProgress] = useState(0);
     const [isScrolled, setIsScrolled] = useState(false);
@@ -364,9 +364,9 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                     <div className={`text-white text-xs transition-all duration-300 overflow-hidden flex items-center justify-between px-4 md:px-8 ${isScrolled ? 'h-0 py-0 opacity-0' : 'h-auto py-2 opacity-100'}`}>
                         {/* Left: Contact Info - hidden on mobile */}
                         <div className="hidden md:flex items-center space-x-6">
-                            <span className="flex items-center"><Phone className="w-3.5 h-3.5 mr-2" /> +94 77 123 4567</span>
-                            <span className="flex items-center"><Mail className="w-3.5 h-3.5 mr-2" /> info@sisira.lk</span>
-                            <span className="flex items-center"><Clock className="w-3.5 h-3.5 mr-2" /> Mon - Sat: 8:00 AM - 6:00 PM</span>
+                            <span className="flex items-center"><Phone className="w-3.5 h-3.5 mr-2" /> {settings?.phone || '+94 77 123 4567'}</span>
+                            <span className="flex items-center"><Mail className="w-3.5 h-3.5 mr-2" /> {settings?.email || 'info@sisira.lk'}</span>
+                            <span className="flex items-center"><Clock className="w-3.5 h-3.5 mr-2" /> Mon - Sat: {settings?.open_time || '8:00 AM'} - {settings?.close_time || '6:00 PM'}</span>
                         </div>
                         {/* Right: Language Selector + Social - full width on mobile */}
                         <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
@@ -387,9 +387,11 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                             </div>
                             {/* Social */}
                             <div className="flex space-x-3">
-                                <a href="#" className="hover:text-blue-300 transition"><Facebook className="w-4 h-4" /></a>
-                                <a href="#" className="hover:text-blue-300 transition"><Instagram className="w-4 h-4" /></a>
-                                <a href="#" className="hover:text-blue-300 transition"><Twitter className="w-4 h-4" /></a>
+                                {settings?.facebook && <a href={settings.facebook} target="_blank" rel="noreferrer" className="hover:text-blue-300 transition"><Facebook className="w-4 h-4" /></a>}
+                                {settings?.instagram && <a href={settings.instagram} target="_blank" rel="noreferrer" className="hover:text-blue-300 transition"><Instagram className="w-4 h-4" /></a>}
+                                {settings?.tiktok && <a href={settings.tiktok} target="_blank" rel="noreferrer" className="hover:text-blue-300 transition">
+                                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.04-.1z"/></svg>
+                                </a>}
                             </div>
                         </div>
                     </div>
@@ -1068,9 +1070,11 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                                 We are committed to providing high quality driving education and making Sri Lankan roads safer.
                             </p>
                             <div className="flex space-x-4">
-                                <a href="#" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#be1212] hover:text-white transition"><Facebook className="w-4 h-4" /></a>
-                                <a href="#" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#be1212] hover:text-white transition"><Instagram className="w-4 h-4" /></a>
-                                <a href="#" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#be1212] hover:text-white transition"><Twitter className="w-4 h-4" /></a>
+                                {settings?.facebook && <a href={settings.facebook} target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#be1212] hover:text-white transition"><Facebook className="w-4 h-4" /></a>}
+                                {settings?.instagram && <a href={settings.instagram} target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#be1212] hover:text-white transition"><Instagram className="w-4 h-4" /></a>}
+                                {settings?.tiktok && <a href={settings.tiktok} target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#be1212] hover:text-white transition">
+                                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.04-.1z"/></svg>
+                                </a>}
                             </div>
                         </div>
 
@@ -1101,9 +1105,9 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                         <div>
                             <h4 className="text-white font-bold mb-6 uppercase tracking-wider text-sm">{t.footer.contact}</h4>
                             <ul className="space-y-4 text-sm font-medium opacity-80">
-                                <li className="flex items-start gap-3"><Phone className="w-5 h-5 flex-shrink-0 mt-0.5" /> +94 77 123 4567</li>
-                                <li className="flex items-start gap-3"><Mail className="w-5 h-5 flex-shrink-0 mt-0.5" /> info@sisira.lk</li>
-                                <li className="flex items-start gap-3"><MapPin className="w-5 h-5 flex-shrink-0 mt-0.5" /> No. 25, Wellawaya Road, Moneragala.</li>
+                                <li className="flex items-start gap-3"><Phone className="w-5 h-5 flex-shrink-0 mt-0.5" /> {settings?.phone || '+94 77 123 4567'}</li>
+                                <li className="flex items-start gap-3"><Mail className="w-5 h-5 flex-shrink-0 mt-0.5" /> {settings?.email || 'info@sisira.lk'}</li>
+                                <li className="flex items-start gap-3"><MapPin className="w-5 h-5 flex-shrink-0 mt-0.5" /> {settings?.address || 'No. 25, Wellawaya Road, Moneragala.'}</li>
                             </ul>
                         </div>
                     </div>
@@ -1119,6 +1123,21 @@ export default function Home({ categories, branches, teamInstructors, stats }) {
                     </div>
                 </div>
             </footer>
+
+            {/* Fixed WhatsApp Button */}
+            {settings?.whatsapp && (
+                <a
+                    href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-3 md:p-4 rounded-full shadow-[0_4px_15px_rgba(37,211,102,0.4)] hover:scale-110 hover:shadow-[0_6px_20px_rgba(37,211,102,0.6)] transition-all duration-300 flex items-center justify-center group"
+                >
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" className="w-7 h-7 md:w-8 md:h-8">
+                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.096-1.332-.119-2.036-.664-3.359-2.759-3.49-2.936-.13-.176-.836-1.112-.836-2.119s.524-1.504.708-1.691c.184-.188.403-.234.53-.234.129 0 .258 0 .368.005.116.005.272-.043.424.32.158.375.539 1.32.588 1.417.048.098.08.213.016.34-.065.127-.098.206-.226.353-.127.147-.266.326-.381.44-.127.127-.26.265-.113.518.147.253.655 1.082 1.409 1.761.973.878 1.782 1.151 2.036 1.278.254.128.402.106.551-.064.148-.17 .639-.744.81-1.002.17-.257.34-.213.57-.128.229.085 1.45.684 1.7.813.251.127.419.191.48.3.061.106.061.623-.083 1.028z"/>
+                        <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.551 4.122 1.527 5.86L.023 23.977l6.275-1.644C8.01 23.36 9.948 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm.031 22.134c-1.815 0-3.525-.466-5.045-1.295l-.361-.198-3.751.984.996-3.656-.217-.346C2.793 16.059 2.295 14.1 2.295 11.938c0-5.36 4.364-9.721 9.736-9.721 5.369 0 9.734 4.363 9.734 9.72 0 5.358-4.365 9.718-9.734 9.718h-.001z"/>
+                    </svg>
+                </a>
+            )}
         </div>
         </>
     );
