@@ -15,6 +15,7 @@ export default function SettingsIndex({ auth, settings }) {
         facebook: settings.facebook || '',
         instagram: settings.instagram || '',
         tiktok: settings.tiktok || '',
+        google_site_verification: settings.google_site_verification || '',
     });
 
     const submit = (e) => {
@@ -150,7 +151,26 @@ export default function SettingsIndex({ auth, settings }) {
                         </div>
                     </div>
 
-                    <div className="flex justify-end pt-4 border-t">
+                    {/* SEO Settings */}
+                    <div className="space-y-4 pt-6 border-t border-gray-200">
+                        <h3 className="text-lg font-medium text-gray-900 border-b pb-2">SEO & Search Console</h3>
+                        
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">Google Site Verification Code</label>
+                            <input
+                                type="text"
+                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                                value={data.google_site_verification}
+                                onChange={e => setData('google_site_verification', e.target.value)}
+                                placeholder="e.g. abcdefghijklmnopqrstuvwxyz"
+                            />
+                            <p className="mt-1 text-xs text-gray-500">
+                                Enter the content value from the Google Search Console meta tag (e.g. if the tag is &lt;meta name="google-site-verification" content="XYZ" /&gt;, enter just XYZ).
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="flex justify-end pt-4 border-t border-gray-200">
                         <button
                             type="submit"
                             disabled={processing}

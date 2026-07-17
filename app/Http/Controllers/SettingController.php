@@ -25,6 +25,7 @@ class SettingController extends Controller
             'facebook' => 'https://facebook.com',
             'instagram' => 'https://instagram.com',
             'tiktok' => 'https://tiktok.com',
+            'google_site_verification' => '',
         ];
 
         // Merge defaults with existing settings
@@ -47,6 +48,7 @@ class SettingController extends Controller
             'facebook' => 'nullable|string',
             'instagram' => 'nullable|string',
             'tiktok' => 'nullable|string',
+            'google_site_verification' => 'nullable|string',
         ]);
 
         foreach ($validated as $key => $value) {

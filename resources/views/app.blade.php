@@ -11,6 +11,14 @@
         <meta name="description" content="Sisira Driving Training School provides professional driving lessons in Sri Lanka. Government approved, experienced instructors, and modern vehicles to help you get your driving license safely and quickly.">
         <meta name="keywords" content="Driving School Sri Lanka, Sisira Learners, Driving License, Driving Lessons, Moneragala Driving School, Professional Driving Instructors">
         <meta name="author" content="Sisira Driving Training School">
+        
+        @php
+            $googleVerification = \App\Models\Setting::where('key', 'google_site_verification')->value('value');
+        @endphp
+        @if($googleVerification)
+            <meta name="google-site-verification" content="{{ $googleVerification }}" />
+        @endif
+
         <link rel="canonical" href="https://sisiradrivingtrainingschool.lk" />
         
         <!-- Open Graph / Social Media Meta Tags -->
