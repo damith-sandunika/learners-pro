@@ -199,11 +199,11 @@ class StudentService extends BaseService
                 $data['username'] = $providedUsername;
             }
             
-            // Get password from request - REQUIRED for student login
+            // Get password from request, or generate one if not provided
             $plainPassword = $data['password'] ?? null;
             
             if (!$plainPassword || empty($plainPassword)) {
-                throw new \Exception('Password is required for student registration. Cannot create user account without password.');
+                $plainPassword = \Illuminate\Support\Str::random(8);
             }
             
             // Prepare email - use provided email or generate one
@@ -229,14 +229,14 @@ class StudentService extends BaseService
                         'name' => $data['full_name'],
                         'email' => $loginEmail,
                         'password' => Hash::make($plainPassword), // Hash password once
-                        'role' => UserRole::MANAGER->value,
+                        'role' => \App\UserRole::STUDENT->value,
                         'branch_id' => $data['branch_id'],
                     ]);
                 } else {
                     // Link existing user to student and update credentials
                     $existingUser->name = $data['full_name'];
                     $existingUser->password = Hash::make($plainPassword); // Hash password once
-                    $existingUser->role = UserRole::MANAGER->value;
+                    $existingUser->role = \App\UserRole::STUDENT->value;
                     $existingUser->branch_id = $data['branch_id'];
                     $existingUser->save();
                     $userAccount = $existingUser;

@@ -177,27 +177,7 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                 </div>
             </div>
 
-            {/* Tabs */}
-            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden mb-6">
-                <div className="border-b border-slate-200">
-                    <nav className="flex space-x-8 px-6" aria-label="Tabs">
-                        <Link
-                            href={route('sessions.index')}
-                            className="flex items-center space-x-2 py-4 px-1 border-b-2 font-medium text-sm transition-all border-indigo-500 text-slate-900"
-                        >
-                            <Calendar className="w-5 h-5" />
-                            <span>Sessions</span>
-                        </Link>
-                        <Link
-                            href={route('online-bookings.index')}
-                            className="flex items-center space-x-2 py-4 px-1 border-b-2 font-medium text-sm transition-all border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300"
-                        >
-                            <Clock className="w-5 h-5" />
-                            <span>Online Bookings</span>
-                        </Link>
-                    </nav>
-                </div>
-            </div>
+
 
             <div className="space-y-6">
                 {/* Filter Section */}

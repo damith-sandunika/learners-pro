@@ -54,8 +54,17 @@ class LicenseCategoryController extends Controller
     {
         try {
             // First validate basic category fields
+            $branchId = auth()->user()?->branch_id;
+            
             $validated = $request->validate([
-                'letter' => ['required', 'string', 'max:10', 'unique:license_categories,letter'],
+                'letter' => [
+                    'required', 
+                    'string', 
+                    'max:10', 
+                    \Illuminate\Validation\Rule::unique('license_categories')->where(function ($query) use ($branchId) {
+                        return $query->where('branch_id', $branchId);
+                    })
+                ],
                 'name' => ['required', 'string', 'max:191'],
                 'description' => ['nullable', 'string'],
                 'vehicle_list' => ['nullable', 'string'],
@@ -175,8 +184,17 @@ class LicenseCategoryController extends Controller
     {
         try {
             // First validate basic category fields
+            $branchId = auth()->user()?->branch_id;
+            
             $validated = $request->validate([
-                'letter' => ['required', 'string', 'max:10', 'unique:license_categories,letter,' . $licenseCategory->id],
+                'letter' => [
+                    'required', 
+                    'string', 
+                    'max:10', 
+                    \Illuminate\Validation\Rule::unique('license_categories')->ignore($licenseCategory->id)->where(function ($query) use ($branchId) {
+                        return $query->where('branch_id', $branchId);
+                    })
+                ],
                 'name' => ['required', 'string', 'max:191'],
                 'description' => ['nullable', 'string'],
                 'vehicle_list' => ['nullable', 'string'],

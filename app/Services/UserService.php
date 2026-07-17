@@ -41,10 +41,10 @@ class UserService extends BaseService
         }
 
         // Exclude students from staff list - they are managed separately
-        $query->where('role', '!=', UserRole::MANAGER->value);
+        $query->where('role', '!=', UserRole::STUDENT->value);
 
-        // Filter out invalid roles to prevent enum casting errors
-        $validRoles = array_filter(UserRole::values(), fn($role) => $role !== UserRole::MANAGER->value);
+        // Only valid staff roles (excluding student, which is handled above)
+        $validRoles = array_filter(UserRole::values(), fn($role) => $role !== UserRole::STUDENT->value);
         $query->whereIn('role', $validRoles);
 
         // Apply filters

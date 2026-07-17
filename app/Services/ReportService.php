@@ -164,46 +164,11 @@ class ReportService extends BaseService
                 'income' => (float) $item->total,
             ]);
 
-        // Student Performance (Exam Pass/Fail Ratio)
-        $quizResultsQuery = \App\Models\QuizResult::whereBetween('completed_at', [$startDate, $endDate])
-            ->with(['student', 'student.branch']);
-
-        if ($user->isSaasAdmin() && $branchId !== null) {
-            $quizResultsQuery->whereHas('student', fn($q) => $q->where('branch_id', $branchId));
-        }
-
-        $quizResults = $quizResultsQuery->get();
-        $totalExams = $quizResults->count();
-        $passedExams = $quizResults->filter(fn($r) => $r->isPassed())->count();
-        $failedExams = $totalExams - $passedExams;
-
-        // Performance by instructor
-        $performanceByInstructor = \App\Models\PracticalSession::whereBetween('session_date', [$startDate, $endDate])
-            ->whereHas('student.quizResults', function($q) use ($startDate, $endDate) {
-                $q->whereBetween('completed_at', [$startDate, $endDate]);
-            })
-            ->when($user->isSaasAdmin() && $branchId !== null, fn($q) => $q->where('branch_id', $branchId))
-            ->with(['instructor', 'student.quizResults' => function($q) use ($startDate, $endDate) {
-                $q->whereBetween('completed_at', [$startDate, $endDate]);
-            }])
-            ->get()
-            ->groupBy('instructor_id')
-            ->map(function($sessions, $instructorId) {
-                $instructor = $sessions->first()->instructor;
-                $allResults = $sessions->flatMap(fn($s) => $s->student->quizResults);
-                $total = $allResults->count();
-                $passed = $allResults->filter(fn($r) => $r->isPassed())->count();
-                
-                return [
-                    'instructor_id' => $instructorId,
-                    'instructor_name' => $instructor->name ?? 'Unknown',
-                    'total_exams' => $total,
-                    'passed' => $passed,
-                    'failed' => $total - $passed,
-                    'pass_rate' => $total > 0 ? round(($passed / $total) * 100, 2) : 0,
-                ];
-            })
-            ->values();
+        // Student Performance - Simplified as Exam feature was removed
+        $totalExams = 0;
+        $passedExams = 0;
+        $failedExams = 0;
+        $performanceByInstructor = [];
 
         // Vehicle Costs Breakdown
         $vehicleCosts = Expense::whereBetween('expense_date', [$startDate, $endDate])

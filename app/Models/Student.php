@@ -234,15 +234,7 @@ class Student extends Model
         return $this->hasMany(StudentLogbook::class);
     }
 
-    /**
-     * Get all quiz results for this student.
-     * 
-     * @return HasMany
-     */
-    public function quizResults(): HasMany
-    {
-        return $this->hasMany(QuizResult::class);
-    }
+
 
     /**
      * Get all tasks for this student.
@@ -338,20 +330,7 @@ class Student extends Model
         return LicenseCategory::where('letter', $this->license_category)->first();
     }
 
-    /**
-     * Get the best quiz score for this student.
-     * 
-     * @return float|null
-     */
-    public function getBestQuizScore(): ?float
-    {
-        $bestResult = $this->quizResults()
-            ->whereNotNull('completed_at')
-            ->orderBy('score', 'desc')
-            ->first();
-        
-        return $bestResult ? $bestResult->score : null;
-    }
+
 
     /**
      * Check if student can proceed to next step.

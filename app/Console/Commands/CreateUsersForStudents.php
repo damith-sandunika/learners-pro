@@ -105,7 +105,7 @@ class CreateUsersForStudents extends Command
                             'name' => $student->full_name,
                             'email' => $loginEmail,
                             'password' => Hash::make($plainPassword),
-                            'role' => UserRole::MANAGER->value,
+                            'role' => \App\UserRole::STUDENT->value,
                             'branch_id' => $student->branch_id,
                         ]);
                         

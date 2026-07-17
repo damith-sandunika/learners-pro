@@ -115,9 +115,9 @@ class StudentController extends Controller
      */
     public function store(StoreStudentRequest $request): RedirectResponse
     {
-        // Only super_admin or branch_manager can create students
+        // Only super_admin, branch_manager, or owner can create students
         $user = auth()->user();
-        if (!$user || (!$user->isSaasAdmin() && !$user->isManager())) {
+        if (!$user || (!$user->isSaasAdmin() && !$user->isManager() && !$user->isOwner())) {
             abort(403, 'You do not have permission to create students.');
         }
 
@@ -197,9 +197,7 @@ class StudentController extends Controller
                 // This ensures attendance and feedback sync across all views
                 $query->with('instructor:id,name,role')->orderBy('date', 'desc')->orderBy('created_at', 'desc');
             },
-            'quizResults' => function ($query) {
-                $query->with('quiz')->orderBy('completed_at', 'desc');
-            },
+
             'practicalSessions' => function ($query) {
                 // Load ALL practical sessions with instructor and vehicle
                 // This ensures attendance and session data sync across all views
@@ -233,10 +231,7 @@ class StudentController extends Controller
             'licenseCategories', // Load license categories with pivot data
             'branch',
         ]);
-        
-        // Calculate best quiz score
-        $bestQuizScore = $student->getBestQuizScore();
-        
+
         // Get plain password for admin viewing (if exists and user is admin)
         $plainPassword = null;
         if (auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isSaasAdmin())) {
@@ -371,7 +366,6 @@ class StudentController extends Controller
 
         return Inertia::render('Students/Show', [
             'student' => $student,
-            'bestQuizScore' => $bestQuizScore,
             'plainPassword' => $plainPassword,
             'categoryTasks' => $categoryTasks, // Legacy support
             'categoriesWithTasks' => $categoriesWithTasks, // New: All categories with tasks
@@ -668,7 +662,7 @@ class StudentController extends Controller
                             'name' => $student->full_name,
                             'email' => $student->email,
                             'password' => \Hash::make($password),
-                            'role' => \App\UserRole::MANAGER->value,
+                            'role' => \App\UserRole::STUDENT->value,
                             'branch_id' => $student->branch_id,
                         ]);
                     } else {
@@ -872,7 +866,7 @@ class StudentController extends Controller
                         'name' => $validatedData['full_name'] ?? $student->full_name,
                         'email' => $loginEmail,
                         'password' => \Hash::make($plainPassword),
-                        'role' => \App\UserRole::MANAGER->value,
+                        'role' => \App\UserRole::STUDENT->value,
                         'branch_id' => $student->branch_id,
                     ]);
                     

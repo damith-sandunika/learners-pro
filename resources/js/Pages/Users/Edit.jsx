@@ -1,16 +1,30 @@
-/**
- * User Edit Page (Staff Management)
- * 
- * Form for editing an existing staff member.
- * 
- * @package Resources\JS\Pages\Users
- */
-
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, useForm, Link } from '@inertiajs/react';
+import { Head, useForm, Link, usePage } from '@inertiajs/react';
 import { User, ArrowLeft, Building2 } from 'lucide-react';
+import { useEffect } from 'react';
 
 export default function Edit({ user, branches }) {
+    const { auth } = usePage().props;
+    
+    // Determine available roles based on current user's role
+    const availableRoles = [];
+    if (auth.user?.role === 'saas_admin') {
+        availableRoles.push(
+            { value: 'saas_admin', label: 'SaaS Admin' },
+            { value: 'owner', label: 'Owner' },
+            { value: 'manager', label: 'Manager' },
+            { value: 'instructor', label: 'Instructor' }
+        );
+    } else {
+        availableRoles.push(
+            { value: 'instructor', label: 'Instructor' }
+        );
+        // Ensure owner can also edit managers if they were created before
+        if (user.role === 'manager') {
+            availableRoles.push({ value: 'manager', label: 'Manager' });
+        }
+    }
+
     const { data, setData, post, processing, errors } = useForm({
         name: user.name || '',
         email: user.email || '',
@@ -19,6 +33,8 @@ export default function Edit({ user, branches }) {
         branch_id: user.branch_id ?? '',
         role: user.role || 'manager',
     });
+
+    const isInstructor = data.role === 'instructor';
 
     /**
      * Submit with forceFormData so the profile photo is sent; omit empty password so Laravel validation passes.
@@ -42,55 +58,43 @@ export default function Edit({ user, branches }) {
         }
     };
 
-    /**
-     * Available roles - Must match backend validation exactly
-     */
-    const roles = [
-        { value: 'saas_admin', label: 'SaaS Admin' },
-        { value: 'owner', label: 'Owner' },
-        { value: 'manager', label: 'Manager' },
-    ];
-
     return (
-        <AuthenticatedLayout
-            
-        >
+        <AuthenticatedLayout>
             <Head title={`Edit Staff: ${user.name}`} />
 
             <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
                 <div className="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
+                    <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
+                        <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
+                        <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
+                        <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
+                        <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
+                    </div>
+                    <div className="relative z-10 flex-1">
+                        <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Edit Staff Member</h2>
+                        <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Edit Staff Member</p>
+                    </div>
                     
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
-                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
-                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
-                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
-                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
-                </div>
-                <div className="relative z-10 flex-1">
-                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Edit Staff Member</h2>
-                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Edit Staff Member</p>
-                </div>
-                
                     <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
                         <Link
-                        href={route('users.index')}
-                        className="inline-flex items-center space-x-2 px-4 py-2 bg-white/60 hover:bg-white/70 text-slate-900 rounded-lg font-medium transition-all duration-200 border border-white/40"
-                    >
-                        <ArrowLeft className="w-4 h-4" />
-                        <span>Back to Staff</span>
-                    </Link>
+                            href={route('users.index')}
+                            className="inline-flex items-center space-x-2 px-4 py-2 bg-white/60 hover:bg-white/70 text-slate-900 rounded-lg font-medium transition-all duration-200 border border-white/40"
+                        >
+                            <ArrowLeft className="w-4 h-4" />
+                            <span>Back to Staff</span>
+                        </Link>
                     </div>
                 </div>
                 {/* Mobile & Tablet Action Buttons */}
                 <div className="flex lg:hidden justify-end mt-4">
                     <div className="flex flex-wrap gap-2">
                         <Link
-                        href={route('users.index')}
-                        className="inline-flex items-center space-x-2 px-4 py-2 bg-white/60 hover:bg-white/70 text-slate-900 rounded-lg font-medium transition-all duration-200 border border-white/40"
-                    >
-                        <ArrowLeft className="w-4 h-4" />
-                        <span>Back to Staff</span>
-                    </Link>
+                            href={route('users.index')}
+                            className="inline-flex items-center space-x-2 px-4 py-2 bg-white/60 hover:bg-white/70 text-slate-900 rounded-lg font-medium transition-all duration-200 border border-white/40"
+                        >
+                            <ArrowLeft className="w-4 h-4" />
+                            <span>Back to Staff</span>
+                        </Link>
                     </div>
                 </div>
             </div>
@@ -108,8 +112,30 @@ export default function Edit({ user, branches }) {
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-6">
-                        {/* Personal Information */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Role */}
+                            <div>
+                                <label htmlFor="role" className="block text-sm font-bold text-slate-900 mb-2">
+                                    Role <span className="text-red-600">*</span>
+                                </label>
+                                <select
+                                    id="role"
+                                    value={data.role}
+                                    onChange={(e) => setData('role', e.target.value)}
+                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
+                                    required
+                                >
+                                    {availableRoles.map((role) => (
+                                        <option key={role.value} value={role.value} className="bg-white text-slate-900">
+                                            {role.label}
+                                        </option>
+                                    ))}
+                                </select>
+                                {errors.role && (
+                                    <p className="mt-1 text-sm text-red-600">{errors.role}</p>
+                                )}
+                            </div>
+
                             {/* Name */}
                             <div>
                                 <label htmlFor="name" className="block text-sm font-bold text-slate-900 mb-2">
@@ -129,83 +155,65 @@ export default function Edit({ user, branches }) {
                                 )}
                             </div>
 
-                            {/* Email */}
-                            <div>
-                                <label htmlFor="email" className="block text-sm font-bold text-slate-900 mb-2">
-                                    Email Address <span className="text-red-600">*</span>
-                                </label>
-                                <input
-                                    type="email"
-                                    id="email"
-                                    value={data.email}
-                                    onChange={(e) => setData('email', e.target.value)}
-                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
-                                    placeholder="user@example.com"
-                                    required
-                                />
-                                {errors.email && (
-                                    <p className="mt-1 text-sm text-red-600">{errors.email}</p>
-                                )}
-                            </div>
+                            {/* Email - Hidden for Instructor */}
+                            {!isInstructor && (
+                                <div>
+                                    <label htmlFor="email" className="block text-sm font-bold text-slate-900 mb-2">
+                                        Email Address <span className="text-red-600">*</span>
+                                    </label>
+                                    <input
+                                        type="email"
+                                        id="email"
+                                        value={data.email}
+                                        onChange={(e) => setData('email', e.target.value)}
+                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
+                                        placeholder="user@example.com"
+                                        required={!isInstructor}
+                                    />
+                                    {errors.email && (
+                                        <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+                                    )}
+                                </div>
+                            )}
 
-                            {/* Password */}
-                            <div>
-                                <label htmlFor="password" className="block text-sm font-bold text-slate-900 mb-2">
-                                    Password (Leave blank to keep current)
-                                </label>
-                                <input
-                                    type="password"
-                                    id="password"
-                                    value={data.password}
-                                    onChange={(e) => setData('password', e.target.value)}
-                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
-                                    placeholder="Enter new password (min 8 characters)"
-                                />
-                                {errors.password && (
-                                    <p className="mt-1 text-sm text-red-600">{errors.password}</p>
-                                )}
-                            </div>
+                            {/* Password - Hidden for Instructor */}
+                            {!isInstructor && (
+                                <>
+                                    <div>
+                                        <label htmlFor="password" className="block text-sm font-bold text-slate-900 mb-2">
+                                            Password (Leave blank to keep current)
+                                        </label>
+                                        <input
+                                            type="password"
+                                            id="password"
+                                            value={data.password}
+                                            onChange={(e) => setData('password', e.target.value)}
+                                            className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
+                                            placeholder="Enter new password (min 8 characters)"
+                                        />
+                                        {errors.password && (
+                                            <p className="mt-1 text-sm text-red-600">{errors.password}</p>
+                                        )}
+                                    </div>
 
-                            {/* Password Confirmation */}
-                            <div>
-                                <label htmlFor="password_confirmation" className="block text-sm font-bold text-slate-900 mb-2">
-                                    Confirm Password
-                                </label>
-                                <input
-                                    type="password"
-                                    id="password_confirmation"
-                                    value={data.password_confirmation}
-                                    onChange={(e) => setData('password_confirmation', e.target.value)}
-                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
-                                    placeholder="Confirm new password"
-                                />
-                                {errors.password_confirmation && (
-                                    <p className="mt-1 text-sm text-red-600">{errors.password_confirmation}</p>
-                                )}
-                            </div>
-
-                            {/* Role */}
-                            <div>
-                                <label htmlFor="role" className="block text-sm font-bold text-slate-900 mb-2">
-                                    Role <span className="text-red-600">*</span>
-                                </label>
-                                <select
-                                    id="role"
-                                    value={data.role}
-                                    onChange={(e) => setData('role', e.target.value)}
-                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
-                                    required
-                                >
-                                    {roles.map((role) => (
-                                        <option key={role.value} value={role.value} className="bg-white text-slate-900">
-                                            {role.label}
-                                        </option>
-                                    ))}
-                                </select>
-                                {errors.role && (
-                                    <p className="mt-1 text-sm text-red-600">{errors.role}</p>
-                                )}
-                            </div>
+                                    <div>
+                                        <label htmlFor="password_confirmation" className="block text-sm font-bold text-slate-900 mb-2">
+                                            Confirm Password
+                                        </label>
+                                        <input
+                                            type="password"
+                                            id="password_confirmation"
+                                            value={data.password_confirmation}
+                                            onChange={(e) => setData('password_confirmation', e.target.value)}
+                                            className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
+                                            placeholder="Confirm new password"
+                                        />
+                                        {errors.password_confirmation && (
+                                            <p className="mt-1 text-sm text-red-600">{errors.password_confirmation}</p>
+                                        )}
+                                    </div>
+                                </>
+                            )}
 
                             {/* Branch */}
                             {branches && branches.length > 0 && (
@@ -235,7 +243,6 @@ export default function Edit({ user, branches }) {
                                     </p>
                                 </div>
                             )}
-
                         </div>
 
                         {/* Form Actions */}

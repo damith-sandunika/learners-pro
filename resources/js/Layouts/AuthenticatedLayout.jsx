@@ -190,7 +190,7 @@ export default function AuthenticatedLayout({ header, children }) {
             ];
         }
 
-        if (user?.is_manager || user?.is_owner || userRole === 'manager' || userRole === 'owner') {
+        if (user?.is_owner || userRole === 'owner') {
             return [
                 { name: 'Dashboard', route: 'dashboard', icon: <LayoutDashboard /> },
                 { name: 'Student Central', route: 'students.index', icon: <GraduationCap /> },
@@ -200,10 +200,21 @@ export default function AuthenticatedLayout({ header, children }) {
                 { name: 'Expenses', route: 'expenses.index', icon: <FileText /> },
                 { name: 'Vehicles', route: 'vehicles.index', icon: <Car /> },
                 { name: 'Sessions', route: 'sessions.index', icon: <Calendar /> },
-                { name: 'Quiz Results', route: 'quiz-results.index', icon: <BookOpen /> },
                 { name: 'Reports & Analytics', route: 'reports.index', icon: <BarChart3 /> },
                 { name: 'DSR Reports', route: 'dsr-reports.index', icon: <FileText /> },
                 { name: 'Branch Settings', route: 'settings.index', icon: <Settings /> },
+            ];
+        }
+
+        if (user?.is_manager || userRole === 'manager') {
+            return [
+                { name: 'Dashboard', route: 'dashboard', icon: <LayoutDashboard /> },
+                { name: 'Student Central', route: 'students.index', icon: <GraduationCap /> },
+                { name: 'Financials', route: 'payments.index', icon: <DollarSign /> },
+                { name: 'Expenses', route: 'expenses.index', icon: <FileText /> },
+                { name: 'Vehicles', route: 'vehicles.index', icon: <Car /> },
+                { name: 'Sessions', route: 'sessions.index', icon: <Calendar /> },
+                { name: 'DSR Reports', route: 'dsr-reports.index', icon: <FileText /> },
             ];
         }
 
@@ -263,8 +274,8 @@ export default function AuthenticatedLayout({ header, children }) {
                         href={getRoute(item.route)}
                         onClick={() => setSidebarOpen(false)}
                         className={`group relative flex items-center gap-3 px-3 py-2.5 text-sm rounded-xl transition-all duration-200 font-semibold overflow-hidden ${isActive(item.route)
-                                ? 'bg-white text-[#1933C6] shadow-sm'
-                                : 'text-blue-100 hover:bg-white/10 hover:text-white'
+                            ? 'bg-white text-[#1933C6] shadow-sm'
+                            : 'text-blue-100 hover:bg-white/10 hover:text-white'
                             }`}
                     >
                         <div className={`relative z-10 flex-shrink-0 [&>svg]:w-5 [&>svg]:h-5 transition-transform duration-200 ${isActive(item.route) ? 'text-[#1933C6]' : 'group-hover:scale-110 text-blue-200 group-hover:text-white'}`}>

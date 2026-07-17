@@ -78,7 +78,7 @@ class StoreStudentRequest extends FormRequest
             'package_price' => ['required', 'numeric', 'min:0', 'max:999999.99'],
             'admission_date' => ['nullable', 'date'],
             'status' => ['nullable', 'string', 'in:active,inactive,completed,suspended'],
-            'password' => ['required', 'string', 'min:6', 'max:255'],
+            'password' => ['nullable', 'string', 'min:6', 'max:255'],
             // Profile picture is now uploaded in Step 1 (Registration Tab), not during initial creation
             
             // Optional initial payment
@@ -136,7 +136,6 @@ class StoreStudentRequest extends FormRequest
             'package_price.required' => 'Package price is required.',
             'package_price.min' => 'Package price must be at least 0.',
             'license_category.in' => 'Invalid license category selected.',
-            'password.required' => 'Password is required for student login.',
             'password.min' => 'Password must be at least 6 characters long.',
             'training_time_period.integer' => 'Training time period must be a number.',
             'training_time_period.min' => 'Training time period cannot be negative.',

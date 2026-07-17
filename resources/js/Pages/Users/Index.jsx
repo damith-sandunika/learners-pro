@@ -211,7 +211,7 @@ export default function Index({ users, filters, branches }) {
                                                 </div>
                                             </td>
                                             <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm text-slate-700">
-                                                {staffUser.email}
+                                                {staffUser.role === 'instructor' ? <span className="text-slate-400 italic">N/A</span> : staffUser.email}
                                             </td>
                                             {user?.is_saas_admin && (
                                                 <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm text-slate-700">

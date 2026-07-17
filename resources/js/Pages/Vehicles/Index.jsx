@@ -15,8 +15,8 @@ import DeleteConfirmationModal from '@/Components/DeleteConfirmationModal';
 export default function Index({ vehicles, filters }) {
     const user = usePage().props.auth.user;
     const [search, setSearch] = useState(filters?.search || '');
-    const [typeFilter, setTypeFilter] = useState(filters?.type || '');
-    const [activeFilter, setActiveFilter] = useState(filters?.is_active !== undefined ? filters.is_active : '');
+    const [typeFilter, setTypeFilter] = useState(filters?.type ?? '');
+    const [activeFilter, setActiveFilter] = useState(filters?.is_active ?? '');
     const [deleteVehicleId, setDeleteVehicleId] = useState(null);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [deleting, setDeleting] = useState(false);

@@ -15,6 +15,8 @@ enum UserRole: string
     case SAAS_ADMIN = 'saas_admin';
     case OWNER = 'owner';
     case MANAGER = 'manager';
+    case INSTRUCTOR = 'instructor';
+    case STUDENT = 'student';
 
     /**
      * Get all role values as an array
@@ -64,5 +66,25 @@ enum UserRole: string
     public function isManager(): bool
     {
         return $this === self::MANAGER;
+    }
+
+    /**
+     * Check if the role is instructor
+     * 
+     * @return bool
+     */
+    public function isInstructor(): bool
+    {
+        return $this === self::INSTRUCTOR;
+    }
+
+    /**
+     * Check if the role is student
+     * 
+     * @return bool
+     */
+    public function isStudent(): bool
+    {
+        return $this === self::STUDENT;
     }
 }

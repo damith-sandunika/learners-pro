@@ -85,26 +85,29 @@ class UserController extends Controller
         ]);
     }
 
-    /**
-     * Store a newly created user.
-     * 
-     * @param Request $request
-     * @return RedirectResponse
-     */
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'email' => [$request->role === 'instructor' ? 'nullable' : 'required', 'string', 'email', 'max:255', 'unique:users'],
+            'password' => [$request->role === 'instructor' ? 'nullable' : 'required', 'string', 'min:8', 'confirmed'],
             'branch_id' => ['nullable', 'exists:branches,id'],
-            'role' => ['required', 'string', 'in:saas_admin,owner,manager'],
+            'role' => ['required', 'string', 'in:saas_admin,owner,manager,instructor'],
         ], [
             'name.required' => 'Name is required.',
             'email.required' => 'Email is required.',
         ]);
 
         $data = $request->only(['name', 'email', 'password', 'branch_id', 'role']);
+        
+        if ($data['role'] === 'instructor') {
+            if (empty($data['email'])) {
+                $data['email'] = 'instructor_' . uniqid() . '@generated.local';
+            }
+            if (empty($data['password'])) {
+                $data['password'] = \Illuminate\Support\Str::random(16);
+            }
+        }
 
         try {
             $this->userService->createUser($data);
@@ -168,16 +171,20 @@ class UserController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $id],
+            'email' => [$request->role === 'instructor' ? 'nullable' : 'required', 'string', 'email', 'max:255', 'unique:users,email,' . $id],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'branch_id' => ['nullable', 'exists:branches,id'],
-            'role' => ['required', 'string', 'in:saas_admin,owner,manager'],
+            'role' => ['required', 'string', 'in:saas_admin,owner,manager,instructor'],
         ], [
             'name.required' => 'Name is required.',
             'email.required' => 'Email is required.',
         ]);
 
         $data = $request->only(['name', 'email', 'password', 'branch_id', 'role']);
+        
+        if ($data['role'] === 'instructor' && empty($data['email'])) {
+            $data['email'] = 'instructor_' . uniqid() . '@generated.local';
+        }
 
         try {
             $this->userService->updateUser($id, $data);

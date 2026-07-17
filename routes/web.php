@@ -29,10 +29,10 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 
     // Settings
     Route::get('/settings', [\App\Http\Controllers\SettingController::class, 'index'])
-        ->middleware(['auth', 'verified', 'role:saas_admin,manager,owner'])
+        ->middleware(['auth', 'verified', 'role:saas_admin,owner'])
         ->name('settings.index');
     Route::post('/settings', [\App\Http\Controllers\SettingController::class, 'update'])
-        ->middleware(['auth', 'verified', 'role:saas_admin,manager,owner'])
+        ->middleware(['auth', 'verified', 'role:saas_admin,owner'])
         ->name('settings.update');
 
 
@@ -119,8 +119,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/sessions/{id}/update-progress', [\App\Http\Controllers\SessionController::class, 'updateProgress'])->name('sessions.update-progress');
         Route::post('/sessions/bulk', [\App\Http\Controllers\SessionController::class, 'storeBulk'])->name('sessions.bulk');
         
-        // Online bookings management for admins/managers
-        Route::get('/online-bookings', [\App\Http\Controllers\OnlineBookingController::class, 'index'])->name('online-bookings.index');
     });
 
 
@@ -146,11 +144,8 @@ Route::middleware('auth')->group(function () {
 
 
 
-    // Quiz Results routes - View results
-    Route::get('/quiz-results', [\App\Http\Controllers\QuizResultController::class, 'index'])->name('quiz-results.index');
-
-    // Reports routes - Manager/Owner only
-    Route::prefix('reports')->name('reports.')->middleware('role:manager,owner')->group(function () {
+    // Reports routes - Owner only
+    Route::prefix('reports')->name('reports.')->middleware('role:owner')->group(function () {
         Route::get('/', [\App\Http\Controllers\ReportController::class, 'index'])->name('index');
         Route::get('/monthly-revenue', [\App\Http\Controllers\ReportController::class, 'monthlyRevenue'])->name('monthly-revenue');
         Route::get('/student-profile/{student}', [\App\Http\Controllers\ReportController::class, 'studentProfile'])->name('student-profile');
@@ -180,22 +175,22 @@ Route::middleware('auth')->group(function () {
         ->middleware('saas_admin')
         ->name('branches.update');
 
-    // User/Staff routes - Super admins and branch managers can manage staff
+    // User/Staff routes - Super admins and branch owners can manage staff
     // Update accepts POST so profile photo upload with _method=PUT works
     Route::resource('users', \App\Http\Controllers\UserController::class)
         ->except(['update'])
-        ->middleware('role:saas_admin,manager,owner');
+        ->middleware('role:saas_admin,owner');
     Route::match(['put', 'patch', 'post'], 'users/{user}', [\App\Http\Controllers\UserController::class, 'update'])
-        ->middleware('role:saas_admin,manager,owner')
+        ->middleware('role:saas_admin,owner')
         ->name('users.update');
 
-    // License Categories routes - Manager/Owner only
+    // License Categories routes - Owner only
     Route::resource('license-categories', \App\Http\Controllers\LicenseCategoryController::class)
-        ->middleware('role:manager,owner');
+        ->middleware('role:owner');
     
     // Exam Tasks routes (for managing theory lessons)
     Route::resource('exam-tasks', \App\Http\Controllers\ExamTaskController::class)
-        ->middleware('saas_admin');
+        ->middleware('role:saas_admin,owner');
 });
 
 require __DIR__.'/auth.php';

@@ -60,7 +60,7 @@ class SessionController extends Controller
         // Get students, vehicles, and instructors for bulk booking modal
         $students = \App\Models\Student::orderBy('full_name')->get(['id', 'full_name', 'index_number']);
         $vehicles = \App\Models\Vehicle::where('is_active', true)->orderBy('vehicle_number')->get(['id', 'vehicle_number', 'model']);
-        $instructors = \App\Models\User::where('role', \App\UserRole::MANAGER->value)
+        $instructors = \App\Models\User::where('role', \App\UserRole::INSTRUCTOR->value)
             ->where(function ($query) {
                 $user = auth()->user();
                 if (!$user->isSaasAdmin()) {
@@ -90,7 +90,7 @@ class SessionController extends Controller
         // Global Scope automatically filters by branch_id
         $students = \App\Models\Student::orderBy('full_name')->get();
         $vehicles = \App\Models\Vehicle::where('is_active', true)->orderBy('vehicle_number')->get();
-        $instructors = \App\Models\User::where('role', \App\UserRole::MANAGER->value)
+        $instructors = \App\Models\User::where('role', \App\UserRole::INSTRUCTOR->value)
             ->where(function ($query) {
                 $user = auth()->user();
                 if (!$user->isSaasAdmin()) {

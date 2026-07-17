@@ -169,6 +169,16 @@ class User extends Authenticatable
     }
 
     /**
+     * Check if the user is an owner.
+     * 
+     * @return bool
+     */
+    public function isOwner(): bool
+    {
+        return $this->role === UserRole::OWNER;
+    }
+
+    /**
      * Alias for backward compatibility
      * 
      * @return bool
@@ -189,13 +199,13 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if the user is an instructor (Deprecated).
+     * Check if the user is an instructor
      * 
      * @return bool
      */
     public function isInstructor(): bool
     {
-        return false;
+        return $this->role === UserRole::INSTRUCTOR;
     }
 
     /**
@@ -205,7 +215,7 @@ class User extends Authenticatable
      */
     public function isStudent(): bool
     {
-        return false;
+        return $this->role === UserRole::STUDENT;
     }
 
     /**

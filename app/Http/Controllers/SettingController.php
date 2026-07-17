@@ -11,21 +11,19 @@ class SettingController extends Controller
 {
     public function index(): Response
     {
-        // Fetch all settings as key-value pairs
-        $settings = Setting::pluck('value', 'key')->toArray();
+        $user = auth()->user();
+        $branchId = $user->branch_id;
+        
+        // Fetch all settings as key-value pairs for the branch
+        $settings = Setting::where('branch_id', $branchId)->pluck('value', 'key')->toArray();
 
         // Default settings in case they are empty
         $defaultSettings = [
-            'phone' => '+94 77 123 4567',
-            'email' => 'info@sisira.lk',
-            'address' => 'No 123, Main Road, Colombo',
-            'open_time' => '8:00 AM',
-            'close_time' => '6:00 PM',
-            'whatsapp' => '+94771234567',
-            'facebook' => 'https://facebook.com',
-            'instagram' => 'https://instagram.com',
-            'tiktok' => 'https://tiktok.com',
-            'google_site_verification' => '',
+            'phone' => '',
+            'email' => '',
+            'address' => '',
+            'branch_name' => '',
+            'branch_logo' => '',
         ];
 
         // Merge defaults with existing settings
@@ -40,20 +38,29 @@ class SettingController extends Controller
     {
         $validated = $request->validate([
             'phone' => 'nullable|string',
-            'email' => 'nullable|email',
+            'email' => 'nullable|string',
             'address' => 'nullable|string',
-            'open_time' => 'nullable|string',
-            'close_time' => 'nullable|string',
-            'whatsapp' => 'nullable|string',
-            'facebook' => 'nullable|string',
-            'instagram' => 'nullable|string',
-            'tiktok' => 'nullable|string',
-            'google_site_verification' => 'nullable|string',
+            'branch_name' => 'nullable|string',
+            'branch_logo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
+
+        $user = auth()->user();
+        $branchId = $user->branch_id;
+
+        // Handle logo upload
+        if ($request->hasFile('branch_logo')) {
+            $file = $request->file('branch_logo');
+            $filename = time() . '_logo_' . $branchId . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('branch_logos', $filename, 'public');
+            $validated['branch_logo'] = '/storage/' . $path;
+        } else {
+            // Keep existing logo if not uploaded
+            unset($validated['branch_logo']);
+        }
 
         foreach ($validated as $key => $value) {
             Setting::updateOrCreate(
-                ['key' => $key],
+                ['branch_id' => $branchId, 'key' => $key],
                 ['value' => $value]
             );
         }

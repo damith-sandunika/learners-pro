@@ -144,12 +144,6 @@ class PaymentController extends Controller
         }
     }
 
-    /**
-     * Print thermal receipt for payment.
-     * 
-     * @param int $id
-     * @return \Illuminate\View\View
-     */
     public function printReceipt(int $id)
     {
         $payment = $this->paymentService->getPaymentById($id);
@@ -164,10 +158,15 @@ class PaymentController extends Controller
         $totalPaidUntilNow = round($this->paymentService->calculateTotalPaidUntil($payment->id, $payment->student_id), 2);
         $historicalBalance = round($payment->student->package_price - $totalPaidUntilNow, 2);
 
+        // Get branch settings
+        $branchId = $payment->student->branch_id;
+        $settings = \App\Models\Setting::where('branch_id', $branchId)->pluck('value', 'key')->toArray();
+
         return view('payments.print.receipt', [
             'payment' => $payment,
             'student' => $payment->student,
             'new_balance' => $historicalBalance,
+            'settings' => $settings,
         ]);
     }
 }

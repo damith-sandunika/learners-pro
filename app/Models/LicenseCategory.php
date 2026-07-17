@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+use App\Traits\BelongsToBranch;
+
 /**
  * LicenseCategory Model
  * 
@@ -15,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class LicenseCategory extends Model
 {
+    use BelongsToBranch;
     /**
      * The attributes that are mass assignable.
      *
@@ -26,6 +29,7 @@ class LicenseCategory extends Model
         'description',
         'vehicle_list',
         'image',
+        'branch_id',
     ];
 
     /**
