@@ -47,7 +47,7 @@ class QuestionController extends Controller
     {
         $user = auth()->user();
         
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             abort(403, 'Only Super Admins can access this page.');
         }
 
@@ -81,7 +81,7 @@ class QuestionController extends Controller
     {
         $user = auth()->user();
         
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             abort(403, 'Only Super Admins can create questions.');
         }
 
@@ -101,7 +101,7 @@ class QuestionController extends Controller
     {
         $user = auth()->user();
         
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             abort(403, 'Only Super Admins can create questions.');
         }
 
@@ -145,7 +145,7 @@ class QuestionController extends Controller
     {
         $user = auth()->user();
         
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             abort(403, 'Only Super Admins can edit questions.');
         }
 
@@ -167,7 +167,7 @@ class QuestionController extends Controller
     {
         $user = auth()->user();
         
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             abort(403, 'Only Super Admins can update questions.');
         }
 
@@ -240,7 +240,7 @@ class QuestionController extends Controller
     {
         $user = auth()->user();
         
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             abort(403, 'Only Super Admins can delete questions.');
         }
 

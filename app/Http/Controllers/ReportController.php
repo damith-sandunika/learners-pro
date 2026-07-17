@@ -95,7 +95,7 @@ class ReportController extends Controller
         
         // Get branches for filter (only for super admin)
         $branches = null;
-        if ($user && $user->isSuperAdmin()) {
+        if ($user && $user->isSaasAdmin()) {
             $branches = \App\Models\Branch::orderBy('name')->get(['id', 'name']);
         }
 

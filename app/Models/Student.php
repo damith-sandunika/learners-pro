@@ -18,8 +18,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * 
  * @package App\Models
  */
+use App\Traits\BelongsToBranch;
+
 class Student extends Model
 {
+    use BelongsToBranch;
+
     use SoftDeletes;
 
     /**

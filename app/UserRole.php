@@ -12,11 +12,9 @@ namespace App;
  */
 enum UserRole: string
 {
-    case SUPER_ADMIN = 'super_admin';
-    case BRANCH_MANAGER = 'branch_manager';
-    case INSTRUCTOR = 'instructor';
-    case RECEPTIONIST = 'receptionist';
-    case STUDENT = 'student';
+    case SAAS_ADMIN = 'saas_admin';
+    case OWNER = 'owner';
+    case MANAGER = 'manager';
 
     /**
      * Get all role values as an array
@@ -35,46 +33,36 @@ enum UserRole: string
      */
     public function isAdmin(): bool
     {
-        return in_array($this, [self::SUPER_ADMIN, self::BRANCH_MANAGER], true);
+        return in_array($this, [self::SAAS_ADMIN, self::OWNER, self::MANAGER], true);
     }
 
     /**
-     * Check if the role is super admin
+     * Check if the role is saas admin
      * 
      * @return bool
      */
-    public function isSuperAdmin(): bool
+    public function isSaasAdmin(): bool
     {
-        return $this === self::SUPER_ADMIN;
+        return $this === self::SAAS_ADMIN;
     }
 
     /**
-     * Check if the role is branch manager
+     * Check if the role is owner
      * 
      * @return bool
      */
-    public function isBranchManager(): bool
+    public function isOwner(): bool
     {
-        return $this === self::BRANCH_MANAGER;
+        return $this === self::OWNER;
     }
 
     /**
-     * Check if the role is instructor
+     * Check if the role is manager
      * 
      * @return bool
      */
-    public function isInstructor(): bool
+    public function isManager(): bool
     {
-        return $this === self::INSTRUCTOR;
-    }
-
-    /**
-     * Check if the role is student
-     * 
-     * @return bool
-     */
-    public function isStudent(): bool
-    {
-        return $this === self::STUDENT;
+        return $this === self::MANAGER;
     }
 }

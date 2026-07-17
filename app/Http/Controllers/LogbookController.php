@@ -58,7 +58,7 @@ class LogbookController extends Controller
 
             // SECURITY: Verify that the instructor belongs to the same branch as the student
             // Super admins can add logbook entries for any student
-            if (!$user->isSuperAdmin()) {
+            if (!$user->isSaasAdmin()) {
                 if ($user->branch_id !== $student->branch_id) {
                     return redirect()
                         ->back()

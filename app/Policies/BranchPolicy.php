@@ -27,7 +27,7 @@ class BranchPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->isSuperAdmin() || $user->isBranchAdmin();
+        return $user->isSaasAdmin() || $user->isBranchAdmin();
     }
 
     /**
@@ -42,7 +42,7 @@ class BranchPolicy
      */
     public function view(User $user, Branch $branch): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->isSaasAdmin()) {
             return true;
         }
 
@@ -59,7 +59,7 @@ class BranchPolicy
      */
     public function create(User $user): bool
     {
-        return $user->isSuperAdmin();
+        return $user->isSaasAdmin();
     }
 
     /**
@@ -74,7 +74,7 @@ class BranchPolicy
      */
     public function update(User $user, Branch $branch): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->isSaasAdmin()) {
             return true;
         }
 
@@ -92,7 +92,7 @@ class BranchPolicy
      */
     public function delete(User $user, Branch $branch): bool
     {
-        return $user->isSuperAdmin();
+        return $user->isSaasAdmin();
     }
 
     /**
@@ -106,7 +106,7 @@ class BranchPolicy
      */
     public function restore(User $user, Branch $branch): bool
     {
-        return $user->isSuperAdmin();
+        return $user->isSaasAdmin();
     }
 
     /**
@@ -120,6 +120,6 @@ class BranchPolicy
      */
     public function forceDelete(User $user, Branch $branch): bool
     {
-        return $user->isSuperAdmin();
+        return $user->isSaasAdmin();
     }
 }

@@ -18,7 +18,7 @@ import BranchCloseModal from '@/Components/BranchCloseModal';
 import { toast } from 'react-toastify';
 import axios from 'axios';
 
-export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7Days, recentActivity, monthlyRevenue, studentEnrollments, revenueChartData, enrollmentChartData, revenueTimeRange: initialRevenueTimeRange = 'today', enrollmentTimeRange: initialEnrollmentTimeRange = 'last_6_months', expiringVehicles = [], selectedBranchId = null, branches = [] }) {
+export default function Dashboard({ stats, isSaasAdmin, userRole, revenueLast7Days, recentActivity, monthlyRevenue, studentEnrollments, revenueChartData, enrollmentChartData, revenueTimeRange: initialRevenueTimeRange = 'today', enrollmentTimeRange: initialEnrollmentTimeRange = 'last_6_months', expiringVehicles = [], selectedBranchId = null, branches = [] }) {
     // Fallback to studentEnrollments if enrollmentChartData is not provided (for backwards compatibility)
     const displayEnrollmentData = enrollmentChartData || studentEnrollments || [];
     const [revenueTimeRange, setRevenueTimeRange] = useState(initialRevenueTimeRange);
@@ -36,7 +36,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
 
     const page = usePage();
     const user = page?.props?.auth?.user || null;
-    const isAdmin = user?.is_super_admin || user?.is_branch_manager || false;
+    const isAdmin = user?.is_saas_admin || user?.is_manager || false;
 
     /**
      * Handle revenue chart time range change
@@ -172,7 +172,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
     };
 
     // Determine which stats to display
-    const displayStats = isSuperAdmin ? {
+    const displayStats = isSaasAdmin ? {
         totalBranches: stats?.total_branches || 0,
         totalStudents: stats?.total_students || 0,
         totalRevenue: stats?.total_revenue || 0,
@@ -208,7 +208,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                     <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Dashboard Overview</h2>
                     <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">System Analytics & Performance</p>
                     
-                    {isSuperAdmin && branches && branches.length > 0 && (
+                    {isSaasAdmin && branches && branches.length > 0 && (
                         <div className="mt-4 max-w-xs">
                             <select
                                 value={selectedBranchId || ''}
@@ -228,7 +228,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                 
                     <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
                         {/* Beautiful Add New Button as requested */}
-                    {(userRole === 'branch_manager' || isSuperAdmin) && (
+                    {(userRole === 'manager' || isSaasAdmin) && (
                         <Link
                             href={route('students.create')}
                             className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105 hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 flex items-center space-x-2"
@@ -238,7 +238,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                         </Link>
                     )}
                     
-                    {!isSuperAdmin && userRole === 'branch_manager' && (
+                    {!isSaasAdmin && userRole === 'manager' && (
                         <button
                             onClick={handleSystemCloseClick}
                             className="px-4 py-2 bg-gradient-to-r from-red-500 to-rose-600 text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105 hover:from-red-600 hover:to-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 flex items-center space-x-2"
@@ -253,7 +253,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                 <div className="flex lg:hidden justify-end mt-4">
                     <div className="flex flex-wrap gap-2">
                         {/* Beautiful Add New Button as requested */}
-                    {(userRole === 'branch_manager' || isSuperAdmin) && (
+                    {(userRole === 'manager' || isSaasAdmin) && (
                         <Link
                             href={route('students.create')}
                             className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105 hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 flex items-center space-x-2"
@@ -263,7 +263,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                         </Link>
                     )}
                     
-                    {!isSuperAdmin && userRole === 'branch_manager' && (
+                    {!isSaasAdmin && userRole === 'manager' && (
                         <button
                             onClick={handleSystemCloseClick}
                             className="px-4 py-2 bg-gradient-to-r from-red-500 to-rose-600 text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105 hover:from-red-600 hover:to-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 flex items-center space-x-2"
@@ -356,7 +356,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                 {/* Stat Cards - Second Row */}
                 <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
                     {/* Total Branches Card (Super Admin) or Total Students (Regular) */}
-                    {isSuperAdmin ? (
+                    {isSaasAdmin ? (
                         <div className="group relative overflow-hidden rounded-xl sm:rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 hover:scale-105">
                             <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-purple-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                             <div className="relative p-4 sm:p-6">
@@ -385,7 +385,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                     )}
 
                     {/* Total Students (Super Admin) or Revenue Today (Regular) */}
-                    {isSuperAdmin ? (
+                    {isSaasAdmin ? (
                         <div className="group relative overflow-hidden rounded-xl sm:rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 hover:scale-105">
                             <div className="absolute inset-0 bg-gradient-to-br from-green-500/10 to-emerald-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                             <div className="relative p-4 sm:p-6">
@@ -414,7 +414,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                     )}
 
                     {/* Total Revenue (Super Admin) or Revenue This Month (Regular) */}
-                    {isSuperAdmin ? (
+                    {isSaasAdmin ? (
                         <div className="group relative overflow-hidden rounded-xl sm:rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 hover:scale-105">
                             <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/10 to-orange-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                             <div className="relative p-4 sm:p-6">
@@ -443,7 +443,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                     )}
 
                     {/* Today's Registrations (Super Admin) or Pending Payments (Regular) */}
-                    {isSuperAdmin ? (
+                    {isSaasAdmin ? (
                         <div className="group relative overflow-hidden rounded-xl sm:rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 hover:scale-105">
                             <div className="absolute inset-0 bg-gradient-to-br from-pink-500/10 to-rose-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                             <div className="relative p-4 sm:p-6">
@@ -473,7 +473,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                 </div>
 
                 {/* Additional Stat Cards for Regular Users (Expenses & Profit) */}
-                {!isSuperAdmin && (
+                {!isSaasAdmin && (
                     <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-2 mt-3 sm:mt-0">
                         {/* Total Expenses Card */}
                         <div className="group relative overflow-hidden rounded-xl sm:rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 hover:scale-105">
@@ -718,7 +718,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                 </div>
 
                 {/* Branch Performance Table - Bottom Row (Super Admin Only) */}
-                {isSuperAdmin && displayStats.branchPerformance && displayStats.branchPerformance.length > 0 && (
+                {isSaasAdmin && displayStats.branchPerformance && displayStats.branchPerformance.length > 0 && (
                     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 sm:p-6">
                         <h2 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-4 sm:mb-6">Branch Performance - Current Month</h2>
                         <div className="overflow-x-auto">
@@ -759,7 +759,7 @@ export default function Dashboard({ stats, isSuperAdmin, userRole, revenueLast7D
                 )}
 
                 {/* Recent Students List (Regular Users Only) */}
-                {!isSuperAdmin && displayStats.recentStudents && displayStats.recentStudents.length > 0 && (
+                {!isSaasAdmin && displayStats.recentStudents && displayStats.recentStudents.length > 0 && (
                     <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 sm:p-6 mt-6">
                         <div className="flex items-center justify-between mb-4 sm:mb-6">
                             <h2 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Recent Students</h2>

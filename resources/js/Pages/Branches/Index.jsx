@@ -180,7 +180,7 @@ export default function BranchesIndex({ branches }) {
                                             <Eye className="w-4 h-4" />
                                             <span>View</span>
                                         </Link>
-                                        {user?.is_super_admin && (
+                                        {user?.is_saas_admin && (
                                             <>
                                                 <Link
                                                     href={route('branches.edit', branch.id)}
@@ -207,11 +207,11 @@ export default function BranchesIndex({ branches }) {
                         <Building2 className="w-16 h-16 text-slate-400 mx-auto mb-4" />
                         <h3 className="text-lg font-semibold text-slate-900 mb-2">No Branches Found</h3>
                         <p className="text-slate-700 mb-6">
-                            {user?.is_super_admin 
+                            {user?.is_saas_admin 
                                 ? 'Get started by creating your first branch.'
                                 : 'No branches available.'}
                         </p>
-                        {user?.is_super_admin && (
+                        {user?.is_saas_admin && (
                             <Link
                                 href={route('branches.create')}
                                 className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"

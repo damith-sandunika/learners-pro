@@ -17,8 +17,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * 
  * @package App\Models
  */
+use App\Traits\BelongsToBranch;
+
 class Vehicle extends Model
 {
+    use BelongsToBranch;
+
     use SoftDeletes;
 
     /**

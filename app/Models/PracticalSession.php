@@ -16,8 +16,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * 
  * @package App\Models
  */
+use App\Traits\BelongsToBranch;
+
 class PracticalSession extends Model
 {
+    use BelongsToBranch;
+
     use SoftDeletes;
 
     /**

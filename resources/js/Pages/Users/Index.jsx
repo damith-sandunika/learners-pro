@@ -115,7 +115,7 @@ export default function Index({ users, filters, branches }) {
                 {/* Search and Filter Section */}
                 <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
                     <form onSubmit={handleSearch} className="p-4 md:p-6">
-                        <div className={`grid grid-cols-2 gap-2 sm:gap-4 ${user?.is_super_admin ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
+                        <div className={`grid grid-cols-2 gap-2 sm:gap-4 ${user?.is_saas_admin ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
                             {/* Search Input */}
                             <div>
                                 <label htmlFor="search" className="block text-sm font-bold text-slate-900 mb-2">
@@ -132,7 +132,7 @@ export default function Index({ users, filters, branches }) {
                             </div>
 
                             {/* Branch Filter (Super Admin Only) */}
-                            {user?.is_super_admin && branches && (
+                            {user?.is_saas_admin && branches && (
                                 <div>
                                     <label htmlFor="branch_id" className="block text-sm font-bold text-slate-900 mb-2">
                                         Branch
@@ -165,7 +165,7 @@ export default function Index({ users, filters, branches }) {
                                     className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
                                 >
                                     <option value="" className="bg-white text-slate-900">All Roles</option>
-                                    <option value="super_admin" className="bg-white text-slate-900">Super Admin</option>
+                                    <option value="saas_admin" className="bg-white text-slate-900">Super Admin</option>
                                     <option value="branch_admin" className="bg-white text-slate-900">Branch Admin</option>
                                     <option value="instructor" className="bg-white text-slate-900">Instructor</option>
                                     <option value="receptionist" className="bg-white text-slate-900">Receptionist</option>
@@ -194,7 +194,7 @@ export default function Index({ users, filters, branches }) {
                                 <tr>
                                     <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Name</th>
                                     <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Email</th>
-                                    {user?.is_super_admin && (
+                                    {user?.is_saas_admin && (
                                         <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Branch</th>
                                     )}
                                     <th className="px-3 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-slate-900 uppercase tracking-wider font-bold">Role</th>
@@ -213,7 +213,7 @@ export default function Index({ users, filters, branches }) {
                                             <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm text-slate-700">
                                                 {staffUser.email}
                                             </td>
-                                            {user?.is_super_admin && (
+                                            {user?.is_saas_admin && (
                                                 <td className="px-3 py-2 md:px-6 md:py-4 whitespace-nowrap text-xs md:text-sm text-slate-700">
                                                     {staffUser.branch?.name || '-'}
                                                 </td>
@@ -231,7 +231,7 @@ export default function Index({ users, filters, branches }) {
                                                     >
                                                         <Edit className="w-4 h-4" />
                                                     </Link>
-                                                    {user?.is_super_admin && (
+                                                    {user?.is_saas_admin && (
                                                         <button
                                                             onClick={() => handleDelete(staffUser.id)}
                                                             className="text-red-600 hover:text-red-700"
@@ -245,7 +245,7 @@ export default function Index({ users, filters, branches }) {
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan={user?.is_super_admin ? 5 : 4} className="px-3 py-8 md:px-6 md:py-12 text-center">
+                                        <td colSpan={user?.is_saas_admin ? 5 : 4} className="px-3 py-8 md:px-6 md:py-12 text-center">
                                             <div className="flex flex-col items-center justify-center">
                                                 <Users className="w-16 h-16 text-slate-400 mb-4" />
                                                 <p className="text-slate-700 font-medium text-lg mb-1">No staff members found</p>

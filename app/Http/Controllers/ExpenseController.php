@@ -63,7 +63,7 @@ class ExpenseController extends Controller
         
         // Get branches for super admins
         $branches = null;
-        if ($user && $user->isSuperAdmin()) {
+        if ($user && $user->isSaasAdmin()) {
             $branches = \App\Models\Branch::orderBy('name')->get(['id', 'name']);
         }
 
@@ -71,7 +71,7 @@ class ExpenseController extends Controller
         // For super admins, get all vehicles. For others, Global Scope handles filtering
         $vehiclesQuery = \App\Models\Vehicle::query();
         
-        if ($user->isSuperAdmin()) {
+        if ($user->isSaasAdmin()) {
             // Super admins see all vehicles, but we need branch_id for filtering
             $vehiclesQuery->withoutGlobalScopes();
         }
@@ -83,12 +83,12 @@ class ExpenseController extends Controller
         // Get staff for Salary expenses - include branch_id for filtering
         $staffQuery = \App\Models\User::whereIn('role', [
             \App\UserRole::INSTRUCTOR->value,
-            \App\UserRole::BRANCH_MANAGER->value,
+            \App\UserRole::MANAGER->value,
             \App\UserRole::RECEPTIONIST->value,
         ]);
         
         // For non-super-admins, filter by their branch
-        if (!$user->isSuperAdmin() && $user->branch_id) {
+        if (!$user->isSaasAdmin() && $user->branch_id) {
             $staffQuery->where('branch_id', $user->branch_id);
         }
         

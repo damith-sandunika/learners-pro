@@ -114,7 +114,7 @@ class StudentService extends BaseService
 
         // Ensure branch_id is set
         if (!isset($data['branch_id']) || $data['branch_id'] === null) {
-            if ($user && $user->isSuperAdmin()) {
+            if ($user && $user->isSaasAdmin()) {
                 // If super admin has no branch_id and none provided, throw error - they must select a branch
                 if (!$data['branch_id']) {
                     throw new \Exception('Branch ID is required. Please select a branch for this student.');
@@ -337,7 +337,7 @@ class StudentService extends BaseService
 
             // Notify Super Admins of new registration
             $student->load('branch');
-            $superAdmins = User::where('role', UserRole::SUPER_ADMIN->value)->get();
+            $superAdmins = User::where('role', UserRole::SAAS_ADMIN->value)->get();
             $branchName = $student->branch?->name ?? 'Unknown Branch';
             foreach ($superAdmins as $admin) {
                 if (!empty($admin->email) && filter_var($admin->email, FILTER_VALIDATE_EMAIL)) {

@@ -15,8 +15,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * 
  * @package App\Models
  */
+use App\Traits\BelongsToBranch;
+
 class Payment extends Model
 {
+    use BelongsToBranch;
+
     use SoftDeletes;
 
     /**

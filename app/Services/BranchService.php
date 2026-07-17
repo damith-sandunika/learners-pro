@@ -29,7 +29,7 @@ class BranchService extends BaseService
     {
         $user = $this->getUser();
 
-        if ($user && $user->isSuperAdmin()) {
+        if ($user && $user->isSaasAdmin()) {
             return Branch::withCount(['students', 'users', 'payments', 'vehicles'])
                 ->orderBy('name')
                 ->get();
@@ -53,7 +53,7 @@ class BranchService extends BaseService
         $user = $this->getUser();
 
         // Super admins can view any branch
-        if ($user && $user->isSuperAdmin()) {
+        if ($user && $user->isSaasAdmin()) {
             return Branch::with([
                 'students' => function ($query) {
                     $query->orderBy('created_at', 'desc')->limit(100);
@@ -101,7 +101,7 @@ class BranchService extends BaseService
     {
         $user = $this->getUser();
 
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             throw new \Exception('Only super admins can create branches.');
         }
 
@@ -122,7 +122,7 @@ class BranchService extends BaseService
     {
         $user = $this->getUser();
 
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             throw new \Exception('Only super admins can update branches.');
         }
 
@@ -145,7 +145,7 @@ class BranchService extends BaseService
     {
         $user = $this->getUser();
 
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             throw new \Exception('Only super admins can delete branches.');
         }
 

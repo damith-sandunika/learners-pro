@@ -30,7 +30,7 @@ class StudentExamTaskController extends Controller
         $user = auth()->user();
         
         // Only Instructors and Admins can mark exam tasks as done
-        if (!$user || (!$user->isInstructor() && !$user->isSuperAdmin() && !$user->isBranchManager())) {
+        if (!$user || (!$user->isInstructor() && !$user->isSaasAdmin() && !$user->isManager())) {
             abort(403, 'Only Instructors and Admins can mark exam tasks as complete.');
         }
 
@@ -96,7 +96,7 @@ class StudentExamTaskController extends Controller
         $user = auth()->user();
         
         // Only Instructors and Admins can mark exam tasks as done
-        if (!$user || (!$user->isInstructor() && !$user->isSuperAdmin() && !$user->isBranchManager())) {
+        if (!$user || (!$user->isInstructor() && !$user->isSaasAdmin() && !$user->isManager())) {
             abort(403, 'Only Instructors and Admins can update exam tasks.');
         }
 
@@ -115,11 +115,11 @@ class StudentExamTaskController extends Controller
             } else {
                 // Allow admins to unmark, but check if instructor is trying to unmark admin completion
                 $completedByAdmin = $examTask->completedBy && (
-                    $examTask->completedBy->isSuperAdmin() || 
-                    $examTask->completedBy->isBranchManager()
+                    $examTask->completedBy->isSaasAdmin() || 
+                    $examTask->completedBy->isManager()
                 );
                 
-                if ($completedByAdmin && !$user->isSuperAdmin() && !$user->isBranchManager()) {
+                if ($completedByAdmin && !$user->isSaasAdmin() && !$user->isManager()) {
                     throw new \Exception('Cannot unmark task completed by an administrator.');
                 }
                 

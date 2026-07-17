@@ -24,7 +24,7 @@ class SystemCloseController extends Controller
     public function preview(Request $request)
     {
         $user = auth()->user();
-        if (!$user->isBranchManager()) {
+        if (!$user->isManager()) {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
@@ -39,14 +39,14 @@ class SystemCloseController extends Controller
     {
         $user = auth()->user();
         
-        if (!$user->isBranchManager()) {
+        if (!$user->isManager()) {
             return back()->with('error', 'Only Branch Managers can close the system.');
         }
 
         $data = $this->getDailySummaryData($user);
 
         // Ensure Super Admin is found
-        $superAdmins = User::where('role', \App\UserRole::SUPER_ADMIN->value)
+        $superAdmins = User::where('role', \App\UserRole::SAAS_ADMIN->value)
             ->orWhereNull('branch_id')
             ->get();
 

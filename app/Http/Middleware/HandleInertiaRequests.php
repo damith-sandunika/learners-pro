@@ -67,8 +67,8 @@ class HandleInertiaRequests extends Middleware
             try {
                 // Map user role to notification target role
                 $targetRole = match($user->role?->value) {
-                    'super_admin' => 'Super Admin',
-                    'branch_manager' => 'Branch Manager',
+                    'saas_admin' => 'Super Admin',
+                    'manager' => 'Branch Manager',
                     'instructor' => 'Instructor',
                     'receptionist' => 'Receptionist',
                     'student' => 'Students',
@@ -112,7 +112,7 @@ class HandleInertiaRequests extends Middleware
         
         // Get vehicle maintenance alerts (only for Super Admin and Branch Managers, and only after 10:00 AM)
         $maintenanceAlerts = [];
-        if ($user && ($user->isSuperAdmin() || $user->isBranchManager())) {
+        if ($user && ($user->isSaasAdmin() || $user->isManager())) {
             try {
                 $currentTime = now();
                 $currentHour = (int) $currentTime->format('H');
@@ -136,9 +136,9 @@ class HandleInertiaRequests extends Middleware
                     'email' => $user->email,
                     'role' => $user->role?->value ?? null,
                     'branch_id' => $user->branch_id,
-                    'is_super_admin' => $user->isSuperAdmin(),
+                    'is_saas_admin' => $user->isSaasAdmin(),
                     'is_admin' => $user->isAdmin(),
-                    'is_branch_manager' => $user->isBranchManager(),
+                    'is_manager' => $user->isManager(),
                     'is_instructor' => $user->isInstructor(),
                     'is_student' => $user->isStudent(),
                 ] : null,
@@ -176,7 +176,7 @@ class HandleInertiaRequests extends Middleware
         // Get vehicles for the user's branch (or all for super admin)
         $vehicles = \App\Models\Vehicle::query();
         
-        if (!$user->isSuperAdmin() && $user->branch_id) {
+        if (!$user->isSaasAdmin() && $user->branch_id) {
             $vehicles->where('branch_id', $user->branch_id);
         }
         

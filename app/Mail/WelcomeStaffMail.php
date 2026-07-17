@@ -34,8 +34,8 @@ class WelcomeStaffMail extends Mailable implements ShouldQueue
     {
         $roleRaw = $this->user->getRawOriginal('role') ?? ($this->user->role instanceof \BackedEnum ? $this->user->role->value : '');
         $roleLabel = match ($roleRaw) {
-            'super_admin' => 'Super Admin',
-            'branch_manager' => 'Branch Manager',
+            'saas_admin' => 'Super Admin',
+            'manager' => 'Branch Manager',
             'instructor' => 'Instructor',
             'receptionist' => 'Receptionist',
             default => 'Staff',

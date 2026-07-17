@@ -51,8 +51,8 @@ export default function Edit({ user, branches }) {
      * Available roles - Must match backend validation exactly
      */
     const roles = [
-        { value: 'super_admin', label: 'Super Admin' },
-        { value: 'branch_manager', label: 'Branch Manager' },
+        { value: 'saas_admin', label: 'Super Admin' },
+        { value: 'manager', label: 'Branch Manager' },
         { value: 'instructor', label: 'Instructor' },
         { value: 'receptionist', label: 'Receptionist' },
     ];

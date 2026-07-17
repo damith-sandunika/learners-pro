@@ -36,7 +36,7 @@ class UserService extends BaseService
         $query = User::query();
 
         // Super admins see all users, others see only their branch
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             $query->where('branch_id', $user->getBranchId());
         }
 
@@ -87,7 +87,7 @@ class UserService extends BaseService
         $query = User::query();
 
         // Super admins can access any user, others only their branch
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             $query->where('branch_id', $user->getBranchId());
         }
 
@@ -107,9 +107,9 @@ class UserService extends BaseService
 
         // SECURITY: Set branch_id server-side
         if (!isset($data['branch_id']) || $data['branch_id'] === null) {
-            if ($currentUser->isSuperAdmin()) {
+            if ($currentUser->isSaasAdmin()) {
                 // Super admins must provide branch_id (except for super_admin role)
-                if (!isset($data['role']) || $data['role'] !== UserRole::SUPER_ADMIN->value) {
+                if (!isset($data['role']) || $data['role'] !== UserRole::SAAS_ADMIN->value) {
                     throw new \Exception('Branch ID is required for non-super-admin users.');
                 }
             } else {
@@ -132,7 +132,7 @@ class UserService extends BaseService
 
         // Send welcome email to staff (not for super_admin or student)
         $role = $data['role'] ?? $user->getRawOriginal('role');
-        if (!in_array($role, [UserRole::SUPER_ADMIN->value, UserRole::STUDENT->value], true)) {
+        if (!in_array($role, [UserRole::SAAS_ADMIN->value, UserRole::STUDENT->value], true)) {
             if (!empty($user->email) && filter_var($user->email, FILTER_VALIDATE_EMAIL)) {
                 try {
                     Mail::to($user->email)->send(new WelcomeStaffMail($user));
@@ -170,7 +170,7 @@ class UserService extends BaseService
 
         // Only super admins can change branch_id
         $currentUser = $this->getUser();
-        if (!$currentUser->isSuperAdmin() && isset($data['branch_id'])) {
+        if (!$currentUser->isSaasAdmin() && isset($data['branch_id'])) {
             unset($data['branch_id']);
         }
 

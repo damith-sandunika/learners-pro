@@ -57,7 +57,7 @@ class QuizController extends Controller
     {
         $user = auth()->user();
         
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             abort(403, 'Only Super Admins can access this page.');
         }
 
@@ -83,7 +83,7 @@ class QuizController extends Controller
     {
         $user = auth()->user();
         
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             abort(403, 'Only Super Admins can create quizzes.');
         }
 
@@ -100,7 +100,7 @@ class QuizController extends Controller
     {
         $user = auth()->user();
         
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             abort(403, 'Only Super Admins can create quizzes.');
         }
 
@@ -145,7 +145,7 @@ class QuizController extends Controller
     {
         $user = auth()->user();
         
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             abort(403, 'Only Super Admins can view quiz details.');
         }
 
@@ -199,7 +199,7 @@ class QuizController extends Controller
     {
         $user = auth()->user();
         
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             abort(403, 'Only Super Admins can edit quizzes.');
         }
 
@@ -223,7 +223,7 @@ class QuizController extends Controller
     {
         $user = auth()->user();
         
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             abort(403, 'Only Super Admins can update quizzes.');
         }
 
@@ -263,7 +263,7 @@ class QuizController extends Controller
     {
         $user = auth()->user();
         
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             abort(403, 'Only Super Admins can delete quizzes.');
         }
 

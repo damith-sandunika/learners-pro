@@ -14,7 +14,7 @@ import { useState } from 'react';
 export default function Create({ branches }) {
     const page = usePage();
     const user = page?.props?.auth?.user || null;
-    const isSuperAdmin = user?.is_super_admin || false;
+    const isSaasAdmin = user?.is_saas_admin || false;
     const [photoPreview, setPhotoPreview] = useState(null);
 
     const { data, setData, post, processing, errors } = useForm({
@@ -115,7 +115,7 @@ export default function Create({ branches }) {
                         {/* Vehicle Information */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {/* Branch Selection - Only for Super Admins */}
-                            {isSuperAdmin && branches && branches.length > 0 && (
+                            {isSaasAdmin && branches && branches.length > 0 && (
                                 <div className="md:col-span-2">
                                     <label htmlFor="branch_id" className="block text-sm font-bold text-slate-900 mb-2">
                                         Branch <span className="text-red-600">*</span>

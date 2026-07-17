@@ -93,7 +93,7 @@ function NotificationDropdown({ notifications = [], user, onReload }) {
                                 <h3 className="text-sm font-black text-slate-800">Notifications</h3>
                                 {unreadCount > 0 && <span className="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-xs font-bold">{unreadCount} new</span>}
                             </div>
-                            {user?.is_super_admin && (
+                            {user?.is_saas_admin && (
                                 <button
                                     onClick={(e) => { e.stopPropagation(); setShowCreateModal(true); setDropdownOpen(false); }}
                                     className="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors"
@@ -113,7 +113,7 @@ function NotificationDropdown({ notifications = [], user, onReload }) {
                                                 <div className="flex-1 min-w-0">
                                                     <div className="flex items-start justify-between mb-1">
                                                         <p className={`text-sm ${!notification.is_read ? 'font-black text-slate-900' : 'font-bold text-slate-700'} truncate`}>{notification.title}</p>
-                                                        {user?.is_super_admin && (
+                                                        {user?.is_saas_admin && (
                                                             <button onClick={(e) => handleDeleteNotification(e, notification.id)} className="p-1 rounded hover:bg-rose-100 transition-colors flex-shrink-0 ml-2">
                                                                 <Trash2 className="w-3.5 h-3.5 text-rose-600" />
                                                             </button>
@@ -143,7 +143,7 @@ function NotificationDropdown({ notifications = [], user, onReload }) {
             </div>
 
             <ViewNotificationModal isOpen={showNotificationModal} onClose={() => { setShowNotificationModal(false); setSelectedNotification(null); router.reload({ only: ['latestNotifications'] }); }} notification={selectedNotification} />
-            {user?.is_super_admin && <CreateNotificationModal isOpen={showCreateModal} onClose={() => { setShowCreateModal(false); router.reload({ only: ['latestNotifications'] }); }} />}
+            {user?.is_saas_admin && <CreateNotificationModal isOpen={showCreateModal} onClose={() => { setShowCreateModal(false); router.reload({ only: ['latestNotifications'] }); }} />}
         </>
     );
 }
@@ -181,7 +181,7 @@ export default function AuthenticatedLayout({ header, children }) {
             return `/${parts.join('/')}`;
         };
 
-        if (user?.is_super_admin) {
+        if (user?.is_saas_admin) {
             return [
                 { name: 'Dashboard', route: 'dashboard', icon: <LayoutDashboard /> },
                 { name: 'Branches', route: 'branches.index', icon: <Building2 /> },
@@ -199,7 +199,7 @@ export default function AuthenticatedLayout({ header, children }) {
             ];
         }
 
-        if (user?.is_branch_manager || userRole === 'branch_manager') {
+        if (user?.is_manager || user?.is_owner || userRole === 'manager' || userRole === 'owner') {
             return [
                 { name: 'Dashboard', route: 'dashboard', icon: <LayoutDashboard /> },
                 { name: 'Student Central', route: 'students.index', icon: <GraduationCap /> },
@@ -215,23 +215,7 @@ export default function AuthenticatedLayout({ header, children }) {
             ];
         }
 
-        if (user?.is_instructor || userRole === 'instructor') {
-            return [
-                { name: 'Dashboard', route: 'dashboard', icon: <LayoutDashboard /> },
-                { name: 'My Students', route: 'students.index', icon: <GraduationCap /> },
-                { name: 'My Salaries', route: 'instructor.salaries', icon: <DollarSign /> },
-            ];
-        }
 
-        if (user?.is_student || userRole === 'student') {
-            return [
-                { name: 'Dashboard', route: 'student.dashboard', icon: <LayoutDashboard /> },
-                { name: 'My Progress', route: 'student.progress', icon: <Calendar /> },
-                { name: 'Payments', route: 'student.payments', icon: <DollarSign /> },
-                { name: 'Theory Quizzes', route: 'student.quizzes', icon: <BookOpen /> },
-                { name: 'Online Booking', route: 'student.online-booking', icon: <Calendar /> },
-            ];
-        }
 
         return [{ name: 'Dashboard', route: 'dashboard', icon: <LayoutDashboard /> }];
     };
@@ -275,7 +259,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 />
                 <h1 className="text-sm font-black text-white text-center leading-tight">{centerName}</h1>
                 <span className="mt-1 text-[10px] font-bold text-blue-200 uppercase tracking-widest bg-black/20 px-2 py-0.5 rounded-full border border-white/5">
-                    {user?.is_super_admin ? 'Super Admin' : user?.is_branch_manager ? 'Branch Manager' : user?.is_instructor ? 'Instructor' : user?.is_student ? 'Student Portal' : 'Management System'}
+                    {user?.is_saas_admin ? 'Super Admin' : user?.is_owner ? 'Branch Owner' : user?.is_manager ? 'Branch Manager' : 'Management System'}
                 </span>
             </div>
 
@@ -431,7 +415,7 @@ export default function AuthenticatedLayout({ header, children }) {
             </div>
 
             <ToastContainer position="top-right" autoClose={5000} hideProgressBar={false} newestOnTop={false} closeOnClick rtl={false} pauseOnFocusLoss draggable pauseOnHover theme="light" />
-            {user && (user.is_super_admin || user.is_branch_manager) && <MaintenancePopup alerts={page?.props?.maintenanceAlerts || []} />}
+            {user && (user.is_saas_admin || user.is_manager) && <MaintenancePopup alerts={page?.props?.maintenanceAlerts || []} />}
             <InstallPrompt />
             {user && <NotificationPermissionPrompt userId={user.id} />}
         </div>

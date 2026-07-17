@@ -232,7 +232,7 @@ export default function SessionProgressModal({ session, isOpen, onClose, onSave 
                                     const isAlreadyCompleted = task.is_completed || false;
                                     const completedBy = task.completed_by;
                                     const completedByAdmin = isAlreadyCompleted && completedBy && (
-                                        completedBy?.is_super_admin || completedBy?.is_branch_manager
+                                        completedBy?.is_saas_admin || completedBy?.is_manager
                                     );
                                     const canToggle = !isAlreadyCompleted || !completedByAdmin;
 

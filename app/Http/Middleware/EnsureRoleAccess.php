@@ -42,7 +42,7 @@ class EnsureRoleAccess
             $redirectRoute = match($userRole) {
                 'student' => 'student.dashboard',
                 'instructor' => 'instructor.logbook',
-                'branch_manager', 'super_admin' => 'dashboard',
+                'manager', 'saas_admin' => 'dashboard',
                 default => 'dashboard',
             };
 

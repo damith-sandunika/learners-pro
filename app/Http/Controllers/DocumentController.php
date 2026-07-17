@@ -42,7 +42,7 @@ class DocumentController extends Controller
             if (!$currentStudent || $currentStudent->id !== $student->id) {
                 abort(403, 'You can only upload documents for your own account.');
             }
-        } elseif (!$user->isSuperAdmin() && !$user->isBranchManager()) {
+        } elseif (!$user->isSaasAdmin() && !$user->isManager()) {
             // Only students, super admins, and branch managers can upload documents
             abort(403, 'You do not have permission to upload documents.');
         }
@@ -177,7 +177,7 @@ class DocumentController extends Controller
                 if (!$currentStudent || $currentStudent->id !== $student->id) {
                     abort(403, 'You can only delete your own documents.');
                 }
-            } elseif (!$user->isSuperAdmin() && !$user->isBranchManager()) {
+            } elseif (!$user->isSaasAdmin() && !$user->isManager()) {
                 // Only students, super admins, and branch managers can delete documents
                 abort(403, 'You do not have permission to delete documents.');
             }

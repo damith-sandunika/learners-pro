@@ -19,8 +19,12 @@ use Illuminate\Support\Facades\Log;
  * 
  * @package App\Models
  */
+use App\Traits\BelongsToBranch;
+
 class User extends Authenticatable
 {
+    use BelongsToBranch;
+
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
@@ -141,9 +145,9 @@ class User extends Authenticatable
      * 
      * @return bool
      */
-    public function isSuperAdmin(): bool
+    public function isSaasAdmin(): bool
     {
-        return $this->role === UserRole::SUPER_ADMIN;
+        return $this->role === UserRole::SAAS_ADMIN;
     }
     
     /**
@@ -162,9 +166,9 @@ class User extends Authenticatable
      * 
      * @return bool
      */
-    public function isBranchManager(): bool
+    public function isManager(): bool
     {
-        return $this->role === UserRole::BRANCH_MANAGER;
+        return $this->role === UserRole::MANAGER;
     }
 
     /**
@@ -174,7 +178,7 @@ class User extends Authenticatable
      */
     public function isBranchAdmin(): bool
     {
-        return $this->isBranchManager();
+        return $this->isManager();
     }
 
     /**
@@ -216,7 +220,7 @@ class User extends Authenticatable
      */
     public function canAccessBranch(?int $branchId): bool
     {
-        if ($this->isSuperAdmin()) {
+        if ($this->isSaasAdmin()) {
             return true;
         }
 

@@ -38,7 +38,7 @@ class StoreStudentRequest extends FormRequest
         $user = auth()->user();
         
         // For non-super-admin users, remove branch_id - it will be set server-side
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             $this->merge([
                 'branch_id' => null,
             ]);
@@ -88,7 +88,7 @@ class StoreStudentRequest extends FormRequest
         ];
         
         // Add branch_id validation for super admins
-        if ($user && $user->isSuperAdmin()) {
+        if ($user && $user->isSaasAdmin()) {
             $rules['branch_id'] = ['required', 'exists:branches,id'];
         }
         
@@ -97,7 +97,7 @@ class StoreStudentRequest extends FormRequest
         
         // Email uniqueness validation (within branch scope)
         if ($this->has('email') && $this->email) {
-            $branchId = $user->isSuperAdmin() 
+            $branchId = $user->isSaasAdmin() 
                 ? ($this->branch_id ?? $user->branch_id) 
                 : ($user->branch_id ?? null);
                 

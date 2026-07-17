@@ -63,7 +63,7 @@ class SessionController extends Controller
         $instructors = \App\Models\User::where('role', \App\UserRole::INSTRUCTOR->value)
             ->where(function ($query) {
                 $user = auth()->user();
-                if (!$user->isSuperAdmin()) {
+                if (!$user->isSaasAdmin()) {
                     $query->where('branch_id', $user->branch_id);
                 }
             })
@@ -93,7 +93,7 @@ class SessionController extends Controller
         $instructors = \App\Models\User::where('role', \App\UserRole::INSTRUCTOR->value)
             ->where(function ($query) {
                 $user = auth()->user();
-                if (!$user->isSuperAdmin()) {
+                if (!$user->isSaasAdmin()) {
                     $query->where('branch_id', $user->branch_id);
                 }
             })
@@ -162,7 +162,7 @@ class SessionController extends Controller
             $user = auth()->user();
             
             // Only Admin and Instructor can mark attendance
-            if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager() && !$user->isInstructor())) {
+            if (!$user || (!$user->isSaasAdmin() && !$user->isManager() && !$user->isInstructor())) {
                 abort(403, 'Only Administrators and Instructors can mark attendance.');
             }
 
@@ -415,7 +415,7 @@ class SessionController extends Controller
         $user = auth()->user();
         
         // Authorization: Only super_admin or branch_manager can delete sessions
-        if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager())) {
+        if (!$user || (!$user->isSaasAdmin() && !$user->isManager())) {
             abort(403, 'Only Super Admins and Branch Managers can delete sessions.');
         }
 
@@ -445,7 +445,7 @@ class SessionController extends Controller
         $user = auth()->user();
         
         // Only Admin and Instructor can create bulk sessions
-        if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager() && !$user->isInstructor())) {
+        if (!$user || (!$user->isSaasAdmin() && !$user->isManager() && !$user->isInstructor())) {
             abort(403, 'Only Administrators and Instructors can book bulk sessions.');
         }
 

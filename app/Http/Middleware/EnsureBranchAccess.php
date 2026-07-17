@@ -33,7 +33,7 @@ class EnsureBranchAccess
         $user = Auth::user();
 
         // Super admins can access all branches
-        if ($user && $user->isSuperAdmin()) {
+        if ($user && $user->isSaasAdmin()) {
             return $next($request);
         }
 
@@ -52,7 +52,7 @@ class EnsureBranchAccess
         }
 
         // For non-super-admin users, ensure they have a branch_id
-        if ($user && !$user->isSuperAdmin() && !$user->branch_id) {
+        if ($user && !$user->isSaasAdmin() && !$user->branch_id) {
             abort(403, 'Your account is not associated with any branch.');
         }
 

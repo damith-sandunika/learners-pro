@@ -363,7 +363,7 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                                                             Marked
                                                         </span>
                                                     )}
-                                                    {(user?.is_super_admin || user?.is_branch_manager) && (
+                                                    {(user?.is_saas_admin || user?.is_manager) && (
                                                         <button
                                                             onClick={() => handleDeleteClick(session.id, {
                                                                 date: formatDate(session.session_date),

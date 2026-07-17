@@ -29,7 +29,7 @@ class StudentPolicy
     {
         // All authenticated users with appropriate roles can view students
         return in_array($user->role, [
-            UserRole::SUPER_ADMIN,
+            UserRole::SAAS_ADMIN,
             UserRole::BRANCH_ADMIN,
             UserRole::INSTRUCTOR,
             UserRole::RECEPTIONIST,
@@ -48,7 +48,7 @@ class StudentPolicy
      */
     public function view(User $user, Student $student): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->isSaasAdmin()) {
             return true;
         }
 
@@ -68,7 +68,7 @@ class StudentPolicy
     public function create(User $user): bool
     {
         return in_array($user->role, [
-            UserRole::SUPER_ADMIN,
+            UserRole::SAAS_ADMIN,
             UserRole::BRANCH_ADMIN,
             UserRole::RECEPTIONIST,
         ], true);
@@ -86,7 +86,7 @@ class StudentPolicy
      */
     public function update(User $user, Student $student): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->isSaasAdmin()) {
             return true;
         }
 
@@ -112,7 +112,7 @@ class StudentPolicy
      */
     public function delete(User $user, Student $student): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->isSaasAdmin()) {
             return true;
         }
 
@@ -135,7 +135,7 @@ class StudentPolicy
      */
     public function restore(User $user, Student $student): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->isSaasAdmin()) {
             return true;
         }
 
@@ -158,6 +158,6 @@ class StudentPolicy
      */
     public function forceDelete(User $user, Student $student): bool
     {
-        return $user->isSuperAdmin();
+        return $user->isSaasAdmin();
     }
 }

@@ -20,7 +20,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
     }
 
     const user = usePage().props.auth.user;
-    const isSuperAdmin = user?.is_super_admin || false;
+    const isSaasAdmin = user?.is_saas_admin || false;
 
     const [dateFrom, setDateFrom] = useState(filters?.date_from || new Date().toISOString().split('T')[0]);
     const [dateTo, setDateTo] = useState(filters?.date_to || new Date().toISOString().split('T')[0]);
@@ -167,7 +167,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                             />
                         </div>
 
-                        {isSuperAdmin && branches && (
+                        {isSaasAdmin && branches && (
                             <div>
                                 <label htmlFor="branch_id" className="block text-sm font-bold text-slate-900 mb-2">
                                     Branch
@@ -510,7 +510,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                                         <th className="px-4 py-3 text-left text-xs font-bold text-slate-900 uppercase">Student Name</th>
                                         <th className="px-4 py-3 text-left text-xs font-bold text-slate-900 uppercase">NIC</th>
                                         <th className="px-4 py-3 text-left text-xs font-bold text-slate-900 uppercase">Phone</th>
-                                        {isSuperAdmin && (
+                                        {isSaasAdmin && (
                                             <th className="px-4 py-3 text-left text-xs font-bold text-slate-900 uppercase">Branch</th>
                                         )}
                                         <th className="px-4 py-3 text-right text-xs font-bold text-slate-900 uppercase">Package Price</th>
@@ -536,7 +536,7 @@ export default function Analytics({ financialSummary, studentPerformance, vehicl
                                             <td className="px-4 py-3 text-sm text-slate-900">
                                                 {student.phone || '-'}
                                             </td>
-                                            {isSuperAdmin && (
+                                            {isSaasAdmin && (
                                                 <td className="px-4 py-3 text-sm text-slate-900">
                                                     {student.branch_name}
                                                 </td>

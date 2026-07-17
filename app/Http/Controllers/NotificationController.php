@@ -30,7 +30,7 @@ class NotificationController extends Controller
     {
         $user = auth()->user();
         
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             abort(403, 'Only Super Admins can create notifications.');
         }
 
@@ -59,8 +59,8 @@ class NotificationController extends Controller
         dispatch(function () use ($targetRoles, $notification, $pushService, $fcmService) {
             // Map notification roles to user roles
             $roleMap = [
-                'Super Admin' => 'super_admin',
-                'Branch Manager' => 'branch_manager',
+                'Super Admin' => 'saas_admin',
+                'Branch Manager' => 'manager',
                 'Instructor' => 'instructor',
                 'Receptionist' => 'receptionist',
                 'Students' => 'student',
@@ -70,14 +70,14 @@ class NotificationController extends Controller
             foreach ($targetRoles as $role) {
                 if ($role === 'All') {
                     // Send to all users
-                    $pushService->sendToRole(['super_admin', 'branch_manager', 'instructor', 'receptionist', 'student'], 
+                    $pushService->sendToRole(['saas_admin', 'manager', 'instructor', 'receptionist', 'student'], 
                         $notification->title, 
                         $notification->message,
                         ['url' => route('dashboard'), 'notification_id' => $notification->id]
                     );
                     return;
                 } elseif ($role === 'Staff') {
-                    $userRoles = array_merge($userRoles, ['super_admin', 'branch_manager', 'instructor', 'receptionist']);
+                    $userRoles = array_merge($userRoles, ['saas_admin', 'manager', 'instructor', 'receptionist']);
                 } elseif (isset($roleMap[$role])) {
                     $userRoles[] = $roleMap[$role];
                 }
@@ -114,7 +114,7 @@ class NotificationController extends Controller
         $user = auth()->user();
         
         // Only Super Admin can delete notifications
-        if (!$user || !$user->isSuperAdmin()) {
+        if (!$user || !$user->isSaasAdmin()) {
             abort(403, 'Only Super Admins can delete notifications.');
         }
 
@@ -140,8 +140,8 @@ class NotificationController extends Controller
 
         // Map user role to notification target role
         $targetRole = match($user->role->value) {
-            'super_admin' => 'Super Admin',
-            'branch_manager' => 'Branch Manager',
+            'saas_admin' => 'Super Admin',
+            'manager' => 'Branch Manager',
             'instructor' => 'Instructor',
             'student' => 'Students',
             default => 'All',

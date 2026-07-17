@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Hash;
  * User Seeder
  * 
  * Seeds initial user data for the application.
- * Creates a super admin and sample branch users.
+ * Creates saas_admin, owner, and manager users.
  * 
  * @package Database\Seeders
  */
@@ -24,64 +24,41 @@ class UserSeeder extends Seeder
     /**
      * Run the database seeds.
      * 
-     * Creates the Super Admin user and sample branch users.
-     * Super Admin has branch_id as null for global access across all branches.
-     * 
      * @return void
      */
     public function run(): void
     {
-        // Create Super Admin (branch_id = null for global access)
-        // This user can access all branches due to BranchScope logic
+        // 1. Create SaaS Admin (branch_id = null for global access)
         User::create([
-            'name' => 'Super Admin',
+            'name' => 'SaaS Admin',
             'email' => 'admin@learners.com',
             'password' => Hash::make('admin123'),
-            'branch_id' => null, // null = global access to all branches
-            'role' => UserRole::SUPER_ADMIN->value,
+            'branch_id' => null, // global access
+            'role' => UserRole::SAAS_ADMIN->value,
         ]);
 
-        // Get the main branch for assigning branch-specific users
         $mainBranch = Branch::where('name', 'Main Branch - Colombo')->first();
         $northBranch = Branch::where('name', 'North Branch - Kandy')->first();
 
         if ($mainBranch) {
-            // Main Branch Admin
+            // 2. Create Branch Owner
             User::create([
-                'name' => 'Colombo Branch Admin',
-                'email' => 'colombo.admin@learners.com',
+                'name' => 'Colombo Branch Owner',
+                'email' => 'colombo.owner@learners.com',
                 'password' => Hash::make('password123'),
                 'branch_id' => $mainBranch->id,
-                'role' => UserRole::BRANCH_MANAGER->value,
-            ]);
-
-            // Main Branch Receptionist
-            User::create([
-                'name' => 'Colombo Receptionist',
-                'email' => 'colombo.receptionist@learners.com',
-                'password' => Hash::make('password123'),
-                'branch_id' => $mainBranch->id,
-                'role' => UserRole::RECEPTIONIST->value,
-            ]);
-
-            // Main Branch Instructor
-            User::create([
-                'name' => 'Colombo Instructor',
-                'email' => 'colombo.instructor@learners.com',
-                'password' => Hash::make('password123'),
-                'branch_id' => $mainBranch->id,
-                'role' => UserRole::INSTRUCTOR->value,
+                'role' => UserRole::OWNER->value,
             ]);
         }
 
         if ($northBranch) {
-            // North Branch Admin
+            // 3. Create Branch Manager
             User::create([
-                'name' => 'Kandy Branch Admin',
-                'email' => 'kandy.admin@learners.com',
+                'name' => 'Kandy Branch Manager',
+                'email' => 'kandy.manager@learners.com',
                 'password' => Hash::make('password123'),
                 'branch_id' => $northBranch->id,
-                'role' => UserRole::BRANCH_MANAGER->value,
+                'role' => UserRole::MANAGER->value,
             ]);
         }
     }

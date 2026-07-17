@@ -61,7 +61,7 @@ class StudentTaskController extends Controller
         }
         
         // Strict branch access check: Instructors and Branch Managers can only create tasks for their own branch students
-        if (!$user->isSuperAdmin()) {
+        if (!$user->isSaasAdmin()) {
             if ($student->branch_id !== $user->branch_id) {
                 abort(403, 'You do not have access to this student.');
             }
@@ -73,8 +73,8 @@ class StudentTaskController extends Controller
         // Admins can create any task
         // Instructors can only create task records when marking tasks as complete
         // Students cannot create tasks
-        $canCreate = $user->isSuperAdmin() || $user->isBranchManager();
-        $canComplete = $isCompletingTask && ($user->isInstructor() || $user->isSuperAdmin() || $user->isBranchManager());
+        $canCreate = $user->isSaasAdmin() || $user->isManager();
+        $canComplete = $isCompletingTask && ($user->isInstructor() || $user->isSaasAdmin() || $user->isManager());
         
         if (!$canCreate && !$canComplete) {
             abort(403, 'Only Admins can create tasks. Only Instructors and Admins can mark tasks as complete.');
@@ -143,12 +143,12 @@ class StudentTaskController extends Controller
         $user = auth()->user();
         
         // Only Instructors and Admins can mark tasks as done
-        if (!$user || (!$user->isInstructor() && !$user->isSuperAdmin() && !$user->isBranchManager())) {
+        if (!$user || (!$user->isInstructor() && !$user->isSaasAdmin() && !$user->isManager())) {
             abort(403, 'Only Instructors and Admins can update tasks.');
         }
         
         // Strict branch access check: Instructors and Branch Managers can only update tasks for their own branch students
-        if (!$user->isSuperAdmin()) {
+        if (!$user->isSaasAdmin()) {
             $student = $task->student;
             if ($student->branch_id !== $user->branch_id) {
                 abort(403, 'You do not have access to this student.');
@@ -173,7 +173,7 @@ class StudentTaskController extends Controller
                 ];
                 
                 // Admins can override existing completions
-                $forceOverride = $user->isSuperAdmin() || $user->isBranchManager();
+                $forceOverride = $user->isSaasAdmin() || $user->isManager();
                 
                 $this->taskService->markTaskComplete(
                     $task->student,
@@ -183,7 +183,7 @@ class StudentTaskController extends Controller
                 );
             } else {
                 // Unmark as complete using centralized service
-                $forceOverride = $user->isSuperAdmin() || $user->isBranchManager();
+                $forceOverride = $user->isSaasAdmin() || $user->isManager();
                 $this->taskService->unmarkTaskComplete($task, $forceOverride);
                 
                 // Update notes if provided
@@ -218,7 +218,7 @@ class StudentTaskController extends Controller
         $user = auth()->user();
         
         // Only Admin/Owner can delete tasks
-        if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager())) {
+        if (!$user || (!$user->isSaasAdmin() && !$user->isManager())) {
             abort(403, 'Only Admins can delete tasks.');
         }
 

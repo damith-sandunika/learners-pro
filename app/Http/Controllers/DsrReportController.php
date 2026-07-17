@@ -34,7 +34,7 @@ class DsrReportController extends Controller
         
         // Get branches for filter (only for super admin)
         $branches = null;
-        if ($user && $user->isSuperAdmin()) {
+        if ($user && $user->isSaasAdmin()) {
             $branches = Branch::orderBy('name')->get(['id', 'name']);
         }
         
@@ -154,12 +154,12 @@ class DsrReportController extends Controller
 
         $branchId = $request->query('branch_id');
         // If branch_id is provided, check if user has permission
-        if ($branchId && !$user->isSuperAdmin() && $branchId != $user->branch_id) {
+        if ($branchId && !$user->isSaasAdmin() && $branchId != $user->branch_id) {
             abort(403, 'You do not have permission to access reports for this branch.');
         }
         
         // If no branch_id provided and not super admin, default to user's branch
-        if (!$branchId && !$user->isSuperAdmin()) {
+        if (!$branchId && !$user->isSaasAdmin()) {
             $branchId = $user->branch_id;
         }
 
@@ -304,7 +304,7 @@ class DsrReportController extends Controller
 
         if ($filters['branch_id']) {
             $query->where('branch_id', $filters['branch_id']);
-        } elseif (!$user->isSuperAdmin()) {
+        } elseif (!$user->isSaasAdmin()) {
             $query->where('branch_id', $user->branch_id);
         }
 
@@ -392,7 +392,7 @@ class DsrReportController extends Controller
             ];
         });
 
-        $branch = $filters['branch_id'] ? Branch::find($filters['branch_id']) : (!$user->isSuperAdmin() ? $user->branch : null);
+        $branch = $filters['branch_id'] ? Branch::find($filters['branch_id']) : (!$user->isSaasAdmin() ? $user->branch : null);
 
         return [
             'students' => $tableData->values(),
@@ -426,7 +426,7 @@ class DsrReportController extends Controller
         // Apply branch filter
         if ($filters['branch_id']) {
             $query->where('branch_id', $filters['branch_id']);
-        } elseif (!$user->isSuperAdmin()) {
+        } elseif (!$user->isSaasAdmin()) {
             $query->where('branch_id', $user->branch_id);
         }
         
@@ -438,7 +438,7 @@ class DsrReportController extends Controller
         $branch = null;
         if ($filters['branch_id']) {
             $branch = Branch::find($filters['branch_id']);
-        } elseif (!$user->isSuperAdmin()) {
+        } elseif (!$user->isSaasAdmin()) {
             $branch = Branch::find($user->branch_id);
         }
         
@@ -517,7 +517,7 @@ class DsrReportController extends Controller
             $query->whereHas('student', function ($q) use ($filters) {
                 $q->where('branch_id', $filters['branch_id']);
             });
-        } elseif (!$user->isSuperAdmin()) {
+        } elseif (!$user->isSaasAdmin()) {
             // For non-super admins, use their branch
             $query->whereHas('student', function ($q) use ($user) {
                 $q->where('branch_id', $user->branch_id);
@@ -563,7 +563,7 @@ class DsrReportController extends Controller
         $branch = null;
         if ($filters['branch_id']) {
             $branch = Branch::find($filters['branch_id']);
-        } elseif (!$user->isSuperAdmin()) {
+        } elseif (!$user->isSaasAdmin()) {
             $branch = $user->branch;
         }
         
@@ -616,7 +616,7 @@ class DsrReportController extends Controller
 
         if ($filters['branch_id']) {
             $query->where('branch_id', $filters['branch_id']);
-        } elseif (!$user->isSuperAdmin()) {
+        } elseif (!$user->isSaasAdmin()) {
             $query->where('branch_id', $user->branch_id);
         }
 
@@ -686,7 +686,7 @@ class DsrReportController extends Controller
             }
         }
 
-        $branch = $filters['branch_id'] ? Branch::find($filters['branch_id']) : (!$user->isSuperAdmin() ? $user->branch : null);
+        $branch = $filters['branch_id'] ? Branch::find($filters['branch_id']) : (!$user->isSaasAdmin() ? $user->branch : null);
 
         return [
             'students' => collect($tableData),
@@ -716,7 +716,7 @@ class DsrReportController extends Controller
         $query = Student::query();
         
         // Apply branch scope
-        if (!$user->isSuperAdmin()) {
+        if (!$user->isSaasAdmin()) {
             $query->where('branch_id', $user->branch_id);
         }
         

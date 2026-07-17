@@ -28,7 +28,7 @@ class PaymentPolicy
     public function viewAny(User $user): bool
     {
         return in_array($user->role, [
-            UserRole::SUPER_ADMIN,
+            UserRole::SAAS_ADMIN,
             UserRole::BRANCH_ADMIN,
             UserRole::RECEPTIONIST,
         ], true);
@@ -46,7 +46,7 @@ class PaymentPolicy
      */
     public function view(User $user, Payment $payment): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->isSaasAdmin()) {
             return true;
         }
 
@@ -65,7 +65,7 @@ class PaymentPolicy
     public function create(User $user): bool
     {
         return in_array($user->role, [
-            UserRole::SUPER_ADMIN,
+            UserRole::SAAS_ADMIN,
             UserRole::BRANCH_ADMIN,
             UserRole::RECEPTIONIST,
         ], true);
@@ -83,7 +83,7 @@ class PaymentPolicy
      */
     public function update(User $user, Payment $payment): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->isSaasAdmin()) {
             return true;
         }
 
@@ -113,7 +113,7 @@ class PaymentPolicy
      */
     public function delete(User $user, Payment $payment): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->isSaasAdmin()) {
             return true;
         }
 
@@ -136,7 +136,7 @@ class PaymentPolicy
      */
     public function restore(User $user, Payment $payment): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->isSaasAdmin()) {
             return true;
         }
 
@@ -159,6 +159,6 @@ class PaymentPolicy
      */
     public function forceDelete(User $user, Payment $payment): bool
     {
-        return $user->isSuperAdmin();
+        return $user->isSaasAdmin();
     }
 }

@@ -43,7 +43,7 @@ class ReportService extends BaseService
             ->whereMonth('payment_date', $month);
 
         // If super admin wants specific branch data
-        if ($user->isSuperAdmin() && $branchId !== null) {
+        if ($user->isSaasAdmin() && $branchId !== null) {
             $query->where('branch_id', $branchId);
         }
         // Otherwise, Global Scope handles branch filtering automatically
@@ -143,7 +143,7 @@ class ReportService extends BaseService
         $paymentsQuery = Payment::whereBetween('payment_date', [$startDate, $endDate]);
         $expensesQuery = Expense::whereBetween('expense_date', [$startDate, $endDate]);
 
-        if ($user->isSuperAdmin() && $branchId !== null) {
+        if ($user->isSaasAdmin() && $branchId !== null) {
             $paymentsQuery->where('branch_id', $branchId);
             $expensesQuery->where('branch_id', $branchId);
         }
@@ -154,7 +154,7 @@ class ReportService extends BaseService
 
         // Daily income for chart
         $dailyIncome = Payment::whereBetween('payment_date', [$startDate, $endDate])
-            ->when($user->isSuperAdmin() && $branchId !== null, fn($q) => $q->where('branch_id', $branchId))
+            ->when($user->isSaasAdmin() && $branchId !== null, fn($q) => $q->where('branch_id', $branchId))
             ->selectRaw('DATE(payment_date) as date, SUM(amount) as total')
             ->groupBy('date')
             ->orderBy('date')
@@ -168,7 +168,7 @@ class ReportService extends BaseService
         $quizResultsQuery = \App\Models\QuizResult::whereBetween('completed_at', [$startDate, $endDate])
             ->with(['student', 'student.branch']);
 
-        if ($user->isSuperAdmin() && $branchId !== null) {
+        if ($user->isSaasAdmin() && $branchId !== null) {
             $quizResultsQuery->whereHas('student', fn($q) => $q->where('branch_id', $branchId));
         }
 
@@ -182,7 +182,7 @@ class ReportService extends BaseService
             ->whereHas('student.quizResults', function($q) use ($startDate, $endDate) {
                 $q->whereBetween('completed_at', [$startDate, $endDate]);
             })
-            ->when($user->isSuperAdmin() && $branchId !== null, fn($q) => $q->where('branch_id', $branchId))
+            ->when($user->isSaasAdmin() && $branchId !== null, fn($q) => $q->where('branch_id', $branchId))
             ->with(['instructor', 'student.quizResults' => function($q) use ($startDate, $endDate) {
                 $q->whereBetween('completed_at', [$startDate, $endDate]);
             }])
@@ -208,7 +208,7 @@ class ReportService extends BaseService
         // Vehicle Costs Breakdown
         $vehicleCosts = Expense::whereBetween('expense_date', [$startDate, $endDate])
             ->whereIn('category', ['Fuel', 'Maintenance', 'Service'])
-            ->when($user->isSuperAdmin() && $branchId !== null, fn($q) => $q->where('branch_id', $branchId))
+            ->when($user->isSaasAdmin() && $branchId !== null, fn($q) => $q->where('branch_id', $branchId))
             ->with('vehicle')
             ->get()
             ->groupBy('vehicle_id')
@@ -232,7 +232,7 @@ class ReportService extends BaseService
         // Outstanding Balances (Students with >50% pending)
         $studentsQuery = Student::with('branch');
         
-        if ($user->isSuperAdmin() && $branchId !== null) {
+        if ($user->isSaasAdmin() && $branchId !== null) {
             $studentsQuery->where('branch_id', $branchId);
         }
 

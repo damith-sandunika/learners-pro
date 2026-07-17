@@ -109,13 +109,13 @@ class SendPushNotifications extends Command
                     
                     // Send to Super Admin (both Web Push and FCM)
                     $this->pushService->sendToRole(
-                        'super_admin',
+                        'saas_admin',
                         $title,
                         $body,
                         ['url' => route('vehicles.show', $vehicle->id), 'type' => 'vehicle_expiry']
                     );
                     $this->fcmService->sendToRole(
-                        'super_admin',
+                        'saas_admin',
                         $title,
                         $body,
                         ['url' => route('vehicles.show', $vehicle->id), 'type' => 'vehicle_expiry']
@@ -125,7 +125,7 @@ class SendPushNotifications extends Command
                     if ($vehicle->branch_id) {
                         $branchManagers = \App\Models\User::where('branch_id', $vehicle->branch_id)
                             ->whereHas('role', function ($q) {
-                                $q->where('value', 'branch_manager');
+                                $q->where('value', 'manager');
                             })
                             ->pluck('id')
                             ->toArray();

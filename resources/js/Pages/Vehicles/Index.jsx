@@ -256,7 +256,7 @@ export default function Index({ vehicles, filters }) {
                                                     >
                                                         View
                                                     </Link>
-                                                    {(user?.is_super_admin || user?.is_branch_manager) && (
+                                                    {(user?.is_saas_admin || user?.is_manager) && (
                                                         <button
                                                             onClick={() => handleDeleteClick(vehicle.id, vehicle.vehicle_number)}
                                                             className="inline-flex items-center space-x-1 px-3 py-1 text-sm font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-lg border border-red-300 transition-all"

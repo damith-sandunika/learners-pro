@@ -70,7 +70,7 @@ class VehicleController extends Controller
         
         // Get branches for selection (only for super admins)
         $branches = null;
-        if ($user && $user->isSuperAdmin()) {
+        if ($user && $user->isSaasAdmin()) {
             $branches = \App\Models\Branch::orderBy('name')->get(['id', 'name']);
         }
 
@@ -193,7 +193,7 @@ class VehicleController extends Controller
         $user = auth()->user();
         
         // Authorization: Only super_admin or branch_manager can delete vehicles
-        if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager())) {
+        if (!$user || (!$user->isSaasAdmin() && !$user->isManager())) {
             abort(403, 'Only Super Admins and Branch Managers can delete vehicles.');
         }
 

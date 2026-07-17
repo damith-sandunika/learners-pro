@@ -34,7 +34,7 @@ class EnsureSuperAdmin
         }
 
         // If user is not a super admin, deny access
-        if (!$user->isSuperAdmin()) {
+        if (!$user->isSaasAdmin()) {
             abort(403, 'Access denied. Super Admin privileges required.');
         }
 

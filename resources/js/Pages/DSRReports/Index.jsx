@@ -40,7 +40,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
     /** Params last sent with Search - use these for Print so print uses exact same filters as preview */
     const [lastSearchParams, setLastSearchParams] = useState(null);
 
-    const isSuperAdmin = user?.is_super_admin || false;
+    const isSaasAdmin = user?.is_saas_admin || false;
     const isDsr03 = selectedReport === 'dsr-03';
     const isDsr04 = selectedReport === 'dsr-04';
     const isDsr05 = selectedReport === 'dsr-05';
@@ -251,7 +251,7 @@ export default function Index({ branches = null, filters: initialFilters = null,
                         <div className={`grid grid-cols-2 gap-2 sm:gap-4 mb-4 ${isDsr04 || isDsr05 ? 'md:grid-cols-3' : 'md:grid-cols-4'
                             }`}>
                             {/* Branch Filter (Super Admin Only) */}
-                            {isSuperAdmin && branches && (
+                            {isSaasAdmin && branches && (
                                 <div>
                                     <label className="block text-sm font-bold text-slate-900 mb-2">
                                         <Building2 className="w-4 h-4 inline mr-1" />

@@ -43,7 +43,7 @@ abstract class BaseService
         }
 
         // Super admins can access all branches
-        if ($user->isSuperAdmin()) {
+        if ($user->isSaasAdmin()) {
             return $query;
         }
 
@@ -68,7 +68,7 @@ abstract class BaseService
         }
 
         // Super admins can access all branches
-        if ($user->isSuperAdmin()) {
+        if ($user->isSaasAdmin()) {
             return true;
         }
 

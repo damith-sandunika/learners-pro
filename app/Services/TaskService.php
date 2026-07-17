@@ -76,7 +76,7 @@ class TaskService extends BaseService
                 // Check permissions: Instructors cannot override admin completions
                 if ($user->isInstructor()) {
                     $completedBy = $studentTask->completedBy;
-                    if ($completedBy && ($completedBy->isSuperAdmin() || $completedBy->isBranchManager())) {
+                    if ($completedBy && ($completedBy->isSaasAdmin() || $completedBy->isManager())) {
                         throw new \Exception('This task was already completed by an administrator and cannot be modified by instructors.');
                     }
                 }
@@ -188,7 +188,7 @@ class TaskService extends BaseService
         if ($task->is_completed && !$forceOverride) {
             if ($user->isInstructor()) {
                 $completedBy = $task->completedBy;
-                if ($completedBy && ($completedBy->isSuperAdmin() || $completedBy->isBranchManager())) {
+                if ($completedBy && ($completedBy->isSaasAdmin() || $completedBy->isManager())) {
                     throw new \Exception('This task was completed by an administrator and cannot be modified by instructors.');
                 }
             }

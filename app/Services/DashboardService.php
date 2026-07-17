@@ -121,7 +121,7 @@ class DashboardService extends BaseService
         $query = \App\Models\User::where('role', '!=', 'student');
         
         $user = auth()->user();
-        if ($user && !$user->isSuperAdmin()) {
+        if ($user && !$user->isSaasAdmin()) {
             $query->where('branch_id', $user->branch_id);
         }
         

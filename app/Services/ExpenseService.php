@@ -102,7 +102,7 @@ class ExpenseService extends BaseService
 
         // SECURITY: Set branch_id server-side - never trust frontend
         if (!isset($data['branch_id']) || $data['branch_id'] === null) {
-            if ($user->isSuperAdmin()) {
+            if ($user->isSaasAdmin()) {
                 // Super admins must provide branch_id or use their branch_id if available
                 $data['branch_id'] = $user->getBranchId();
                 

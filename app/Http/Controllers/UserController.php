@@ -56,7 +56,7 @@ class UserController extends Controller
 
         // Get branches for filter (super admins only)
         $branches = null;
-        if (auth()->user()?->isSuperAdmin()) {
+        if (auth()->user()?->isSaasAdmin()) {
             $branches = \App\Models\Branch::orderBy('name')->get();
         }
 
@@ -76,7 +76,7 @@ class UserController extends Controller
     {
         // Get branches for selection (super admins only)
         $branches = null;
-        if (auth()->user()?->isSuperAdmin()) {
+        if (auth()->user()?->isSaasAdmin()) {
             $branches = \App\Models\Branch::orderBy('name')->get();
         }
 
@@ -160,7 +160,7 @@ class UserController extends Controller
 
         // Get branches for selection (super admins only)
         $branches = null;
-        if (auth()->user()?->isSuperAdmin()) {
+        if (auth()->user()?->isSaasAdmin()) {
             $branches = \App\Models\Branch::orderBy('name')->get();
         }
 

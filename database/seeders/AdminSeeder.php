@@ -23,7 +23,7 @@ class AdminSeeder extends Seeder
             [
                 'name' => 'Super Admin',
                 'password' => Hash::make('password'),
-                'role' => UserRole::SUPER_ADMIN->value,
+                'role' => UserRole::SAAS_ADMIN->value,
                 'branch_id' => null
             ]
         );
@@ -44,7 +44,7 @@ class AdminSeeder extends Seeder
             [
                 'name' => 'Branch Manager',
                 'password' => Hash::make('password'),
-                'role' => UserRole::BRANCH_MANAGER->value,
+                'role' => UserRole::MANAGER->value,
                 'branch_id' => $branch->id
             ]
         );

@@ -14,7 +14,7 @@ import { Plus, X, Trash2, Edit2, Filter, FileText, Car, User, Calendar, Building
 export default function Index({ expenses, filters, categories, branches, vehicles, staff }) {
     const page = usePage();
     const user = page?.props?.auth?.user || null;
-    const isSuperAdmin = user?.is_super_admin || false;
+    const isSaasAdmin = user?.is_saas_admin || false;
     const userBranchId = user?.branch_id || null;
     
     const [showAddModal, setShowAddModal] = useState(false);
@@ -26,7 +26,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
     const [staffFilter, setStaffFilter] = useState(filters?.staff_id || '');
 
     const { data, setData, post, processing, errors, reset } = useForm({
-        branch_id: isSuperAdmin ? '' : (userBranchId || ''),
+        branch_id: isSaasAdmin ? '' : (userBranchId || ''),
         category: '',
         amount: '',
         description: '',
@@ -199,7 +199,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                             <h3 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900">Filter Expenses</h3>
                         </div>
                         <div className="grid grid-cols-2 md:grid-cols-6 gap-2 sm:gap-4 items-end">
-                            {isSuperAdmin && (
+                            {isSaasAdmin && (
                                 <div className="col-span-2 md:col-span-1">
                                     <label htmlFor="branch_filter" className="block text-sm font-bold text-slate-900 mb-2">
                                         Branch
@@ -456,7 +456,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                     </div>
 
                                     {/* Branch Selection (Super Admin Only) */}
-                                    {isSuperAdmin && branches && (
+                                    {isSaasAdmin && branches && (
                                         <div>
                                             <label htmlFor="branch_id" className="block text-sm font-bold text-slate-900 mb-2">
                                                 <Building2 className="w-4 h-4 inline mr-2" />
@@ -518,7 +518,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                                 <Car className="w-4 h-4 inline mr-2" />
                                                 Vehicle <span className="text-red-600">*</span>
                                             </label>
-                                            {isSuperAdmin && !data.branch_id ? (
+                                            {isSaasAdmin && !data.branch_id ? (
                                                 <p className="text-sm text-slate-600 italic">Please select a branch first to see vehicles.</p>
                                             ) : filteredVehicles.length > 0 ? (
                                                 <select
@@ -551,7 +551,7 @@ export default function Index({ expenses, filters, categories, branches, vehicle
                                                 <User className="w-4 h-4 inline mr-2" />
                                                 Staff Member <span className="text-red-600">*</span>
                                             </label>
-                                            {isSuperAdmin && !data.branch_id ? (
+                                            {isSaasAdmin && !data.branch_id ? (
                                                 <p className="text-sm text-slate-600 italic">Please select a branch first to see staff members.</p>
                                             ) : filteredStaff.length > 0 ? (
                                                 <select

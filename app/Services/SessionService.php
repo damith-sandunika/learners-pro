@@ -122,7 +122,7 @@ class SessionService extends BaseService
             // SECURITY: Set branch_id server-side - never trust frontend
             // Use student's branch_id as the source of truth, or user's branch_id for non-super-admins
             if (!isset($data['branch_id']) || $data['branch_id'] === null || $data['branch_id'] === '') {
-                if ($user->isSuperAdmin()) {
+                if ($user->isSaasAdmin()) {
                     // Super admins: use student's branch_id
                     $data['branch_id'] = $student->branch_id;
                 } else {

@@ -69,7 +69,7 @@ class StudentController extends Controller
 
         // Get branches for filter dropdown (only for super admins)
         $branches = null;
-        if ($user && $user->isSuperAdmin()) {
+        if ($user && $user->isSaasAdmin()) {
             $branches = \App\Models\Branch::orderBy('name')->get(['id', 'name']);
         }
 
@@ -91,7 +91,7 @@ class StudentController extends Controller
         
         // Get branches for selection (only for super admins)
         $branches = null;
-        if ($user && $user->isSuperAdmin()) {
+        if ($user && $user->isSaasAdmin()) {
             $branches = \App\Models\Branch::orderBy('name')->get(['id', 'name']);
         }
         
@@ -117,7 +117,7 @@ class StudentController extends Controller
     {
         // Only super_admin or branch_manager can create students
         $user = auth()->user();
-        if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager())) {
+        if (!$user || (!$user->isSaasAdmin() && !$user->isManager())) {
             abort(403, 'You do not have permission to create students.');
         }
 
@@ -181,7 +181,7 @@ class StudentController extends Controller
         
         // Strict branch access check: Instructors and Branch Managers can only view their own branch students
         $user = auth()->user();
-        if ($user && !$user->isSuperAdmin()) {
+        if ($user && !$user->isSaasAdmin()) {
             if ($student->branch_id !== $user->branch_id) {
                 abort(403, 'You do not have access to this student.');
             }
@@ -215,7 +215,7 @@ class StudentController extends Controller
             'tasks' => function ($query) {
                 // Load ALL tasks regardless of who completed them
                 // Include completedBy relationship with role to determine admin status
-                // Note: We load full User model to compute is_super_admin and is_branch_manager
+                // Note: We load full User model to compute is_saas_admin and is_manager
                 $query->with('completedBy:id,name,role')->orderBy('order');
             },
             'examAttempts' => function ($query) {
@@ -239,7 +239,7 @@ class StudentController extends Controller
         
         // Get plain password for admin viewing (if exists and user is admin)
         $plainPassword = null;
-        if (auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isSuperAdmin())) {
+        if (auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isSaasAdmin())) {
             $plainPassword = $student->plain_password;
         }
         
@@ -326,8 +326,8 @@ class StudentController extends Controller
                     'id' => $studentExamTask->completedBy->id,
                     'name' => $studentExamTask->completedBy->name,
                     'role' => $studentExamTask->completedBy->role,
-                    'is_super_admin' => $studentExamTask->completedBy->isSuperAdmin(),
-                    'is_branch_manager' => $studentExamTask->completedBy->isBranchManager(),
+                    'is_saas_admin' => $studentExamTask->completedBy->isSaasAdmin(),
+                    'is_manager' => $studentExamTask->completedBy->isManager(),
                 ];
             } elseif ($fromCompletion && $latestCompletion->instructor) {
                 $completedAt = $latestCompletion->date;
@@ -335,8 +335,8 @@ class StudentController extends Controller
                     'id' => $latestCompletion->instructor->id,
                     'name' => $latestCompletion->instructor->name,
                     'role' => 'instructor',
-                    'is_super_admin' => false,
-                    'is_branch_manager' => false,
+                    'is_saas_admin' => false,
+                    'is_manager' => false,
                 ];
             }
 
@@ -354,12 +354,12 @@ class StudentController extends Controller
         });
 
         // Transform tasks to include computed flags for completedBy user
-        // This ensures frontend has access to is_super_admin and is_branch_manager flags
+        // This ensures frontend has access to is_saas_admin and is_manager flags
         $student->tasks->transform(function ($task) {
             if ($task->completedBy) {
                 // Append computed role flags for frontend use
-                $task->completedBy->is_super_admin = $task->completedBy->isSuperAdmin();
-                $task->completedBy->is_branch_manager = $task->completedBy->isBranchManager();
+                $task->completedBy->is_saas_admin = $task->completedBy->isSaasAdmin();
+                $task->completedBy->is_manager = $task->completedBy->isManager();
                 $task->completedBy->is_instructor = $task->completedBy->isInstructor();
             }
             return $task;
@@ -391,7 +391,7 @@ class StudentController extends Controller
         
         // Strict branch access check: Instructors and Branch Managers can only edit their own branch students
         $user = auth()->user();
-        if ($user && !$user->isSuperAdmin()) {
+        if ($user && !$user->isSaasAdmin()) {
             if ($student->branch_id !== $user->branch_id) {
                 abort(403, 'You do not have access to this student.');
             }
@@ -422,12 +422,12 @@ class StudentController extends Controller
     {
         // Only super_admin or branch_manager can update students
         $user = auth()->user();
-        if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager())) {
+        if (!$user || (!$user->isSaasAdmin() && !$user->isManager())) {
             abort(403, 'You do not have permission to update students.');
         }
         
         // Strict branch access check: Branch Managers can only update their own branch students
-        if (!$user->isSuperAdmin()) {
+        if (!$user->isSaasAdmin()) {
             if ($student->branch_id !== $user->branch_id) {
                 abort(403, 'You do not have access to this student.');
             }
@@ -909,7 +909,7 @@ class StudentController extends Controller
     {
         // Only super_admin or branch_manager can update trial status
         $user = auth()->user();
-        if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager())) {
+        if (!$user || (!$user->isSaasAdmin() && !$user->isManager())) {
             abort(403, 'You do not have permission to update trial status.');
         }
 
@@ -994,7 +994,7 @@ class StudentController extends Controller
     public function destroy(Student $student): RedirectResponse
     {
         $user = auth()->user();
-        if (!$user || (!$user->isSuperAdmin() && !$user->isBranchManager())) {
+        if (!$user || (!$user->isSaasAdmin() && !$user->isManager())) {
             abort(403, 'Only Super Admins and Branch Managers can delete students.');
         }
 

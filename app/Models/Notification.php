@@ -7,8 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
+use App\Traits\BelongsToBranch;
+
 class Notification extends Model
 {
+    use BelongsToBranch;
+
     use HasFactory;
 
     /**
@@ -107,8 +111,8 @@ class Notification extends Model
 
         // Map user role to notification role format
         $roleMap = [
-            'super_admin' => 'Super Admin',
-            'branch_manager' => 'Branch Manager',
+            'saas_admin' => 'Super Admin',
+            'manager' => 'Branch Manager',
             'instructor' => 'Instructor',
             'receptionist' => 'Receptionist',
             'student' => 'Students',
