@@ -227,6 +227,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 { name: 'My Progress', route: 'student.progress', icon: <Calendar /> },
                 { name: 'Payments', route: 'student.payments', icon: <DollarSign /> },
                 { name: 'Theory Quizzes', route: 'student.quizzes', icon: <BookOpen /> },
+                { name: 'Online Booking', route: 'student.online-booking', icon: <Calendar /> },
             ];
         }
 

@@ -900,4 +900,21 @@ class DashboardController extends Controller
             return [];
         }
     }
+
+    /**
+     * Student Online Booking Page
+     * 
+     * @param Request $request
+     * @return Response
+     */
+    public function studentOnlineBooking(Request $request): Response
+    {
+        $user = auth()->user();
+        
+        if (!$user || !$user->isStudent()) {
+            abort(403, 'Only students can access this page.');
+        }
+
+        return Inertia::render('Students/OnlineBooking');
+    }
 }

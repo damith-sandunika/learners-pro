@@ -36,6 +36,7 @@ Route::middleware(['auth', 'verified', 'role:student'])->prefix('student')->name
     Route::get('/progress', [DashboardController::class, 'studentProgress'])->name('progress');
     Route::get('/payments', [DashboardController::class, 'studentPayments'])->name('payments');
     Route::get('/quizzes', [DashboardController::class, 'studentQuizzes'])->name('quizzes');
+    Route::get('/online-booking', [DashboardController::class, 'studentOnlineBooking'])->name('online-booking');
 });
 
 // Instructor routes - Instructor role only

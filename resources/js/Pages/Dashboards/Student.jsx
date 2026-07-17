@@ -22,8 +22,6 @@ const getProfilePictureUrl = (profilePicture) => {
 };
 
 export default function Student({ student, error, categoryTasks = [], examTasks = [], bestQuizScore = null, availableQuizzes = [] }) {
-    const [activeTab, setActiveTab] = useState('overview');
-
     const { data: bookingData, setData: setBookingData, post: postBooking, processing: bookingProcessing, errors: bookingErrors, reset: resetBooking, recentlySuccessful: bookingSuccessful } = useForm({
         booking_date: '',
         booking_time: '',
@@ -109,13 +107,6 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
             </div>
         );
     };
-
-    const tabs = [
-        { id: 'overview', name: 'Overview', icon: GraduationCap },
-        { id: 'payments', name: 'Payments', icon: DollarSign },
-        { id: 'quiz', name: 'Quiz', icon: BookOpen },
-        { id: 'booking', name: 'Online Booking', icon: Calendar },
-    ];
     
     return (
         <AuthenticatedLayout>
@@ -159,15 +150,15 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
 
             <div className="space-y-6">
                 {/* Welcome Hero Section */}
-                <div className="rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 backdrop-blur-xl border border-indigo-300 shadow-sm p-8 md:p-12 text-white">
-                    <div className="flex items-center space-x-6">
+                <div className="rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 backdrop-blur-xl border border-indigo-300 shadow-sm p-6 md:p-8 text-white">
+                    <div className="flex items-center space-x-4 md:space-x-6">
                         {(() => {
                             const profilePicUrl = getProfilePictureUrl(student.profile_picture);
                             return profilePicUrl ? (
                                 <img
                                     src={profilePicUrl}
                                     alt={student.full_name}
-                                    className="w-20 h-20 md:w-24 md:h-24 rounded-2xl object-cover border-4 border-white/30 shadow-xl"
+                                    className="w-16 h-16 md:w-20 md:h-20 rounded-2xl object-cover border-4 border-white/30 shadow-xl"
                                     onError={(e) => {
                                         e.target.style.display = 'none';
                                         e.target.nextSibling.style.display = 'flex';
@@ -176,19 +167,19 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                             ) : null;
                         })()}
                         <div
-                            className={`${student.profile_picture ? 'hidden' : 'flex'} w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-white/20 backdrop-blur-sm items-center justify-center shadow-sm`}
+                            className={`${student.profile_picture ? 'hidden' : 'flex'} w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-white/20 backdrop-blur-sm items-center justify-center shadow-sm`}
                         >
-                            <User className="w-10 h-10 md:w-12 md:h-12 text-white" />
+                            <User className="w-8 h-8 md:w-10 md:h-10 text-white" />
                         </div>
                         <div className="flex-1 min-w-0">
-                            <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold mb-2 truncate">Welcome {student.full_name}!</h2>
-                            <p className="text-sm sm:text-base md:text-lg text-white/90">Track your learning journey and stay updated on your progress.</p>
-                            <div className="mt-4">
+                            <h2 className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold mb-1 md:mb-2 truncate">Welcome {student.full_name}!</h2>
+                            <p className="text-xs sm:text-sm md:text-base text-white/90">Track your learning journey and stay updated on your progress.</p>
+                            <div className="mt-3 md:mt-4">
                                 <Link
                                     href={getRoute('student.progress')}
-                                    className="inline-flex items-center space-x-2 px-6 py-3 bg-white text-indigo-600 rounded-lg font-bold transition-all duration-200 shadow-sm hover:shadow-xl hover:bg-white/95"
+                                    className="inline-flex items-center space-x-2 px-4 py-2 text-sm bg-white text-indigo-600 rounded-lg font-bold transition-all duration-200 shadow-sm hover:shadow-xl hover:bg-white/95"
                                 >
-                                    <Calendar className="w-5 h-5" />
+                                    <Calendar className="w-4 h-4" />
                                     <span>View My Progress</span>
                                 </Link>
                             </div>
@@ -291,97 +282,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                     )}
                 </div>
 
-                {/* Tabs */}
-                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-                    <div className="border-b border-slate-200 overflow-x-auto no-scrollbar">
-                        <nav className="flex space-x-6 px-4 sm:space-x-8 sm:px-6 whitespace-nowrap min-w-max" aria-label="Tabs">
-                            {tabs.map((tab) => {
-                                const Icon = tab.icon;
-                                const isActive = activeTab === tab.id;
-                                return (
-                                    <button
-                                        key={tab.id}
-                                        onClick={() => setActiveTab(tab.id)}
-                                        className={`
-                                            flex items-center space-x-2 py-4 px-1 border-b-2 font-medium text-sm transition-all
-                                            ${isActive
-                                                ? 'border-indigo-500 text-slate-900'
-                                                : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
-                                            }
-                                        `}
-                                    >
-                                        <Icon className="w-5 h-5" />
-                                        <span>{tab.name}</span>
-                                    </button>
-                                );
-                            })}
-                        </nav>
-                    </div>
-                </div>
-
-                {/* Tab Content */}
-                {/* Online Booking Tab */}
-                {activeTab === 'booking' && (
-                    <div className="space-y-6">
-                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                            <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6 flex items-center space-x-2">
-                                <Calendar className="w-6 h-6 text-indigo-600" />
-                                <span>Request a New Session</span>
-                            </h3>
-
-                            {bookingSuccessful && (
-                                <div className="mb-6 px-4 py-3 bg-green-50 border border-green-200 rounded-lg flex items-center space-x-3">
-                                    <CheckCircle2 className="w-5 h-5 text-green-600" />
-                                    <p className="text-sm font-medium text-green-800">Your session has been requested successfully! Your branch will be notified.</p>
-                                </div>
-                            )}
-
-                            <form onSubmit={submitBooking} className="max-w-md space-y-4">
-                                <div>
-                                    <label htmlFor="booking_date" className="block text-sm font-bold text-slate-900 mb-2">
-                                        Date
-                                    </label>
-                                    <input
-                                        type="date"
-                                        id="booking_date"
-                                        value={bookingData.booking_date}
-                                        onChange={(e) => setBookingData('booking_date', e.target.value)}
-                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm"
-                                        required
-                                        min={new Date().toISOString().split('T')[0]}
-                                    />
-                                    {bookingErrors.booking_date && <p className="mt-1 text-sm text-red-600">{bookingErrors.booking_date}</p>}
-                                </div>
-                                <div>
-                                    <label htmlFor="booking_time" className="block text-sm font-bold text-slate-900 mb-2">
-                                        Time
-                                    </label>
-                                    <input
-                                        type="time"
-                                        id="booking_time"
-                                        value={bookingData.booking_time}
-                                        onChange={(e) => setBookingData('booking_time', e.target.value)}
-                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm"
-                                        required
-                                    />
-                                    {bookingErrors.booking_time && <p className="mt-1 text-sm text-red-600">{bookingErrors.booking_time}</p>}
-                                </div>
-                                <div className="pt-2">
-                                    <button
-                                        type="submit"
-                                        disabled={bookingProcessing}
-                                        className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
-                                    >
-                                        {bookingProcessing ? 'Requesting...' : 'Request Session'}
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                )}
-
-                {/* Overview Tab */}
-                {activeTab === 'overview' && (
+                {/* Overview Section */}
                     <div className="space-y-6">
                         {/* Quick Stats */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -476,99 +377,7 @@ export default function Student({ student, error, categoryTasks = [], examTasks 
                             </div>
                         )}
                     </div>
-                )}
-
-                {/* Payments Tab */}
-                {activeTab === 'payments' && (
-                    <div className="space-y-6">
-                        {/* Financial Summary Card */}
-                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                            <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6">Financial Summary</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                <div>
-                                    <dt className="text-sm font-medium text-slate-700 mb-2">Package Price</dt>
-                                    <dd className="text-lg sm:text-2xl lg:text-3xl font-bold text-slate-900">
-                                        {formatCurrency(student.package_price)}
-                                    </dd>
-                                </div>
-                                <div>
-                                    <dt className="text-sm font-medium text-slate-700 mb-2">Total Paid</dt>
-                                    <dd className="text-lg sm:text-2xl lg:text-3xl font-bold text-green-600">
-                                        {formatCurrency(student.paid_amount)}
-                                    </dd>
-                                </div>
-                                <div>
-                                    <dt className="text-sm font-medium text-slate-700 mb-2">Remaining Balance</dt>
-                                    <dd className={`text-3xl font-bold ${
-                                        student.balance > 0 ? 'text-red-600' : 'text-green-600'
-                                    }`}>
-                                        {formatCurrency(student.balance)}
-                                    </dd>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Payment History */}
-                        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                            <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-6">Payment History</h3>
-                            {student.payments && student.payments.length > 0 ? (
-                                <div className="overflow-x-auto">
-                                    <table className="min-w-full divide-y divide-slate-200">
-                                        <thead className="bg-slate-200/50 backdrop-blur-sm">
-                                            <tr>
-                                                <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Receipt #</th>
-                                                <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Date</th>
-                                                <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Amount</th>
-                                                <th className="px-6 py-3 text-left text-xs font-bold text-slate-900 uppercase">Remarks</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="bg-white divide-y divide-slate-200">
-                                            {student.payments.map((payment) => (
-                                                <tr key={payment.id} className="hover:bg-white/60 transition-colors">
-                                                    <td className="px-6 py-4 text-sm text-slate-900 font-medium">
-                                                        #{payment.id}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-sm text-slate-700">
-                                                        {formatDate(payment.payment_date)}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-sm text-slate-900 font-semibold">
-                                                        {formatCurrency(payment.amount)}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-sm text-slate-700">
-                                                        {payment.remarks || '-'}
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            ) : (
-                                <div className="text-center py-12">
-                                    <DollarSign className="w-16 h-16 text-slate-400 mx-auto mb-4" />
-                                    <p className="text-slate-700 font-medium">No payments recorded yet.</p>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                )}
-
-                {/* Quiz Tab */}
-                {activeTab === 'quiz' && (
-                    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                        <div className="text-center py-12">
-                            <BookOpen className="w-16 h-16 text-indigo-600 mx-auto mb-4" />
-                            <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900 mb-2">Theory Quiz Practice</h3>
-                            <p className="text-slate-900 font-semibold mb-6">Test your knowledge with multiple choice questions.</p>
-                            <Link
-                                href={getRoute('quiz.available')}
-                                className="inline-flex items-center space-x-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
-                            >
-                                <BookOpen className="w-5 h-5" />
-                                <span>Take Quiz</span>
-                            </Link>
-                        </div>
-                    </div>
-                )}
+                
             </div>
         </AuthenticatedLayout>
     );
