@@ -8,8 +8,8 @@
         <title inertia>{{ config('app.name', 'Sisira Driving Training School') }}</title>
 
         <!-- SEO Meta Tags -->
-        <meta name="description" content="Sisira Driving Training School provides professional driving lessons in Sri Lanka. Government approved, experienced instructors, and modern vehicles to help you get your driving license safely and quickly.">
-        <meta name="keywords" content="Driving School Sri Lanka, Sisira Learners, Driving License, Driving Lessons, Moneragala Driving School, Professional Driving Instructors">
+        <meta name="description" content="Sisira Driving Training School (Sisira Learners) provides professional driving lessons in Monaragala, Sri Lanka. Experienced instructors, modern vehicles, and government-approved courses to get your driving license safely.">
+        <meta name="keywords" content="sisiradrivingtraining school, sisira learners, driving school, monaragala learners, driving school monaragala, driving school sri lanka, get driving license monaragala, best driving school in moneragala, driving instructors monaragala">
         <meta name="author" content="Sisira Driving Training School">
         
         @php

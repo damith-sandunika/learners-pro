@@ -355,7 +355,11 @@ export default function Home({ categories, branches, teamInstructors, stats, set
 
         {/* ===== MAIN PAGE ===== */}
         <div className="font-sans text-slate-800 antialiased overflow-x-hidden bg-slate-50">
-            <Head title="Sisira Driving Training School" />
+            <Head>
+                <title>Sisira Driving Training School | Monaragala Learners</title>
+                <meta name="description" content="Sisira Driving Training School (Sisira Learners) provides professional driving lessons in Monaragala, Sri Lanka. Experienced instructors, modern vehicles, and government-approved courses to get your driving license safely." />
+                <meta name="keywords" content="sisiradrivingtraining school, sisira learners, driving school, monaragala learners, driving school monaragala, driving school sri lanka, get driving license monaragala, best driving school in moneragala, driving instructors monaragala" />
+            </Head>
 
             {/* Sticky Header Wrapper */}
             <div className="sticky top-0 z-50 w-full shadow-sm">
