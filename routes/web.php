@@ -126,7 +126,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/exam-trials/exam/assign', [\App\Http\Controllers\ExamTrialController::class, 'assignExam'])->name('exam-trials.assign-exam');
         Route::post('/exam-trials/trial/assign', [\App\Http\Controllers\ExamTrialController::class, 'assignTrial'])->name('exam-trials.assign-trial');
         Route::post('/exam-trials/exam/result', [\App\Http\Controllers\ExamTrialController::class, 'markExamResult'])->name('exam-trials.mark-exam');
-        Route::post('/exam-trials/trial/result', [\App\Http\Controllers\ExamTrialController::class, 'markTrialResult'])->name('exam-trials.mark-trial');        
+        Route::post('/exam-trials/trial/result', [\App\Http\Controllers\ExamTrialController::class, 'markTrialResult'])->name('exam-trials.mark-trial');
+        Route::post('/exam-trials/exam/bulk-result', [\App\Http\Controllers\ExamTrialController::class, 'markBulkExamResult'])->name('exam-trials.mark-bulk-exam');
+        Route::post('/exam-trials/trial/bulk-result', [\App\Http\Controllers\ExamTrialController::class, 'markBulkTrialResult'])->name('exam-trials.mark-bulk-trial');
     });
 
 

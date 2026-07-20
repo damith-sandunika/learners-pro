@@ -98,7 +98,7 @@ class SessionService extends BaseService
      * @return PracticalSession
      * @throws \Exception
      */
-    public function bookSession(array $data): PracticalSession
+    public function bookSession(array $data, bool $skipConflictCheck = false): PracticalSession
     {
         $user = $this->getUser();
 
@@ -167,44 +167,46 @@ class SessionService extends BaseService
                 throw new \Exception('Session date, start time, and end time are required.');
             }
 
-            // Prevent double booking: Check for overlapping sessions with the same vehicle (only for Practical sessions)
-            if (isset($data['session_type']) && $data['session_type'] === 'Practical' && isset($data['vehicle_id']) && $data['vehicle_id']) {
-                $vehicleConflict = PracticalSession::where('branch_id', $branchId)
-                    ->where('vehicle_id', $data['vehicle_id'])
-                    ->where('session_date', $data['session_date'])
-                    ->where('status', '!=', SessionStatus::CANCELED->value) // Exclude canceled sessions
-                    ->where(function ($query) use ($data) {
-                        // Check for time overlap: new session overlaps with existing session
-                        // Overlap occurs when: (new_start < existing_end) AND (new_end > existing_start)
-                        $query->whereRaw('? < end_time AND ? > start_time', [
-                            $data['start_time'],
-                            $data['end_time']
-                        ]);
-                    })
-                    ->exists();
+            if (!$skipConflictCheck) {
+                // Prevent double booking: Check for overlapping sessions with the same vehicle (only for Practical sessions)
+                if (isset($data['session_type']) && $data['session_type'] === 'Practical' && isset($data['vehicle_id']) && $data['vehicle_id']) {
+                    $vehicleConflict = PracticalSession::where('branch_id', $branchId)
+                        ->where('vehicle_id', $data['vehicle_id'])
+                        ->where('session_date', $data['session_date'])
+                        ->where('status', '!=', SessionStatus::CANCELED->value) // Exclude canceled sessions
+                        ->where(function ($query) use ($data) {
+                            // Check for time overlap: new session overlaps with existing session
+                            // Overlap occurs when: (new_start < existing_end) AND (new_end > existing_start)
+                            $query->whereRaw('? < end_time AND ? > start_time', [
+                                $data['start_time'],
+                                $data['end_time']
+                            ]);
+                        })
+                        ->exists();
 
-                if ($vehicleConflict) {
-                    throw new \Exception('This vehicle is already booked for another session at the selected time.');
+                    if ($vehicleConflict) {
+                        throw new \Exception('This vehicle is already booked for another session at the selected time.');
+                    }
                 }
-            }
 
-            // Prevent double booking: Check for overlapping sessions with the same instructor
-            if (isset($data['instructor_id']) && !empty($data['instructor_id'])) {
-                $instructorConflict = PracticalSession::where('branch_id', $branchId)
-                    ->where('instructor_id', $data['instructor_id'])
-                    ->where('session_date', $data['session_date'])
-                    ->where('status', '!=', SessionStatus::CANCELED->value) // Exclude canceled sessions
-                    ->where(function ($query) use ($data) {
-                        // Check for time overlap
-                        $query->whereRaw('? < end_time AND ? > start_time', [
-                            $data['start_time'],
-                            $data['end_time']
-                        ]);
-                    })
-                    ->exists();
+                // Prevent double booking: Check for overlapping sessions with the same instructor
+                if (isset($data['instructor_id']) && !empty($data['instructor_id'])) {
+                    $instructorConflict = PracticalSession::where('branch_id', $branchId)
+                        ->where('instructor_id', $data['instructor_id'])
+                        ->where('session_date', $data['session_date'])
+                        ->where('status', '!=', SessionStatus::CANCELED->value) // Exclude canceled sessions
+                        ->where(function ($query) use ($data) {
+                            // Check for time overlap
+                            $query->whereRaw('? < end_time AND ? > start_time', [
+                                $data['start_time'],
+                                $data['end_time']
+                            ]);
+                        })
+                        ->exists();
 
-                if ($instructorConflict) {
-                    throw new \Exception('This instructor is already assigned to another session at the selected time.');
+                    if ($instructorConflict) {
+                        throw new \Exception('This instructor is already assigned to another session at the selected time.');
+                    }
                 }
             }
 

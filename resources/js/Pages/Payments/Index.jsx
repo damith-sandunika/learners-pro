@@ -9,9 +9,11 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
-import { Download, FileText, DollarSign } from 'lucide-react';
+import { Download, FileText, DollarSign, Plus } from 'lucide-react';
+import NewPaymentModal from './NewPaymentModal';
 
-export default function Index({ payments, filters }) {
+export default function Index({ payments, filters, students }) {
+    const [isNewPaymentModalOpen, setIsNewPaymentModalOpen] = useState(false);
     const [dateFrom, setDateFrom] = useState(filters?.date_from || '');
     const [dateTo, setDateTo] = useState(filters?.date_to || '');
 
@@ -78,18 +80,30 @@ export default function Index({ payments, filters }) {
                     <form onSubmit={handleFilter} className="p-4 md:p-6">
                         <div className="flex items-center justify-between mb-4">
                             <h3 className="text-lg font-semibold text-slate-900">Filter Payments</h3>
-                            <a
-                                href={route('reports.monthly-revenue')}
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    window.location.href = route('reports.monthly-revenue');
-                                }}
-                                className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
-                            >
-                                <Download className="w-4 h-4" />
-                                <span className="hidden sm:inline">Download Monthly Report</span>
-                                <span className="sm:hidden">Download</span>
-                            </a>
+                            <div className="flex space-x-2">
+                                <button
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        setIsNewPaymentModalOpen(true);
+                                    }}
+                                    className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm md:text-base font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
+                                >
+                                    <Plus className="w-4 h-4 md:w-5 md:h-5" />
+                                    <span className="hidden sm:inline">New Payment</span>
+                                </button>
+                                <a
+                                    href={route('reports.monthly-revenue')}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        window.location.href = route('reports.monthly-revenue');
+                                    }}
+                                    className="inline-flex items-center space-x-1 md:space-x-2 px-3 py-1.5 md:px-4 md:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm md:text-base font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
+                                >
+                                    <Download className="w-4 h-4" />
+                                    <span className="hidden sm:inline">Download Monthly Report</span>
+                                    <span className="sm:hidden">Download</span>
+                                </a>
+                            </div>
                         </div>
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-4">
                             <div>
@@ -231,6 +245,12 @@ export default function Index({ payments, filters }) {
                     )}
                 </div>
             </div>
+
+            <NewPaymentModal 
+                isOpen={isNewPaymentModalOpen} 
+                onClose={() => setIsNewPaymentModalOpen(false)} 
+                students={students} 
+            />
         </AuthenticatedLayout>
     );
 }

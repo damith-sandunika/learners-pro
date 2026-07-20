@@ -186,6 +186,75 @@ class ExamTrialController extends Controller
     }
 
     /**
+     * Mark Bulk Exam Results.
+     */
+    public function markBulkExamResult(Request $request)
+    {
+        $user = auth()->user();
+        if (!$user || (!$user->isAdmin() && !$user->isInstructor())) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $request->validate([
+            'results' => ['required', 'array'],
+            'results.*.student_id' => ['required', 'exists:students,id'],
+            'results.*.status' => ['required', 'string', 'in:Passed,Failed,Pending'],
+            'date' => ['required', 'date'],
+        ]);
+
+        DB::transaction(function() use ($request) {
+            foreach ($request->results as $result) {
+                if ($result['status'] === 'Pending') {
+                    continue;
+                }
+                
+                $student = Student::find($result['student_id']);
+                if (!$student) continue;
+
+                $newStatus = $result['status'];
+                
+                if ($newStatus === 'Passed') {
+                    $student->exam_status = 'Passed';
+                    if (!$student->written_exam_date) {
+                        $student->written_exam_date = $request->date;
+                    }
+                    
+                    // Attempt record
+                    $attemptNumber = $student->examAttempts()->count() + 1;
+                    \App\Models\ExamAttempt::create([
+                        'student_id' => $student->id,
+                        'exam_date' => $request->date,
+                        'status' => 'Passed',
+                        'attempt_number' => $attemptNumber,
+                    ]);
+                    
+                    $student->exam_scheduled_date = null;
+                    
+                    if ($student->current_step === 'written_exam') {
+                        $student->current_step = 'trial';
+                    }
+                } elseif ($newStatus === 'Failed') {
+                    $student->exam_status = 'Failed';
+                    
+                    $attemptNumber = $student->examAttempts()->count() + 1;
+                    \App\Models\ExamAttempt::create([
+                        'student_id' => $student->id,
+                        'exam_date' => $request->date,
+                        'status' => 'Failed',
+                        'attempt_number' => $attemptNumber,
+                    ]);
+                    
+                    $student->exam_scheduled_date = null;
+                }
+                
+                $student->save();
+            }
+        });
+
+        return redirect()->back()->with('success', 'Bulk exam results marked successfully.');
+    }
+
+    /**
      * Mark Trial Result.
      */
     public function markTrialResult(Request $request)
@@ -254,5 +323,87 @@ class ExamTrialController extends Controller
         });
 
         return redirect()->back()->with('success', 'Trial results marked successfully.');
+    }
+
+    /**
+     * Mark Bulk Trial Results.
+     */
+    public function markBulkTrialResult(Request $request)
+    {
+        $user = auth()->user();
+        if (!$user || (!$user->isAdmin() && !$user->isInstructor())) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $request->validate([
+            'results' => ['required', 'array'],
+            'results.*.student_id' => ['required', 'exists:students,id'],
+            'results.*.category_results' => ['required', 'array'],
+            'results.*.category_results.*.category_id' => ['required', 'exists:license_categories,id'],
+            'results.*.category_results.*.status' => ['required', 'in:pass,fail,pending'],
+            'date' => ['required', 'date'],
+        ]);
+
+        $errors = [];
+
+        DB::transaction(function() use ($request, &$errors) {
+            foreach ($request->results as $result) {
+                $student = Student::find($result['student_id']);
+                if (!$student) continue;
+                
+                if ($student->balance > 0) {
+                    $errors[] = "{$student->full_name} has outstanding balance of LKR " . number_format($student->balance, 2);
+                    continue;
+                }
+
+                foreach ($result['category_results'] as $catResult) {
+                    $categoryId = $catResult['category_id'];
+                    $status = $catResult['status'];
+                    
+                    if ($status === 'pending') {
+                        continue; // No change
+                    }
+                    
+                    $pivotData = [
+                        'status' => $status,
+                        'result_date' => $request->date,
+                    ];
+                    
+                    if ($status === 'pass') {
+                        $pivotData['retake_date'] = null;
+                    }
+                    
+                    $student->licenseCategories()->updateExistingPivot($categoryId, $pivotData);
+                }
+                
+                // Check if all categories are passed
+                $allCategoriesPassed = $student->licenseCategories()
+                    ->wherePivot('status', 'pass')
+                    ->count() === $student->licenseCategories()->count() && $student->licenseCategories()->count() > 0;
+
+                if ($allCategoriesPassed && $student->current_step === 'trial') {
+                    $student->current_step = 'license_issued';
+                    $student->trial_status = 'Passed';
+                    $student->save();
+                } elseif (!$allCategoriesPassed && $student->current_step === 'license_issued') {
+                    $student->current_step = 'trial';
+                    $student->trial_status = 'Failed';
+                    $student->save();
+                } elseif (!$allCategoriesPassed) {
+                    // Determine if any are failed
+                    $anyFailed = $student->licenseCategories()->wherePivot('status', 'fail')->count() > 0;
+                    if ($anyFailed) {
+                        $student->trial_status = 'Failed';
+                    }
+                    $student->save();
+                }
+            }
+        });
+
+        if (count($errors) > 0) {
+            return redirect()->back()->with('error', 'Some trials could not be marked: ' . implode(', ', $errors));
+        }
+
+        return redirect()->back()->with('success', 'Bulk trial results marked successfully.');
     }
 }

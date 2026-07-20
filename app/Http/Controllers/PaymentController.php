@@ -54,9 +54,14 @@ class PaymentController extends Controller
 
         $payments = $this->paymentService->getAllPayments($filters, 15);
 
+        $students = \App\Models\Student::with(['payments' => function ($query) {
+            $query->orderBy('payment_date', 'desc')->orderBy('created_at', 'desc');
+        }])->orderBy('full_name')->get(['id', 'full_name', 'index_number', 'nic', 'package_price', 'paid_amount', 'balance']);
+
         return Inertia::render('Payments/Index', [
             'payments' => $payments,
             'filters' => $filters,
+            'students' => $students,
         ]);
     }
 

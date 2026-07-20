@@ -20,7 +20,6 @@ export default function Index({ sessions, filters, students, vehicles, instructo
     const [deleteSessionId, setDeleteSessionId] = useState(null);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [deleting, setDeleting] = useState(false);
-    const [showBulkModal, setShowBulkModal] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedStudents, setSelectedStudents] = useState([]);
     
@@ -60,26 +59,6 @@ export default function Index({ sessions, filters, students, vehicles, instructo
         });
     }
     
-    // Bulk booking form
-    const { data: bulkData, setData: setBulkData, post: postBulk, processing: bulkProcessing, errors: bulkErrors, reset: resetBulk } = useForm({
-        session_type: 'Practical',
-        session_date: '',
-        start_time: '',
-        end_time: '',
-        instructor_id: '',
-        vehicle_id: '',
-        student_ids: [],
-        task_ids: [],
-        task_names: [],
-    });
-
-    // Sync selectedStudents with form data
-    useEffect(() => {
-        if (selectedStudents.length > 0) {
-            setBulkData('student_ids', selectedStudents.map(s => s.id));
-        }
-    }, [selectedStudents]);
-
     /**
      * Handle filter form submission
      */
@@ -197,25 +176,25 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                 </div>
                 
                     <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
-                        <button
-                            onClick={() => setShowBulkModal(true)}
+                        <Link
+                            href={route('sessions.create')}
                             className="inline-flex items-center space-x-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
                         >
                             <Users className="w-5 h-5" />
                             <span>Book Class / Group Session</span>
-                        </button>
+                        </Link>
                     </div>
                 </div>
                 {/* Mobile & Tablet Action Buttons */}
                 <div className="flex lg:hidden justify-end mt-4">
                     <div className="flex flex-wrap gap-2">
-                        <button
-                            onClick={() => setShowBulkModal(true)}
+                        <Link
+                            href={route('sessions.create')}
                             className="inline-flex items-center space-x-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-bold transition-all duration-200 shadow-sm hover:shadow-xl"
                         >
                             <Users className="w-5 h-5" />
                             <span>Book Class / Group Session</span>
-                        </button>
+                        </Link>
                     </div>
                 </div>
             </div>
@@ -331,23 +310,46 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                                                 {group.instructor?.name || 'Not Assigned'}
                                             </td>
                                             <td className="px-4 md:px-6 py-4">
-                                                <div className="flex flex-wrap gap-2">
-                                                    {group.sessions.map(s => (
-                                                        <Link
-                                                            key={s.id}
-                                                            href={route('students.show', s.student_id)}
-                                                            title={s.student?.full_name}
-                                                            className={`inline-flex items-center px-2 py-1 text-xs font-bold rounded-full border transition-all ${
-                                                                s.is_present === true 
-                                                                    ? 'bg-green-100 text-green-800 border-green-300 hover:bg-green-200' 
-                                                                    : s.is_present === false 
-                                                                        ? 'bg-red-100 text-red-800 border-red-300 hover:bg-red-200' 
-                                                                        : 'bg-slate-100 text-slate-800 border-slate-300 hover:bg-slate-200'
-                                                            }`}
-                                                        >
-                                                            {s.student?.full_name?.split(' ')[0] || 'Unknown'}
-                                                        </Link>
-                                                    ))}
+                                                <div className="group relative">
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {group.sessions.slice(0, 3).map(s => (
+                                                            <Link
+                                                                key={s.id}
+                                                                href={route('students.show', s.student_id)}
+                                                                title={s.student?.full_name}
+                                                                className={`inline-flex items-center px-2 py-1 text-xs font-bold rounded-full border transition-all ${
+                                                                    s.is_present === true 
+                                                                        ? 'bg-green-100 text-green-800 border-green-300 hover:bg-green-200' 
+                                                                        : s.is_present === false 
+                                                                            ? 'bg-red-100 text-red-800 border-red-300 hover:bg-red-200' 
+                                                                            : 'bg-slate-100 text-slate-800 border-slate-300 hover:bg-slate-200'
+                                                                }`}
+                                                            >
+                                                                {s.student?.full_name?.split(' ')[0] || 'Unknown'}
+                                                            </Link>
+                                                        ))}
+                                                        {group.sessions.length > 3 && (
+                                                            <div className="relative inline-flex">
+                                                                <span className="inline-flex items-center px-2 py-1 text-xs font-bold rounded-full border bg-slate-100 text-slate-800 border-slate-300 cursor-help">
+                                                                    +{group.sessions.length - 3} more
+                                                                </span>
+                                                                <div className="absolute left-0 bottom-full mb-2 hidden group-hover:block w-64 bg-slate-800 text-white text-xs rounded-lg shadow-xl z-50 p-2">
+                                                                    <div className="flex flex-wrap gap-1">
+                                                                        {group.sessions.slice(3).map(s => (
+                                                                            <Link
+                                                                                key={s.id}
+                                                                                href={route('students.show', s.student_id)}
+                                                                                className="px-2 py-1 bg-slate-700 hover:bg-slate-600 rounded whitespace-nowrap transition-colors"
+                                                                            >
+                                                                                {s.student?.full_name?.split(' ')[0] || 'Unknown'}
+                                                                            </Link>
+                                                                        ))}
+                                                                    </div>
+                                                                    <div className="absolute left-4 top-full w-2 h-2 bg-slate-800 transform rotate-45 -mt-1"></div>
+                                                                </div>
+                                                            </div>
+                                                        )}
+                                                    </div>
                                                 </div>
                                             </td>
                                             <td className="px-4 md:px-6 py-4 whitespace-nowrap">
@@ -708,369 +710,6 @@ export default function Index({ sessions, filters, students, vehicles, instructo
                 processing={deleting}
             />
 
-            {/* Bulk Booking Modal */}
-            {showBulkModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-                    <div className="bg-white/90 backdrop-blur-2xl border border-slate-300 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto m-4">
-                        <div className="p-6 border-b border-slate-300">
-                            <div className="flex items-center justify-between">
-                                <h3 className="text-base sm:text-xl lg:text-2xl font-bold text-slate-900">Book Class / Group Session</h3>
-                                <button
-                                    onClick={() => {
-                                        setShowBulkModal(false);
-                                        resetBulk();
-                                        setSelectedStudents([]);
-                                        setSearchQuery('');
-                                    }}
-                                    className="text-slate-600 hover:text-slate-900 transition-colors"
-                                >
-                                    <X className="w-6 h-6" />
-                                </button>
-                            </div>
-                        </div>
-
-                        <form
-                            onSubmit={(e) => {
-                                e.preventDefault();
-                                // Ensure at least one student is selected
-                                if (selectedStudents.length === 0) {
-                                    alert('Please select at least one student.');
-                                    return;
-                                }
-                                // Ensure vehicle is selected for Practical sessions
-                                if (bulkData.session_type === 'Practical' && !bulkData.vehicle_id) {
-                                    alert('Please select a vehicle for Practical sessions.');
-                                    return;
-                                }
-                                // Map selected students to IDs array
-                                const studentIds = selectedStudents.map(s => s.id);
-                                // Update form data synchronously
-                                setBulkData('student_ids', studentIds);
-                                // Submit using router.post directly with complete data to ensure student_ids is included
-                                postBulk(route('sessions.bulk'), {
-                                    preserveScroll: true,
-                                    onSuccess: () => {
-                                        setShowBulkModal(false);
-                                        resetBulk();
-                                        setSelectedStudents([]);
-                                        setSearchQuery('');
-                                        // Refresh the page data
-                                        router.reload({ only: ['sessions'] });
-                                    },
-                                    onError: (errors) => {
-                                        console.error('Bulk booking errors:', errors);
-                                        // Errors are already displayed via bulkErrors
-                                    },
-                                });
-                            }}
-                            className="p-6 space-y-6"
-                        >
-                            {/* Session Type Toggle */}
-                            <div className="mb-6">
-                                <label className="block text-sm font-bold text-slate-900 mb-3">Session Type</label>
-                                <div className="flex space-x-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setBulkData('session_type', 'Theory');
-                                            setBulkData('vehicle_id', null); // Clear vehicle when switching to Theory
-                                        }}
-                                        className={`flex-1 px-6 py-3 rounded-lg font-bold transition-all ${
-                                            bulkData.session_type === 'Theory'
-                                                ? 'bg-indigo-600 text-white shadow-sm'
-                                                : 'bg-white/50 text-slate-900 border-2 border-slate-300 hover:border-indigo-300'
-                                        }`}
-                                    >
-                                        Theory
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setBulkData('session_type', 'Practical')}
-                                        className={`flex-1 px-6 py-3 rounded-lg font-bold transition-all ${
-                                            bulkData.session_type === 'Practical'
-                                                ? 'bg-indigo-600 text-white shadow-sm'
-                                                : 'bg-white/50 text-slate-900 border-2 border-slate-300 hover:border-indigo-300'
-                                        }`}
-                                    >
-                                        Practical
-                                    </button>
-                                </div>
-                                {bulkErrors.session_type && (
-                                    <p className="text-xs text-red-600 font-bold mt-1">{bulkErrors.session_type}</p>
-                                )}
-                            </div>
-
-                            {/* Session Details */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-sm font-bold text-slate-900 mb-2">
-                                        <Calendar className="w-4 h-4 inline mr-1" />
-                                        Session Date
-                                    </label>
-                                    <input
-                                        type="date"
-                                        value={bulkData.session_date}
-                                        onChange={(e) => setBulkData('session_date', e.target.value)}
-                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
-                                        required
-                                    />
-                                    {bulkErrors.session_date && (
-                                        <p className="text-xs text-red-600 font-bold mt-1">{bulkErrors.session_date}</p>
-                                    )}
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-bold text-slate-900 mb-2">
-                                        <Clock className="w-4 h-4 inline mr-1" />
-                                        Start Time
-                                    </label>
-                                    <input
-                                        type="time"
-                                        value={bulkData.start_time}
-                                        onChange={(e) => setBulkData('start_time', e.target.value)}
-                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
-                                        required
-                                    />
-                                    {bulkErrors.start_time && (
-                                        <p className="text-xs text-red-600 font-bold mt-1">{bulkErrors.start_time}</p>
-                                    )}
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-bold text-slate-900 mb-2">
-                                        <Clock className="w-4 h-4 inline mr-1" />
-                                        End Time
-                                    </label>
-                                    <input
-                                        type="time"
-                                        value={bulkData.end_time}
-                                        onChange={(e) => setBulkData('end_time', e.target.value)}
-                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
-                                        required
-                                    />
-                                    {bulkErrors.end_time && (
-                                        <p className="text-xs text-red-600 font-bold mt-1">{bulkErrors.end_time}</p>
-                                    )}
-                                </div>
-
-                                {/* Vehicle Selection - Only show for Practical sessions */}
-                                {bulkData.session_type === 'Practical' && (
-                                    <div>
-                                        <label className="block text-sm font-bold text-slate-900 mb-2">
-                                            <Car className="w-4 h-4 inline mr-1" />
-                                            Vehicle <span className="text-red-600">*</span>
-                                        </label>
-                                        <select
-                                            value={bulkData.vehicle_id}
-                                            onChange={(e) => setBulkData('vehicle_id', e.target.value)}
-                                            className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
-                                            required={bulkData.session_type === 'Practical'}
-                                        >
-                                            <option value="">Select Vehicle</option>
-                                            {vehicles?.map((vehicle) => (
-                                                <option key={vehicle.id} value={vehicle.id}>
-                                                    {vehicle.vehicle_number} - {vehicle.model}
-                                                </option>
-                                            ))}
-                                        </select>
-                                        {bulkErrors.vehicle_id && (
-                                            <p className="text-xs text-red-600 font-bold mt-1">{bulkErrors.vehicle_id}</p>
-                                        )}
-                                    </div>
-                                )}
-
-                                <div>
-                                    <label className="block text-sm font-bold text-slate-900 mb-2">
-                                        <User className="w-4 h-4 inline mr-1" />
-                                        Instructor (Optional)
-                                    </label>
-                                    <select
-                                        value={bulkData.instructor_id}
-                                        onChange={(e) => setBulkData('instructor_id', e.target.value)}
-                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
-                                    >
-                                        <option value="">Not Assigned</option>
-                                        {instructors?.map((instructor) => (
-                                            <option key={instructor.id} value={instructor.id}>
-                                                {instructor.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    {bulkErrors.instructor_id && (
-                                        <p className="text-xs text-red-600 font-bold mt-1">{bulkErrors.instructor_id}</p>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Task Selection */}
-                            <div>
-                                <label className="block text-sm font-bold text-slate-900 mb-2">
-                                    <GraduationCap className="w-4 h-4 inline mr-1" />
-                                    Assign Tasks (Optional)
-                                </label>
-                                <p className="text-xs text-slate-500 mb-3">
-                                    Selected tasks will be automatically marked as completed for all present students in this session.
-                                </p>
-                                
-                                <div className="max-h-48 overflow-y-auto border border-slate-300 rounded-lg bg-white p-3 space-y-2">
-                                    {bulkData.session_type === 'Theory' ? (
-                                        theoryTasks && theoryTasks.length > 0 ? (
-                                            theoryTasks.map((task) => (
-                                                <label key={task.id} className="flex items-center space-x-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer">
-                                                    <input
-                                                        type="checkbox"
-                                                        value={task.id}
-                                                        checked={(bulkData.task_ids || []).includes(task.id)}
-                                                        onChange={(e) => {
-                                                            const currentIds = bulkData.task_ids || [];
-                                                            if (e.target.checked) {
-                                                                setBulkData('task_ids', [...currentIds, task.id]);
-                                                            } else {
-                                                                setBulkData('task_ids', currentIds.filter(id => id !== task.id));
-                                                            }
-                                                        }}
-                                                        className="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"
-                                                    />
-                                                    <span className="text-sm font-bold text-slate-900">{task.task_name}</span>
-                                                </label>
-                                            ))
-                                        ) : (
-                                            <p className="text-sm text-slate-500 p-2">No theory tasks available.</p>
-                                        )
-                                    ) : (
-                                        practicalTasks && practicalTasks.length > 0 ? (
-                                            practicalTasks.map((taskName, index) => (
-                                                <label key={index} className="flex items-center space-x-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer">
-                                                    <input
-                                                        type="checkbox"
-                                                        value={taskName}
-                                                        checked={(bulkData.task_names || []).includes(taskName)}
-                                                        onChange={(e) => {
-                                                            const currentNames = bulkData.task_names || [];
-                                                            if (e.target.checked) {
-                                                                setBulkData('task_names', [...currentNames, taskName]);
-                                                            } else {
-                                                                setBulkData('task_names', currentNames.filter(name => name !== taskName));
-                                                            }
-                                                        }}
-                                                        className="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"
-                                                    />
-                                                    <span className="text-sm font-bold text-slate-900">{taskName}</span>
-                                                </label>
-                                            ))
-                                        ) : (
-                                            <p className="text-sm text-slate-500 p-2">No practical tasks available.</p>
-                                        )
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Student Selection */}
-                            <div>
-                                <label className="block text-sm font-bold text-slate-900 mb-2">
-                                    <Users className="w-4 h-4 inline mr-1" />
-                                    Select Students
-                                </label>
-                                
-                                {/* Search Box */}
-                                <div className="relative mb-4">
-                                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
-                                    <input
-                                        type="text"
-                                        placeholder="Search by Index Number or Name..."
-                                        value={searchQuery}
-                                        onChange={(e) => setSearchQuery(e.target.value)}
-                                        className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none shadow-sm font-bold"
-                                    />
-                                </div>
-
-                                {/* Student List */}
-                                <div className="max-h-60 overflow-y-auto border border-slate-300 rounded-lg bg-white backdrop-blur-sm p-2 space-y-2">
-                                    {students?.filter(student => {
-                                        if (!searchQuery) return true;
-                                        const query = searchQuery.toLowerCase();
-                                        return (
-                                            student.full_name?.toLowerCase().includes(query) ||
-                                            student.index_number?.toLowerCase().includes(query)
-                                        );
-                                    }).map((student) => {
-                                        const isSelected = selectedStudents.some(s => s.id === student.id);
-                                        return (
-                                            <div
-                                                key={student.id}
-                                                onClick={() => {
-                                                    if (isSelected) {
-                                                        setSelectedStudents(selectedStudents.filter(s => s.id !== student.id));
-                                                    } else {
-                                                        setSelectedStudents([...selectedStudents, student]);
-                                                    }
-                                                }}
-                                                className={`p-3 rounded-lg border-2 cursor-pointer transition-all ${
-                                                    isSelected
-                                                        ? 'bg-indigo-50 border-indigo-500'
-                                                        : 'bg-white/50 border-slate-300 hover:border-indigo-300'
-                                                }`}
-                                            >
-                                                <div className="flex items-center justify-between">
-                                                    <div>
-                                                        <p className="font-bold text-slate-900">{student.full_name}</p>
-                                                        {student.index_number && (
-                                                            <p className="text-xs text-slate-600">Index: {student.index_number}</p>
-                                                        )}
-                                                    </div>
-                                                    {isSelected && (
-                                                        <CheckCircle2 className="w-5 h-5 text-indigo-600" />
-                                                    )}
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-
-                                {selectedStudents.length > 0 && (
-                                    <div className="mt-4 p-3 bg-indigo-50 border border-indigo-300 rounded-lg">
-                                        <p className="text-sm font-bold text-slate-900">
-                                            {selectedStudents.length} student(s) selected
-                                        </p>
-                                    </div>
-                                )}
-
-                                {bulkErrors.student_ids && (
-                                    <p className="text-xs text-red-600 font-bold mt-1">{bulkErrors.student_ids}</p>
-                                )}
-                                {bulkErrors.bulk_booking && (
-                                    <div className="mt-4 p-3 bg-red-50 border-2 border-red-300 rounded-lg">
-                                        <p className="text-sm text-red-700 font-bold">{bulkErrors.bulk_booking}</p>
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Submit Buttons */}
-                            <div className="flex items-center justify-end space-x-3 pt-4 border-t border-slate-300">
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setShowBulkModal(false);
-                                        resetBulk();
-                                        setSelectedStudents([]);
-                                        setSearchQuery('');
-                                    }}
-                                    className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-900 rounded-lg font-bold transition-all"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={bulkProcessing || selectedStudents.length === 0 || (bulkData.session_type === 'Practical' && !bulkData.vehicle_id)}
-                                    className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                                >
-                                    {bulkProcessing ? 'Booking...' : `Book ${selectedStudents.length} ${bulkData.session_type} Session(s)`}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
         </AuthenticatedLayout>
     );
 }

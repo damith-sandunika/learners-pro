@@ -235,6 +235,178 @@ function TrialResultModal({ student, date, onClose }) {
     );
 }
 
+// Bulk Exam Result Modal
+function BulkExamResultModal({ students, date, onClose }) {
+    const [results, setResults] = useState(
+        students.map(s => ({ student_id: s.id, status: s.exam_status || 'Pending' }))
+    );
+    const { post, processing } = useForm({});
+
+    const setStatus = (id, status) => {
+        setResults(results.map(r => r.student_id === id ? { ...r, status } : r));
+    };
+
+    const submit = () => {
+        router.post(route('exam-trials.mark-bulk-exam'), {
+            date,
+            results,
+        }, { preserveScroll: true });
+    };
+
+    return (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+                <div className="flex items-center justify-between px-6 py-4 bg-indigo-600 rounded-t-2xl flex-shrink-0">
+                    <h3 className="text-base font-black text-white">📝 Mark Bulk Exam Results</h3>
+                    <button onClick={onClose} className="text-white/70 hover:text-white"><X className="w-5 h-5" /></button>
+                </div>
+                <div className="p-6 overflow-y-auto space-y-4 bg-slate-50 flex-1">
+                    {students.length === 0 ? (
+                        <p className="text-center text-slate-500 font-medium">No students found.</p>
+                    ) : (
+                        <div className="space-y-3">
+                            {students.map(student => {
+                                const r = results.find(x => x.student_id === student.id);
+                                return (
+                                    <div key={student.id} className="bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between shadow-sm">
+                                        <div>
+                                            <p className="font-bold text-slate-900">{student.full_name}</p>
+                                            <p className="text-xs font-medium text-slate-500">{student.index_number}</p>
+                                        </div>
+                                        <div className="flex gap-2">
+                                            {['Passed', 'Failed', 'Pending'].map(s => (
+                                                <button key={s} type="button" onClick={() => setStatus(student.id, s)}
+                                                    className={`px-4 py-2 rounded-lg text-xs font-black border-2 transition-all capitalize ${
+                                                        r?.status === s
+                                                            ? s === 'Passed' ? 'bg-emerald-600 text-white border-emerald-600'
+                                                            : s === 'Failed' ? 'bg-red-600 text-white border-red-600'
+                                                            : 'bg-slate-600 text-white border-slate-600'
+                                                            : s === 'Passed' ? 'border-emerald-300 text-emerald-700 hover:bg-emerald-50'
+                                                            : s === 'Failed' ? 'border-red-300 text-red-700 hover:bg-red-50'
+                                                            : 'border-slate-300 text-slate-600 hover:bg-slate-50'
+                                                    }`}>
+                                                    {s === 'Passed' ? '✓ Pass' : s === 'Failed' ? '✗ Fail' : '— Skip'}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+                <div className="flex justify-end gap-3 p-4 border-t border-slate-100 bg-white rounded-b-2xl flex-shrink-0">
+                    <button onClick={onClose} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-bold">Cancel</button>
+                    <button onClick={submit} disabled={processing}
+                        className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold disabled:opacity-50 flex items-center gap-2">
+                        <Save className="w-4 h-4" />
+                        {processing ? 'Saving...' : 'Save Results'}
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// Bulk Trial Result Modal
+function BulkTrialResultModal({ students, date, onClose }) {
+    const [results, setResults] = useState(
+        students.map(student => ({
+            student_id: student.id,
+            category_results: (student.license_categories || []).map(c => ({
+                category_id: c.id,
+                status: c.pivot?.status === 'pass' ? 'pass' : 'pending'
+            }))
+        }))
+    );
+    const { post, processing } = useForm({});
+
+    const setStatus = (studentId, catId, status) => {
+        setResults(results.map(r => {
+            if (r.student_id !== studentId) return r;
+            return {
+                ...r,
+                category_results: r.category_results.map(cr => cr.category_id === catId ? { ...cr, status } : cr)
+            };
+        }));
+    };
+
+    const submit = () => {
+        router.post(route('exam-trials.mark-bulk-trial'), {
+            date,
+            results,
+        }, { preserveScroll: true });
+    };
+
+    return (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col">
+                <div className="flex items-center justify-between px-6 py-4 bg-emerald-600 rounded-t-2xl flex-shrink-0">
+                    <h3 className="text-base font-black text-white">🚗 Mark Bulk Trial Results</h3>
+                    <button onClick={onClose} className="text-white/70 hover:text-white"><X className="w-5 h-5" /></button>
+                </div>
+                <div className="p-6 overflow-y-auto space-y-6 bg-slate-50 flex-1">
+                    {students.length === 0 ? (
+                        <p className="text-center text-slate-500 font-medium">No students found.</p>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {students.map(student => {
+                                const cats = student.license_categories || [];
+                                const r = results.find(x => x.student_id === student.id);
+                                return (
+                                    <div key={student.id} className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+                                        <div className="mb-3 pb-3 border-b border-slate-100">
+                                            <p className="font-bold text-slate-900">{student.full_name}</p>
+                                            <p className="text-xs font-medium text-slate-500">{student.index_number}</p>
+                                        </div>
+                                        {cats.length === 0 && (
+                                            <p className="text-xs text-amber-600 font-bold bg-amber-50 p-2 rounded">No categories.</p>
+                                        )}
+                                        <div className="space-y-3 flex-1">
+                                            {cats.map(cat => {
+                                                const cr = r?.category_results.find(x => x.category_id === cat.id);
+                                                return (
+                                                    <div key={cat.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                                        <span className="text-xs font-bold text-slate-700">Cat {cat.letter}</span>
+                                                        <div className="flex gap-1">
+                                                            {['pass', 'fail', 'pending'].map(s => (
+                                                                <button key={s} type="button" onClick={() => setStatus(student.id, cat.id, s)}
+                                                                    className={`px-3 py-1.5 rounded-md text-[10px] font-black border-2 transition-all capitalize ${
+                                                                        cr?.status === s
+                                                                            ? s === 'pass' ? 'bg-emerald-600 text-white border-emerald-600'
+                                                                            : s === 'fail' ? 'bg-red-600 text-white border-red-600'
+                                                                            : 'bg-slate-600 text-white border-slate-600'
+                                                                            : s === 'pass' ? 'border-emerald-300 text-emerald-700 hover:bg-emerald-50'
+                                                                            : s === 'fail' ? 'border-red-300 text-red-700 hover:bg-red-50'
+                                                                            : 'border-slate-300 text-slate-600 hover:bg-slate-50'
+                                                                    }`}>
+                                                                    {s === 'pass' ? '✓ Pass' : s === 'fail' ? '✗ Fail' : '— Skip'}
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+                <div className="flex justify-end gap-3 p-4 border-t border-slate-100 bg-white rounded-b-2xl flex-shrink-0">
+                    <button onClick={onClose} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-bold">Cancel</button>
+                    <button onClick={submit} disabled={processing}
+                        className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-bold disabled:opacity-50 flex items-center gap-2">
+                        <Save className="w-4 h-4" />
+                        {processing ? 'Saving...' : 'Save Results'}
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
 export default function ExamTrialIndex({ selectedDate, activeStudents, examStudents, trialStudents }) {
     const { props } = usePage();
     const user = props?.auth?.user;
@@ -242,6 +414,8 @@ export default function ExamTrialIndex({ selectedDate, activeStudents, examStude
     const [showAssign, setShowAssign] = useState(null); // 'exam' | 'trial'
     const [examResultFor, setExamResultFor] = useState(null);
     const [trialResultFor, setTrialResultFor] = useState(null);
+    const [showBulkExamResult, setShowBulkExamResult] = useState(false);
+    const [showBulkTrialResult, setShowBulkTrialResult] = useState(false);
 
     const navigate = (d) => {
         router.get(route('exam-trials.index'), { date: d }, { preserveScroll: true });
@@ -276,6 +450,14 @@ export default function ExamTrialIndex({ selectedDate, activeStudents, examStude
             {trialResultFor && (
                 <TrialResultModal student={trialResultFor} date={date}
                     onClose={() => setTrialResultFor(null)} />
+            )}
+            {showBulkExamResult && (
+                <BulkExamResultModal students={examStudents} date={date}
+                    onClose={() => setShowBulkExamResult(false)} />
+            )}
+            {showBulkTrialResult && (
+                <BulkTrialResultModal students={trialStudents} date={date}
+                    onClose={() => setShowBulkTrialResult(false)} />
             )}
 
             <div className="space-y-6">
@@ -329,30 +511,35 @@ export default function ExamTrialIndex({ selectedDate, activeStudents, examStude
                                 </div>
                             </div>
                         </div>
-                        <div className="divide-y divide-slate-100">
-                            {(!examStudents || examStudents.length === 0) && (
-                                <div className="py-12 text-center text-slate-400">
+                        <div className="p-6 text-center">
+                            {(!examStudents || examStudents.length === 0) ? (
+                                <div className="py-8 text-center text-slate-400">
                                     <Calendar className="w-10 h-10 mx-auto mb-2 opacity-30" />
                                     <p className="text-sm font-bold">No exams scheduled for this date</p>
                                 </div>
-                            )}
-                            {examStudents?.map(student => (
-                                <div key={student.id} className="flex items-center justify-between px-6 py-4 hover:bg-slate-50 transition-colors">
-                                    <div>
-                                        <p className="font-bold text-slate-900 text-sm">{student.full_name}</p>
-                                        <p className="text-xs text-slate-500 font-medium">{student.index_number} · {student.phone}</p>
+                            ) : (
+                                <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 flex flex-col items-center justify-center space-y-4">
+                                    <div className="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mb-2">
+                                        <Users className="w-8 h-8" />
                                     </div>
-                                    <div className="flex items-center gap-3">
-                                        <StatusBadge status={student.exam_status || 'Pending'} />
-                                        {isAdmin && (
-                                            <button onClick={() => setExamResultFor(student)}
-                                                className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition-colors">
-                                                Mark Result
-                                            </button>
-                                        )}
-                                    </div>
+                                    <h3 className="text-xl font-black text-slate-900">
+                                        {examStudents.length} Students Assigned
+                                    </h3>
+                                    <p className="text-slate-500 font-medium text-sm text-center max-w-sm">
+                                        A batch of {examStudents.length} students is scheduled for the written exam on {formatDate(date)}.
+                                    </p>
+                                    
+                                    {isAdmin && (
+                                        <button 
+                                            onClick={() => setShowBulkExamResult(true)}
+                                            className="mt-4 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow-lg shadow-indigo-200 transition-all flex items-center gap-2"
+                                        >
+                                            <CheckCircle className="w-5 h-5" />
+                                            Mark Results
+                                        </button>
+                                    )}
                                 </div>
-                            ))}
+                            )}
                         </div>
                     </div>
 
@@ -369,53 +556,35 @@ export default function ExamTrialIndex({ selectedDate, activeStudents, examStude
                                 </div>
                             </div>
                         </div>
-                        <div className="divide-y divide-slate-100">
-                            {(!trialStudents || trialStudents.length === 0) && (
-                                <div className="py-12 text-center text-slate-400">
+                        <div className="p-6 text-center">
+                            {(!trialStudents || trialStudents.length === 0) ? (
+                                <div className="py-8 text-center text-slate-400">
                                     <Calendar className="w-10 h-10 mx-auto mb-2 opacity-30" />
                                     <p className="text-sm font-bold">No trials scheduled for this date</p>
                                 </div>
-                            )}
-                            {trialStudents?.map(student => {
-                                const cats = student.license_categories || [];
-                                const anyFail = cats.some(c => c.pivot?.status === 'fail');
-                                const allPass = cats.length > 0 && cats.every(c => c.pivot?.status === 'pass');
-                                return (
-                                    <div key={student.id} className="px-6 py-4 hover:bg-slate-50 transition-colors">
-                                        <div className="flex items-center justify-between mb-2">
-                                            <div>
-                                                <p className="font-bold text-slate-900 text-sm">{student.full_name}</p>
-                                                <p className="text-xs text-slate-500 font-medium">{student.index_number} · {student.phone}</p>
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                                {allPass && <StatusBadge status="pass" />}
-                                                {anyFail && !allPass && <StatusBadge status="fail" />}
-                                                {!allPass && !anyFail && <StatusBadge status="pending" />}
-                                                {isAdmin && (
-                                                    <button onClick={() => setTrialResultFor(student)}
-                                                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-colors">
-                                                        Mark Result
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </div>
-                                        {/* Category pills */}
-                                        {cats.length > 0 && (
-                                            <div className="flex flex-wrap gap-1.5 mt-2">
-                                                {cats.map(cat => (
-                                                    <span key={cat.id} className={`px-2.5 py-1 rounded-full text-xs font-black border ${
-                                                        cat.pivot?.status === 'pass' ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
-                                                        : cat.pivot?.status === 'fail' ? 'bg-red-100 text-red-700 border-red-200'
-                                                        : 'bg-slate-100 text-slate-600 border-slate-200'
-                                                    }`}>
-                                                        Cat {cat.letter} — {cat.pivot?.status || 'pending'}
-                                                    </span>
-                                                ))}
-                                            </div>
-                                        )}
+                            ) : (
+                                <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 flex flex-col items-center justify-center space-y-4">
+                                    <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-2">
+                                        <Users className="w-8 h-8" />
                                     </div>
-                                );
-                            })}
+                                    <h3 className="text-xl font-black text-slate-900">
+                                        {trialStudents.length} Students Assigned
+                                    </h3>
+                                    <p className="text-slate-500 font-medium text-sm text-center max-w-sm">
+                                        A batch of {trialStudents.length} students is scheduled for the practical trial on {formatDate(date)}.
+                                    </p>
+                                    
+                                    {isAdmin && (
+                                        <button 
+                                            onClick={() => setShowBulkTrialResult(true)}
+                                            className="mt-4 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-lg shadow-emerald-200 transition-all flex items-center gap-2"
+                                        >
+                                            <CheckCircle className="w-5 h-5" />
+                                            Mark Results
+                                        </button>
+                                    )}
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>

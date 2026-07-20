@@ -105,10 +105,15 @@ class SessionController extends Controller
             ->orderBy('name')
             ->get();
 
+        $theoryTasks = \App\Models\ExamTask::where('is_active', true)->orderBy('order')->get(['id', 'task_name']);
+        $practicalTasks = \App\Models\CategoryTask::select('task_name')->distinct()->orderBy('task_name')->pluck('task_name');
+
         return Inertia::render('Sessions/Create', [
             'students' => $students,
             'vehicles' => $vehicles,
             'instructors' => $instructors,
+            'theoryTasks' => $theoryTasks,
+            'practicalTasks' => $practicalTasks,
         ]);
     }
 
@@ -528,7 +533,10 @@ class SessionController extends Controller
                         }
 
                         // Book session using service (which handles branch assignment)
-                        $session = $this->sessionService->bookSession($sessionData);
+                        // For bulk bookings, we only check conflicts for the first student
+                        // Subsequent students bypass conflict check since they share the same vehicle/instructor
+                        $skipConflictCheck = $createdCount > 0;
+                        $session = $this->sessionService->bookSession($sessionData, $skipConflictCheck);
                         $createdCount++;
 
                         // Automatically mark selected tasks as completed
