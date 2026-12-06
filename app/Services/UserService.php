@@ -35,9 +35,9 @@ class UserService extends BaseService
         $user = $this->getUser();
         $query = User::query();
 
-        // Super admins see all users, others see only their branch
-        if (!$user || !$user->isSaasAdmin()) {
-            $query->where('branch_id', $user->getBranchId());
+        // SaaS Admins and Company Owners see all users in their DB; branch users see only their branch
+        if (!$user || (!$user->isSaasAdmin() && !$user->isOwner())) {
+            $query->where('branch_id', $user?->getBranchId());
         }
 
         // Exclude students from staff list - they are managed separately
@@ -86,9 +86,9 @@ class UserService extends BaseService
         $user = $this->getUser();
         $query = User::query();
 
-        // Super admins can access any user, others only their branch
-        if (!$user || !$user->isSaasAdmin()) {
-            $query->where('branch_id', $user->getBranchId());
+        // SaaS Admins and Company Owners can access any user in their DB; others only their branch
+        if (!$user || (!$user->isSaasAdmin() && !$user->isOwner())) {
+            $query->where('branch_id', $user?->getBranchId());
         }
 
         return $query->with('branch')->findOrFail($id);
@@ -130,16 +130,15 @@ class UserService extends BaseService
 
         $user = User::create($data);
 
-        // Send welcome email to staff (not for super_admin or student)
+        // Queue welcome email to staff (not for super_admin or manager)
         $role = $data['role'] ?? $user->getRawOriginal('role');
         if (!in_array($role, [UserRole::SAAS_ADMIN->value, UserRole::MANAGER->value], true)) {
             if (!empty($user->email) && filter_var($user->email, FILTER_VALIDATE_EMAIL)) {
                 try {
-                    Mail::to($user->email)->send(new WelcomeStaffMail($user));
+                    Mail::to($user->email)->queue(new WelcomeStaffMail($user));
                 } catch (\Exception $e) {
-                    \Log::warning('Failed to send welcome email to staff: ' . $e->getMessage(), [
+                    \Log::warning('Failed to queue welcome email to staff: ' . $e->getMessage(), [
                         'user_id' => $user->id,
-                        'email' => $user->email,
                     ]);
                 }
             }

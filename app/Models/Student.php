@@ -3,39 +3,16 @@
 namespace App\Models;
 
 use App\ExamStatus;
+use App\Models\Concerns\HasStudentRelationships;
 use App\Models\Scopes\BranchScope;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
-
-/**
- * Student Model
- * 
- * Represents a learner/student enrolled in a driving school branch.
- * Each student is strictly isolated to their branch for security.
- * 
- * @package App\Models
- */
 use App\Traits\BelongsToBranch;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Student extends Model
 {
-    use BelongsToBranch;
+    use BelongsToBranch, SoftDeletes, HasStudentRelationships;
 
-    use SoftDeletes;
-
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
     protected $fillable = [
         'branch_id',
         'user_id',
@@ -89,11 +66,6 @@ class Student extends Model
         'exam_attempt_number',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -127,175 +99,27 @@ class Student extends Model
         ];
     }
 
-    /**
-     * Calculate and update the balance based on package price and paid amount.
-     * 
-     * @return void
-     */
     public function calculateBalance(): void
     {
         $this->balance = $this->package_price - $this->paid_amount;
         $this->save();
     }
 
-    /**
-     * The "booted" method of the model.
-     * 
-     * Applies the BranchScope Global Scope to automatically filter
-     * students by the authenticated user's branch_id.
-     * Super admins (with null branch_id) can see all students.
-     * 
-     * @return void
-     */
     protected static function booted(): void
     {
-        // Apply Global Scope for multi-tenancy security
-        // This ensures users can ONLY see data from their branch
         static::addGlobalScope(new BranchScope);
 
-        // Delete physical files when student is deleted from the system
         static::deleting(function ($student) {
-            $filesToPurge = [
-                $student->profile_picture,
-                $student->nic_copy_path,
-                $student->medical_report_path,
-                $student->application_form_path,
-            ];
-            
-            foreach ($filesToPurge as $filePath) {
-                if ($filePath) {
+            foreach (['profile_picture', 'nic_copy_path', 'medical_report_path', 'application_form_path'] as $col) {
+                if ($student->$col) {
                     try {
-                        \Illuminate\Support\Facades\Storage::disk('public')->delete($filePath);
-                    } catch (\Exception $e) {
-                        \Illuminate\Support\Facades\Log::warning("Failed to delete file for deleted student: {$filePath}");
+                        \Illuminate\Support\Facades\Storage::disk('public')->delete($student->$col);
+                    } catch (\Exception) {
+                        \Illuminate\Support\Facades\Log::warning("Failed to delete file for deleted student: {$student->$col}");
                     }
                 }
             }
         });
-    }
-
-    /**
-     * Get the branch that owns this student.
-     * 
-     * @return BelongsTo
-     */
-    public function branch(): BelongsTo
-    {
-        return $this->belongsTo(Branch::class);
-    }
-
-    /**
-     * Get the user account associated with this student.
-     * 
-     * @return BelongsTo
-     */
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
-    }
-
-    /**
-     * Get all payments made by this student.
-     * 
-     * @return HasMany
-     */
-    public function payments(): HasMany
-    {
-        return $this->hasMany(Payment::class);
-    }
-
-    /**
-     * Get all practical sessions for this student.
-     * 
-     * @return HasMany
-     */
-    public function practicalSessions(): HasMany
-    {
-        return $this->hasMany(PracticalSession::class);
-    }
-
-    /**
-     * Get all documents for this student.
-     * 
-     * @return HasMany
-     */
-    public function documents(): HasMany
-    {
-        return $this->hasMany(StudentDocument::class);
-    }
-
-    /**
-     * Get all logbook entries for this student.
-     * 
-     * @return HasMany
-     */
-    public function logbooks(): HasMany
-    {
-        return $this->hasMany(StudentLogbook::class);
-    }
-
-
-
-    /**
-     * Get all tasks for this student.
-     * 
-     * @return HasMany
-     */
-    public function tasks(): HasMany
-    {
-        return $this->hasMany(StudentTask::class)->orderBy('order');
-    }
-
-    /**
-     * Get all exam attempts for this student.
-     * 
-     * @return HasMany
-     */
-    public function examAttempts(): HasMany
-    {
-        return $this->hasMany(ExamAttempt::class)->orderBy('attempt_number', 'desc');
-    }
-
-    /**
-     * Get all license categories for this student (many-to-many).
-     * 
-     * @return BelongsToMany
-     */
-    public function licenseCategories(): BelongsToMany
-    {
-        return $this->belongsToMany(LicenseCategory::class, 'student_license_categories')
-            ->withPivot('status', 'result_date', 'retake_date')
-            ->withTimestamps();
-    }
-
-    /**
-     * Get all exam task completions for this student (session-based).
-     * 
-     * @return HasMany
-     */
-    public function examTaskCompletions(): HasMany
-    {
-        return $this->hasMany(StudentExamTaskCompletion::class)->orderBy('date', 'desc')->orderBy('start_time', 'desc');
-    }
-
-    /**
-     * Get all exam tasks for this student (simple completion tracking).
-     * 
-     * @return HasMany
-     */
-    public function examTasks(): HasMany
-    {
-        return $this->hasMany(StudentExamTask::class)->orderBy('exam_task_id');
-    }
-
-    /**
-     * Get all task completion sessions for this student.
-     * 
-     * @return HasMany
-     */
-    public function taskCompletions(): HasMany
-    {
-        return $this->hasMany(StudentTaskCompletion::class)->orderBy('date', 'desc')->orderBy('start_time', 'desc');
     }
 
     /**

@@ -32,8 +32,8 @@ class EnsureBranchAccess
     {
         $user = Auth::user();
 
-        // Super admins can access all branches
-        if ($user && $user->isSaasAdmin()) {
+        // SaaS Admins and Company Owners have global access across all branches in their DB
+        if ($user && ($user->isSaasAdmin() || $user->isOwner())) {
             return $next($request);
         }
 

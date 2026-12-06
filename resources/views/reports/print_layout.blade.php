@@ -236,10 +236,11 @@
     <!-- School Name Header -->
     <div class="school-header">
         <div class="school-logo-container">
-            @if(file_exists(public_path('images/logo.png')))
-                <img src="{{ asset('images/logo.png') }}" class="school-logo" alt="Logo">
+            @php $printDiskLogo = \App\Support\BrandHelper::diskLogoPath(); @endphp
+            @if(file_exists($printDiskLogo))
+                <img src="{{ asset(str_replace(public_path() . DIRECTORY_SEPARATOR, '', $printDiskLogo)) }}" class="school-logo" alt="Logo">
             @endif
-            <h1 class="school-name">SISIRA DRIVING TRAINING SCHOOL</h1>
+            <h1 class="school-name">{{ strtoupper(\App\Support\BrandHelper::name()) }}</h1>
         </div>
         @if(isset($branch))
             <div class="branch-info">

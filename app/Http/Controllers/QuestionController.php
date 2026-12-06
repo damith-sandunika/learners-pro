@@ -3,181 +3,79 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreQuestionRequest;
+use App\Models\Quiz;
 use App\Services\QuestionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/**
- * Question Controller
- * 
- * Handles all question-related HTTP requests.
- * Uses QuestionService for business logic.
- * Questions are global (not branch-specific) for standardized testing.
- * 
- * @package App\Http\Controllers
- */
 class QuestionController extends Controller
 {
-    /**
-     * Question Service instance.
-     * 
-     * @var QuestionService
-     */
-    protected QuestionService $questionService;
+    private const IMAGE_FIELDS = [
+        'question_image',
+        'option_a_image',
+        'option_b_image',
+        'option_c_image',
+        'option_d_image',
+    ];
 
-    /**
-     * Constructor.
-     * 
-     * @param QuestionService $questionService
-     */
-    public function __construct(QuestionService $questionService)
-    {
-        $this->questionService = $questionService;
-    }
+    public function __construct(protected QuestionService $questionService) {}
 
-    /**
-     * Display a listing of questions for a specific quiz.
-     * 
-     * @param Request $request
-     * @return Response
-     */
     public function index(Request $request): Response
     {
-        $user = auth()->user();
-        
-        if (!$user || !$user->isSaasAdmin()) {
-            abort(403, 'Only Super Admins can access this page.');
-        }
-
-        $filters = [
-            'search' => $request->get('search'),
-            'quiz_id' => $request->get('quiz_id'),
-        ];
-
-        $questions = $this->questionService->getAllQuestions($filters, 15);
-        
-        // Get quiz if quiz_id is provided
-        $quiz = null;
-        if ($filters['quiz_id']) {
-            $quiz = \App\Models\Quiz::find($filters['quiz_id']);
-        }
+        $this->authorizeSuperAdmin();
+        $filters = $request->only(['search', 'quiz_id']);
 
         return Inertia::render('Examination/Questions', [
-            'questions' => $questions,
+            'questions' => $this->questionService->getAllQuestions($filters, 15),
             'filters' => $filters,
-            'quiz' => $quiz,
+            'quiz' => !empty($filters['quiz_id']) ? Quiz::find($filters['quiz_id']) : null,
         ]);
     }
 
-    /**
-     * Show the form for creating a new question.
-     * 
-     * @param \App\Models\Quiz $quiz
-     * @return Response
-     */
-    public function create(\App\Models\Quiz $quiz): Response
+    public function create(Quiz $quiz): Response
     {
-        $user = auth()->user();
-        
-        if (!$user || !$user->isSaasAdmin()) {
-            abort(403, 'Only Super Admins can create questions.');
-        }
-
-        return Inertia::render('Examination/QuestionCreate', [
-            'quiz' => $quiz,
-        ]);
+        $this->authorizeSuperAdmin();
+        return Inertia::render('Examination/QuestionCreate', ['quiz' => $quiz]);
     }
 
-    /**
-     * Store a newly created question.
-     * 
-     * @param \App\Models\Quiz $quiz
-     * @param StoreQuestionRequest $request
-     * @return RedirectResponse
-     */
-    public function store(\App\Models\Quiz $quiz, StoreQuestionRequest $request): RedirectResponse
+    public function store(Quiz $quiz, StoreQuestionRequest $request): RedirectResponse
     {
-        $user = auth()->user();
-        
-        if (!$user || !$user->isSaasAdmin()) {
-            abort(403, 'Only Super Admins can create questions.');
-        }
+        $this->authorizeSuperAdmin();
 
         try {
             $data = $request->validated();
-            
-            // Ensure quiz_id is set from route parameter
             $data['quiz_id'] = $quiz->id;
-            
-            // Handle image uploads - store in quiz_images folder
-            $imageFields = ['question_image', 'option_a_image', 'option_b_image', 'option_c_image', 'option_d_image'];
-            foreach ($imageFields as $field) {
-                if ($request->hasFile($field)) {
-                    $file = $request->file($field);
-                    $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                    $path = $file->storeAs('quiz_images', $filename, 'public');
-                    $data[$field] = $path;
-                }
-            }
-            
-            $question = $this->questionService->createQuestion($data);
+            $data = $this->handleImageUploads($request, $data);
 
-            return redirect()
-                ->route('examination.show', $quiz->id)
-                ->with('success', 'Question added successfully.');
+            $this->questionService->createQuestion($data);
+
+            return redirect()->route('examination.show', $quiz->id)->with('success', 'Question added successfully.');
         } catch (\Exception $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('error', 'Failed to add question: ' . $e->getMessage());
+            Log::error('Question create failed', ['quiz_id' => $quiz->id, 'error' => $e->getMessage()]);
+            return redirect()->back()->withInput()->with('error', 'Failed to add question.');
         }
     }
 
-    /**
-     * Show the form for editing the specified question.
-     * 
-     * @param int $id
-     * @return Response
-     */
     public function edit(int $id): Response
     {
-        $user = auth()->user();
-        
-        if (!$user || !$user->isSaasAdmin()) {
-            abort(403, 'Only Super Admins can edit questions.');
-        }
-
-        $question = $this->questionService->getQuestionById($id);
-
+        $this->authorizeSuperAdmin();
         return Inertia::render('Examination/QuestionEdit', [
-            'question' => $question,
+            'question' => $this->questionService->getQuestionById($id),
         ]);
     }
 
-    /**
-     * Update the specified question.
-     * 
-     * @param Request|StoreQuestionRequest $request
-     * @param int $id
-     * @return RedirectResponse
-     */
     public function update(Request|StoreQuestionRequest $request, int $id): RedirectResponse
     {
-        $user = auth()->user();
-        
-        if (!$user || !$user->isSaasAdmin()) {
-            abort(403, 'Only Super Admins can update questions.');
-        }
+        $this->authorizeSuperAdmin();
 
         try {
-            // Validate the request - handle both Request and StoreQuestionRequest
-            if ($request instanceof StoreQuestionRequest) {
-                $data = $request->validated();
-            } else {
-                // Manual validation for POST requests (file uploads)
-                $data = $request->validate([
+            $data = $request instanceof StoreQuestionRequest
+                ? $request->validated()
+                : $request->validate([
                     'quiz_id' => ['required', 'integer', 'exists:quizzes,id'],
                     'question_text' => ['required', 'string', 'max:2000'],
                     'question_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:5120'],
@@ -192,83 +90,60 @@ class QuestionController extends Controller
                     'correct_option' => ['required', 'string', 'in:A,B,C,D'],
                     'explanation' => ['nullable', 'string', 'max:2000'],
                 ]);
-            }
-            
-            // Handle image uploads - store in quiz_images folder
-            $imageFields = ['question_image', 'option_a_image', 'option_b_image', 'option_c_image', 'option_d_image'];
-            foreach ($imageFields as $field) {
-                if ($request->hasFile($field)) {
-                    // Delete old image if exists
-                    $question = $this->questionService->getQuestionById($id);
-                    if ($question->$field && \Storage::disk('public')->exists($question->$field)) {
-                        \Storage::disk('public')->delete($question->$field);
-                    }
-                    
-                    $file = $request->file($field);
-                    $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                    $path = $file->storeAs('quiz_images', $filename, 'public');
-                    $data[$field] = $path;
-                }
-            }
-            
+
+            $existing = $this->questionService->getQuestionById($id);
+            $data = $this->handleImageUploads($request, $data, $existing);
             $question = $this->questionService->updateQuestion($id, $data);
 
             $quizId = $data['quiz_id'] ?? $question->quiz_id;
-            $redirectRoute = $quizId 
-                ? route('examination.show', $quizId)
-                : route('examination.index');
+            $redirectRoute = $quizId ? route('examination.show', $quizId) : route('examination.index');
 
-            return redirect()
-                ->to($redirectRoute)
-                ->with('success', 'Question updated successfully.');
+            return redirect()->to($redirectRoute)->with('success', 'Question updated successfully.');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('error', 'Failed to update question: ' . $e->getMessage());
+            Log::error('Question update failed', ['question_id' => $id, 'error' => $e->getMessage()]);
+            return redirect()->back()->withInput()->with('error', 'Failed to update question.');
         }
     }
 
-    /**
-     * Remove the specified question.
-     * 
-     * @param Request $request
-     * @param int $id
-     * @return RedirectResponse
-     */
-    public function destroy(Request $request, int $id): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
-        $user = auth()->user();
-        
-        if (!$user || !$user->isSaasAdmin()) {
-            abort(403, 'Only Super Admins can delete questions.');
-        }
+        $this->authorizeSuperAdmin();
 
         try {
             $question = $this->questionService->getQuestionById($id);
             $quizId = $question->quiz_id;
-            
-            // Delete associated images
-            $imageFields = ['question_image', 'option_a_image', 'option_b_image', 'option_c_image', 'option_d_image'];
-            foreach ($imageFields as $field) {
-                if ($question->$field && \Storage::disk('public')->exists($question->$field)) {
-                    \Storage::disk('public')->delete($question->$field);
-                }
-            }
-            
             $this->questionService->deleteQuestion($id);
 
-            $redirectRoute = $quizId 
-                ? route('examination.show', $quizId)
-                : route('examination.index');
-
-            return redirect()
-                ->to($redirectRoute)
-                ->with('success', 'Question deleted successfully.');
+            return redirect()->route('examination.show', $quizId)->with('success', 'Question deleted successfully.');
         } catch (\Exception $e) {
-            return redirect()
-                ->back()
-                ->with('error', 'Failed to delete question: ' . $e->getMessage());
+            Log::error('Question delete failed', ['question_id' => $id, 'error' => $e->getMessage()]);
+            return redirect()->back()->with('error', 'Failed to delete question.');
+        }
+    }
+
+    private function handleImageUploads(Request $request, array $data, $existing = null): array
+    {
+        foreach (self::IMAGE_FIELDS as $field) {
+            if (!$request->hasFile($field)) {
+                continue;
+            }
+            if ($existing && $existing->$field && Storage::disk('public')->exists($existing->$field)) {
+                Storage::disk('public')->delete($existing->$field);
+            }
+            $file = $request->file($field);
+            $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $data[$field] = $file->storeAs('quiz_images', $filename, 'public');
+        }
+        return $data;
+    }
+
+    private function authorizeSuperAdmin(): void
+    {
+        $user = auth()->user();
+        if (!$user || !$user->isSaasAdmin()) {
+            abort(403, 'Only Super Admins can manage questions.');
         }
     }
 }

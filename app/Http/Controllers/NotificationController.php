@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Notifications\GetNotificationsPageAction;
 use App\Models\Notification;
 use App\Services\PushNotificationService;
 use App\Services\FcmNotificationService;
@@ -18,6 +19,13 @@ class NotificationController extends Controller
     {
         $this->pushService = $pushService;
         $this->fcmService = $fcmService;
+    }
+
+    public function index(GetNotificationsPageAction $action): Response
+    {
+        return Inertia::render('Notifications/Index', [
+            'notifications' => $action->execute(auth()->user()),
+        ]);
     }
 
     /**

@@ -5,11 +5,9 @@ namespace App\Http\Controllers;
 use App\Services\BranchService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Inertia\Response;
 use Inertia\Inertia;
-use Intervention\Image\ImageManager;
-use Intervention\Image\Drivers\Gd\Driver;
-use Intervention\Image\Encoders\WebpEncoder;
 
 /**
  * Branch Controller
@@ -90,22 +88,17 @@ class BranchController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'address' => ['nullable', 'string', 'max:500'],
             'phone' => ['nullable', 'string', 'max:20'],
-            'owner_name' => ['required', 'string', 'max:255'],
-            'owner_email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'owner_password' => ['required', 'string', 'min:6'],
         ], [
             'name.required' => 'Branch name is required.',
-            'owner_email.unique' => 'An account with this email already exists.',
         ]);
 
         $data = $request->only(['name', 'address', 'phone']);
-        $ownerData = $request->only(['owner_name', 'owner_email', 'owner_password']);
 
         try {
-            $this->branchService->createBranchWithOwner($data, $ownerData);
+            $this->branchService->createBranch($data);
 
             return redirect()->route('branches.index')
-                ->with('success', 'Branch created successfully.');
+                ->with('success', 'Branch created successfully. You can assign Branch Managers and Staff from Staff Management.');
         } catch (\Exception $e) {
             return redirect()->back()
                 ->withInput()

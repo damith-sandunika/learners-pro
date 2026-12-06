@@ -29,13 +29,13 @@ class BranchService extends BaseService
     {
         $user = $this->getUser();
 
-        if ($user && $user->isSaasAdmin()) {
+        if ($user && ($user->isOwner() || $user->isSaasAdmin())) {
             return Branch::withCount(['students', 'users', 'payments', 'vehicles'])
                 ->orderBy('name')
                 ->get();
         }
 
-        // Regular users see only their branch
+        // Branch-scoped users see only their branch
         return Branch::where('id', $user->getBranchId())
             ->withCount(['students', 'users', 'payments', 'vehicles'])
             ->get();
@@ -52,8 +52,8 @@ class BranchService extends BaseService
     {
         $user = $this->getUser();
 
-        // Super admins can view any branch
-        if ($user && $user->isSaasAdmin()) {
+        // Company Owners can view any branch in their company
+        if ($user && ($user->isOwner() || $user->isSaasAdmin())) {
             return Branch::with([
                 'students' => function ($query) {
                     $query->orderBy('created_at', 'desc')->limit(100);
@@ -89,53 +89,32 @@ class BranchService extends BaseService
     }
 
     /**
-     * Create a new branch.
-     * 
-     * Only super admins can create branches.
-     * 
-     * @param array $data
-     * @return Branch
-     * @throws \Exception
+     * Create a new branch inside the company.
+     *
+     * Only company owners can create branches.
      */
-    public function createBranchWithOwner(array $data, array $ownerData): Branch
+    public function createBranch(array $data): Branch
     {
         $user = $this->getUser();
 
-        if (!$user || !$user->isSaasAdmin()) {
-            throw new \Exception('Only super admins can create branches.');
+        if (!$user || !$user->isOwner()) {
+            throw new \Exception('Only company owners can create branches.');
         }
 
-        return \Illuminate\Support\Facades\DB::transaction(function () use ($data, $ownerData) {
-            $branch = Branch::create($data);
-
-            User::create([
-                'name' => $ownerData['owner_name'],
-                'email' => $ownerData['owner_email'],
-                'password' => \Illuminate\Support\Facades\Hash::make($ownerData['owner_password']),
-                'role' => \App\UserRole::OWNER->value,
-                'branch_id' => $branch->id,
-            ]);
-
-            return $branch;
-        });
+        return Branch::create($data);
     }
 
     /**
      * Update an existing branch.
-     * 
-     * Only super admins can update branches.
-     * 
-     * @param int $id
-     * @param array $data
-     * @return Branch
-     * @throws \Exception
+     *
+     * Only company owners can update branches.
      */
     public function updateBranch(int $id, array $data): Branch
     {
         $user = $this->getUser();
 
-        if (!$user || !$user->isSaasAdmin()) {
-            throw new \Exception('Only super admins can update branches.');
+        if (!$user || !$user->isOwner()) {
+            throw new \Exception('Only company owners can update branches.');
         }
 
         $branch = Branch::findOrFail($id);
@@ -146,19 +125,15 @@ class BranchService extends BaseService
 
     /**
      * Delete a branch.
-     * 
-     * Only super admins can delete branches.
-     * 
-     * @param int $id
-     * @return bool
-     * @throws \Exception
+     *
+     * Only company owners can delete branches.
      */
     public function deleteBranch(int $id): bool
     {
         $user = $this->getUser();
 
-        if (!$user || !$user->isSaasAdmin()) {
-            throw new \Exception('Only super admins can delete branches.');
+        if (!$user || !$user->isOwner()) {
+            throw new \Exception('Only company owners can delete branches.');
         }
 
         $branch = Branch::findOrFail($id);

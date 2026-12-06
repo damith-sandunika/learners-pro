@@ -14,8 +14,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // MySQL doesn't support altering enum directly, so we use raw SQL
-        DB::statement("ALTER TABLE student_documents MODIFY COLUMN document_type ENUM('NIC', 'NIC_Front', 'NIC_Back', 'Medical', 'Application', 'Other') NOT NULL");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE student_documents MODIFY COLUMN document_type ENUM('NIC', 'NIC_Front', 'NIC_Back', 'Medical', 'Application', 'Other') NOT NULL");
+        }
     }
 
     /**
@@ -23,7 +24,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        // Revert to original enum values
-        DB::statement("ALTER TABLE student_documents MODIFY COLUMN document_type ENUM('NIC', 'Medical', 'Application', 'Other') NOT NULL");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE student_documents MODIFY COLUMN document_type ENUM('NIC', 'Medical', 'Application', 'Other') NOT NULL");
+        }
     }
 };

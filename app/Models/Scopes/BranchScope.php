@@ -37,26 +37,39 @@ class BranchScope implements Scope
      */
     public function apply(Builder $builder, Model $model): void
     {
-        // Get the authenticated user
-        $user = Auth::user();
-
-        // If no user is authenticated, return no results for security
-        if (!$user) {
+        if (!Auth::hasUser()) {
+            // Allow authentication & password reset providers to look up User before login
+            if ($model instanceof \App\Models\User) {
+                return;
+            }
             $builder->whereRaw('1 = 0');
             return;
         }
 
-        // Super admins (with null branch_id) can see all data
-        // No WHERE clause is added, so they see everything
+        $user = Auth::user();
+
+        // SaaS Admins and Company Owners have global access across all branches in their DB
+        if ($user->isSaasAdmin() || $user->isOwner()) {
+            return;
+        }
+
+        // If a non-super-admin user has no branch_id, return no results for security
         if ($user->branch_id === null) {
+            $builder->whereRaw('1 = 0');
             return;
         }
 
         // Regular users can only see data from their branch
         // For models with direct branch_id, filter by it
         // For models like QuizResult that don't have branch_id, filter via relationships
-        if ($model instanceof \App\Models\QuizResult) {
-            // Filter quiz results by student's branch_id
+        if (
+            $model instanceof \App\Models\QuizResult
+            || $model instanceof \App\Models\StudentDocument
+            || $model instanceof \App\Models\StudentTask
+            || $model instanceof \App\Models\StudentExamTask
+            || $model instanceof \App\Models\StudentLogbook
+            || $model instanceof \App\Models\ExamAttempt
+        ) {
             $builder->whereHas('student', function ($query) use ($user) {
                 $query->where('branch_id', $user->branch_id);
             });

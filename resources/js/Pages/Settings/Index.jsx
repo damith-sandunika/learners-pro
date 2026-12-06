@@ -59,10 +59,13 @@ export default function SettingsIndex({ auth, settings }) {
     };
 
     return (
-        <AuthenticatedLayout>
-            <Head title="Branch Settings" />
+        <AuthenticatedLayout
+            pageTitle="Settings"
+            pageSubtitle="Configure company profile, contact details & branding logo"
+        >
+            <Head title="Settings" />
 
-            <div className="max-w-4xl mx-auto p-4 sm:p-8 bg-white shadow sm:rounded-lg mt-6">
+            <div className="max-w-4xl mx-auto p-4 sm:p-6 bg-white border border-slate-200 shadow-xs rounded-xl">
                 <h2 className="text-2xl font-bold text-gray-900 mb-2">Branch Settings</h2>
                 <p className="text-sm text-gray-600 mb-6">Update your branch details and logo. These details will be used on payment receipts.</p>
                 

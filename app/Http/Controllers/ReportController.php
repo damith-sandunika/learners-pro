@@ -84,9 +84,10 @@ class ReportController extends Controller
      * @param Request $request
      * @return \Inertia\Response
      */
-    public function index(Request $request): \Inertia\Response
+    public function index(Request $request, ?string $tab = null): \Inertia\Response
     {
         $user = auth()->user();
+        $activeTab = $tab ?: $request->get('tab', 'payments');
         
         // Get filters
         $dateFrom = $request->get('date_from', now()->startOfMonth()->toDateString());
@@ -95,15 +96,19 @@ class ReportController extends Controller
         
         // Get branches for filter (only for super admin)
         $branches = null;
-        if ($user && $user->isSaasAdmin()) {
+        if ($user && ($user->isSaasAdmin() || $user->isOwner())) {
             $branches = \App\Models\Branch::orderBy('name')->get(['id', 'name']);
         }
 
         // Get report data
-        $reportData = $this->reportService->getComprehensiveReport($dateFrom, $dateTo, $branchId);
+        $reportData = $this->reportService->getComprehensiveReport($dateFrom, $dateTo, $branchId ? (int) $branchId : null);
 
         return \Inertia\Inertia::render('Analytics/Index', [
+            'activeReportTab' => $activeTab,
             'financialSummary' => $reportData['financial_summary'],
+            'paymentsList' => $reportData['payments_list'],
+            'expensesList' => $reportData['expenses_list'],
+            'branchSummary' => $reportData['branch_summary'],
             'studentPerformance' => $reportData['student_performance'],
             'vehicleCosts' => $reportData['vehicle_costs'],
             'outstandingBalances' => $reportData['outstanding_balances'],

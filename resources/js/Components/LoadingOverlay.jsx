@@ -17,7 +17,7 @@ export default function LoadingOverlay({ isVisible = false, message = 'Loading..
 
     if (!render) return null;
 
-    const defaultLogo = "/images/logo.png";
+    const defaultLogo = "/images/Learners%20pro.png";
 
     return (
         <div 

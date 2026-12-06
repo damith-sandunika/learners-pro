@@ -15,6 +15,7 @@ enum UserRole: string
     case SAAS_ADMIN = 'saas_admin';
     case OWNER = 'owner';
     case MANAGER = 'manager';
+    case STAFF = 'staff';
     case INSTRUCTOR = 'instructor';
     case STUDENT = 'student';
 
@@ -66,6 +67,11 @@ enum UserRole: string
     public function isManager(): bool
     {
         return $this === self::MANAGER;
+    }
+
+    public function isStaff(): bool
+    {
+        return $this === self::STAFF;
     }
 
     /**

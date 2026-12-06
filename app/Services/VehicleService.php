@@ -181,88 +181,38 @@ class VehicleService extends BaseService
     {
         $today = \Carbon\Carbon::now()->startOfDay();
         $expiryDate = $today->copy()->addDays($daysAhead);
+        $fields = [
+            'license_expiry' => ['type' => 'license', 'label' => 'License'],
+            'insurance_expiry' => ['type' => 'insurance', 'label' => 'Insurance'],
+            'emission_test_expiry' => ['type' => 'emission_test', 'label' => 'Emission Test'],
+        ];
 
-        // Get all vehicles (Global Scope automatically filters by branch_id)
-        $vehicles = Vehicle::with('branch')->get();
-
-        // Enrich each vehicle with expiry information
-        return $vehicles->map(function ($vehicle) use ($today, $expiryDate) {
-            $expiryInfo = [];
-            
-            // Check license expiry (only if not null and within next 14 days)
-            if ($vehicle->license_expiry) {
-                $licenseDate = \Carbon\Carbon::parse($vehicle->license_expiry)->startOfDay();
-                // Include if date is between today (inclusive) and expiryDate (inclusive)
-                if ($licenseDate->gte($today) && $licenseDate->lte($expiryDate)) {
-                    $daysUntilExpiry = $today->diffInDays($licenseDate, false);
-                    $expiryInfo[] = [
-                        'type' => 'license',
-                        'label' => 'License',
-                        'expiry_date' => $vehicle->license_expiry->format('Y-m-d'),
-                        'days_remaining' => $daysUntilExpiry,
-                        'days_until_expiry' => $daysUntilExpiry,
-                        'is_expired' => false,
-                    ];
+        $items = collect();
+        foreach (Vehicle::with('branch')->get() as $vehicle) {
+            foreach ($fields as $col => $meta) {
+                if (!$vehicle->$col) {
+                    continue;
+                }
+                $date = \Carbon\Carbon::parse($vehicle->$col)->startOfDay();
+                if ($date->gte($today) && $date->lte($expiryDate)) {
+                    $days = $today->diffInDays($date, false);
+                    $items->push([
+                        'vehicle' => $vehicle,
+                        'expiry_info' => [[
+                            'type' => $meta['type'],
+                            'label' => $meta['label'],
+                            'expiry_date' => $vehicle->$col->format('Y-m-d'),
+                            'days_remaining' => $days,
+                            'days_until_expiry' => $days,
+                            'is_expired' => false,
+                        ]],
+                        'days_until_expiry' => $days,
+                    ]);
                 }
             }
-            
-            // Check insurance expiry
-            if ($vehicle->insurance_expiry) {
-                $insuranceDate = \Carbon\Carbon::parse($vehicle->insurance_expiry)->startOfDay();
-                if ($insuranceDate->gte($today) && $insuranceDate->lte($expiryDate)) {
-                    $daysUntilExpiry = $today->diffInDays($insuranceDate, false);
-                    $expiryInfo[] = [
-                        'type' => 'insurance',
-                        'label' => 'Insurance',
-                        'expiry_date' => $vehicle->insurance_expiry->format('Y-m-d'),
-                        'days_remaining' => $daysUntilExpiry,
-                        'days_until_expiry' => $daysUntilExpiry,
-                        'is_expired' => false,
-                    ];
-                }
-            }
-            
-            // Check emission test expiry
-            if ($vehicle->emission_test_expiry) {
-                $emissionDate = \Carbon\Carbon::parse($vehicle->emission_test_expiry)->startOfDay();
-                if ($emissionDate->gte($today) && $emissionDate->lte($expiryDate)) {
-                    $daysUntilExpiry = $today->diffInDays($emissionDate, false);
-                    $expiryInfo[] = [
-                        'type' => 'emission_test',
-                        'label' => 'Emission Test',
-                        'expiry_date' => $vehicle->emission_test_expiry->format('Y-m-d'),
-                        'days_remaining' => $daysUntilExpiry,
-                        'days_until_expiry' => $daysUntilExpiry,
-                        'is_expired' => false,
-                    ];
-                }
-            }
+        }
 
-            // Only include vehicles that have at least one expiring document
-            if (!empty($expiryInfo)) {
-                return [
-                    'vehicle' => $vehicle,
-                    'expiry_info' => $expiryInfo,
-                ];
-            }
-
-            return null;
-        })->filter(function ($item) {
-            // Filter out null items (vehicles with no expiring documents)
-            return $item !== null;
-        })->flatMap(function ($item) {
-            // Expand each vehicle into individual alerts (one per expiry_info)
-            return collect($item['expiry_info'])->map(function ($expiry) use ($item) {
-                return [
-                    'vehicle' => $item['vehicle'],
-                    'expiry_info' => [$expiry], // Single expiry per alert
-                    'days_until_expiry' => $expiry['days_until_expiry'], // For sorting
-                ];
-            });
-        })->sortBy(function ($item) {
-            // Sort by days_until_expiry ascending (most urgent first - fewest days at top)
-            return $item['days_until_expiry'];
-        })->values(); // Re-index collection
+        return $items->sortBy('days_until_expiry')->values();
     }
 }
 

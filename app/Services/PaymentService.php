@@ -8,6 +8,7 @@ use App\Models\Student;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 /**
@@ -82,20 +83,18 @@ class PaymentService extends BaseService
         $user = $this->getUser();
 
         // Ensure student exists and belongs to user's branch (Global Scope handles this)
-        $student = Student::findOrFail($data['student_id']);
+        // Use database transaction with row-level lock to prevent concurrent balance race conditions
+        return DB::transaction(function () use ($data) {
+            $student = Student::lockForUpdate()->findOrFail($data['student_id']);
 
-        // SECURITY: Set branch_id server-side from student - never trust frontend
-        if (!isset($data['branch_id'])) {
+            // SECURITY: Set branch_id server-side from student - never trust frontend
             $data['branch_id'] = $student->branch_id;
-        }
 
-        // Set payment_date to today if not provided
-        if (!isset($data['payment_date'])) {
-            $data['payment_date'] = now();
-        }
+            // Set payment_date to today if not provided
+            if (!isset($data['payment_date'])) {
+                $data['payment_date'] = now();
+            }
 
-        // Use database transaction to ensure atomicity
-        return DB::transaction(function () use ($data, $student) {
             // Create the payment
             $payment = Payment::create($data);
 
@@ -104,13 +103,19 @@ class PaymentService extends BaseService
             $student->balance = round($student->package_price - $student->paid_amount, 2);
             $student->save();
 
-            // Reload student to get updated balance
-            $student->refresh();
+            Log::info('Payment recorded', [
+                'payment_id' => $payment->id,
+                'student_id' => $student->id,
+                'branch_id' => $payment->branch_id,
+                'amount' => $payment->amount,
+                'recorded_by' => auth()->id(),
+            ]);
 
-            // Send payment receipt email to student (queued for background processing)
-            // Only send if student has a valid email address
+            // Queue payment receipt email AFTER transaction commits so SMTP issues never roll back payments
             if (!empty($student->email) && filter_var($student->email, FILTER_VALIDATE_EMAIL)) {
-                Mail::to($student->email)->send(new PaymentReceiptMail($payment, $student));
+                DB::afterCommit(function () use ($payment, $student) {
+                    Mail::to($student->email)->queue(new PaymentReceiptMail($payment, $student));
+                });
             }
 
             return $payment->load(['student', 'branch']);
@@ -146,21 +151,24 @@ class PaymentService extends BaseService
     public function deletePayment(int $id): bool
     {
         return DB::transaction(function () use ($id) {
-            // Global Scope ensures this payment belongs to user's branch
-            // Use withTrashed in case it's already deleted, though findOrFail won't find it normally without withTrashed
-            $payment = Payment::with(['student'])->findOrFail($id);
-            
-            // Adjust student balance
-            if ($payment->student && !$payment->trashed()) {
-                $student = $payment->student;
-                $student->paid_amount = round($student->paid_amount - $payment->amount, 2);
-                // Ensure paid_amount doesn't go below 0 (just in case)
-                if ($student->paid_amount < 0) {
-                    $student->paid_amount = 0;
+            $payment = Payment::lockForUpdate()->findOrFail($id);
+
+            if (!$payment->trashed() && $payment->student_id) {
+                $student = Student::lockForUpdate()->find($payment->student_id);
+                if ($student) {
+                    $student->paid_amount = max(0, round($student->paid_amount - $payment->amount, 2));
+                    $student->balance = round($student->package_price - $student->paid_amount, 2);
+                    $student->save();
                 }
-                $student->balance = round($student->package_price - $student->paid_amount, 2);
-                $student->save();
             }
+
+            Log::warning('Payment deleted', [
+                'payment_id' => $payment->id,
+                'student_id' => $payment->student_id,
+                'branch_id' => $payment->branch_id,
+                'amount' => $payment->amount,
+                'deleted_by' => auth()->id(),
+            ]);
 
             return $payment->delete();
         });

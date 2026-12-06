@@ -1,25 +1,29 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, useForm, Link, usePage } from '@inertiajs/react';
-import { UserPlus, ArrowLeft, Building2 } from 'lucide-react';
-import { useEffect } from 'react';
+import { UserPlus, ArrowLeft } from 'lucide-react';
+import UserFormFields from '@/Components/Users/UserFormFields';
 
 export default function Create({ branches }) {
     const { auth } = usePage().props;
-    
-    // Determine available roles based on current user's role
-    const availableRoles = [];
-    if (auth.user?.role === 'saas_admin') {
-        availableRoles.push(
+
+    const availableRoles = auth.user?.role === 'saas_admin'
+        ? [
             { value: 'saas_admin', label: 'SaaS Admin' },
-            { value: 'owner', label: 'Owner' },
-            { value: 'manager', label: 'Manager' },
-            { value: 'instructor', label: 'Instructor' }
-        );
-    } else {
-        availableRoles.push(
-            { value: 'instructor', label: 'Instructor' }
-        );
-    }
+            { value: 'owner', label: 'Company Owner (Global)' },
+            { value: 'manager', label: 'Branch Manager' },
+            { value: 'staff', label: 'Staff' },
+            { value: 'instructor', label: 'Teacher / Instructor' },
+        ]
+        : auth.user?.role === 'owner'
+            ? [
+                { value: 'manager', label: 'Branch Manager' },
+                { value: 'staff', label: 'Staff' },
+                { value: 'instructor', label: 'Teacher / Instructor' },
+            ]
+            : [
+                { value: 'staff', label: 'Staff' },
+                { value: 'instructor', label: 'Teacher / Instructor' },
+            ];
 
     const { data, setData, post, processing, errors } = useForm({
         name: '',
@@ -30,220 +34,45 @@ export default function Create({ branches }) {
         role: availableRoles[0]?.value || 'instructor',
     });
 
-    const isInstructor = data.role === 'instructor';
-
-    /**
-     * Submit form.
-     */
     const handleSubmit = (e) => {
         e.preventDefault();
-        post(route('users.store'), {
-            preserveScroll: true,
-        });
+        post(route('users.store'), { preserveScroll: true });
     };
 
+    const backLink = (
+        <Link href={route('users.index')} className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-bold border border-slate-200 shadow-xs transition-all">
+            <ArrowLeft className="w-3.5 h-3.5" /><span>Back to Staff</span>
+        </Link>
+    );
+
     return (
-        <AuthenticatedLayout>
+        <AuthenticatedLayout
+            pageTitle="Add New Staff"
+            pageSubtitle="Create a branch manager, office staff or driving instructor account"
+            headerActions={backLink}
+        >
             <Head title="Add New Staff" />
 
-            <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
-                <div className="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
-                    <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
-                        <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
-                        <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
-                        <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
-                        <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
-                    </div>
-                    <div className="relative z-10 flex-1">
-                        <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Add New Staff</h2>
-                        <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Add New Staff</p>
-                    </div>
-                    
-                    <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
-                        <Link
-                            href={route('users.index')}
-                            className="inline-flex items-center space-x-2 px-4 py-2 bg-white/60 hover:bg-white/70 text-slate-900 rounded-lg font-medium transition-all duration-200 border border-white/40"
-                        >
-                            <ArrowLeft className="w-4 h-4" />
-                            <span>Back to Staff</span>
-                        </Link>
-                    </div>
-                </div>
-                {/* Mobile & Tablet Action Buttons */}
-                <div className="flex lg:hidden justify-end mt-4">
-                    <div className="flex flex-wrap gap-2">
-                        <Link
-                            href={route('users.index')}
-                            className="inline-flex items-center space-x-2 px-4 py-2 bg-white/60 hover:bg-white/70 text-slate-900 rounded-lg font-medium transition-all duration-200 border border-white/40"
-                        >
-                            <ArrowLeft className="w-4 h-4" />
-                            <span>Back to Staff</span>
-                        </Link>
-                    </div>
-                </div>
-            </div>
-
-            <div className="space-y-6">
-                <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">
-                    <div className="flex items-center space-x-4 mb-6">
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-sm">
-                            <UserPlus className="w-6 h-6 text-white" />
+            <div className="max-w-4xl mx-auto">
+                <div className="rounded-xl bg-white border border-slate-200 shadow-xs p-4 sm:p-6">
+                    <div className="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
+                        <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-xs shrink-0">
+                            <UserPlus className="w-4 h-4 text-white" />
                         </div>
                         <div>
-                            <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-slate-900">Staff Information</h3>
-                            <p className="text-sm text-slate-700">Add a new staff member to the system</p>
+                            <h3 className="text-sm font-extrabold text-slate-900">Staff Information</h3>
+                            <p className="text-xs text-slate-500">Enter account credentials &amp; role assignment</p>
                         </div>
                     </div>
 
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            {/* Role */}
-                            <div>
-                                <label htmlFor="role" className="block text-sm font-bold text-slate-900 mb-2">
-                                    Role <span className="text-red-600">*</span>
-                                </label>
-                                <select
-                                    id="role"
-                                    value={data.role}
-                                    onChange={(e) => setData('role', e.target.value)}
-                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
-                                    required
-                                >
-                                    {availableRoles.map((role) => (
-                                        <option key={role.value} value={role.value} className="bg-white text-slate-900">
-                                            {role.label}
-                                        </option>
-                                    ))}
-                                </select>
-                                {errors.role && (
-                                    <p className="mt-1 text-sm text-red-600">{errors.role}</p>
-                                )}
-                            </div>
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                        <UserFormFields data={data} setData={setData} errors={errors} availableRoles={availableRoles} branches={branches} />
 
-                            {/* Name */}
-                            <div>
-                                <label htmlFor="name" className="block text-sm font-bold text-slate-900 mb-2">
-                                    Full Name <span className="text-red-600">*</span>
-                                </label>
-                                <input
-                                    type="text"
-                                    id="name"
-                                    value={data.name}
-                                    onChange={(e) => setData('name', e.target.value)}
-                                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
-                                    placeholder="Enter full name"
-                                    required
-                                />
-                                {errors.name && (
-                                    <p className="mt-1 text-sm text-red-600">{errors.name}</p>
-                                )}
-                            </div>
-
-                            {/* Email - Hidden for Instructor */}
-                            {!isInstructor && (
-                                <div>
-                                    <label htmlFor="email" className="block text-sm font-bold text-slate-900 mb-2">
-                                        Email Address <span className="text-red-600">*</span>
-                                    </label>
-                                    <input
-                                        type="email"
-                                        id="email"
-                                        value={data.email}
-                                        onChange={(e) => setData('email', e.target.value)}
-                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
-                                        placeholder="user@example.com"
-                                        required={!isInstructor}
-                                    />
-                                    {errors.email && (
-                                        <p className="mt-1 text-sm text-red-600">{errors.email}</p>
-                                    )}
-                                </div>
-                            )}
-
-                            {/* Password - Hidden for Instructor */}
-                            {!isInstructor && (
-                                <>
-                                    <div>
-                                        <label htmlFor="password" className="block text-sm font-bold text-slate-900 mb-2">
-                                            Password <span className="text-red-600">*</span>
-                                        </label>
-                                        <input
-                                            type="password"
-                                            id="password"
-                                            value={data.password}
-                                            onChange={(e) => setData('password', e.target.value)}
-                                            className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
-                                            placeholder="Minimum 8 characters"
-                                            required={!isInstructor}
-                                        />
-                                        {errors.password && (
-                                            <p className="mt-1 text-sm text-red-600">{errors.password}</p>
-                                        )}
-                                    </div>
-
-                                    <div>
-                                        <label htmlFor="password_confirmation" className="block text-sm font-bold text-slate-900 mb-2">
-                                            Confirm Password <span className="text-red-600">*</span>
-                                        </label>
-                                        <input
-                                            type="password"
-                                            id="password_confirmation"
-                                            value={data.password_confirmation}
-                                            onChange={(e) => setData('password_confirmation', e.target.value)}
-                                            className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
-                                            placeholder="Confirm password"
-                                            required={!isInstructor}
-                                        />
-                                        {errors.password_confirmation && (
-                                            <p className="mt-1 text-sm text-red-600">{errors.password_confirmation}</p>
-                                        )}
-                                    </div>
-                                </>
-                            )}
-
-                            {/* Branch */}
-                            {branches && branches.length > 0 && (
-                                <div>
-                                    <label htmlFor="branch_id" className="block text-sm font-bold text-slate-900 mb-2">
-                                        <Building2 className="w-4 h-4 inline mr-2" />
-                                        Branch
-                                    </label>
-                                    <select
-                                        id="branch_id"
-                                        value={data.branch_id}
-                                        onChange={(e) => setData('branch_id', e.target.value)}
-                                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all"
-                                    >
-                                        <option value="" className="bg-white text-slate-900">Select Branch (Optional)</option>
-                                        {branches.map((branch) => (
-                                            <option key={branch.id} value={branch.id} className="bg-white text-slate-900">
-                                                {branch.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    {errors.branch_id && (
-                                        <p className="mt-1 text-sm text-red-600">{errors.branch_id}</p>
-                                    )}
-                                    <p className="mt-1 text-xs text-slate-600">
-                                        Leave empty for Super Admin or select a branch for staff members.
-                                    </p>
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Form Actions */}
-                        <div className="flex items-center justify-end space-x-4 pt-6 border-t border-slate-200">
-                            <Link
-                                href={route('users.index')}
-                                className="px-6 py-2 bg-white/60 hover:bg-white/70 text-slate-900 rounded-lg font-medium transition-all duration-200 border border-white/40"
-                            >
+                        <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
+                            <Link href={route('users.index')} className="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-bold border border-slate-200 transition-all">
                                 Cancel
                             </Link>
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
+                            <button type="submit" disabled={processing} className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold shadow-xs transition-all disabled:opacity-50">
                                 {processing ? 'Creating...' : 'Create Staff Member'}
                             </button>
                         </div>
@@ -253,4 +82,3 @@ export default function Create({ branches }) {
         </AuthenticatedLayout>
     );
 }
-

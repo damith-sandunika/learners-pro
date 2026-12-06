@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 
 /**
  * Guest Layout
@@ -7,7 +7,10 @@ import { Link } from '@inertiajs/react';
  * Premium Light Glass Theme with custom logo, dot pattern and glowing orbs.
  */
 export default function GuestLayout({ children }) {
-    const defaultLogo = "/images/logo.png";
+    const branding = usePage()?.props?.branding;
+    const defaultLogo = branding?.default_logo_url || '/images/Learners%20pro.png';
+    const logoUrl = branding?.logo_url || defaultLogo;
+    const brandName = branding?.name || 'Learners Pro';
     
     return (
         <div className="relative min-h-screen flex flex-col sm:justify-center items-center pt-10 sm:pt-0 overflow-hidden bg-slate-50">
@@ -25,14 +28,17 @@ export default function GuestLayout({ children }) {
                     <div className="w-28 h-28 mb-4 rounded-[2rem] bg-white shadow-[0_8px_30px_rgb(0,0,0,0.12)] p-4 border border-white flex items-center justify-center relative overflow-hidden">
                         <div className="absolute inset-0 bg-gradient-to-tr from-indigo-50 to-transparent"></div>
                         <img 
-                            src={defaultLogo} 
-                            alt="Logo" 
+                            src={logoUrl} 
+                            alt={brandName} 
                             className="w-full h-full object-contain relative z-10 drop-shadow-sm" 
-                            onError={(e) => { e.target.style.display = 'none'; }}
+                            onError={(e) => {
+                                if (!e.target.src.endsWith('/images/Learners%20pro.png')) e.target.src = defaultLogo;
+                                else e.target.style.display = 'none';
+                            }}
                         />
                     </div>
                     <h1 className="text-3xl font-extrabold text-slate-800 tracking-tight text-center drop-shadow-sm">
-                        Sisila Driving School
+                        {brandName}
                     </h1>
                     <p className="mt-2 text-sm font-bold text-indigo-600 tracking-widest uppercase">
                         Management System

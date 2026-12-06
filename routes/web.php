@@ -46,12 +46,13 @@ Route::prefix('api/firebase')->name('firebase.')->group(function () {
 // Push VAPID public key (public; subscribe/unsubscribe stay protected)
 Route::get('/api/push/vapid-key', [\App\Http\Controllers\Api\PushNotificationController::class, 'getVapidKey'])->name('push.vapid-key.public');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'branch.access', 'shift.gate'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // Notifications routes
+    Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications', [\App\Http\Controllers\NotificationController::class, 'store'])->name('notifications.store');
     Route::delete('/notifications/{id}', [\App\Http\Controllers\NotificationController::class, 'destroy'])->name('notifications.destroy');
     Route::post('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.mark-read');
@@ -80,42 +81,42 @@ Route::middleware('auth')->group(function () {
         Route::delete('/exam-task-completions/{completion}', [\App\Http\Controllers\StudentExamTaskCompletionController::class, 'destroy'])->name('exam-task-completions.destroy');
     });
 
-    // Document routes - Students can upload their own docs, Admins/Managers can manage all
-    Route::post('/students/{student}/documents', [\App\Http\Controllers\DocumentController::class, 'store'])->name('documents.store');
-    Route::get('/documents/{id}/view', [\App\Http\Controllers\DocumentController::class, 'view'])->name('documents.view');
-    Route::get('/documents/{id}/download', [\App\Http\Controllers\DocumentController::class, 'download'])->name('documents.download');
-    Route::delete('/documents/{id}', [\App\Http\Controllers\DocumentController::class, 'destroy'])->name('documents.destroy');
+    // Document, Logbook, Student Tasks & Exam Tasks - Manager/Owner/SaaS Admin only
+    Route::middleware('role:saas_admin,manager,owner')->group(function () {
+        Route::post('/students/{student}/documents', [\App\Http\Controllers\DocumentController::class, 'store'])->name('documents.store');
+        Route::get('/documents/{id}/view', [\App\Http\Controllers\DocumentController::class, 'view'])->name('documents.view');
+        Route::get('/documents/{id}/download', [\App\Http\Controllers\DocumentController::class, 'download'])->name('documents.download');
+        Route::delete('/documents/{id}', [\App\Http\Controllers\DocumentController::class, 'destroy'])->name('documents.destroy');
 
-    // Logbook routes - protected by auth and Global Scope (via student relationship)
-    Route::post('/students/{student}/logbooks', [\App\Http\Controllers\LogbookController::class, 'store'])->name('logbooks.store');
+        Route::post('/students/{student}/logbooks', [\App\Http\Controllers\LogbookController::class, 'store'])->name('logbooks.store');
 
-    // Student Tasks routes - protected by auth and Global Scope (via student relationship)
-    Route::post('/students/{student}/tasks', [\App\Http\Controllers\StudentTaskController::class, 'store'])->name('student-tasks.store');
-    Route::match(['patch', 'post'], '/student-tasks/{task}', [\App\Http\Controllers\StudentTaskController::class, 'update'])->name('student-tasks.update');
-    Route::delete('/student-tasks/{task}', [\App\Http\Controllers\StudentTaskController::class, 'destroy'])->name('student-tasks.destroy');
-    
-    // Exam task routes
-    Route::post('/students/{student}/exam-tasks', [\App\Http\Controllers\StudentExamTaskController::class, 'store'])->name('student-exam-tasks.store');
-    Route::match(['patch', 'post'], '/student-exam-tasks/{examTask}', [\App\Http\Controllers\StudentExamTaskController::class, 'update'])->name('student-exam-tasks.update');
+        Route::post('/students/{student}/tasks', [\App\Http\Controllers\StudentTaskController::class, 'store'])->name('student-tasks.store');
+        Route::match(['patch', 'post'], '/student-tasks/{task}', [\App\Http\Controllers\StudentTaskController::class, 'update'])->name('student-tasks.update');
+        Route::delete('/student-tasks/{task}', [\App\Http\Controllers\StudentTaskController::class, 'destroy'])->name('student-tasks.destroy');
 
-    // Payments routes - Manager/Owner only
+        Route::post('/students/{student}/exam-tasks', [\App\Http\Controllers\StudentExamTaskController::class, 'store'])->name('student-exam-tasks.store');
+        Route::match(['patch', 'post'], '/student-exam-tasks/{examTask}', [\App\Http\Controllers\StudentExamTaskController::class, 'update'])->name('student-exam-tasks.update');
+    });
+
+    // Payments routes - Manager/Owner/Staff
     Route::resource('payments', \App\Http\Controllers\PaymentController::class)->except(['show', 'edit', 'update'])
-        ->middleware('role:manager,owner');
+        ->middleware('role:manager,owner,staff');
     Route::get('/payments/receipt/{id}', [\App\Http\Controllers\PaymentController::class, 'printReceipt'])
         ->name('payments.receipt')
-        ->middleware('role:manager,owner');
+        ->middleware('role:manager,owner,staff');
 
-    // Expenses routes - Manager/Owner only
+    // Expenses routes - Manager/Owner/Staff
     Route::resource('expenses', \App\Http\Controllers\ExpenseController::class)->except(['show', 'create', 'edit'])
-        ->middleware('role:manager,owner');
+        ->middleware('role:manager,owner,staff');
 
-    // Vehicles routes - Manager/Owner only
+    // Vehicles routes - Manager/Owner/Staff
     Route::resource('vehicles', \App\Http\Controllers\VehicleController::class)
-        ->middleware('role:manager,owner');
+        ->middleware('role:manager,owner,staff');
 
-    // Sessions routes - Manager/Owner only
-    Route::middleware('role:manager,owner')->group(function () {
+    // Sessions routes - Manager/Owner/Staff
+    Route::middleware('role:manager,owner,staff')->group(function () {
         Route::resource('sessions', \App\Http\Controllers\SessionController::class);
+        Route::post('/sessions/bulk-attendance', [\App\Http\Controllers\SessionController::class, 'markBulkAttendance'])->name('sessions.bulk-attendance');
         Route::post('/sessions/{id}/update-progress', [\App\Http\Controllers\SessionController::class, 'updateProgress'])->name('sessions.update-progress');
         Route::post('/sessions/bulk', [\App\Http\Controllers\SessionController::class, 'storeBulk'])->name('sessions.bulk');
         Route::put('/sessions/bulk-update', [\App\Http\Controllers\SessionController::class, 'updateBulk'])->name('sessions.bulk-update');
@@ -163,11 +164,17 @@ Route::middleware('auth')->group(function () {
         Route::get('/export/student-performance', [\App\Http\Controllers\ReportController::class, 'exportStudentPerformance'])->name('export.student-performance');
         Route::get('/export/vehicle-costs', [\App\Http\Controllers\ReportController::class, 'exportVehicleCosts'])->name('export.vehicle-costs');
         Route::get('/export/outstanding-balances', [\App\Http\Controllers\ReportController::class, 'exportOutstandingBalances'])->name('export.outstanding-balances');
+        Route::get('/{tab}', [\App\Http\Controllers\ReportController::class, 'index'])
+            ->whereIn('tab', ['payments', 'pending', 'expenses', 'branches', 'performance', 'vehicles'])
+            ->name('tab');
     });
 
-    // DSR Reports routes - Manager/Owner only
-    Route::prefix('reports/dsr')->name('dsr-reports.')->middleware('role:manager,owner')->group(function () {
+    // DSR Reports routes - Manager/Owner/Staff
+    Route::prefix('reports/dsr')->name('dsr-reports.')->middleware('role:manager,owner,staff')->group(function () {
         Route::get('/', [\App\Http\Controllers\DsrReportController::class, 'index'])->name('index');
+        Route::get('/{type}', [\App\Http\Controllers\DsrReportController::class, 'index'])
+            ->whereIn('type', ['dsr-01', 'dsr-02', 'dsr-03', 'dsr-04', 'dsr-05'])
+            ->name('show');
         Route::get('/print/{type}', [\App\Http\Controllers\DsrReportController::class, 'printReport'])->name('print');
         Route::get('/dsr-01/download', [\App\Http\Controllers\DsrReportController::class, 'downloadDsr01'])->name('dsr-01.download');
         Route::get('/dsr-02/download', [\App\Http\Controllers\DsrReportController::class, 'downloadDsr02'])->name('dsr-02.download');
@@ -176,22 +183,37 @@ Route::middleware('auth')->group(function () {
         Route::get('/dsr-05/download', [\App\Http\Controllers\DsrReportController::class, 'downloadDsr05'])->name('dsr-05.download');
     });
 
-    // Branch routes - Super admins can manage all branches
-    // Update accepts POST so form uploads with _method=PUT work (browsers don't send PUT multipart)
+    // SaaS Admin Central Cloud Portal routes
+    Route::middleware('saas_admin')->prefix('saas-admin')->name('saas-admin.')->group(function () {
+        Route::get('/companies', [\App\Http\Controllers\SaasAdmin\CompanyController::class, 'index'])->name('companies.index');
+        Route::get('/companies/create', [\App\Http\Controllers\SaasAdmin\CompanyController::class, 'create'])->name('companies.create');
+        Route::post('/companies', [\App\Http\Controllers\SaasAdmin\CompanyController::class, 'store'])->name('companies.store');
+        Route::post('/companies/{tenant}/toggle-status', [\App\Http\Controllers\SaasAdmin\CompanyController::class, 'toggleStatus'])->name('companies.toggle-status');
+        Route::delete('/companies/{tenant}', [\App\Http\Controllers\SaasAdmin\CompanyController::class, 'destroy'])->name('companies.destroy');
+
+        Route::get('/databases', [\App\Http\Controllers\SaasAdmin\DatabaseController::class, 'index'])->name('databases.index');
+        Route::post('/databases/{tenant}/migrate', [\App\Http\Controllers\SaasAdmin\DatabaseController::class, 'migrate'])->name('databases.migrate');
+        Route::post('/databases/migrate-all', [\App\Http\Controllers\SaasAdmin\DatabaseController::class, 'migrateAll'])->name('databases.migrate-all');
+
+        Route::get('/subscriptions', [\App\Http\Controllers\SaasAdminController::class, 'subscriptions'])->name('subscriptions');
+        Route::get('/deploy', [\App\Http\Controllers\SaasAdminController::class, 'deploy'])->name('deploy');
+        Route::post('/deploy/action', [\App\Http\Controllers\SaasAdminController::class, 'runAction'])->name('deploy.action');
+    });
+
+    // Branch routes - Company Owners manage branches inside their Company
     Route::resource('branches', \App\Http\Controllers\BranchController::class)
         ->except(['update'])
-        ->middleware('saas_admin');
+        ->middleware('role:owner');
     Route::match(['put', 'patch', 'post'], 'branches/{branch}', [\App\Http\Controllers\BranchController::class, 'update'])
-        ->middleware('saas_admin')
+        ->middleware('role:owner')
         ->name('branches.update');
 
-    // User/Staff routes - Super admins and branch owners can manage staff
-    // Update accepts POST so profile photo upload with _method=PUT works
+    // User/Staff routes - SaaS Admin, Company Owner, and Branch Manager (scoped by role)
     Route::resource('users', \App\Http\Controllers\UserController::class)
         ->except(['update'])
-        ->middleware('role:saas_admin,owner');
+        ->middleware('role:saas_admin,owner,manager');
     Route::match(['put', 'patch', 'post'], 'users/{user}', [\App\Http\Controllers\UserController::class, 'update'])
-        ->middleware('role:saas_admin,owner')
+        ->middleware('role:saas_admin,owner,manager')
         ->name('users.update');
 
     // License Categories & Exam Tasks routes - Owner and Manager
@@ -201,6 +223,55 @@ Route::middleware('auth')->group(function () {
     // Exam Tasks routes (for managing theory lessons)
     Route::resource('exam-tasks', \App\Http\Controllers\ExamTaskController::class)
         ->middleware('role:saas_admin,owner,manager');
+
+    // Company Bank Accounts - Owner
+    Route::prefix('bank-accounts')->name('bank-accounts.')->middleware('role:owner')->group(function () {
+        Route::get('/', [\App\Http\Controllers\BankAccountController::class, 'index'])->name('index');
+        Route::post('/', [\App\Http\Controllers\BankAccountController::class, 'store'])->name('store');
+        Route::get('/{bankAccount}', [\App\Http\Controllers\BankAccountController::class, 'show'])->name('show');
+        Route::put('/{bankAccount}', [\App\Http\Controllers\BankAccountController::class, 'update'])->name('update');
+        Route::post('/{bankAccount}/toggle-status', [\App\Http\Controllers\BankAccountController::class, 'toggleStatus'])->name('toggle-status');
+        Route::get('/{bankAccount}/statement/pdf', [\App\Http\Controllers\BankAccountController::class, 'exportPdf'])->name('statement.pdf');
+        Route::post('/{bankAccount}/transact', [\App\Http\Controllers\BankAccountController::class, 'transact'])->name('transact');
+        Route::post('/{bankAccount}/default', [\App\Http\Controllers\BankAccountController::class, 'setDefault'])->name('default');
+        Route::delete('/{bankAccount}', [\App\Http\Controllers\BankAccountController::class, 'destroy'])->name('destroy');
+    });
+
+    // Cash Books & Logs - Owner, Manager, Staff
+    Route::prefix('cash-books')->name('cash-books.')->middleware('role:owner,manager,staff')->group(function () {
+        Route::get('/', [\App\Http\Controllers\CashBookController::class, 'index'])->name('index');
+        Route::get('/logs', [\App\Http\Controllers\CashBookController::class, 'logs'])->name('logs');
+        Route::get('/{session}/pdf', [\App\Http\Controllers\CashBookController::class, 'exportPdf'])->name('pdf');
+        Route::get('/{session}', [\App\Http\Controllers\CashBookController::class, 'show'])->name('show');
+        Route::post('/open', [\App\Http\Controllers\CashBookController::class, 'open'])->name('open');
+        Route::post('/{session}/entry', [\App\Http\Controllers\CashBookController::class, 'addEntry'])->name('entry');
+        Route::post('/{session}/close', [\App\Http\Controllers\CashBookController::class, 'close'])->name('close');
+    });
+
+    // Branch Open/Close & Reopen Requests
+    Route::prefix('branch-shifts')->name('branch-shifts.')->middleware('role:owner,manager,staff')->group(function () {
+        Route::get('/', [\App\Http\Controllers\BranchShiftController::class, 'index'])->name('index');
+        Route::post('/open', [\App\Http\Controllers\BranchShiftController::class, 'open'])->name('open');
+        Route::post('/{shift}/close', [\App\Http\Controllers\BranchShiftController::class, 'close'])->name('close');
+        Route::post('/reopen-request', [\App\Http\Controllers\BranchShiftController::class, 'requestReopen'])->name('reopen-request');
+        Route::post('/reopen-request/{reopenRequest}/review', [\App\Http\Controllers\BranchShiftController::class, 'reviewReopen'])
+            ->middleware('role:owner')
+            ->name('reopen-review');
+    });
+
+    // Notification Templates - SaaS Admin & Owner
+    Route::prefix('notification-templates')->name('notification-templates.')->middleware('role:saas_admin,owner')->group(function () {
+        Route::get('/', [\App\Http\Controllers\NotificationTemplateController::class, 'index'])->name('index');
+        Route::post('/', [\App\Http\Controllers\NotificationTemplateController::class, 'store'])->name('store');
+        Route::put('/{template}', [\App\Http\Controllers\NotificationTemplateController::class, 'update'])->name('update');
+        Route::post('/{template}/toggle', [\App\Http\Controllers\NotificationTemplateController::class, 'toggle'])->name('toggle');
+    });
+
+    // Layout & Theme Customization - SaaS Admin & Owner
+    Route::prefix('layout-settings')->name('layout-settings.')->middleware('role:saas_admin,owner')->group(function () {
+        Route::get('/', [\App\Http\Controllers\LayoutSettingController::class, 'index'])->name('index');
+        Route::post('/', [\App\Http\Controllers\LayoutSettingController::class, 'update'])->name('update');
+    });
 });
 
 require __DIR__.'/auth.php';

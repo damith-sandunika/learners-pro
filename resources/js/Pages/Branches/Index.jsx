@@ -15,69 +15,57 @@ export default function BranchesIndex({ branches }) {
         }
     };
 
+    const addBtn = (
+        <Link
+            href={route('branches.create')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold shadow-xs transition-all"
+        >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Branch</span>
+        </Link>
+    );
+
     return (
-        <AuthenticatedLayout>
+        <AuthenticatedLayout
+            pageTitle="Branches Management"
+            pageSubtitle="Manage company driving school branches"
+            headerActions={addBtn}
+        >
             <Head title="Branches" />
 
-            <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
-                <div className="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
-                    <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
-                        <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
-                        <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
-                        <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
-                        <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
-                    </div>
-                    
-                    <div className="relative z-10 flex-1">
-                        <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Branches Management</h2>
-                        <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Driving School Branches</p>
-                    </div>
-                    
-                    <div className="relative z-10 flex">
-                        <Link
-                            href={route('branches.create')}
-                            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-xl"
-                        >
-                            <Plus className="w-5 h-5" />
-                            <span>Add New Branch</span>
-                        </Link>
-                    </div>
-                </div>
-            </div>
-
-            <div className="py-6">
-                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
+            <div>
+                <div>
                     {branches && branches.length > 0 ? (
-                        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
                             <div className="overflow-x-auto">
-                                <table className="w-full text-left border-collapse">
+                                <table className="w-full text-left border-collapse text-xs">
                                     <thead>
-                                        <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider font-semibold">
-                                            <th className="px-6 py-4">Branch Details</th>
-                                            <th className="px-6 py-4 text-center">Staff Count</th>
-                                            <th className="px-6 py-4 text-center">Student Count</th>
-                                            <th className="px-6 py-4 text-center">Vehicle Count</th>
-                                            <th className="px-6 py-4 text-right">Actions</th>
+                                        <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px] uppercase tracking-wider font-bold">
+                                            <th className="px-3.5 py-2.5">Branch Details</th>
+                                            <th className="px-3.5 py-2.5 text-center">Staff</th>
+                                            <th className="px-3.5 py-2.5 text-center">Students</th>
+                                            <th className="px-3.5 py-2.5 text-center">Vehicles</th>
+                                            <th className="px-3.5 py-2.5 text-right">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100">
                                         {branches.map((branch) => (
-                                            <tr key={branch.id} className="hover:bg-slate-50/50 transition-colors">
-                                                <td className="px-6 py-4">
-                                                    <div className="flex items-center space-x-4">
-                                                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-sm shrink-0">
-                                                            <Building2 className="w-6 h-6 text-white" />
+                                            <tr key={branch.id} className="hover:bg-slate-50/70 transition-colors">
+                                                <td className="px-3.5 py-2.5">
+                                                    <div className="flex items-center gap-2.5">
+                                                        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-xs shrink-0">
+                                                            <Building2 className="w-4 h-4 text-white" />
                                                         </div>
                                                         <div>
-                                                            <h3 className="text-base font-bold text-slate-900">{branch.name}</h3>
+                                                            <h3 className="text-xs font-bold text-slate-900">{branch.name}</h3>
                                                             {branch.address && (
-                                                                <div className="flex items-center text-slate-500 text-sm mt-1">
+                                                                <div className="flex items-center text-slate-500 text-[11px] mt-0.5">
                                                                     <MapPin className="w-3 h-3 mr-1" />
                                                                     {branch.address}
                                                                 </div>
                                                             )}
                                                             {branch.phone && (
-                                                                <div className="flex items-center text-slate-500 text-sm mt-0.5">
+                                                                <div className="flex items-center text-slate-500 text-[11px]">
                                                                     <Phone className="w-3 h-3 mr-1" />
                                                                     {branch.phone}
                                                                 </div>

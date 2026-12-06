@@ -7,8 +7,10 @@ use App\Models\StudentDocument;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Inertia\Inertia;
 
 /**
@@ -31,19 +33,8 @@ class DocumentController extends Controller
     public function store(Request $request, Student $student): RedirectResponse
     {
         $user = auth()->user();
-        
-        // Allow students to upload their own documents, or admins/managers to upload for any student
-        if ($user->isStudent()) {
-            // Students can only upload documents for themselves
-            $currentStudent = \App\Models\Student::where('user_id', $user->id)
-                ->orWhere('email', $user->email)
-                ->first();
-            
-            if (!$currentStudent || $currentStudent->id !== $student->id) {
-                abort(403, 'You can only upload documents for your own account.');
-            }
-        } elseif (!$user->isSaasAdmin() && !$user->isManager()) {
-            // Only students, super admins, and branch managers can upload documents
+
+        if (!$user || (!$user->isSaasAdmin() && !$user->isManager() && !$user->isOwner())) {
             abort(403, 'You do not have permission to upload documents.');
         }
 
@@ -88,9 +79,10 @@ class DocumentController extends Controller
                 ->back()
                 ->with('success', 'Document uploaded successfully.');
         } catch (\Exception $e) {
+            Log::error('Document upload failed', ['student_id' => $student->id, 'error' => $e->getMessage()]);
             return redirect()
                 ->back()
-                ->with('error', 'Failed to upload document: ' . $e->getMessage());
+                ->with('error', 'Failed to upload document. Please try again.');
         }
     }
 
@@ -104,10 +96,11 @@ class DocumentController extends Controller
     {
         try {
             $document = StudentDocument::findOrFail($id);
-            
-            // Verify student exists and belongs to user's branch (via Global Scope)
-            // The document's student relationship will ensure branch isolation
             $student = $document->student;
+
+            if (!$student) {
+                abort(403, 'You do not have permission to access this document.');
+            }
 
             if (!Storage::disk('public')->exists($document->file_path)) {
                 return redirect()
@@ -116,10 +109,13 @@ class DocumentController extends Controller
             }
 
             return Storage::disk('public')->download($document->file_path, $document->file_name);
+        } catch (HttpExceptionInterface $e) {
+            throw $e;
         } catch (\Exception $e) {
+            Log::error('Document download failed', ['document_id' => $id, 'error' => $e->getMessage()]);
             return redirect()
                 ->back()
-                ->with('error', 'Failed to download document: ' . $e->getMessage());
+                ->with('error', 'Failed to download document.');
         }
     }
 
@@ -133,9 +129,11 @@ class DocumentController extends Controller
     {
         try {
             $document = StudentDocument::findOrFail($id);
-            
-            // Verify student exists and belongs to user's branch (via Global Scope)
             $student = $document->student;
+
+            if (!$student) {
+                abort(403, 'You do not have permission to view this document.');
+            }
 
             if (!Storage::disk('public')->exists($document->file_path)) {
                 return redirect()
@@ -144,10 +142,13 @@ class DocumentController extends Controller
             }
 
             return Storage::disk('public')->response($document->file_path, $document->file_name);
+        } catch (HttpExceptionInterface $e) {
+            throw $e;
         } catch (\Exception $e) {
+            Log::error('Document view failed', ['document_id' => $id, 'error' => $e->getMessage()]);
             return redirect()
                 ->back()
-                ->with('error', 'Failed to view document: ' . $e->getMessage());
+                ->with('error', 'Failed to view document.');
         }
     }
 
@@ -160,26 +161,17 @@ class DocumentController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         $user = auth()->user();
-        
+
+        if (!$user || (!$user->isSaasAdmin() && !$user->isManager() && !$user->isOwner())) {
+            abort(403, 'You do not have permission to delete documents.');
+        }
+
         try {
             $document = StudentDocument::findOrFail($id);
-            
-            // Verify student exists and belongs to user's branch (via Global Scope)
             $student = $document->student;
 
-            // Check permissions: Students can only delete their own documents, Admins/Managers can delete any
-            if ($user->isStudent()) {
-                // Students can only delete documents for themselves
-                $currentStudent = \App\Models\Student::where('user_id', $user->id)
-                    ->orWhere('email', $user->email)
-                    ->first();
-                
-                if (!$currentStudent || $currentStudent->id !== $student->id) {
-                    abort(403, 'You can only delete your own documents.');
-                }
-            } elseif (!$user->isSaasAdmin() && !$user->isManager()) {
-                // Only students, super admins, and branch managers can delete documents
-                abort(403, 'You do not have permission to delete documents.');
+            if (!$student) {
+                abort(403, 'You do not have permission to delete this document.');
             }
 
             // Delete file from storage
@@ -193,10 +185,13 @@ class DocumentController extends Controller
             return redirect()
                 ->back()
                 ->with('success', 'Document deleted successfully.');
+        } catch (HttpExceptionInterface $e) {
+            throw $e;
         } catch (\Exception $e) {
+            Log::error('Document delete failed', ['document_id' => $id, 'error' => $e->getMessage()]);
             return redirect()
                 ->back()
-                ->with('error', 'Failed to delete document: ' . $e->getMessage());
+                ->with('error', 'Failed to delete document.');
         }
     }
 }

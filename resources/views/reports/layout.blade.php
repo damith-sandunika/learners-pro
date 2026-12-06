@@ -281,14 +281,15 @@
     <div class="header-container">
         <div class="header-top">
             <div class="header-left">
-                @if(file_exists(public_path('images/logo.png')))
+                @php $reportDiskLogo = \App\Support\BrandHelper::diskLogoPath(); @endphp
+                @if(file_exists($reportDiskLogo))
                     <div class="logo-container">
-                        <img src="{{ public_path('images/logo.png') }}" alt="Logo">
+                        <img src="{{ $reportDiskLogo }}" alt="Logo">
                     </div>
                 @endif
             </div>
             <div class="header-right">
-                <h1 class="school-name">SISIRA DRIVING TRAINING SCHOOL</h1>
+                <h1 class="school-name">{{ strtoupper(\App\Support\BrandHelper::name()) }}</h1>
             </div>
         </div>
         <div class="separator-line"></div>

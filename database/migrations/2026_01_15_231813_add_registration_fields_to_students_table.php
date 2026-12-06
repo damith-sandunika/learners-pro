@@ -28,11 +28,26 @@ return new class extends Migration
         });
         
         // Generate unique index numbers for existing students with null index_number
-        \DB::statement("
-            UPDATE students 
-            SET index_number = CONCAT('IDX', LPAD(id, 8, '0'))
-            WHERE (index_number IS NULL OR index_number = '')
-        ");
+        if (\DB::getDriverName() === 'sqlite') {
+            \DB::table('students')
+                ->whereNull('index_number')
+                ->orWhere('index_number', '')
+                ->select('id')
+                ->orderBy('id')
+                ->chunk(200, function ($rows) {
+                    foreach ($rows as $row) {
+                        \DB::table('students')
+                            ->where('id', $row->id)
+                            ->update(['index_number' => 'IDX' . str_pad((string) $row->id, 8, '0', STR_PAD_LEFT)]);
+                    }
+                });
+        } else {
+            \DB::statement("
+                UPDATE students 
+                SET index_number = CONCAT('IDX', LPAD(id, 8, '0'))
+                WHERE (index_number IS NULL OR index_number = '')
+            ");
+        }
         
         // Add unique constraint if not already exists
         if (Schema::hasColumn('students', 'index_number')) {

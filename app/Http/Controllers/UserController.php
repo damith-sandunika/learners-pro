@@ -54,9 +54,8 @@ class UserController extends Controller
 
         $users = $this->userService->getAllUsers($filters, 15);
 
-        // Get branches for filter (super admins only)
         $branches = null;
-        if (auth()->user()?->isSaasAdmin()) {
+        if (auth()->user()?->isSaasAdmin() || auth()->user()?->isOwner()) {
             $branches = \App\Models\Branch::orderBy('name')->get();
         }
 
@@ -74,9 +73,8 @@ class UserController extends Controller
      */
     public function create(): Response
     {
-        // Get branches for selection (super admins only)
         $branches = null;
-        if (auth()->user()?->isSaasAdmin()) {
+        if (auth()->user()?->isSaasAdmin() || auth()->user()?->isOwner()) {
             $branches = \App\Models\Branch::orderBy('name')->get();
         }
 
@@ -87,18 +85,29 @@ class UserController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $actor = auth()->user();
+        $allowedRoles = $this->allowedRolesFor($actor);
+
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => [$request->role === 'instructor' ? 'nullable' : 'required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => [$request->role === 'instructor' ? 'nullable' : 'required', 'string', 'min:8', 'confirmed'],
             'branch_id' => ['nullable', 'exists:branches,id'],
-            'role' => ['required', 'string', 'in:saas_admin,owner,manager,instructor'],
+            'role' => ['required', 'string', 'in:' . implode(',', $allowedRoles)],
         ], [
             'name.required' => 'Name is required.',
             'email.required' => 'Email is required.',
         ]);
 
         $data = $request->only(['name', 'email', 'password', 'branch_id', 'role']);
+
+        // Owner always has global access across company branches (branch_id = null)
+        if ($data['role'] === 'owner' || $data['role'] === 'saas_admin') {
+            $data['branch_id'] = null;
+        } elseif ($actor?->isManager()) {
+            // Branch Manager can only assign users to their own branch
+            $data['branch_id'] = $actor->branch_id;
+        }
         
         if ($data['role'] === 'instructor') {
             if (empty($data['email'])) {
@@ -148,9 +157,8 @@ class UserController extends Controller
     {
         $user = $this->userService->getUserById($id);
 
-        // Get branches for selection (super admins only)
         $branches = null;
-        if (auth()->user()?->isSaasAdmin()) {
+        if (auth()->user()?->isSaasAdmin() || auth()->user()?->isOwner()) {
             $branches = \App\Models\Branch::orderBy('name')->get();
         }
 
@@ -169,18 +177,27 @@ class UserController extends Controller
      */
     public function update(Request $request, int $id): RedirectResponse
     {
+        $actor = auth()->user();
+        $allowedRoles = $this->allowedRolesFor($actor);
+
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => [$request->role === 'instructor' ? 'nullable' : 'required', 'string', 'email', 'max:255', 'unique:users,email,' . $id],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'branch_id' => ['nullable', 'exists:branches,id'],
-            'role' => ['required', 'string', 'in:saas_admin,owner,manager,instructor'],
+            'role' => ['required', 'string', 'in:' . implode(',', $allowedRoles)],
         ], [
             'name.required' => 'Name is required.',
             'email.required' => 'Email is required.',
         ]);
 
         $data = $request->only(['name', 'email', 'password', 'branch_id', 'role']);
+
+        if ($data['role'] === 'owner' || $data['role'] === 'saas_admin') {
+            $data['branch_id'] = null;
+        } elseif ($actor?->isManager()) {
+            $data['branch_id'] = $actor->branch_id;
+        }
         
         if ($data['role'] === 'instructor' && empty($data['email'])) {
             $data['email'] = 'instructor_' . uniqid() . '@generated.local';
@@ -219,5 +236,16 @@ class UserController extends Controller
                 ->back()
                 ->with('error', 'Failed to delete user: ' . $e->getMessage());
         }
+    }
+
+    private function allowedRolesFor($actor): array
+    {
+        if ($actor?->isSaasAdmin()) {
+            return ['saas_admin', 'owner', 'manager', 'staff', 'instructor'];
+        }
+        if ($actor?->isOwner()) {
+            return ['manager', 'staff', 'instructor'];
+        }
+        return ['staff', 'instructor'];
     }
 }

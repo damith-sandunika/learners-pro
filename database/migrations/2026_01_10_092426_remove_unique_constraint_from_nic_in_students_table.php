@@ -14,14 +14,22 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Use raw SQL to check and drop the unique index
+        if (\DB::getDriverName() === 'sqlite') {
+            try {
+                Schema::table('students', function (Blueprint $table) {
+                    $table->dropUnique(['nic']);
+                });
+            } catch (\Exception $e) {
+                // Index might not exist in SQLite
+            }
+            return;
+        }
+
         $indexes = \DB::select("SHOW INDEXES FROM students WHERE Column_name = 'nic' AND Non_unique = 0");
-        
         foreach ($indexes as $index) {
             try {
                 \DB::statement("ALTER TABLE `students` DROP INDEX `{$index->Key_name}`");
             } catch (\Exception $e) {
-                // Index might already be dropped, continue
                 continue;
             }
         }

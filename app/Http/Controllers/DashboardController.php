@@ -76,18 +76,11 @@ class DashboardController extends Controller
             return redirect()->route('login');
         }
 
-        // Route based on user role
-        switch ($user->role) {
-            case \App\UserRole::SAAS_ADMIN:
-                return $this->superAdminDashboard($request);
-            
-            case \App\UserRole::MANAGER:
-            case \App\UserRole::OWNER:
-                return $this->branchManagerDashboard($request);
-            
-                // Fallback for any other roles
-                return $this->branchManagerDashboard($request);
-        }
+        return match ($user->role) {
+            \App\UserRole::SAAS_ADMIN => $this->superAdminDashboard($request),
+            \App\UserRole::MANAGER, \App\UserRole::OWNER => $this->branchManagerDashboard($request),
+            default => $this->branchManagerDashboard($request),
+        };
     }
 
     /**

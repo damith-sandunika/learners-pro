@@ -12,39 +12,31 @@ export default function Edit({ mustVerifyEmail, status }) {
 
     return (
         <AuthenticatedLayout
-            header={
-                <h2 className="text-xl md:text-2xl font-bold leading-tight text-slate-900">
-                    Settings - Sisira Driving Training School
-                </h2>
-            }
+            pageTitle="Profile & Account"
+            pageSubtitle="Update your personal profile information and security password"
         >
-            <Head title="Settings - Sisira Driving Training School" />
+            <Head title="Profile" />
 
-            <div className="py-6 md:py-12">
-                <div className="mx-auto max-w-4xl space-y-6 sm:px-6 lg:px-8">
-                    {/* Update Profile Information - Hidden for Students */}
-                    {!isStudent && (
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-6 md:p-8">
-                            <UpdateProfileInformationForm
-                                mustVerifyEmail={mustVerifyEmail}
-                                status={status}
-                                className="max-w-xl"
-                            />
-                        </div>
-                    )}
-
-                    {/* Update Password - Always Visible */}
-                    <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-6 md:p-8">
-                        <UpdatePasswordForm className="max-w-xl" />
+            <div className="mx-auto max-w-4xl space-y-4">
+                {!isStudent && (
+                    <div className="rounded-xl bg-white border border-slate-200 shadow-xs p-4 sm:p-6">
+                        <UpdateProfileInformationForm
+                            mustVerifyEmail={mustVerifyEmail}
+                            status={status}
+                            className="max-w-xl"
+                        />
                     </div>
+                )}
 
-                    {/* Delete Account - Hidden for Students */}
-                    {!isStudent && (
-                        <div className="rounded-2xl bg-white/60 backdrop-blur-xl border border-slate-300 shadow-lg p-6 md:p-8">
-                            <DeleteUserForm className="max-w-xl" />
-                        </div>
-                    )}
+                <div className="rounded-xl bg-white border border-slate-200 shadow-xs p-4 sm:p-6">
+                    <UpdatePasswordForm className="max-w-xl" />
                 </div>
+
+                {!isStudent && (
+                    <div className="rounded-xl bg-white border border-slate-200 shadow-xs p-4 sm:p-6">
+                        <DeleteUserForm className="max-w-xl" />
+                    </div>
+                )}
             </div>
         </AuthenticatedLayout>
     );

@@ -25,49 +25,23 @@ export default function Create() {
         });
     };
 
+    const backLink = (
+        <Link
+            href={route('examination.index')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-bold border border-slate-200 shadow-xs transition-all"
+        >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back</span>
+        </Link>
+    );
+
     return (
         <AuthenticatedLayout
-            
+            pageTitle="Create Examination Paper"
+            pageSubtitle="Set up paper title, description & time limit"
+            headerActions={backLink}
         >
             <Head title="Create Examination Paper" />
-
-            <div className="max-w-7xl mx-auto mb-4 sm:mb-6">
-                <div className="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between relative overflow-hidden">
-                    
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center pointer-events-none opacity-60">
-                    <div className="w-24 h-24 bg-blue-50 rotate-45 translate-x-12 rounded-lg"></div>
-                    <div className="w-36 h-36 bg-blue-100 rotate-45 translate-x-6 -ml-8 rounded-xl"></div>
-                    <div className="w-48 h-48 bg-blue-200 rotate-45 -ml-12 rounded-2xl"></div>
-                    <div className="w-32 h-32 bg-blue-300 rotate-45 -ml-16 rounded-lg"></div>
-                </div>
-                <div className="relative z-10 flex-1">
-                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Create Examination Paper</h2>
-                    <p className="text-slate-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest mt-1">Manage Create Examination Paper</p>
-                </div>
-                
-                    <div className="relative z-10 hidden lg:flex flex-wrap gap-2">
-                        <Link
-                        href={route('examination.index')}
-                        className="inline-flex items-center space-x-2 px-4 py-2 bg-white/60 hover:bg-white/70 text-slate-900 rounded-lg font-medium transition-all duration-200 border border-white/40"
-                    >
-                        <ArrowLeft className="w-4 h-4" />
-                        <span>Back</span>
-                    </Link>
-                    </div>
-                </div>
-                {/* Mobile & Tablet Action Buttons */}
-                <div className="flex lg:hidden justify-end mt-4">
-                    <div className="flex flex-wrap gap-2">
-                        <Link
-                        href={route('examination.index')}
-                        className="inline-flex items-center space-x-2 px-4 py-2 bg-white/60 hover:bg-white/70 text-slate-900 rounded-lg font-medium transition-all duration-200 border border-white/40"
-                    >
-                        <ArrowLeft className="w-4 h-4" />
-                        <span>Back</span>
-                    </Link>
-                    </div>
-                </div>
-            </div>
 
             <div className="space-y-6">
                 <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-6">

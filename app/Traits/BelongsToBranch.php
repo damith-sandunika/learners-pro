@@ -2,7 +2,7 @@
 
 namespace App\Traits;
 
-use App\Scopes\BranchScope;
+use App\Models\Scopes\BranchScope;
 use Illuminate\Database\Eloquent\Model;
 
 trait BelongsToBranch
