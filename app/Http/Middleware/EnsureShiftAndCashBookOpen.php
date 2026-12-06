@@ -28,7 +28,6 @@ class EnsureShiftAndCashBookOpen
 
     private const SHIFT_GATE_ROUTES = [
         'dashboard',
-        'branch-shifts.index',
         'branch-shifts.open',
         'branch-shifts.reopen-request',
     ];
@@ -81,7 +80,7 @@ class EnsureShiftAndCashBookOpen
         if (!$branchShiftOpen) {
             return $this->isAllowed($routeName, self::SHIFT_GATE_ROUTES)
                 ? $next($request)
-                : $this->deny($request, 'branch-shifts.index', "Branch shift is closed. Please open today's branch shift first.");
+                : $this->deny($request, 'dashboard', "Branch shift is closed. Please open today's branch shift first.");
         }
 
         $cashBookOpen = CashBookSession::where('user_id', $user->id)

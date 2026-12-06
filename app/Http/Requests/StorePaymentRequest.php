@@ -35,9 +35,23 @@ class StorePaymentRequest extends FormRequest
             'student_id' => ['required', 'exists:students,id'],
             'amount' => ['required', 'numeric', 'min:0.01', 'max:999999.99'],
             'payment_date' => ['required', 'date', 'before_or_equal:today'],
-            'payment_method' => ['nullable', 'string', 'max:50', 'in:Cash,Bank,Bank Transfer,Cheque,Card,Other'],
+            'payment_method' => ['nullable', 'string', 'max:50', 'in:Cash,Card,Bank,Bank Transfer,Credit,Cheque,Other'],
+            'company_bank_account_id' => ['nullable', 'exists:company_bank_accounts,id'],
             'remarks' => ['nullable', 'string', 'max:500'],
         ];
+    }
+
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator) {
+            if ($this->input('payment_method') === 'Cash') {
+                $user = auth()->user();
+                $hasOpen = $user && \App\Models\CashBookSession::where('user_id', $user->id)->where('status', 'open')->exists();
+                if (!$hasOpen) {
+                    $validator->errors()->add('payment_method', 'Cash payments require an open Cash Book shift.');
+                }
+            }
+        });
     }
 
     /**

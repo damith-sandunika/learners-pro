@@ -48,27 +48,6 @@ export default function BranchFormFields({ data, setData, errors, branchImage })
                 </div>
             </div>
             <p className="-mt-4 text-xs text-slate-400">💡 Google Maps open කරලා branch location එකේ right-click කරලා coordinates copy කරගන්න.</p>
-
-            <div>
-                <label htmlFor="image" className="block text-sm font-medium text-slate-900 mb-2">Branch Image</label>
-                {branchImage && (
-                    <div className="mb-4">
-                        <p className="text-sm text-slate-600 mb-3">Current image:</p>
-                        <div className="relative w-48 h-32 rounded-xl overflow-hidden border-2 border-slate-200 shadow-sm">
-                            <img src={branchImage} className="w-full h-full object-cover" alt="Current branch image" onError={(e) => { e.target.style.display = 'none'; }} />
-                        </div>
-                        <p className="text-xs text-slate-500 mt-2 italic">Upload a new file to replace the current image.</p>
-                    </div>
-                )}
-                <input
-                    id="image"
-                    type="file"
-                    accept="image/*"
-                    className="w-full px-4 py-3 bg-white backdrop-blur-sm border border-white/40 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    onChange={(e) => setData('image', e.target.files?.[0] ?? null)}
-                />
-                {errors.image && <p className="mt-1 text-sm text-red-600">{errors.image}</p>}
-            </div>
         </>
     );
 }

@@ -6,8 +6,10 @@ use App\Models\BankAccountTransaction;
 use App\Models\Branch;
 use App\Models\CashBookEntry;
 use App\Models\CashBookSession;
+use App\Models\ChangeLog;
 use App\Models\CompanyBankAccount;
 use App\Models\User;
+use App\Services\PettyCashService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,6 +41,7 @@ class CashBookController extends Controller
 
         return Inertia::render('Finance/CashBooks/Index', [
             'openSession' => $openSession,
+            'currentCashInDrawer' => $openSession?->currentCashBalance() ?? 0,
             'prevClosingBalance' => (float) ($lastClosed?->carried_forward_cash ?? 0),
             'sessions' => $sessions,
             'branches' => ($user && $user->isOwner()) ? Branch::orderBy('name')->get(['id', 'name']) : null,
@@ -46,7 +49,7 @@ class CashBookController extends Controller
         ]);
     }
 
-    public function show(CashBookSession $session): Response
+    public function show(CashBookSession $session, PettyCashService $pettyCashService): Response
     {
         $session->load(['branch:id,name', 'user:id,name', 'closedBy:id,name']);
         $entries = CashBookEntry::with('user:id,name')
@@ -54,10 +57,21 @@ class CashBookController extends Controller
             ->latest()
             ->paginate(15);
 
+        $pettyCashBalance = $pettyCashService->getBalance((int) $session->branch_id);
+        $pettyCashLogs = ChangeLog::withoutGlobalScopes()
+            ->with('user:id,name')
+            ->where('module', 'petty_cash')
+            ->where('branch_id', $session->branch_id)
+            ->latest()
+            ->take(10)
+            ->get();
+
         return Inertia::render('Finance/CashBooks/Show', [
             'session' => $session,
             'entries' => $entries,
             'currentCashInDrawer' => $session->currentCashBalance(),
+            'pettyCashBalance' => $pettyCashBalance,
+            'pettyCashLogs' => $pettyCashLogs,
             'bankAccounts' => CompanyBankAccount::where('is_active', true)->orderByDesc('is_default')->get(['id', 'bank_name', 'account_number']),
         ]);
     }

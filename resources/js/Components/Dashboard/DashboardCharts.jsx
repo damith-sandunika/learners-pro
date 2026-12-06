@@ -2,11 +2,9 @@ import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, R
 import { Loader2 } from 'lucide-react';
 
 const RANGES = [
-    { value: 'today', label: '1D' },
-    { value: 'last_week', label: '7D' },
-    { value: 'last_month', label: '1M' },
-    { value: 'last_6_months', label: '6M' },
-    { value: 'last_year', label: '1Y' },
+    { value: 'last_month', label: 'This Month' },
+    { value: 'last_6_months', label: '6 Months' },
+    { value: 'last_year', label: '1 Year' },
 ];
 
 const getXAxisKey = (range) => (['last_6_months', 'last_year'].includes(range) ? 'monthShort' : 'label');

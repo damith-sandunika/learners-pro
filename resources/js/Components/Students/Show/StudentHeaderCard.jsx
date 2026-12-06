@@ -1,3 +1,4 @@
+import { Link } from "@inertiajs/react";
 import {
     Archive,
     Calendar,
@@ -132,8 +133,11 @@ export default function StudentHeaderCard({
                             const isCurrent = stepIndex === currentIndex;
 
                             return (
-                                <button
+                                <Link
                                     key={tab.id}
+                                    href={route("students.show", { student: student.id, tab: tab.id })}
+                                    preserveState
+                                    preserveScroll
                                     onClick={() => setActiveTab(tab.id)}
                                     className={`flex items-center space-x-2 py-4 px-1 border-b-2 font-bold text-sm transition-all ${
                                         isActive
@@ -145,7 +149,7 @@ export default function StudentHeaderCard({
                                     <span>{tab.name}</span>
                                     {isCompleted && <CheckCircle2 className="w-4 h-4 text-green-600" />}
                                     {isCurrent && <Clock className="w-4 h-4 text-blue-600" />}
-                                </button>
+                                </Link>
                             );
                         })}
                     </nav>

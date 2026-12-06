@@ -26,16 +26,16 @@
         <meta property="og:url" content="https://sisiradrivingtrainingschool.lk/">
         <meta property="og:title" content="Sisira Driving Training School | Professional Driving Education">
         <meta property="og:description" content="Join Sisira Driving Training School for government-approved driving lessons, professional instructors, and modern vehicles. Get your license safely.">
-        <meta property="og:image" content="{{ asset('images/app%20logo.jpeg') }}">
+        <meta property="og:image" content="/images/Learners%20pro.png">
 
         <!-- PWA Meta Tags -->
         <meta name="theme-color" content="#4F46E5">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
-        <meta name="apple-mobile-web-app-title" content="Sisila Driving School">
-        <link rel="manifest" href="{{ asset('manifest.json') }}">
-        <link rel="icon" type="image/jpeg" href="{{ asset('images/app%20logo.jpeg') }}">
-        <link rel="apple-touch-icon" href="{{ asset('images/app%20logo.jpeg') }}">
+        <meta name="apple-mobile-web-app-title" content="Learners Pro">
+        <link rel="manifest" href="/manifest.json">
+        <link rel="icon" type="image/png" href="/images/Learners%20pro.png">
+        <link rel="apple-touch-icon" href="/images/Learners%20pro.png">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

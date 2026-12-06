@@ -2,6 +2,7 @@
 
 namespace App\Actions\Students;
 
+use App\Models\ChangeLog;
 use App\Models\ExamTask;
 use App\Models\Student;
 
@@ -44,12 +45,20 @@ class GetStudentShowDataAction
         $licenseCategory = $student->getLicenseCategoryModel();
         $categoryTasks = $licenseCategory ? $licenseCategory->load('tasks')->tasks : collect([]);
 
+        $resultLogs = ChangeLog::withoutGlobalScopes()
+            ->where('record_id', $student->id)
+            ->whereIn('module', ['exam_results', 'trial_results'])
+            ->with('user:id,name')
+            ->latest()
+            ->get();
+
         return [
             'student' => $student,
             'plainPassword' => $plainPassword,
             'categoryTasks' => $categoryTasks,
             'categoriesWithTasks' => $categoriesWithTasks,
             'examTasks' => $examTasks,
+            'resultLogs' => $resultLogs,
         ];
     }
 

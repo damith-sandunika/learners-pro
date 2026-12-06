@@ -44,6 +44,12 @@ return Application::configure(basePath: dirname(__DIR__))
             ->timezone('Asia/Colombo')
             ->withoutOverlapping()
             ->runInBackground();
+
+        // Auto-close branches and cash books at configured company time
+        $schedule->command('app:auto-close-branches')
+            ->everyMinute()
+            ->timezone('Asia/Colombo')
+            ->withoutOverlapping();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->report(function (\Throwable $e): void {

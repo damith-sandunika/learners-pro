@@ -1,17 +1,29 @@
 import { useState, useEffect } from 'react';
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import { X, DollarSign } from 'lucide-react';
 import StudentPaymentLookup from '@/Components/Payments/StudentPaymentLookup';
 
-export default function NewPaymentModal({ isOpen, onClose, students }) {
+export default function NewPaymentModal({ isOpen, onClose, students, bankAccounts = [] }) {
+    const { shiftStatus = {} } = usePage()?.props || {};
+    const hasOpenCashBook = !!shiftStatus.has_open_cash_book;
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedStudent, setSelectedStudent] = useState(null);
+
+    const methods = [
+        ...(hasOpenCashBook ? [{ val: 'Cash', label: 'Cash' }] : []),
+        { val: 'Card', label: 'Card' },
+        { val: 'Bank Transfer', label: 'Bank Transfer' },
+        { val: 'Credit', label: 'Credit' },
+    ];
+
+    const defaultBankId = bankAccounts.find((b) => b.is_default)?.id || bankAccounts[0]?.id || '';
 
     const { data, setData, post, processing, errors, reset } = useForm({
         student_id: '',
         amount: '',
         payment_date: new Date().toISOString().split('T')[0],
-        payment_method: 'Cash',
+        payment_method: hasOpenCashBook ? 'Cash' : 'Card',
+        company_bank_account_id: defaultBankId,
         remarks: '',
     });
 
@@ -98,13 +110,13 @@ export default function NewPaymentModal({ isOpen, onClose, students }) {
                                         <label className="block text-sm font-bold text-slate-900 mb-2">
                                             Payment Method <span className="text-red-500">*</span>
                                         </label>
-                                        <div className="flex space-x-2">
-                                            {[{ val: 'Cash', label: 'Cash' }, { val: 'Bank', label: 'Bank Transfer' }].map(({ val, label }) => (
+                                        <div className="grid grid-cols-2 gap-2">
+                                            {methods.map(({ val, label }) => (
                                                 <button
                                                     key={val}
                                                     type="button"
                                                     onClick={() => setData('payment_method', val)}
-                                                    className={`flex-1 py-2.5 rounded-lg font-bold transition-all ${
+                                                    className={`py-2.5 px-2 rounded-lg text-xs font-bold transition-all ${
                                                         data.payment_method === val
                                                             ? 'bg-indigo-600 text-white shadow-md border-indigo-600'
                                                             : 'bg-white text-slate-600 border border-slate-300 hover:bg-slate-50'
@@ -116,6 +128,21 @@ export default function NewPaymentModal({ isOpen, onClose, students }) {
                                         </div>
                                         {errors.payment_method && <p className="text-xs text-red-600 font-bold mt-1">{errors.payment_method}</p>}
                                     </div>
+
+                                    {(data.payment_method === 'Card' || data.payment_method === 'Bank Transfer') && bankAccounts.length > 0 && (
+                                        <div>
+                                            <label className="block text-xs font-bold text-slate-700 mb-1">Deposit to Bank Account</label>
+                                            <select
+                                                value={data.company_bank_account_id}
+                                                onChange={(e) => setData('company_bank_account_id', e.target.value)}
+                                                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900"
+                                            >
+                                                {bankAccounts.map((b) => (
+                                                    <option key={b.id} value={b.id}>{b.bank_name} ({b.account_number})</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    )}
 
                                     <div>
                                         <label className="block text-sm font-bold text-slate-900 mb-2">Remarks (Optional)</label>

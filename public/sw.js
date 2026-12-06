@@ -1,21 +1,22 @@
 // Service Worker for Sisira Driving Training School PWA
-const CACHE_NAME = 'sisira-dts-v4';
-const RUNTIME_CACHE = 'sisira-dts-runtime-v4';
+const CACHE_NAME = 'learners-pro-v6';
+const RUNTIME_CACHE = 'learners-pro-runtime-v6';
 
 // Assets to cache on install
 const STATIC_ASSETS = [
-  '/',
-  '/dashboard',
-  '/images/logo.png',
   '/build/manifest.json'
 ];
 
-// Install event - cache static assets
+// Install event - cache static assets safely without failing on 404/redirects
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => {
-        return cache.addAll(STATIC_ASSETS);
+        return Promise.allSettled(
+          STATIC_ASSETS.map((url) =>
+            fetch(url).then((res) => (res && res.ok ? cache.put(url, res) : null)).catch(() => null)
+          )
+        );
       })
       .then(() => self.skipWaiting())
   );
@@ -45,7 +46,10 @@ self.addEventListener('fetch', (event) => {
   // Network-first for navigation requests (HTML pages)
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request).catch(() => caches.match(event.request))
+      fetch(event.request).catch(async () => {
+        const cached = await caches.match(event.request);
+        return cached || Response.error();
+      })
     );
     return;
   }
@@ -61,7 +65,7 @@ self.addEventListener('fetch', (event) => {
           });
         }
         return networkResponse;
-      }).catch(() => null);
+      }).catch(() => cachedResponse || Response.error());
 
       return cachedResponse || fetchPromise;
     })

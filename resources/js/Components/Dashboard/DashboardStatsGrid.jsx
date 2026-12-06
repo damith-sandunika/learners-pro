@@ -24,8 +24,8 @@ export default function DashboardStatsGrid({ isSaasAdmin, displayStats, formatCu
                 {isSaasAdmin ? (
                     <>
                         <StatCard title="Total Branches" value={displayStats.totalBranches} Icon={Building2} gradient="from-indigo-500 to-purple-600" />
-                        <StatCard title="Total Students" value={displayStats.totalStudents} Icon={GraduationCap} gradient="from-green-500 to-emerald-600" />
-                        <StatCard title="Total Revenue" value={formatCurrency(displayStats.totalRevenue)} Icon={DollarSign} gradient="from-yellow-500 to-orange-600" />
+                        <StatCard title="Today's Registrations" value={displayStats.todayRegistrations ?? displayStats.totalStudents} Icon={GraduationCap} gradient="from-green-500 to-emerald-600" />
+                        <StatCard title="Today's Revenue" value={formatCurrency(displayStats.revenueToday ?? displayStats.totalRevenue)} Icon={DollarSign} gradient="from-yellow-500 to-orange-600" />
                         <StatCard title="Pending Payments" value={formatCurrency(displayStats.pendingPayments)} Icon={UserPlus} gradient="from-pink-500 to-rose-600" />
                     </>
                 ) : (

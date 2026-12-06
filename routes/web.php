@@ -53,6 +53,9 @@ Route::middleware(['auth', 'branch.access', 'shift.gate'])->group(function () {
 
     // Notifications routes
     Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/top-ups', [\App\Http\Controllers\NotificationController::class, 'topUps'])->name('notifications.top-ups');
+    Route::post('/notifications/top-ups', [\App\Http\Controllers\NotificationController::class, 'requestTopUp'])->name('notifications.top-ups.store');
+    Route::post('/notifications/top-ups/{topup}/approve', [\App\Http\Controllers\NotificationController::class, 'approveTopUp'])->name('notifications.top-ups.approve');
     Route::post('/notifications', [\App\Http\Controllers\NotificationController::class, 'store'])->name('notifications.store');
     Route::delete('/notifications/{id}', [\App\Http\Controllers\NotificationController::class, 'destroy'])->name('notifications.destroy');
     Route::post('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.mark-read');
@@ -99,7 +102,7 @@ Route::middleware(['auth', 'branch.access', 'shift.gate'])->group(function () {
     });
 
     // Payments routes - Manager/Owner/Staff
-    Route::resource('payments', \App\Http\Controllers\PaymentController::class)->except(['show', 'edit', 'update'])
+    Route::resource('payments', \App\Http\Controllers\PaymentController::class)->except(['show', 'edit'])
         ->middleware('role:manager,owner,staff');
     Route::get('/payments/receipt/{id}', [\App\Http\Controllers\PaymentController::class, 'printReceipt'])
         ->name('payments.receipt')
@@ -108,6 +111,12 @@ Route::middleware(['auth', 'branch.access', 'shift.gate'])->group(function () {
     // Expenses routes - Manager/Owner/Staff
     Route::resource('expenses', \App\Http\Controllers\ExpenseController::class)->except(['show', 'create', 'edit'])
         ->middleware('role:manager,owner,staff');
+    Route::get('/petty-cash', [\App\Http\Controllers\PettyCashController::class, 'index'])
+        ->name('petty-cash.index')
+        ->middleware('role:manager,owner,staff');
+    Route::post('/petty-cash/top-up', [\App\Http\Controllers\PettyCashController::class, 'topUp'])
+        ->name('petty-cash.top-up')
+        ->middleware('role:owner');
 
     // Vehicles routes - Manager/Owner/Staff
     Route::resource('vehicles', \App\Http\Controllers\VehicleController::class)
@@ -115,6 +124,8 @@ Route::middleware(['auth', 'branch.access', 'shift.gate'])->group(function () {
 
     // Sessions routes - Manager/Owner/Staff
     Route::middleware('role:manager,owner,staff')->group(function () {
+        Route::get('/sessions/theory', [\App\Http\Controllers\SessionController::class, 'theory'])->name('sessions.theory');
+        Route::get('/sessions/practice', [\App\Http\Controllers\SessionController::class, 'practice'])->name('sessions.practice');
         Route::resource('sessions', \App\Http\Controllers\SessionController::class);
         Route::post('/sessions/bulk-attendance', [\App\Http\Controllers\SessionController::class, 'markBulkAttendance'])->name('sessions.bulk-attendance');
         Route::post('/sessions/{id}/update-progress', [\App\Http\Controllers\SessionController::class, 'updateProgress'])->name('sessions.update-progress');
@@ -124,6 +135,8 @@ Route::middleware(['auth', 'branch.access', 'shift.gate'])->group(function () {
         
         // Exam & Trial
         Route::get('/exam-trials', [\App\Http\Controllers\ExamTrialController::class, 'index'])->name('exam-trials.index');
+        Route::get('/exam-trials/written', [\App\Http\Controllers\ExamTrialController::class, 'written'])->name('exam-trials.written');
+        Route::get('/exam-trials/practical', [\App\Http\Controllers\ExamTrialController::class, 'practical'])->name('exam-trials.practical');
         Route::post('/exam-trials/exam/assign', [\App\Http\Controllers\ExamTrialController::class, 'assignExam'])->name('exam-trials.assign-exam');
         Route::post('/exam-trials/trial/assign', [\App\Http\Controllers\ExamTrialController::class, 'assignTrial'])->name('exam-trials.assign-trial');
         Route::post('/exam-trials/exam/result', [\App\Http\Controllers\ExamTrialController::class, 'markExamResult'])->name('exam-trials.mark-exam');
@@ -188,8 +201,18 @@ Route::middleware(['auth', 'branch.access', 'shift.gate'])->group(function () {
         Route::get('/companies', [\App\Http\Controllers\SaasAdmin\CompanyController::class, 'index'])->name('companies.index');
         Route::get('/companies/create', [\App\Http\Controllers\SaasAdmin\CompanyController::class, 'create'])->name('companies.create');
         Route::post('/companies', [\App\Http\Controllers\SaasAdmin\CompanyController::class, 'store'])->name('companies.store');
+        Route::match(['put', 'patch', 'post'], '/companies/{tenant}', [\App\Http\Controllers\SaasAdmin\CompanyController::class, 'update'])->name('companies.update');
         Route::post('/companies/{tenant}/toggle-status', [\App\Http\Controllers\SaasAdmin\CompanyController::class, 'toggleStatus'])->name('companies.toggle-status');
         Route::delete('/companies/{tenant}', [\App\Http\Controllers\SaasAdmin\CompanyController::class, 'destroy'])->name('companies.destroy');
+
+        Route::get('/owners', [\App\Http\Controllers\SaasAdminController::class, 'owners'])->name('owners');
+        Route::get('/sms-topups', [\App\Http\Controllers\SaasAdminController::class, 'smsTopUps'])->name('sms-topups');
+        Route::post('/sms-packages', [\App\Http\Controllers\SaasAdminController::class, 'storeSmsPackage'])->name('sms-packages.store');
+        Route::post('/sms-packages/{packageId}/toggle', [\App\Http\Controllers\SaasAdminController::class, 'toggleSmsPackage'])->name('sms-packages.toggle');
+        Route::post('/sms-topups/manual', [\App\Http\Controllers\SaasAdminController::class, 'manualAddCredits'])->name('sms-topups.manual');
+        Route::post('/topups/{topup}/approve', [\App\Http\Controllers\SaasAdminController::class, 'approveTopUp'])->name('topups.approve');
+        Route::get('/settings', [\App\Http\Controllers\SaasAdminController::class, 'settings'])->name('settings');
+        Route::post('/settings', [\App\Http\Controllers\SaasAdminController::class, 'updateSettings'])->name('settings.update');
 
         Route::get('/databases', [\App\Http\Controllers\SaasAdmin\DatabaseController::class, 'index'])->name('databases.index');
         Route::post('/databases/{tenant}/migrate', [\App\Http\Controllers\SaasAdmin\DatabaseController::class, 'migrate'])->name('databases.migrate');
@@ -216,9 +239,17 @@ Route::middleware(['auth', 'branch.access', 'shift.gate'])->group(function () {
         ->middleware('role:saas_admin,owner,manager')
         ->name('users.update');
 
-    // License Categories & Exam Tasks routes - Owner and Manager
+    // License Categories routes - Owner only
     Route::resource('license-categories', \App\Http\Controllers\LicenseCategoryController::class)
-        ->middleware('role:owner,manager');
+        ->middleware('role:owner');
+
+    // Branch Settings - Manager (own branch only) & Owner
+    Route::get('/branch-settings', [\App\Http\Controllers\BranchSettingController::class, 'index'])
+        ->middleware('role:manager,owner')
+        ->name('branch-settings.index');
+    Route::post('/branch-settings', [\App\Http\Controllers\BranchSettingController::class, 'update'])
+        ->middleware('role:manager,owner')
+        ->name('branch-settings.update');
     
     // Exam Tasks routes (for managing theory lessons)
     Route::resource('exam-tasks', \App\Http\Controllers\ExamTaskController::class)
@@ -227,7 +258,9 @@ Route::middleware(['auth', 'branch.access', 'shift.gate'])->group(function () {
     // Company Bank Accounts - Owner
     Route::prefix('bank-accounts')->name('bank-accounts.')->middleware('role:owner')->group(function () {
         Route::get('/', [\App\Http\Controllers\BankAccountController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\BankAccountController::class, 'create'])->name('create');
         Route::post('/', [\App\Http\Controllers\BankAccountController::class, 'store'])->name('store');
+        Route::get('/{bankAccount}/edit', [\App\Http\Controllers\BankAccountController::class, 'edit'])->name('edit');
         Route::get('/{bankAccount}', [\App\Http\Controllers\BankAccountController::class, 'show'])->name('show');
         Route::put('/{bankAccount}', [\App\Http\Controllers\BankAccountController::class, 'update'])->name('update');
         Route::post('/{bankAccount}/toggle-status', [\App\Http\Controllers\BankAccountController::class, 'toggleStatus'])->name('toggle-status');
@@ -259,7 +292,17 @@ Route::middleware(['auth', 'branch.access', 'shift.gate'])->group(function () {
             ->name('reopen-review');
     });
 
+    // Branch Activity Logs, Re-Open Requests & System Change Logs (Owner)
+    Route::middleware('role:owner')->group(function () {
+        Route::get('/branch-logs', [\App\Http\Controllers\BranchLogController::class, 'index'])->name('branch-logs.index');
+        Route::get('/change-logs', [\App\Http\Controllers\ChangeLogController::class, 'index'])->name('change-logs.index');
+    });
+
     // Notification Templates - SaaS Admin & Owner
+    Route::post('/notifications/send-manual', [\App\Http\Controllers\StudentNotificationController::class, 'sendManual'])
+        ->name('notifications.send-manual')
+        ->middleware('role:saas_admin,owner,manager,staff');
+
     Route::prefix('notification-templates')->name('notification-templates.')->middleware('role:saas_admin,owner')->group(function () {
         Route::get('/', [\App\Http\Controllers\NotificationTemplateController::class, 'index'])->name('index');
         Route::post('/', [\App\Http\Controllers\NotificationTemplateController::class, 'store'])->name('store');

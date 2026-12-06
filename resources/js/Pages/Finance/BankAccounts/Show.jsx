@@ -1,7 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
-import { ArrowLeft, ArrowDownLeft, ArrowUpRight, Printer, PlusCircle } from 'lucide-react';
+import { ArrowLeft, ArrowDownLeft, ArrowUpRight, Printer, PlusCircle, Filter } from 'lucide-react';
 
 const fmt = (v) => new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', minimumFractionDigits: 0 }).format(v || 0);
 
@@ -63,12 +63,12 @@ export default function BankAccountShow({ bankAccount, transactions, totalDeposi
                     </form>
                 )}
 
-                <form onSubmit={applyFilters} className="bg-white rounded-xl border border-slate-200 p-3 grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-end">
-                    <div><label className="block text-[11px] font-bold text-slate-500 mb-1">Period</label><select value={period} onChange={(e) => setPeriod(e.target.value)} className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="this_month">This Month</option><option value="all">All Time</option><option value="custom">Custom Range</option></select></div>
-                    <div><label className="block text-[11px] font-bold text-slate-500 mb-1">Type</label><select value={type} onChange={(e) => setType(e.target.value)} className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"><option value="">All Types</option><option value="deposit">Deposits</option><option value="withdrawal">Withdrawals</option></select></div>
-                    <div><label className="block text-[11px] font-bold text-slate-500 mb-1">Start Date</label><input type="date" value={startDate} onChange={(e) => { setStartDate(e.target.value); setPeriod('custom'); }} className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs" /></div>
-                    <div><label className="block text-[11px] font-bold text-slate-500 mb-1">End Date</label><input type="date" value={endDate} onChange={(e) => { setEndDate(e.target.value); setPeriod('custom'); }} className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs" /></div>
-                    <button type="submit" className="px-4 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-bold">Filter Statement</button>
+                <form onSubmit={applyFilters} className="bg-white rounded-xl border border-slate-200 p-2.5 sm:p-3 grid grid-cols-6 sm:grid-cols-5 gap-1.5 sm:gap-2.5 items-end">
+                    <div className="col-span-3 sm:col-span-1"><label className="hidden sm:block text-[11px] font-bold text-slate-500 mb-1">Period</label><select value={period} onChange={(e) => setPeriod(e.target.value)} className="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] sm:text-xs"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="this_month">This Month</option><option value="all">All Time</option><option value="custom">Custom</option></select></div>
+                    <div className="col-span-3 sm:col-span-1"><label className="hidden sm:block text-[11px] font-bold text-slate-500 mb-1">Type</label><select value={type} onChange={(e) => setType(e.target.value)} className="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] sm:text-xs"><option value="">All Types</option><option value="deposit">Deposits</option><option value="withdrawal">Withdrawals</option></select></div>
+                    <div className="col-span-2 sm:col-span-1"><label className="hidden sm:block text-[11px] font-bold text-slate-500 mb-1">Start Date</label><input type="date" value={startDate} onChange={(e) => { setStartDate(e.target.value); setPeriod('custom'); }} className="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] sm:text-xs" /></div>
+                    <div className="col-span-3 sm:col-span-1"><label className="hidden sm:block text-[11px] font-bold text-slate-500 mb-1">End Date</label><input type="date" value={endDate} onChange={(e) => { setEndDate(e.target.value); setPeriod('custom'); }} className="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] sm:text-xs" /></div>
+                    <button type="submit" title="Filter Statement" className="col-span-1 px-2 sm:px-4 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5"><Filter className="w-3.5 h-3.5" /><span className="hidden sm:inline">Filter</span></button>
                 </form>
 
                 <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">

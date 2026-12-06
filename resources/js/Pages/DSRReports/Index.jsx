@@ -105,13 +105,13 @@ export default function Index({ branches = null, filters: initialFilters = null,
             <Head title={meta.title} />
 
             <div className="space-y-4">
-                <div className="rounded-xl bg-white border border-slate-200 shadow-xs p-3.5 sm:p-4">
-                    <div className={`grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end ${isDsr04 || isDsr05 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
+                <div className="rounded-xl bg-white border border-slate-200 shadow-xs p-2.5 sm:p-4">
+                    <div className={`grid grid-cols-6 gap-1.5 sm:gap-2.5 items-end ${isDsr04 || isDsr05 ? 'sm:grid-cols-3' : 'sm:grid-cols-4'}`}>
                         {(isSaasAdmin || user?.is_owner) && branches && (
-                            <div>
-                                <label className={labelCls}><Building2 className="w-3.5 h-3.5 inline mr-1" />Branch</label>
+                            <div className="col-span-2 sm:col-span-1">
+                                <label className="hidden sm:block text-[11px] font-bold text-slate-600 mb-1"><Building2 className="w-3.5 h-3.5 inline mr-1" />Branch</label>
                                 <select value={branchId} onChange={(e) => setBranchId(e.target.value)} className={fieldCls}>
-                                    <option value="">All Branches</option>
+                                    <option value="">Branches</option>
                                     {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                                 </select>
                             </div>

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Actions\Notifications\GetNotificationsPageAction;
 use App\Models\Notification;
+use App\Models\NotificationTopup;
+use App\Models\Setting;
 use App\Services\PushNotificationService;
 use App\Services\FcmNotificationService;
 use Illuminate\Http\Request;
@@ -200,5 +202,104 @@ class NotificationController extends Controller
         // Return redirect response for Inertia compatibility
         // The frontend will reload only the notifications data
         return redirect()->back();
+    }
+
+    public function topUps(): Response
+    {
+        $defaultPackages = [
+            ['id' => 'pkg_1', 'name' => 'Starter 500 SMS', 'credits' => 500, 'amount' => 1500, 'is_active' => true],
+            ['id' => 'pkg_2', 'name' => 'Growth 1,500 SMS', 'credits' => 1500, 'amount' => 3500, 'is_active' => true],
+            ['id' => 'pkg_3', 'name' => 'Pro 5,000 SMS', 'credits' => 5000, 'amount' => 10000, 'is_active' => true],
+            ['id' => 'pkg_4', 'name' => 'Enterprise 10,000 SMS', 'credits' => 10000, 'amount' => 18000, 'is_active' => true],
+        ];
+
+        $packages = $defaultPackages;
+        $bankInstructions = '';
+
+        try {
+            if (function_exists('tenancy') && tenancy()->initialized) {
+                tenancy()->central(function () use (&$packages, &$bankInstructions) {
+                    $raw = Setting::getValue('saas_sms_packages');
+                    if ($raw) {
+                        $decoded = json_decode((string) $raw, true);
+                        if (is_array($decoded) && count($decoded) > 0) {
+                            $packages = array_values(array_filter($decoded, fn ($p) => ($p['is_active'] ?? true)));
+                        }
+                    }
+                    $saasCfg = json_decode((string) Setting::getValue('saas_platform_settings', '{}'), true) ?: [];
+                    $bankInstructions = (string) ($saasCfg['topup_bank_instructions'] ?? '');
+                });
+            }
+        } catch (\Throwable $e) {
+            // fallback to defaults
+        }
+
+        return Inertia::render('Notifications/TopUps', [
+            'topups' => NotificationTopup::with(['user:id,name', 'approver:id,name'])->latest()->paginate(15),
+            'creditBalance' => (int) Setting::getValue('sms_credit_balance', '0'),
+            'packages' => $packages,
+            'bankInstructions' => $bankInstructions,
+        ]);
+    }
+
+    public function requestTopUp(Request $request)
+    {
+        $validated = $request->validate([
+            'package_name' => ['required', 'string', 'max:120'],
+            'credits' => ['required', 'integer', 'min:1'],
+            'amount' => ['required', 'numeric', 'min:0'],
+            'reference_no' => ['nullable', 'string', 'max:120'],
+            'notes' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $tenantInfo = null;
+        if (function_exists('tenancy') && tenancy()->initialized && ($t = tenant())) {
+            $tenantInfo = ['id' => $t->id, 'company' => $t->company ?? $t->id];
+        }
+
+        $topup = NotificationTopup::create($validated + [
+            'user_id' => auth()->id(),
+            'status' => 'pending',
+        ]);
+
+        if ($tenantInfo) {
+            try {
+                $centralNote = "[TenantID:{$tenantInfo['id']}] {$tenantInfo['company']} (LocalReq #{$topup->id})" . ($validated['notes'] ? ' — ' . $validated['notes'] : '');
+                tenancy()->central(function () use ($validated, $centralNote) {
+                    NotificationTopup::create([
+                        'package_name' => $validated['package_name'],
+                        'credits' => $validated['credits'],
+                        'amount' => $validated['amount'],
+                        'reference_no' => $validated['reference_no'],
+                        'notes' => $centralNote,
+                        'user_id' => null,
+                        'status' => 'pending',
+                    ]);
+                });
+            } catch (\Throwable $e) {
+                // ignore central sync failure in tests
+            }
+        }
+
+        return back()->with('success', 'Top-up request sent to SaaS Admin for approval.');
+    }
+
+    public function approveTopUp(NotificationTopup $topup)
+    {
+        if (!auth()->user()?->isSaasAdmin()) {
+            abort(403, 'Only SaaS Admin can approve top-ups.');
+        }
+
+        if ($topup->status !== 'approved') {
+            $topup->update([
+                'status' => 'approved',
+                'approved_by' => auth()->id(),
+                'approved_at' => now(),
+            ]);
+            $current = (int) Setting::getValue('sms_credit_balance', '0');
+            Setting::setValue('sms_credit_balance', (string) ($current + $topup->credits));
+        }
+
+        return back()->with('success', 'Top-up approved and credits added.');
     }
 }

@@ -16,6 +16,7 @@ export default function SidebarContent({
     onCloseMobile,
 }) {
     const layoutConfig = usePage()?.props?.layoutConfig || {};
+    const shiftStatus = usePage()?.props?.shiftStatus || {};
     const sidebarStyle = layoutConfig.sidebar_style || 'light';
     const isDarkSidebar = sidebarStyle === 'dark' || sidebarStyle === 'indigo';
     const containerCls = sidebarStyle === 'dark'
@@ -27,7 +28,10 @@ export default function SidebarContent({
     const [openMenus, setOpenMenus] = useState(() => ({
         'DSR Reports': typeof url === 'string' && url.startsWith('/reports/dsr'),
         'Reports & Analytics': typeof url === 'string' && (url === '/reports' || (url.startsWith('/reports/') && !url.startsWith('/reports/dsr'))),
-        'Cash Book': typeof url === 'string' && url.startsWith('/cash-books'),
+        'Account Section': typeof url === 'string' && (url.startsWith('/cash-books') || url.startsWith('/bank-accounts')),
+        'Branch Logs': typeof url === 'string' && url.startsWith('/branch-logs'),
+        'Notifications': typeof url === 'string' && (url.startsWith('/notifications') || url.startsWith('/notification-templates')),
+        'Settings': typeof url === 'string' && (url.startsWith('/layout-settings') || url.startsWith('/settings') || url.startsWith('/license-categories')),
     }));
 
     const toggleSubMenu = (name) => {
@@ -82,8 +86,17 @@ export default function SidebarContent({
                 )}
             </div>
 
-            <nav className={`flex-1 py-4 overflow-y-auto custom-scrollbar ${collapsed ? 'px-2 space-y-1.5' : 'px-3 space-y-1'}`}>
-                {menuItems.map((item) => {
+            <nav className={`flex-1 py-4 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${collapsed ? 'px-2 space-y-1.5' : 'px-3 space-y-1'}`}>
+                {(shiftStatus?.is_branch_gated && !shiftStatus?.branch_shift_open
+                    ? menuItems.filter((item) => item.route === 'dashboard')
+                    : shiftStatus?.is_branch_gated && shiftStatus?.branch_shift_open && !shiftStatus?.cash_book_open
+                        ? menuItems.filter((item) => item.route === 'dashboard' || item.route === 'cash-books.index').map((item) => (
+                            item.route === 'cash-books.index'
+                                ? { ...item, children: (item.children || []).filter((c) => c.href === '/cash-books') }
+                                : item
+                        ))
+                        : menuItems
+                ).map((item) => {
                     const hasChildren = Array.isArray(item.children) && item.children.length > 0;
                     const active = hasChildren
                         ? item.route === 'dsr-reports.index'
@@ -168,7 +181,7 @@ export default function SidebarContent({
                     <div>
                         <p className="text-[10px] font-extrabold text-blue-600 tracking-widest uppercase">Powered by DSRZone</p>
                         <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
-                            {user?.is_saas_admin ? 'SaaS Central Cloud' : 'Multi-Tenant System'}
+                            Learners Pro
                         </p>
                     </div>
                 ) : (

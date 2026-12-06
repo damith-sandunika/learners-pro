@@ -3,6 +3,10 @@
 namespace App\Services;
 
 use App\Mail\PaymentReceiptMail;
+use App\Models\BankAccountTransaction;
+use App\Models\CashBookEntry;
+use App\Models\CashBookSession;
+use App\Models\CompanyBankAccount;
 use App\Models\Payment;
 use App\Models\Student;
 use Illuminate\Database\Eloquent\Collection;
@@ -95,13 +99,21 @@ class PaymentService extends BaseService
                 $data['payment_date'] = now();
             }
 
+            $bankAccountId = $data['company_bank_account_id'] ?? null;
+            unset($data['company_bank_account_id']);
+
             // Create the payment
             $payment = Payment::create($data);
+            $method = $data['payment_method'] ?? 'Cash';
 
-            // Update student's paid amount and balance
-            $student->paid_amount = round($student->paid_amount + $data['amount'], 2);
-            $student->balance = round($student->package_price - $student->paid_amount, 2);
-            $student->save();
+            if ($method !== 'Credit') {
+                // Update student's paid amount and balance
+                $student->paid_amount = round($student->paid_amount + $data['amount'], 2);
+                $student->balance = round($student->package_price - $student->paid_amount, 2);
+                $student->save();
+            }
+
+            $this->syncLedgerAndBank($payment, $student, $method, $bankAccountId);
 
             Log::info('Payment recorded', [
                 'payment_id' => $payment->id,
@@ -138,6 +150,67 @@ class PaymentService extends BaseService
         $payment->update($data);
 
         return $payment->fresh(['student', 'branch']);
+    }
+
+    private function syncLedgerAndBank(Payment $payment, Student $student, string $method, ?int $bankAccountId): void
+    {
+        if ($method === 'Credit') {
+            return;
+        }
+
+        $amount = (float) $payment->amount;
+        $userId = auth()->id();
+
+        if ($userId) {
+            $session = CashBookSession::where('user_id', $userId)->where('status', 'open')->lockForUpdate()->first();
+            if ($session) {
+                if ($method === 'Cash') {
+                    $session->total_cash_in = (float) $session->total_cash_in + $amount;
+                    $type = 'cash_in';
+                } elseif ($method === 'Card') {
+                    $session->total_card_collected = (float) $session->total_card_collected + $amount;
+                    $type = 'card';
+                } else {
+                    $session->total_bank_collected = (float) $session->total_bank_collected + $amount;
+                    $type = 'bank';
+                }
+                $session->save();
+
+                CashBookEntry::create([
+                    'cash_book_session_id' => $session->id,
+                    'branch_id' => $session->branch_id,
+                    'user_id' => $userId,
+                    'type' => $type,
+                    'direction' => 'in',
+                    'amount' => $amount,
+                    'running_balance' => $session->currentCashBalance(),
+                    'reference_no' => 'PAY-' . $payment->id,
+                    'description' => "Student payment ({$method}) - {$student->full_name}",
+                ]);
+            }
+        }
+
+        if (in_array($method, ['Card', 'Bank', 'Bank Transfer'], true)) {
+            $bank = $bankAccountId
+                ? CompanyBankAccount::where('is_active', true)->lockForUpdate()->find($bankAccountId)
+                : CompanyBankAccount::where('is_active', true)->orderByDesc('is_default')->lockForUpdate()->first();
+
+            if ($bank) {
+                $newBal = (float) $bank->current_balance + $amount;
+                $bank->update(['current_balance' => $newBal]);
+                BankAccountTransaction::create([
+                    'company_bank_account_id' => $bank->id,
+                    'type' => 'deposit',
+                    'source' => 'student_payment',
+                    'amount' => $amount,
+                    'balance_after' => $newBal,
+                    'reference_number' => 'PAY-' . $payment->id,
+                    'description' => "Student payment ({$method}) - {$student->full_name}",
+                    'transaction_date' => now(),
+                    'user_id' => $userId,
+                ]);
+            }
+        }
     }
 
     /**

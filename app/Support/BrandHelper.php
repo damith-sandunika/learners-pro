@@ -84,6 +84,57 @@ class BrandHelper
         }
     }
 
+    public static function billLayoutConfig(): array
+    {
+        $tenantId = (function_exists('tenancy') && tenancy()->initialized) ? (string) tenant('id') : 'central';
+        try {
+            return Cache::remember("bill_layout_config:{$tenantId}", 60, fn () => [
+                'bill_show_logo' => Setting::getValue('bill_show_logo', '1') === '1',
+                'bill_logo_width' => (int) Setting::getValue('bill_logo_width', '72'),
+                'bill_header_title' => (string) Setting::getValue('bill_header_title', self::name()),
+                'bill_header_size' => (int) Setting::getValue('bill_header_size', '20'),
+                'bill_header_bold' => Setting::getValue('bill_header_bold', '1') === '1',
+                'bill_header_subtitle' => (string) Setting::getValue('bill_header_subtitle', 'Driving Training & Licensing Center'),
+                'bill_subtitle_size' => (int) Setting::getValue('bill_subtitle_size', '12'),
+                'bill_subtitle_bold' => Setting::getValue('bill_subtitle_bold', '0') === '1',
+                'bill_show_branch' => Setting::getValue('bill_show_branch', '1') === '1',
+                'bill_show_address' => Setting::getValue('bill_show_address', '1') === '1',
+                'bill_show_phone' => Setting::getValue('bill_show_phone', '1') === '1',
+                'bill_branch_size' => (int) Setting::getValue('bill_branch_size', '12'),
+                'bill_branch_bold' => Setting::getValue('bill_branch_bold', '1') === '1',
+                'bill_show_receipt_no' => Setting::getValue('bill_show_receipt_no', '1') === '1',
+                'bill_show_date' => Setting::getValue('bill_show_date', '1') === '1',
+                'bill_show_student' => Setting::getValue('bill_show_student', '1') === '1',
+                'bill_show_nic' => Setting::getValue('bill_show_nic', '1') === '1',
+                'bill_show_method' => Setting::getValue('bill_show_method', '1') === '1',
+                'bill_show_remarks' => Setting::getValue('bill_show_remarks', '1') === '1',
+                'bill_font_size' => (int) Setting::getValue('bill_font_size', '13'),
+                'bill_body_bold' => Setting::getValue('bill_body_bold', '0') === '1',
+                'bill_amount_size' => (int) Setting::getValue('bill_amount_size', '22'),
+                'bill_amount_bold' => Setting::getValue('bill_amount_bold', '1') === '1',
+                'bill_accent_color' => (string) Setting::getValue('bill_accent_color', '#1e3a8a'),
+                'bill_footer_message' => (string) Setting::getValue('bill_footer_message', 'Thank you for your payment!'),
+                'bill_footer_size' => (int) Setting::getValue('bill_footer_size', '12'),
+                'bill_footer_bold' => Setting::getValue('bill_footer_bold', '1') === '1',
+                'bill_terms' => (string) Setting::getValue('bill_terms', ''),
+                'bill_show_system_note' => Setting::getValue('bill_show_system_note', '1') === '1',
+            ]);
+        } catch (\Throwable) {
+            return [
+                'bill_show_logo' => true, 'bill_logo_width' => 72,
+                'bill_header_title' => self::name(), 'bill_header_size' => 20, 'bill_header_bold' => true,
+                'bill_header_subtitle' => 'Driving Training & Licensing Center', 'bill_subtitle_size' => 12, 'bill_subtitle_bold' => false,
+                'bill_show_branch' => true, 'bill_show_address' => true, 'bill_show_phone' => true, 'bill_branch_size' => 12, 'bill_branch_bold' => true,
+                'bill_show_receipt_no' => true, 'bill_show_date' => true, 'bill_show_student' => true,
+                'bill_show_nic' => true, 'bill_show_method' => true, 'bill_show_remarks' => true,
+                'bill_font_size' => 13, 'bill_body_bold' => false,
+                'bill_amount_size' => 22, 'bill_amount_bold' => true, 'bill_accent_color' => '#1e3a8a',
+                'bill_footer_message' => 'Thank you for your payment!', 'bill_footer_size' => 12, 'bill_footer_bold' => true,
+                'bill_terms' => '', 'bill_show_system_note' => true,
+            ];
+        }
+    }
+
     private static function cachedSetting(string $key): ?string
     {
         $tenantId = (function_exists('tenancy') && tenancy()->initialized) ? (string) tenant('id') : 'central';

@@ -20,7 +20,10 @@ class MarkSessionAttendanceAction
         $session = PracticalSession::findOrFail($sessionId);
         $student = $session->student;
 
-        $this->sessionService->updateSession($sessionId, ['is_present' => $isPresent]);
+        $this->sessionService->updateSession($sessionId, array_filter([
+            'is_present' => $isPresent,
+            'status' => $isPresent ? 'Completed' : null,
+        ], fn ($v) => $v !== null));
 
         if (!$isPresent || !$student) {
             return;

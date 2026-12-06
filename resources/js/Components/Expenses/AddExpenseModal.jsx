@@ -1,4 +1,4 @@
-import { Building2, Calendar, Car, User, X } from 'lucide-react';
+import { BookOpen, Building2, Calendar, Car, User, Wallet, X } from 'lucide-react';
 
 export default function AddExpenseModal({
     show,
@@ -7,6 +7,8 @@ export default function AddExpenseModal({
     categories,
     filteredVehicles,
     filteredStaff,
+    pettyCashBalance = 0,
+    hasOpenCashBook = false,
     data,
     setData,
     errors,
@@ -160,6 +162,48 @@ export default function AddExpenseModal({
                                     required
                                 />
                                 {errors.amount && <p className="mt-1 text-sm text-red-600">{errors.amount}</p>}
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-bold text-slate-900 mb-2">
+                                    Payment Source <span className="text-red-600">*</span>
+                                </label>
+                                <div className="grid grid-cols-2 gap-2.5">
+                                    <button
+                                        type="button"
+                                        onClick={() => setData('payment_source', 'cash_book')}
+                                        className={`p-3 rounded-xl border text-left transition ${
+                                            (data.payment_source || 'cash_book') === 'cash_book'
+                                                ? 'bg-indigo-50 border-indigo-500 text-indigo-900 shadow-xs'
+                                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                                        }`}
+                                    >
+                                        <div className="flex items-center gap-1.5 text-xs font-extrabold">
+                                            <BookOpen className="w-4 h-4 text-indigo-600" />
+                                            <span>Cash Book Session</span>
+                                        </div>
+                                        <p className="text-[11px] text-slate-500 mt-0.5">
+                                            {hasOpenCashBook ? 'Deduct from open drawer' : 'No open cash book'}
+                                        </p>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setData('payment_source', 'petty_cash')}
+                                        className={`p-3 rounded-xl border text-left transition ${
+                                            data.payment_source === 'petty_cash'
+                                                ? 'bg-emerald-50 border-emerald-500 text-emerald-900 shadow-xs'
+                                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                                        }`}
+                                    >
+                                        <div className="flex items-center gap-1.5 text-xs font-extrabold">
+                                            <Wallet className="w-4 h-4 text-emerald-600" />
+                                            <span>Petty Cash</span>
+                                        </div>
+                                        <p className="text-[11px] text-emerald-700 font-bold mt-0.5">
+                                            Avail: LKR {Number(pettyCashBalance || 0).toLocaleString()}
+                                        </p>
+                                    </button>
+                                </div>
                             </div>
 
                             <div>

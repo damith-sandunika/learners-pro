@@ -5,6 +5,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import MaintenancePopup from '@/Components/MaintenancePopup';
 import InstallPrompt from '@/Components/InstallPrompt';
 import NotificationPermissionPrompt from '@/Components/NotificationPermissionPrompt';
+import SendNotificationModal from '@/Components/Notifications/SendNotificationModal';
 import SidebarContent from '@/Components/Layout/SidebarContent';
 import TopHeader from '@/Components/Layout/TopHeader';
 import PageTitleBanner from '@/Components/Layout/PageTitleBanner';
@@ -20,6 +21,7 @@ export default function AuthenticatedLayout({ pageTitle, pageSubtitle, headerAct
     const branding = page?.props?.branding || {};
 
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [pendingNotif, setPendingNotif] = useState(null);
     const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
         if (typeof window !== 'undefined') {
             return localStorage.getItem('lp_sidebar_collapsed') === 'true';
@@ -44,6 +46,7 @@ export default function AuthenticatedLayout({ pageTitle, pageSubtitle, headerAct
         if (flash?.success) toast.success(flash.success);
         if (flash?.error) toast.error(flash.error);
         if (flash?.message) toast.info(flash.message);
+        if (flash?.pending_notification) setPendingNotif(flash.pending_notification);
     }, [flash]);
 
     return (
@@ -103,6 +106,7 @@ export default function AuthenticatedLayout({ pageTitle, pageSubtitle, headerAct
             {user && (user.is_saas_admin || user.is_manager) && <MaintenancePopup alerts={page?.props?.maintenanceAlerts || []} />}
             <InstallPrompt />
             {user && <NotificationPermissionPrompt userId={user.id} />}
+            <SendNotificationModal payload={pendingNotif} onClose={() => setPendingNotif(null)} />
         </div>
     );
 }

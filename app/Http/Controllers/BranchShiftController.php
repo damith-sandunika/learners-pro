@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Branch;
+use App\Models\BranchLog;
 use App\Models\BranchReopenRequest;
 use App\Models\BranchShift;
 use Illuminate\Http\RedirectResponse;
@@ -55,6 +56,10 @@ class BranchShiftController extends Controller
 
         $branchId = $user?->isOwner() ? (int) $validated['branch_id'] : (int) $user->branch_id;
 
+        if (!$user?->isOwner() && BranchShift::where('branch_id', $branchId)->whereDate('shift_date', now()->toDateString())->where('status', 'closed')->exists()) {
+            return back()->with('error', 'Branch is closed & locked for today. Please submit a Re-Open Request for Owner approval.');
+        }
+
         BranchShift::create([
             'branch_id' => $branchId,
             'opened_by' => $user->id,
@@ -64,6 +69,8 @@ class BranchShiftController extends Controller
             'opened_at' => now(),
             'notes' => $validated['notes'] ?? null,
         ]);
+
+        BranchLog::record($branchId, 'shift_opened', "{$user->name} opened the branch shift.");
 
         return back()->with('success', 'Branch opened for today.');
     }
@@ -82,6 +89,8 @@ class BranchShiftController extends Controller
             'closed_at' => now(),
             'notes' => $validated['notes'] ?? $shift->notes,
         ]);
+
+        BranchLog::record($shift->branch_id, 'shift_closed', auth()->user()->name . ' closed the branch shift.');
 
         return back()->with('success', 'Branch closed successfully.');
     }
@@ -103,6 +112,8 @@ class BranchShiftController extends Controller
             'status' => 'pending',
             'request_date' => now()->toDateString(),
         ]);
+
+        BranchLog::record($branchId, 'reopen_requested', "{$user->name} requested branch shift re-open: {$validated['reason']}");
 
         return back()->with('success', 'Branch reopen request submitted for Owner approval.');
     }
@@ -129,6 +140,8 @@ class BranchShiftController extends Controller
                     ->first()
                     ?->update(['status' => 'open', 'closed_at' => null, 'closed_by' => null]);
             }
+
+            BranchLog::record($reopenRequest->branch_id, "reopen_{$validated['status']}", auth()->user()->name . " {$validated['status']} re-open request #{$reopenRequest->id}.");
         });
 
         return back()->with('success', "Reopen request {$validated['status']}.");

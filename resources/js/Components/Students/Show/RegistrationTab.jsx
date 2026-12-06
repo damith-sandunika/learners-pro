@@ -1,4 +1,8 @@
-import { CheckCircle2, DollarSign, FileText } from "lucide-react";
+import { useForm } from "@inertiajs/react";
+import { useState } from "react";
+import { CheckCircle2, DollarSign, FileText, Pencil, X } from "lucide-react";
+
+const toDateInput = (val) => (val ? String(val).slice(0, 10) : "");
 
 export default function RegistrationTab({
     student,
@@ -8,6 +12,39 @@ export default function RegistrationTab({
     formatCurrency,
     onStepProgression,
 }) {
+    const [editingPayment, setEditingPayment] = useState(null);
+
+    const { data, setData, patch, processing, errors, reset } = useForm({
+        amount: "",
+        payment_method: "Cash",
+        payment_date: "",
+        remarks: "",
+        edit_reason: "",
+    });
+
+    const openEditModal = (payment) => {
+        setEditingPayment(payment);
+        setData({
+            amount: payment.amount ?? "",
+            payment_method: payment.payment_method || "Cash",
+            payment_date: toDateInput(payment.payment_date),
+            remarks: payment.remarks || "",
+            edit_reason: "",
+        });
+    };
+
+    const handleUpdatePayment = (e) => {
+        e.preventDefault();
+        if (!editingPayment) return;
+        patch(route("payments.update", editingPayment.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                setEditingPayment(null);
+                reset();
+            },
+        });
+    };
+
     return (
         <div className="space-y-4 md:space-y-6">
             <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
@@ -55,8 +92,19 @@ export default function RegistrationTab({
                                                     {payment.payment_method || "Cash"}
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                                                {isAdmin && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => openEditModal(payment)}
+                                                        className="inline-flex items-center px-3 py-1.5 border border-amber-200 text-xs font-bold rounded-lg text-amber-700 bg-amber-50 hover:bg-amber-100 transition-colors shadow-sm"
+                                                    >
+                                                        <Pencil className="w-3.5 h-3.5 mr-1" />
+                                                        Edit
+                                                    </button>
+                                                )}
                                                 <button
+                                                    type="button"
                                                     onClick={() => window.open(route("payments.receipt", payment.id), "_blank")}
                                                     className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-bold rounded-lg text-indigo-700 bg-indigo-100 hover:bg-indigo-200 transition-colors shadow-sm"
                                                 >
@@ -96,6 +144,90 @@ export default function RegistrationTab({
                     >
                         <span>Proceed to Written Exam</span>
                     </button>
+                </div>
+            )}
+
+            {editingPayment && (
+                <div className="fixed inset-0 z-50 overflow-y-auto">
+                    <div className="flex items-center justify-center min-h-screen px-4 py-6">
+                        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" onClick={() => setEditingPayment(null)} />
+                        <div className="relative bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+                            <div className="px-6 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white flex items-center justify-between">
+                                <div>
+                                    <h3 className="text-base font-extrabold">Edit Payment #{String(editingPayment.id).padStart(6, "0")}</h3>
+                                    <p className="text-xs text-amber-100">Changes are tracked in Owner Audit Logs</p>
+                                </div>
+                                <button type="button" onClick={() => setEditingPayment(null)} className="p-1.5 rounded-lg hover:bg-white/15">
+                                    <X className="w-5 h-5" />
+                                </button>
+                            </div>
+                            <form onSubmit={handleUpdatePayment} className="p-6 space-y-4">
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-700 mb-1">Amount (LKR) *</label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        min="0.01"
+                                        required
+                                        value={data.amount}
+                                        onChange={(e) => setData("amount", e.target.value)}
+                                        className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                    />
+                                    {errors.amount && <p className="text-xs text-rose-600 mt-1">{errors.amount}</p>}
+                                </div>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 mb-1">Method *</label>
+                                        <select
+                                            value={data.payment_method}
+                                            onChange={(e) => setData("payment_method", e.target.value)}
+                                            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                        >
+                                            <option value="Cash">Cash</option>
+                                            <option value="Bank">Bank</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 mb-1">Date *</label>
+                                        <input
+                                            type="date"
+                                            required
+                                            value={data.payment_date}
+                                            onChange={(e) => setData("payment_date", e.target.value)}
+                                            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                        />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-700 mb-1">Remarks</label>
+                                    <textarea
+                                        rows={2}
+                                        value={data.remarks}
+                                        onChange={(e) => setData("remarks", e.target.value)}
+                                        className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-700 mb-1">Reason for Edit (Optional)</label>
+                                    <input
+                                        type="text"
+                                        value={data.edit_reason}
+                                        onChange={(e) => setData("edit_reason", e.target.value)}
+                                        placeholder="e.g. Wrong amount entered"
+                                        className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                    />
+                                </div>
+                                <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                                    <button type="button" onClick={() => setEditingPayment(null)} className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                                        Cancel
+                                    </button>
+                                    <button type="submit" disabled={processing} className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs disabled:opacity-50">
+                                        {processing ? "Saving..." : "Update Payment"}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             )}
         </div>

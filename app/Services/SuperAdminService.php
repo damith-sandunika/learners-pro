@@ -34,10 +34,16 @@ class SuperAdminService extends BaseService
                 $pendingQuery->where('branch_id', $branchId);
             }
 
+            $todayPaymentsQuery = Payment::withoutGlobalScopes()->whereDate('payment_date', today());
+            if ($branchId) {
+                $todayPaymentsQuery->where('branch_id', $branchId);
+            }
+
             return [
                 'total_branches' => $branchesQuery->count(),
                 'total_students' => $studentsQuery->count(),
                 'total_revenue' => $paymentsQuery->sum('amount') ?? 0,
+                'revenue_today' => $todayPaymentsQuery->sum('amount') ?? 0,
                 'today_registrations' => $todayQuery->count(),
                 'pending_payments' => $pendingQuery->sum('balance') ?? 0,
                 'revenue_last_30_days' => $this->chartAction->revenue('last_month', $branchId, true),

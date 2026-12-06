@@ -35,9 +35,53 @@ class SessionController extends Controller
         ], $this->getFormOptions(true)));
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
-        return Inertia::render('Sessions/Create', $this->getFormOptions(false));
+        return Inertia::render('Sessions/Create', array_merge(
+            $this->getFormOptions(false),
+            ['initialType' => in_array($request->get('type'), ['Theory', 'Practical'], true) ? $request->get('type') : 'Practical']
+        ));
+    }
+
+    public function theory(Request $request): Response
+    {
+        $filters = $request->only(['status', 'instructor_id', 'date_from', 'date_to']);
+        $sessions = PracticalSession::with(['student:id,full_name,index_number', 'instructor:id,name'])
+            ->where('session_type', 'Theory')
+            ->when($filters['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
+            ->when($filters['instructor_id'] ?? null, fn ($q, $v) => $q->where('instructor_id', $v))
+            ->when($filters['date_from'] ?? null, fn ($q, $v) => $q->whereDate('session_date', '>=', $v))
+            ->when($filters['date_to'] ?? null, fn ($q, $v) => $q->whereDate('session_date', '<=', $v))
+            ->orderByDesc('session_date')
+            ->orderBy('start_time')
+            ->paginate(15)
+            ->withQueryString();
+
+        return Inertia::render('Sessions/Theory', array_merge([
+            'sessions' => $sessions,
+            'filters' => $filters,
+        ], $this->getFormOptions(true)));
+    }
+
+    public function practice(Request $request): Response
+    {
+        $filters = $request->only(['status', 'vehicle_id', 'instructor_id', 'date_from', 'date_to']);
+        $sessions = PracticalSession::with(['student:id,full_name,index_number', 'vehicle:id,vehicle_number,model', 'instructor:id,name'])
+            ->where('session_type', 'Practical')
+            ->when($filters['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
+            ->when($filters['vehicle_id'] ?? null, fn ($q, $v) => $q->where('vehicle_id', $v))
+            ->when($filters['instructor_id'] ?? null, fn ($q, $v) => $q->where('instructor_id', $v))
+            ->when($filters['date_from'] ?? null, fn ($q, $v) => $q->whereDate('session_date', '>=', $v))
+            ->when($filters['date_to'] ?? null, fn ($q, $v) => $q->whereDate('session_date', '<=', $v))
+            ->orderByDesc('session_date')
+            ->orderBy('start_time')
+            ->paginate(15)
+            ->withQueryString();
+
+        return Inertia::render('Sessions/Practice', array_merge([
+            'sessions' => $sessions,
+            'filters' => $filters,
+        ], $this->getFormOptions(true)));
     }
 
     private function getFormOptions(bool $minimal): array

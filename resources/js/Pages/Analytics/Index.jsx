@@ -63,29 +63,29 @@ export default function Analytics({
             <LoadingOverlay isVisible={isLoadingData} message="Loading Report..." />
 
             <div className="space-y-4">
-                <div className="rounded-xl bg-white border border-slate-200 shadow-xs p-3.5 sm:p-4">
-                    <form onSubmit={handleFilter} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-end">
-                        <div>
-                            <label htmlFor="date_from" className={labelCls}>Start Date</label>
+                <div className="rounded-xl bg-white border border-slate-200 shadow-xs p-2.5 sm:p-4">
+                    <form onSubmit={handleFilter} className="grid grid-cols-6 sm:grid-cols-4 gap-1.5 sm:gap-2.5 items-end">
+                        <div className="col-span-2 sm:col-span-1">
+                            <label htmlFor="date_from" className="hidden sm:block text-[11px] font-bold text-slate-600 mb-1">Start Date</label>
                             <input type="date" id="date_from" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className={fieldCls} />
                         </div>
-                        <div>
-                            <label htmlFor="date_to" className={labelCls}>End Date</label>
+                        <div className="col-span-2 sm:col-span-1">
+                            <label htmlFor="date_to" className="hidden sm:block text-[11px] font-bold text-slate-600 mb-1">End Date</label>
                             <input type="date" id="date_to" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className={fieldCls} />
                         </div>
                         {(user?.is_saas_admin || user?.is_owner) && branches && (
-                            <div>
-                                <label htmlFor="branch_id" className={labelCls}>Branch</label>
+                            <div className="col-span-1">
+                                <label htmlFor="branch_id" className="hidden sm:block text-[11px] font-bold text-slate-600 mb-1">Branch</label>
                                 <select id="branch_id" value={branchId} onChange={(e) => setBranchId(e.target.value)} className={fieldCls}>
-                                    <option value="">All Branches</option>
+                                    <option value="">Branches</option>
                                     {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                                 </select>
                             </div>
                         )}
-                        <div>
-                            <button type="submit" className="w-full px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold shadow-xs inline-flex items-center justify-center gap-1.5">
+                        <div className="col-span-1">
+                            <button type="submit" title="Apply Filters" className="w-full px-2 sm:px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold shadow-xs inline-flex items-center justify-center gap-1.5">
                                 <Filter className="w-3.5 h-3.5" />
-                                <span>Apply Filters</span>
+                                <span className="hidden sm:inline">Apply Filters</span>
                             </button>
                         </div>
                     </form>

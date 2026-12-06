@@ -45,8 +45,15 @@ class RoleAndRouteAuthorizationTest extends TestCase
         $this->get(route('expenses.index'))->assertOk();
         $this->get(route('sessions.index'))->assertOk();
         $this->get(route('dsr-reports.index'))->assertOk();
+        $this->get(route('branch-settings.index'))->assertOk();
+        $this->post(route('branch-settings.update'), [
+            'name' => 'Galle Branch Updated',
+            'phone' => '0912233445',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame('Galle Branch Updated', $branch->fresh()->name);
 
         // Owner/SaaS only routes must be denied (redirected or 403)
+        $this->assertTrue(in_array($this->get(route('license-categories.index'))->status(), [302, 403]));
         $this->assertTrue(in_array($this->get(route('reports.index'))->status(), [302, 403]));
         $this->assertTrue(in_array($this->get(route('settings.index'))->status(), [302, 403]));
         $this->assertTrue(in_array($this->get(route('branches.index'))->status(), [302, 403]));
@@ -275,6 +282,7 @@ class RoleAndRouteAuthorizationTest extends TestCase
         // Owner accesses Bank Accounts, Templates, Layout
         $this->actingAs($owner);
         $this->get(route('bank-accounts.index'))->assertOk();
+        $this->get(route('bank-accounts.create'))->assertOk();
         $this->post(route('bank-accounts.store'), [
             'bank_name' => 'Commercial Bank',
             'account_name' => 'Learners Main',
@@ -284,33 +292,85 @@ class RoleAndRouteAuthorizationTest extends TestCase
         ])->assertRedirect();
         $this->assertDatabaseHas('company_bank_accounts', ['bank_name' => 'Commercial Bank']);
         $createdBank = \App\Models\CompanyBankAccount::where('bank_name', 'Commercial Bank')->firstOrFail();
+        $this->get(route('bank-accounts.edit', $createdBank->id))->assertOk();
         $this->get(route('bank-accounts.show', $createdBank->id))->assertOk();
         $this->get(route('bank-accounts.statement.pdf', $createdBank->id))->assertOk();
 
         $this->get(route('notification-templates.index'))->assertOk();
         $this->assertGreaterThanOrEqual(5, \App\Models\NotificationTemplate::count());
+        $this->get(route('notifications.top-ups'))->assertOk();
+        $this->post(route('notifications.top-ups.store'), [
+            'package_name' => 'Starter 1000',
+            'credits' => 1000,
+            'amount' => 2500,
+        ])->assertRedirect()->assertSessionHasNoErrors();
 
         $this->get(route('layout-settings.index'))->assertOk();
         $this->post(route('layout-settings.update'), [
-            'sidebar_style' => 'dark',
-            'accent_color' => 'indigo',
-            'compact_mode' => true,
-            'show_banner_pattern' => true,
-        ])->assertRedirect();
+            'bill_show_logo' => true,
+            'bill_logo_width' => 80,
+            'bill_header_title' => 'Saman Learners',
+            'bill_header_size' => 20,
+            'bill_header_bold' => true,
+            'bill_header_subtitle' => 'Driving School',
+            'bill_subtitle_size' => 12,
+            'bill_subtitle_bold' => false,
+            'bill_show_branch' => true,
+            'bill_show_address' => true,
+            'bill_show_phone' => true,
+            'bill_branch_size' => 12,
+            'bill_branch_bold' => true,
+            'bill_show_receipt_no' => true,
+            'bill_show_date' => true,
+            'bill_show_student' => true,
+            'bill_show_nic' => true,
+            'bill_show_method' => true,
+            'bill_show_remarks' => true,
+            'bill_font_size' => 13,
+            'bill_body_bold' => false,
+            'bill_amount_size' => 22,
+            'bill_amount_bold' => true,
+            'bill_accent_color' => '#1e3a8a',
+            'bill_footer_message' => 'Thank you!',
+            'bill_footer_size' => 12,
+            'bill_footer_bold' => true,
+            'bill_show_system_note' => true,
+        ])->assertRedirect()->assertSessionHasNoErrors();
 
-        // Strict Laundry Zone gate: Branch shift & Cash Book required for manager
+        // Strict 2-stage gate: Branch shift closed -> redirect to dashboard; Branch open & Cash Book closed -> dashboard + cash-books only
         $this->actingAs($manager);
-        $this->get(route('students.index'))->assertRedirect(route('branch-shifts.index'));
-        $this->get(route('branch-shifts.index'))->assertOk();
-        $this->post(route('branch-shifts.open'), ['opening_cash' => 5000])->assertRedirect();
+        $this->get(route('students.index'))->assertRedirect(route('dashboard'));
+        $this->get(route('cash-books.index'))->assertRedirect(route('dashboard'));
+        $this->get(route('dashboard'))->assertOk();
+        $this->post(route('branch-shifts.open'), ['notes' => 'Morning open'])->assertRedirect();
         $shift = \App\Models\BranchShift::firstOrFail();
 
+        $this->get(route('dashboard'))->assertOk();
         $this->get(route('students.index'))->assertRedirect(route('cash-books.index'));
         $this->get(route('cash-books.index'))->assertOk();
         $this->post(route('cash-books.open'), ['additional_opening_cash' => 5000])
             ->assertRedirect()
             ->assertSessionHasNoErrors();
         $this->get(route('students.index'))->assertOk();
+
+        // Test auto-close command carries forward cash and closes shift & cash book
+        \App\Models\Setting::setValue('branch_auto_close_time', '20:00');
+        $this->artisan('app:auto-close-branches', ['--force-time' => '21:00'])->assertSuccessful();
+        $this->assertSame('closed', $shift->fresh()->status);
+        $this->assertSame('closed', \App\Models\CashBookSession::latest('id')->firstOrFail()->status);
+        $this->assertEquals(5000.0, (float) \App\Models\CashBookSession::latest('id')->firstOrFail()->carried_forward_cash);
+
+        // Manager cannot directly re-open once closed today; must request reopen & Owner approves
+        $this->post(route('branch-shifts.open'), [])->assertRedirect();
+        $this->assertSame('closed', $shift->fresh()->status);
+        $this->post(route('branch-shifts.reopen-request'), ['reason' => 'Need to continue'])->assertRedirect();
+        $reopenId = \App\Models\BranchReopenRequest::latest('id')->firstOrFail()->id;
+        $this->actingAs($owner);
+        $this->post(route('branch-shifts.reopen-review', $reopenId), ['status' => 'approved'])->assertRedirect();
+        $this->assertSame('open', $shift->fresh()->status);
+
+        $this->actingAs($manager);
+        $this->post(route('cash-books.open'), ['additional_opening_cash' => 0])->assertRedirect();
 
         $session = \App\Models\CashBookSession::latest('id')->firstOrFail();
         $this->get(route('cash-books.show', $session->id))->assertOk();
@@ -344,6 +404,9 @@ class RoleAndRouteAuthorizationTest extends TestCase
 
         $reopenReq = \App\Models\BranchReopenRequest::first();
         $this->actingAs($owner);
+        $this->get(route('branch-logs.index', ['tab' => 'logs']))->assertOk();
+        $this->get(route('branch-logs.index', ['tab' => 'reopen_requests']))->assertOk();
+        $this->get(route('change-logs.index'))->assertOk();
         $this->post(route('branch-shifts.reopen-review', $reopenReq->id), ['status' => 'approved'])->assertRedirect();
         $this->assertSame('open', $shift->fresh()->status);
     }

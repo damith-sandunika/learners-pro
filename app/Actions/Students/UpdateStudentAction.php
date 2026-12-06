@@ -2,6 +2,7 @@
 
 namespace App\Actions\Students;
 
+use App\Models\ChangeLog;
 use App\Models\ExamAttempt;
 use App\Models\Student;
 use App\Models\User;
@@ -59,6 +60,9 @@ class UpdateStudentAction
             if ($errorRedirect) {
                 return $errorRedirect;
             }
+            if ($request->boolean('stay_on_tab')) {
+                return redirect()->back()->with('success', 'Student registration details updated successfully.');
+            }
         }
 
         return redirect()
@@ -78,36 +82,67 @@ class UpdateStudentAction
             return;
         }
 
+        $recordedBy = auth()->user()?->name ?? 'System';
+        $examDate = $student->exam_scheduled_date
+            ? Carbon::parse($student->exam_scheduled_date)->toDateString()
+            : now()->toDateString();
+
         $student->exam_status = $newStatus;
         if ($newStatus === 'Passed') {
-            $student->written_exam_date ??= $student->exam_scheduled_date
-                ? Carbon::parse($student->exam_scheduled_date)
-                : now();
-
-            if ($student->exam_scheduled_date) {
-                ExamAttempt::create([
-                    'student_id' => $student->id,
-                    'exam_date' => $student->exam_scheduled_date,
-                    'status' => 'Passed',
-                    'attempt_number' => $student->examAttempts()->count() + 1,
-                ]);
-                $student->exam_scheduled_date = null;
-            }
+            $student->written_exam_date ??= $examDate;
+            $attemptNo = $student->examAttempts()->count() + 1;
+            ExamAttempt::create([
+                'student_id' => $student->id,
+                'exam_date' => $examDate,
+                'status' => 'Passed',
+                'attempt_number' => $attemptNo,
+                'notes' => "Recorded by {$recordedBy}",
+            ]);
+            $student->exam_attempt_number = $student->examAttempts()->count();
+            $student->exam_scheduled_date = null;
 
             if ($student->current_step === 'written_exam') {
                 $student->current_step = 'trial';
             }
-        } elseif ($newStatus === 'Failed' && $student->exam_scheduled_date) {
+        } elseif ($newStatus === 'Failed') {
+            $attemptNo = $student->examAttempts()->count() + 1;
             ExamAttempt::create([
                 'student_id' => $student->id,
-                'exam_date' => $student->exam_scheduled_date,
+                'exam_date' => $examDate,
                 'status' => 'Failed',
-                'attempt_number' => $student->examAttempts()->count() + 1,
+                'attempt_number' => $attemptNo,
+                'notes' => "Recorded by {$recordedBy}",
             ]);
+            $student->exam_attempt_number = $student->examAttempts()->count();
             $student->exam_scheduled_date = null;
         }
 
+        if (in_array($newStatus, ['Passed', 'Failed'], true)) {
+            ChangeLog::record(
+                $student->branch_id,
+                'exam_results',
+                $student->id,
+                trim(($student->index_number ? $student->index_number . ' - ' : '') . $student->full_name),
+                strtolower($newStatus),
+                "Written Exam marked {$newStatus}",
+                null,
+                [
+                    'type' => 'Written Exam',
+                    'attempt' => $student->exam_attempt_number,
+                    'status' => $newStatus,
+                    'date' => $examDate,
+                    'recorded_by' => $recordedBy,
+                ]
+            );
+        }
+
         $student->save();
+
+        if ($newStatus === 'Passed') {
+            if ($pending = app(\App\Services\StudentNotificationService::class)->buildPendingPayload('written_exam_passed', $student, ['date' => $examDate])) {
+                session()->flash('pending_notification', $pending);
+            }
+        }
     }
 
     private function generateCredentials(Student $student): RedirectResponse
@@ -168,6 +203,11 @@ class UpdateStudentAction
         }
 
         $student->save();
+        if ($nextStep === 'license_issued') {
+            if ($pending = app(\App\Services\StudentNotificationService::class)->buildPendingPayload('license_issued', $student, ['date' => now()->toDateString()])) {
+                session()->flash('pending_notification', $pending);
+            }
+        }
         return redirect()->route('students.show', $student->id)->with('success', 'Student progress updated successfully.');
     }
 
@@ -211,19 +251,56 @@ class UpdateStudentAction
             'license_issued_date' => ['sometimes', 'nullable', 'date'],
         ]);
 
-        if (!empty($validated['trial_date'])) {
-            $student->refresh();
-            if ($student->balance > 0) {
-                return redirect()->back()->with(
-                    'error',
-                    'Full payment required. You must clear the outstanding balance of LKR ' . number_format($student->balance, 2) . ' before scheduling the Practical Trial.'
-                );
-            }
+        $trackKeys = array_diff(array_keys($validated), ['password']);
+        $oldSnapshot = [];
+        foreach ($trackKeys as $k) {
+            $val = $student->getAttribute($k);
+            $oldSnapshot[$k] = $val instanceof \Carbon\CarbonInterface ? $val->toDateString() : $val;
         }
 
         $student = $this->studentService->updateStudent($student->id, $validated);
         if (isset($validated['package_price'])) {
             $student->calculateBalance();
+        }
+        $student->refresh();
+
+        $notifService = app(\App\Services\StudentNotificationService::class);
+        if (!empty($validated['exam_scheduled_date'])) {
+            if ($pending = $notifService->buildPendingPayload('written_exam_scheduled', $student, ['date' => $validated['exam_scheduled_date']])) {
+                session()->flash('pending_notification', $pending);
+            }
+        } elseif (!empty($validated['trial_date'])) {
+            if ($pending = $notifService->buildPendingPayload('trial_scheduled', $student, ['date' => $validated['trial_date']])) {
+                session()->flash('pending_notification', $pending);
+            }
+        } elseif (!empty($validated['license_issued_date'])) {
+            if ($pending = $notifService->buildPendingPayload('license_issued', $student, ['date' => $validated['license_issued_date']])) {
+                session()->flash('pending_notification', $pending);
+            }
+        }
+
+        $changedOld = [];
+        $changedNew = [];
+        foreach ($trackKeys as $k) {
+            $newVal = $student->getAttribute($k);
+            $newFormatted = $newVal instanceof \Carbon\CarbonInterface ? $newVal->toDateString() : $newVal;
+            if ((string) ($oldSnapshot[$k] ?? '') !== (string) ($newFormatted ?? '')) {
+                $changedOld[$k] = $oldSnapshot[$k];
+                $changedNew[$k] = $newFormatted;
+            }
+        }
+
+        if (!empty($changedNew)) {
+            ChangeLog::record(
+                $student->branch_id,
+                'students',
+                $student->id,
+                trim(($student->index_number ? $student->index_number . ' - ' : '') . $student->full_name),
+                'updated',
+                $request->input('edit_reason') ?: 'Registration details updated',
+                $changedOld,
+                $changedNew
+            );
         }
 
         return null;

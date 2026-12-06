@@ -35,15 +35,15 @@ export default function CashBookLogs({ sessions, branches, staffMembers = [], fi
             <Head title="Cash Book Logs" />
 
             <div className="space-y-4">
-                <form onSubmit={applyFilters} className="bg-white rounded-xl border border-slate-200 shadow-xs p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-end">
+                <form onSubmit={applyFilters} className="bg-white rounded-xl border border-slate-200 shadow-xs p-2.5 sm:p-4 grid grid-cols-6 sm:grid-cols-6 gap-1.5 sm:gap-2.5 items-end">
                     {branches && (
-                        <div><label className="block text-[11px] font-bold text-slate-600 mb-1">Branch</label><select value={branchId} onChange={(e) => setBranchId(e.target.value)} className={fCls}><option value="">All Branches</option>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
+                        <div className="col-span-3 sm:col-span-1"><label className="hidden sm:block text-[11px] font-bold text-slate-600 mb-1">Branch</label><select value={branchId} onChange={(e) => setBranchId(e.target.value)} className={fCls}><option value="">Branches</option>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
                     )}
-                    <div><label className="block text-[11px] font-bold text-slate-600 mb-1">Staff</label><select value={userId} onChange={(e) => setUserId(e.target.value)} className={fCls}><option value="">All Staff</option>{staffMembers.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select></div>
-                    <div><label className="block text-[11px] font-bold text-slate-600 mb-1">Start Date</label><input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={fCls} /></div>
-                    <div><label className="block text-[11px] font-bold text-slate-600 mb-1">End Date</label><input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={fCls} /></div>
-                    <div><label className="block text-[11px] font-bold text-slate-600 mb-1">Status</label><select value={status} onChange={(e) => setStatus(e.target.value)} className={fCls}><option value="">All</option><option value="open">Open</option><option value="closed">Closed</option></select></div>
-                    <div><button type="submit" className="w-full px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5"><Filter className="w-3.5 h-3.5" />Filter</button></div>
+                    <div className={branches ? 'col-span-3 sm:col-span-1' : 'col-span-2 sm:col-span-1'}><label className="hidden sm:block text-[11px] font-bold text-slate-600 mb-1">Staff</label><select value={userId} onChange={(e) => setUserId(e.target.value)} className={fCls}><option value="">Staff</option>{staffMembers.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select></div>
+                    <div className="col-span-2 sm:col-span-1"><label className="hidden sm:block text-[11px] font-bold text-slate-600 mb-1">Start Date</label><input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={fCls} /></div>
+                    <div className="col-span-2 sm:col-span-1"><label className="hidden sm:block text-[11px] font-bold text-slate-600 mb-1">End Date</label><input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={fCls} /></div>
+                    <div className="col-span-1"><label className="hidden sm:block text-[11px] font-bold text-slate-600 mb-1">Status</label><select value={status} onChange={(e) => setStatus(e.target.value)} className={fCls}><option value="">All</option><option value="open">Open</option><option value="closed">Closed</option></select></div>
+                    <div className="col-span-1"><button type="submit" title="Filter" className="w-full px-2 sm:px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5"><Filter className="w-3.5 h-3.5" /><span className="hidden sm:inline">Filter</span></button></div>
                 </form>
 
                 <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">

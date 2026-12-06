@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePaymentRequest;
+use App\Models\ChangeLog;
+use App\Models\Payment;
+use App\Models\Student;
 use App\Services\PaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -62,6 +65,7 @@ class PaymentController extends Controller
             'payments' => $payments,
             'filters' => $filters,
             'students' => $students,
+            'bankAccounts' => \App\Models\CompanyBankAccount::where('is_active', true)->orderByDesc('is_default')->get(['id', 'bank_name', 'account_number', 'is_default']),
         ]);
     }
 
@@ -70,6 +74,10 @@ class PaymentController extends Controller
         try {
             return DB::transaction(function () use ($request) {
                 $payment = $this->paymentService->processPayment($request->validated());
+                $payment->loadMissing('student');
+                if ($payment->student && ($pending = app(\App\Services\StudentNotificationService::class)->buildPendingPayload('payment_receipt', $payment->student, ['amount' => $payment->amount, 'date' => optional($payment->payment_date)->format('Y-m-d') ?? now()->toDateString()]))) {
+                    session()->flash('pending_notification', $pending);
+                }
 
                 return redirect()
                     ->back()
@@ -81,6 +89,81 @@ class PaymentController extends Controller
                 ->back()
                 ->withInput()
                 ->with('error', 'Failed to record payment: ' . $e->getMessage());
+        }
+    }
+
+    public function update(Request $request, int $id): RedirectResponse
+    {
+        $validated = $request->validate([
+            'amount' => ['required', 'numeric', 'min:0.01'],
+            'payment_method' => ['required', 'string', 'in:Cash,Bank'],
+            'payment_date' => ['required', 'date'],
+            'remarks' => ['nullable', 'string', 'max:500'],
+            'edit_reason' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        try {
+            return DB::transaction(function () use ($id, $validated) {
+                $payment = Payment::findOrFail($id);
+                $user = auth()->user();
+                if ($user && !$user->isSaasAdmin() && !$user->isOwner() && $payment->branch_id !== $user->branch_id) {
+                    abort(403, 'You do not have permission to edit this payment.');
+                }
+
+                $student = Student::lockForUpdate()->findOrFail($payment->student_id);
+
+                $oldValues = [
+                    'amount' => (float) $payment->amount,
+                    'payment_method' => $payment->payment_method,
+                    'payment_date' => $payment->payment_date ? \Carbon\Carbon::parse($payment->payment_date)->toDateString() : null,
+                    'remarks' => $payment->remarks,
+                ];
+
+                $payment->update([
+                    'amount' => $validated['amount'],
+                    'payment_method' => $validated['payment_method'],
+                    'payment_date' => $validated['payment_date'],
+                    'remarks' => $validated['remarks'] ?? null,
+                ]);
+
+                $totalPaid = round($student->payments()->sum('amount'), 2);
+                $student->paid_amount = $totalPaid;
+                $student->balance = round($student->package_price - $totalPaid, 2);
+                $student->save();
+
+                $newValues = [
+                    'amount' => (float) $payment->amount,
+                    'payment_method' => $payment->payment_method,
+                    'payment_date' => \Carbon\Carbon::parse($payment->payment_date)->toDateString(),
+                    'remarks' => $payment->remarks,
+                ];
+
+                $changedOld = [];
+                $changedNew = [];
+                foreach ($newValues as $k => $v) {
+                    if ((string) ($oldValues[$k] ?? '') !== (string) ($v ?? '')) {
+                        $changedOld[$k] = $oldValues[$k];
+                        $changedNew[$k] = $v;
+                    }
+                }
+
+                if (!empty($changedNew)) {
+                    ChangeLog::record(
+                        $payment->branch_id,
+                        'payments',
+                        $payment->id,
+                        'PMT-' . str_pad((string) $payment->id, 6, '0', STR_PAD_LEFT) . ' (' . $student->full_name . ')',
+                        'updated',
+                        $validated['edit_reason'] ?? 'Payment updated',
+                        $changedOld,
+                        $changedNew
+                    );
+                }
+
+                return redirect()->back()->with('success', 'Payment updated successfully.');
+            });
+        } catch (\Exception $e) {
+            return redirect()->back()->withInput()->with('error', 'Failed to update payment: ' . $e->getMessage());
         }
     }
 

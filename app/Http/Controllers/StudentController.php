@@ -52,7 +52,7 @@ class StudentController extends Controller
         }
 
         return Inertia::render('Students/Create', [
-            'branches' => $user->isSaasAdmin()
+            'branches' => ($user->isSaasAdmin() || $user->isOwner())
                 ? Branch::where('status', 'active')->orderBy('name')->get(['id', 'name'])
                 : null,
             'licenseCategories' => LicenseCategory::orderBy('letter')->get(['id', 'letter', 'name', 'description']),
@@ -87,6 +87,10 @@ class StudentController extends Controller
                     if ($latestPayment) {
                         session()->flash('print_payment_id', $latestPayment->id);
                     }
+                }
+
+                if ($pending = app(\App\Services\StudentNotificationService::class)->buildPendingPayload('student_welcome', $student)) {
+                    session()->flash('pending_notification', $pending);
                 }
 
                 return redirect()
@@ -138,14 +142,6 @@ class StudentController extends Controller
     ): RedirectResponse {
         $this->authorizeBranchManager($student);
 
-        $student->refresh();
-        if ($student->balance > 0) {
-            return redirect()->back()->with(
-                'error',
-                'Full payment required. You must clear the outstanding balance of LKR ' . number_format($student->balance, 2) . ' before marking trial results.'
-            );
-        }
-
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:pass,fail'],
             'result_date' => ['nullable', 'date'],
@@ -154,6 +150,12 @@ class StudentController extends Controller
 
         try {
             $action->execute($student, $category, $validated);
+            $student->refresh();
+            if ($student->trial_status === 'Passed') {
+                if ($pending = app(\App\Services\StudentNotificationService::class)->buildPendingPayload('trial_passed', $student, ['date' => $validated['result_date'] ?? now()->toDateString()])) {
+                    session()->flash('pending_notification', $pending);
+                }
+            }
             return redirect()->back()->with('success', 'Trial status updated successfully.');
         } catch (\RuntimeException $e) {
             return redirect()->back()->with('error', $e->getMessage());
@@ -179,7 +181,7 @@ class StudentController extends Controller
     private function authorizeBranch(Student $student): void
     {
         $user = auth()->user();
-        if ($user && !$user->isSaasAdmin() && $student->branch_id !== $user->branch_id) {
+        if ($user && !$user->isSaasAdmin() && !$user->isOwner() && $student->branch_id !== $user->branch_id) {
             abort(403, 'You do not have access to this student.');
         }
     }

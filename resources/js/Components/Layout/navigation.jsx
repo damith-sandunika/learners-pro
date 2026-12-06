@@ -1,7 +1,7 @@
 import {
     LayoutDashboard, Building2, Users, GraduationCap, DollarSign, Car, BarChart3, Calendar,
     Settings, FileText, Award, CheckSquare, Bell, Rocket, CreditCard, Database,
-    Landmark, BookOpen, DoorOpen, MessageSquare, Palette
+    Landmark, BookOpen, MessageSquare, Palette, ClipboardList
 } from 'lucide-react';
 
 export const resolveRoute = (routeName) => {
@@ -44,9 +44,47 @@ const DSR_CHILDREN = [
     { name: 'DSR Report - 05', href: '/reports/dsr/dsr-05' },
 ];
 
-const CASH_BOOK_CHILDREN = [
+const ACCOUNT_CHILDREN_OWNER = [
     { name: 'Daily Cash Book', href: '/cash-books' },
     { name: 'Cash Book Logs', href: '/cash-books/logs' },
+    { name: 'Petty Cash', href: '/petty-cash?tab=expenses' },
+    { name: 'Petty Cash Logs', href: '/petty-cash?tab=topups' },
+    { name: 'Bank Accounts', href: '/bank-accounts' },
+];
+
+const ACCOUNT_CHILDREN_STAFF = [
+    { name: 'Daily Cash Book', href: '/cash-books' },
+    { name: 'Cash Book Logs', href: '/cash-books/logs' },
+    { name: 'Petty Cash', href: '/petty-cash?tab=expenses' },
+    { name: 'Petty Cash Logs', href: '/petty-cash?tab=topups' },
+];
+
+const BRANCH_LOGS_CHILDREN = [
+    { name: 'Activity & Shift Logs', href: '/branch-logs?tab=logs' },
+    { name: 'Re-Open Requests', href: '/branch-logs?tab=reopen_requests' },
+];
+
+const NOTIFICATION_CHILDREN = [
+    { name: 'Notification Logs', href: '/notifications' },
+    { name: 'Notification Templates', href: '/notification-templates' },
+    { name: 'Top-Ups History', href: '/notifications/top-ups' },
+];
+
+const SESSION_CHILDREN = [
+    { name: 'All Sessions', href: '/sessions' },
+    { name: 'Theory Lessons', href: '/sessions/theory' },
+    { name: 'Practice Lessons', href: '/sessions/practice' },
+];
+
+const EXAM_TRIAL_CHILDREN = [
+    { name: 'Written Exams', href: '/exam-trials/written' },
+    { name: 'Practical Trials', href: '/exam-trials/practical' },
+];
+
+const SETTINGS_CHILDREN = [
+    { name: 'Bill Print Layout', href: '/layout-settings' },
+    { name: 'General Settings', href: '/settings' },
+    { name: 'License Categories', href: '/license-categories' },
 ];
 
 export const getNavigationItems = (user) => {
@@ -56,71 +94,63 @@ export const getNavigationItems = (user) => {
         return [
             { name: 'Dashboard', route: 'dashboard', icon: <LayoutDashboard /> },
             { name: 'Companies', route: 'saas-admin.companies.index', icon: <Building2 /> },
+            { name: 'Company Owners', route: 'saas-admin.owners', icon: <Users /> },
             { name: 'Database Control', route: 'saas-admin.databases.index', icon: <Database /> },
-            { name: 'System Users', route: 'users.index', icon: <Users /> },
             { name: 'Subscriptions', route: 'saas-admin.subscriptions', icon: <CreditCard /> },
+            { name: 'SMS & Top-Ups', route: 'saas-admin.sms-topups', icon: <Bell /> },
             { name: 'Deploy & Provision', route: 'saas-admin.deploy', icon: <Rocket /> },
-            { name: 'Notifications', route: 'notifications.index', icon: <Bell /> },
-            { name: 'Notification Templates', route: 'notification-templates.index', icon: <MessageSquare /> },
-            { name: 'Layout & Theme', route: 'layout-settings.index', icon: <Palette /> },
-            { name: 'Global Settings', route: 'settings.index', icon: <Settings /> },
+            { name: 'SaaS Settings', route: 'saas-admin.settings', icon: <Settings /> },
         ];
     }
 
     if (user?.is_owner || userRole === 'owner') {
         return [
             { name: 'Dashboard', route: 'dashboard', icon: <LayoutDashboard /> },
-            { name: 'Branches', route: 'branches.index', icon: <Building2 /> },
-            { name: 'Branch Open / Close', route: 'branch-shifts.index', icon: <DoorOpen /> },
-            { name: 'Staff Management', route: 'users.index', icon: <Users /> },
             { name: 'Student Central', route: 'students.index', icon: <GraduationCap /> },
-            { name: 'License Categories', route: 'license-categories.index', icon: <Award /> },
-            { name: 'Financials', route: 'payments.index', icon: <DollarSign /> },
-            { name: 'Bank Accounts', route: 'bank-accounts.index', icon: <Landmark /> },
-            { name: 'Cash Book', route: 'cash-books.index', icon: <BookOpen />, children: CASH_BOOK_CHILDREN },
+            { name: 'Payments', route: 'payments.index', icon: <DollarSign /> },
+            { name: 'Branches', route: 'branches.index', icon: <Building2 /> },
+            { name: 'Staff Management', route: 'users.index', icon: <Users /> },
             { name: 'Expenses', route: 'expenses.index', icon: <FileText /> },
             { name: 'Vehicles', route: 'vehicles.index', icon: <Car /> },
-            { name: 'Sessions', route: 'sessions.index', icon: <Calendar /> },
-            { name: 'Exam & Trial', route: 'exam-trials.index', icon: <CheckSquare /> },
+            { name: 'Sessions', route: 'sessions.index', icon: <Calendar />, children: SESSION_CHILDREN },
+            { name: 'Exam & Trial', route: 'exam-trials.written', icon: <CheckSquare />, children: EXAM_TRIAL_CHILDREN },
+            { name: 'Order Corrections', route: 'change-logs.index', icon: <FileText /> },
+            { name: 'Branch Logs', route: 'branch-logs.index', icon: <ClipboardList />, children: BRANCH_LOGS_CHILDREN },
             { name: 'Reports & Analytics', route: 'reports.index', icon: <BarChart3 />, children: REPORT_CHILDREN },
             { name: 'DSR Reports', route: 'dsr-reports.index', icon: <FileText />, children: DSR_CHILDREN },
-            { name: 'Notifications', route: 'notifications.index', icon: <Bell /> },
-            { name: 'Notification Templates', route: 'notification-templates.index', icon: <MessageSquare /> },
-            { name: 'Layout & Theme', route: 'layout-settings.index', icon: <Palette /> },
-            { name: 'Company Settings', route: 'settings.index', icon: <Settings /> },
+            { name: 'Account Section', route: 'cash-books.index', icon: <Landmark />, children: ACCOUNT_CHILDREN_OWNER },
+            { name: 'Notifications', route: 'notifications.index', icon: <Bell />, children: NOTIFICATION_CHILDREN },
+            { name: 'Settings', route: 'settings.index', icon: <Settings />, children: SETTINGS_CHILDREN },
         ];
     }
 
     if (user?.is_manager || userRole === 'manager') {
         return [
             { name: 'Dashboard', route: 'dashboard', icon: <LayoutDashboard /> },
-            { name: 'Branch Open / Close', route: 'branch-shifts.index', icon: <DoorOpen /> },
-            { name: 'Branch Staff', route: 'users.index', icon: <Users /> },
             { name: 'Student Central', route: 'students.index', icon: <GraduationCap /> },
-            { name: 'License Categories', route: 'license-categories.index', icon: <Award /> },
-            { name: 'Financials', route: 'payments.index', icon: <DollarSign /> },
-            { name: 'Cash Book', route: 'cash-books.index', icon: <BookOpen />, children: CASH_BOOK_CHILDREN },
+            { name: 'Payments', route: 'payments.index', icon: <DollarSign /> },
+            { name: 'Branch Staff', route: 'users.index', icon: <Users /> },
             { name: 'Expenses', route: 'expenses.index', icon: <FileText /> },
             { name: 'Vehicles', route: 'vehicles.index', icon: <Car /> },
-            { name: 'Sessions', route: 'sessions.index', icon: <Calendar /> },
-            { name: 'Exam & Trial', route: 'exam-trials.index', icon: <CheckSquare /> },
+            { name: 'Sessions', route: 'sessions.index', icon: <Calendar />, children: SESSION_CHILDREN },
+            { name: 'Exam & Trial', route: 'exam-trials.written', icon: <CheckSquare />, children: EXAM_TRIAL_CHILDREN },
             { name: 'DSR Reports', route: 'dsr-reports.index', icon: <FileText />, children: DSR_CHILDREN },
-            { name: 'Notifications', route: 'notifications.index', icon: <Bell /> },
+            { name: 'Account Section', route: 'cash-books.index', icon: <BookOpen />, children: ACCOUNT_CHILDREN_STAFF },
+            { name: 'Branch Settings', route: 'branch-settings.index', icon: <Settings /> },
         ];
     }
 
     if (userRole === 'staff') {
         return [
             { name: 'Dashboard', route: 'dashboard', icon: <LayoutDashboard /> },
-            { name: 'Branch Open / Close', route: 'branch-shifts.index', icon: <DoorOpen /> },
             { name: 'Student Central', route: 'students.index', icon: <GraduationCap /> },
-            { name: 'Financials', route: 'payments.index', icon: <DollarSign /> },
-            { name: 'Cash Book', route: 'cash-books.index', icon: <BookOpen />, children: CASH_BOOK_CHILDREN },
+            { name: 'Payments', route: 'payments.index', icon: <DollarSign /> },
             { name: 'Expenses', route: 'expenses.index', icon: <FileText /> },
             { name: 'Vehicles', route: 'vehicles.index', icon: <Car /> },
-            { name: 'Sessions', route: 'sessions.index', icon: <Calendar /> },
-            { name: 'Exam & Trial', route: 'exam-trials.index', icon: <CheckSquare /> },
+            { name: 'Sessions', route: 'sessions.index', icon: <Calendar />, children: SESSION_CHILDREN },
+            { name: 'Exam & Trial', route: 'exam-trials.written', icon: <CheckSquare />, children: EXAM_TRIAL_CHILDREN },
             { name: 'DSR Reports', route: 'dsr-reports.index', icon: <FileText />, children: DSR_CHILDREN },
+            { name: 'Account Section', route: 'cash-books.index', icon: <BookOpen />, children: ACCOUNT_CHILDREN_STAFF },
             { name: 'Notifications', route: 'notifications.index', icon: <Bell /> },
         ];
     }

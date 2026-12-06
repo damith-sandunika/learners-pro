@@ -78,7 +78,8 @@ class DashboardController extends Controller
 
         return match ($user->role) {
             \App\UserRole::SAAS_ADMIN => $this->superAdminDashboard($request),
-            \App\UserRole::MANAGER, \App\UserRole::OWNER => $this->branchManagerDashboard($request),
+            \App\UserRole::OWNER => $this->ownerDashboard($request),
+            \App\UserRole::MANAGER => $this->branchManagerDashboard($request),
             default => $this->branchManagerDashboard($request),
         };
     }
@@ -91,23 +92,59 @@ class DashboardController extends Controller
      */
     protected function superAdminDashboard(Request $request): Response
     {
-        $revenueTimeRange = $request->get('revenue_time_range', 'today');
+        $companies = \App\Models\Tenant::with('domains')->latest()->take(6)->get();
+        $pendingTopups = class_exists(\App\Models\NotificationTopup::class)
+            ? \App\Models\NotificationTopup::with('user:id,name')->where('status', 'pending')->latest()->take(6)->get()
+            : collect();
+
+        return Inertia::render('SaasAdmin/Dashboard', [
+            'stats' => [
+                'total_companies' => \App\Models\Tenant::count(),
+                'active_companies' => \App\Models\Tenant::where('status', 'active')->count(),
+                'suspended_companies' => \App\Models\Tenant::where('status', '!=', 'active')->count(),
+                'total_sms_credits' => (int) \App\Models\Tenant::sum('sms_balance'),
+                'pending_topups' => $pendingTopups->count(),
+            ],
+            'recentCompanies' => $companies,
+            'pendingTopups' => $pendingTopups,
+        ]);
+    }
+
+    /**
+     * Company Owner Dashboard (company-wide & branch-selectable)
+     */
+    protected function ownerDashboard(Request $request): Response
+    {
+        $revenueTimeRange = $request->get('revenue_time_range', 'last_6_months');
         $enrollmentTimeRange = $request->get('enrollment_time_range', 'last_6_months');
         $branchId = $request->get('branch_id') ? (int) $request->get('branch_id') : null;
-        
+
         $globalStats = $this->superAdminService->getGlobalStats($branchId);
         $revenueChartData = $this->superAdminService->getRevenueByTimeRange($revenueTimeRange, $branchId);
         $enrollmentChartData = $this->superAdminService->getStudentEnrollmentsByTimeRange($enrollmentTimeRange, $branchId);
-        $branches = \App\Models\Branch::withoutGlobalScopes()->get(['id', 'name']);
+        $branches = \App\Models\Branch::withoutGlobalScopes()->orderBy('name')->get(['id', 'name']);
         $expiringVehicles = $this->vehicleService->getExpiringSoonVehicles(14);
-        
-        // Get latest notifications for Super Admin with read status
+
         $user = auth()->user();
         $latestNotifications = $this->getLatestNotifications($user);
 
+        $recentChangeLogs = \App\Models\ChangeLog::withoutGlobalScopes()
+            ->with(['user:id,name', 'branch:id,name'])
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->latest()
+            ->take(10)
+            ->get();
+
+        $pettyCashService = app(\App\Services\PettyCashService::class);
+        $pettyCashBranches = $branches->map(fn ($b) => [
+            'id' => $b->id,
+            'name' => $b->name,
+            'balance' => $pettyCashService->getBalance((int) $b->id),
+        ])->values();
+
         return Inertia::render('Dashboard', [
-            'userRole' => 'saas_admin',
-            'isSaasAdmin' => true,
+            'userRole' => 'owner',
+            'isSaasAdmin' => false,
             'stats' => $globalStats,
             'revenueChartData' => $revenueChartData,
             'enrollmentChartData' => $enrollmentChartData,
@@ -117,6 +154,8 @@ class DashboardController extends Controller
             'branches' => $branches,
             'expiringVehicles' => $expiringVehicles,
             'latestNotifications' => $latestNotifications,
+            'recentChangeLogs' => $recentChangeLogs,
+            'pettyCashBranches' => $pettyCashBranches,
         ]);
     }
 
@@ -128,7 +167,7 @@ class DashboardController extends Controller
      */
     protected function branchManagerDashboard(Request $request): Response
     {
-        $revenueTimeRange = $request->get('revenue_time_range', 'today');
+        $revenueTimeRange = $request->get('revenue_time_range', 'last_6_months');
         $enrollmentTimeRange = $request->get('enrollment_time_range', 'last_6_months');
         
         $stats = $this->dashboardService->getDashboardStats($revenueTimeRange);

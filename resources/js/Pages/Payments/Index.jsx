@@ -1,11 +1,11 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
-import { Download, Plus } from 'lucide-react';
+import { Download, Plus, Filter } from 'lucide-react';
 import NewPaymentModal from './NewPaymentModal';
 import PaymentsTable from '@/Components/Payments/PaymentsTable';
 
-export default function Index({ payments, filters, students }) {
+export default function Index({ payments, filters, students, bankAccounts = [] }) {
     const [isNewPaymentModalOpen, setIsNewPaymentModalOpen] = useState(false);
     const [dateFrom, setDateFrom] = useState(filters?.date_from || '');
     const [dateTo, setDateTo] = useState(filters?.date_to || '');
@@ -52,18 +52,18 @@ export default function Index({ payments, filters, students }) {
             <div className="space-y-4">
                 <div className="rounded-xl bg-white border border-slate-200 shadow-xs overflow-hidden">
                     <form onSubmit={handleFilter} className="p-3.5 sm:p-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
-                            <div>
-                                <label htmlFor="date_from" className="block text-[11px] font-bold text-slate-600 mb-1">From Date</label>
+                        <div className="grid grid-cols-5 sm:grid-cols-3 gap-1.5 sm:gap-2.5 items-end">
+                            <div className="col-span-2 sm:col-span-1">
+                                <label htmlFor="date_from" className="hidden sm:block text-[11px] font-bold text-slate-600 mb-1">From Date</label>
                                 <input type="date" id="date_from" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className={inputCls} />
                             </div>
-                            <div>
-                                <label htmlFor="date_to" className="block text-[11px] font-bold text-slate-600 mb-1">To Date</label>
+                            <div className="col-span-2 sm:col-span-1">
+                                <label htmlFor="date_to" className="hidden sm:block text-[11px] font-bold text-slate-600 mb-1">To Date</label>
                                 <input type="date" id="date_to" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className={inputCls} />
                             </div>
-                            <div>
-                                <button type="submit" className="w-full px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition-all">
-                                    Filter
+                            <div className="col-span-1">
+                                <button type="submit" title="Filter" className="w-full px-2 sm:px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition-all inline-flex items-center justify-center gap-1.5">
+                                    <Filter className="w-3.5 h-3.5" /><span className="hidden sm:inline">Filter</span>
                                 </button>
                             </div>
                         </div>
@@ -73,7 +73,7 @@ export default function Index({ payments, filters, students }) {
                 <PaymentsTable payments={payments} />
             </div>
 
-            <NewPaymentModal isOpen={isNewPaymentModalOpen} onClose={() => setIsNewPaymentModalOpen(false)} students={students} />
+            <NewPaymentModal isOpen={isNewPaymentModalOpen} onClose={() => setIsNewPaymentModalOpen(false)} students={students} bankAccounts={bankAccounts} />
         </AuthenticatedLayout>
     );
 }

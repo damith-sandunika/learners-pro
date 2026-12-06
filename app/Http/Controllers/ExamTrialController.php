@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\ExamTrial\RecordExamResultAction;
 use App\Actions\ExamTrial\RecordTrialResultAction;
+use App\Models\ExamAttempt;
 use App\Models\Student;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -19,6 +20,11 @@ class ExamTrialController extends Controller
 
     public function index(Request $request)
     {
+        return redirect()->route('exam-trials.written', $request->only('date'));
+    }
+
+    public function written(Request $request)
+    {
         $user = auth()->user();
         if (!$user || (!$user->isAdmin() && !$user->isInstructor())) {
             abort(403, 'Unauthorized.');
@@ -27,33 +33,83 @@ class ExamTrialController extends Controller
         $date = $request->input('date', Carbon::today()->format('Y-m-d'));
 
         $activeStudents = Student::where('status', 'active')
-            ->when(!$user->isSaasAdmin(), fn ($q) => $q->where('branch_id', $user->branch_id))
+            ->when(!$user->isSaasAdmin() && !$user->isOwner(), fn ($q) => $q->where('branch_id', $user->branch_id))
+            ->orderBy('full_name')
             ->get(['id', 'full_name', 'index_number', 'current_step']);
 
-        $examStudents = Student::where(function ($q) use ($date) {
-            $q->whereDate('written_exam_date', $date)->orWhereDate('exam_scheduled_date', $date);
-        })->whereIn('current_step', ['registration', 'written_exam'])
-            ->when(!$user->isSaasAdmin(), fn ($q) => $q->where('branch_id', $user->branch_id))
-            ->get(['id', 'full_name', 'index_number', 'phone', 'exam_status', 'written_exam_date', 'exam_scheduled_date']);
+        $examStudents = Student::whereDate('exam_scheduled_date', $date)
+            ->where('exam_status', '!=', 'Passed')
+            ->whereIn('current_step', ['registration', 'written_exam', 'trial'])
+            ->when(!$user->isSaasAdmin() && !$user->isOwner(), fn ($q) => $q->where('branch_id', $user->branch_id))
+            ->orderBy('full_name')
+            ->get(['id', 'full_name', 'index_number', 'phone', 'exam_status', 'exam_attempt_number', 'written_exam_date', 'exam_scheduled_date', 'current_step']);
+
+        $examHistory = ExamAttempt::with('student:id,full_name,index_number,phone')
+            ->whereDate('exam_date', $date)
+            ->whereHas('student', fn ($q) => $q->when(!$user->isSaasAdmin() && !$user->isOwner(), fn ($q2) => $q2->where('branch_id', $user->branch_id)))
+            ->latest()
+            ->get();
+
+        return Inertia::render('ExamTrial/Written', [
+            'selectedDate' => $date,
+            'activeStudents' => $activeStudents,
+            'examStudents' => $examStudents,
+            'examHistory' => $examHistory,
+        ]);
+    }
+
+    public function practical(Request $request)
+    {
+        $user = auth()->user();
+        if (!$user || (!$user->isAdmin() && !$user->isInstructor())) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $date = $request->input('date', Carbon::today()->format('Y-m-d'));
+
+        $activeStudents = Student::where('status', 'active')
+            ->where('exam_status', 'Passed')
+            ->when(!$user->isSaasAdmin() && !$user->isOwner(), fn ($q) => $q->where('branch_id', $user->branch_id))
+            ->orderBy('full_name')
+            ->get(['id', 'full_name', 'index_number', 'current_step']);
 
         $trialStudents = Student::with(['licenseCategories' => fn ($q) => $q->select(
             'license_categories.id',
             'license_categories.letter',
             'license_categories.name',
             'student_license_categories.status',
-            'student_license_categories.retake_date'
-        )])->where(function ($q) use ($date) {
-            $q->whereDate('trial_date', $date)
-              ->orWhereHas('licenseCategories', fn ($q2) => $q2->whereDate('student_license_categories.retake_date', $date));
-        })->whereIn('current_step', ['written_exam', 'trial', 'license_issued'])
-            ->when(!$user->isSaasAdmin(), fn ($q) => $q->where('branch_id', $user->branch_id))
+            'student_license_categories.retake_date',
+            'student_license_categories.result_date'
+        )])->where('exam_status', 'Passed')
+            ->where(function ($q) use ($date) {
+                $q->whereDate('trial_date', $date)
+                  ->orWhereHas('licenseCategories', fn ($q2) => $q2->whereDate('student_license_categories.retake_date', $date));
+            })->whereIn('current_step', ['written_exam', 'trial', 'license_issued'])
+            ->when(!$user->isSaasAdmin() && !$user->isOwner(), fn ($q) => $q->where('branch_id', $user->branch_id))
+            ->orderBy('full_name')
             ->get();
 
-        return Inertia::render('ExamTrial/Index', [
+        $failedTrialStudents = Student::with(['licenseCategories' => fn ($q) => $q->select(
+            'license_categories.id',
+            'license_categories.letter',
+            'license_categories.name',
+            'student_license_categories.status',
+            'student_license_categories.retake_date'
+        )])->where('status', 'active')
+            ->where('exam_status', 'Passed')
+            ->where(function ($q) {
+                $q->where('trial_status', 'Failed')
+                  ->orWhereHas('licenseCategories', fn ($q2) => $q2->where('student_license_categories.status', 'fail'));
+            })
+            ->when(!$user->isSaasAdmin() && !$user->isOwner(), fn ($q) => $q->where('branch_id', $user->branch_id))
+            ->orderBy('full_name')
+            ->get(['id', 'full_name', 'index_number', 'phone', 'trial_status', 'trial_date', 'balance']);
+
+        return Inertia::render('ExamTrial/Practical', [
             'selectedDate' => $date,
             'activeStudents' => $activeStudents,
-            'examStudents' => $examStudents,
             'trialStudents' => $trialStudents,
+            'failedTrialStudents' => $failedTrialStudents,
         ]);
     }
 
@@ -67,8 +123,18 @@ class ExamTrialController extends Controller
         ]);
 
         Student::whereIn('id', $request->student_ids)
-            ->when(!$user->isSaasAdmin(), fn ($q) => $q->where('branch_id', $user->branch_id))
-            ->update(['exam_scheduled_date' => $request->date, 'written_exam_date' => $request->date]);
+            ->when(!$user->isSaasAdmin() && !$user->isOwner(), fn ($q) => $q->where('branch_id', $user->branch_id))
+            ->update([
+                'exam_scheduled_date' => $request->date,
+                'written_exam_date' => $request->date,
+                'exam_status' => 'Pending',
+            ]);
+
+        if (count($request->student_ids) === 1 && ($assignedStudent = Student::find($request->student_ids[0]))) {
+            if ($pending = app(\App\Services\StudentNotificationService::class)->buildPendingPayload('written_exam_scheduled', $assignedStudent, ['date' => $request->date])) {
+                session()->flash('pending_notification', $pending);
+            }
+        }
 
         return redirect()->back()->with('success', 'Exam dates assigned successfully.');
     }
@@ -82,9 +148,24 @@ class ExamTrialController extends Controller
             'student_ids.*' => ['required', 'exists:students,id'],
         ]);
 
-        Student::whereIn('id', $request->student_ids)
-            ->when(!$user->isSaasAdmin(), fn ($q) => $q->where('branch_id', $user->branch_id))
-            ->update(['trial_date' => $request->date]);
+        $students = Student::whereIn('id', $request->student_ids)
+            ->where('exam_status', 'Passed')
+            ->when(!$user->isSaasAdmin() && !$user->isOwner(), fn ($q) => $q->where('branch_id', $user->branch_id))
+            ->get();
+
+        foreach ($students as $student) {
+            $student->update(['trial_date' => $request->date]);
+            $failedCatIds = $student->licenseCategories()->wherePivot('status', 'fail')->pluck('license_categories.id');
+            foreach ($failedCatIds as $catId) {
+                $student->licenseCategories()->updateExistingPivot($catId, ['retake_date' => $request->date]);
+            }
+        }
+
+        if ($students->count() === 1) {
+            if ($pending = app(\App\Services\StudentNotificationService::class)->buildPendingPayload('trial_scheduled', $students->first(), ['date' => $request->date])) {
+                session()->flash('pending_notification', $pending);
+            }
+        }
 
         return redirect()->back()->with('success', 'Trial dates assigned successfully.');
     }
@@ -96,10 +177,17 @@ class ExamTrialController extends Controller
             'student_id' => ['required', 'exists:students,id'],
             'status' => ['required', 'string', 'in:Passed,Failed'],
             'date' => ['required', 'date'],
+            'next_date' => ['nullable', 'date'],
         ]);
 
         $student = Student::findOrFail($request->student_id);
-        DB::transaction(fn () => $this->examAction->execute($student, $request->status, $request->date));
+        DB::transaction(fn () => $this->examAction->execute($student, $request->status, $request->date, $request->input('next_date')));
+
+        if ($request->status === 'Passed') {
+            if ($pending = app(\App\Services\StudentNotificationService::class)->buildPendingPayload('written_exam_passed', $student, ['date' => $request->date])) {
+                session()->flash('pending_notification', $pending);
+            }
+        }
 
         return redirect()->back()->with('success', 'Exam result marked successfully.');
     }
@@ -137,11 +225,17 @@ class ExamTrialController extends Controller
         ]);
 
         $student = Student::findOrFail($request->student_id);
-        if ($student->balance > 0) {
-            return redirect()->back()->with('error', 'Full payment required. You must clear the outstanding balance of LKR ' . number_format($student->balance, 2) . ' before marking trial results.');
+        if ($student->exam_status !== 'Passed') {
+            return redirect()->back()->with('error', 'Student must pass the Written Exam before marking Practical Trial results.');
         }
 
         DB::transaction(fn () => $this->trialAction->execute($student, $request->category_results, $request->date));
+        $student->refresh();
+        if ($student->trial_status === 'Passed') {
+            if ($pending = app(\App\Services\StudentNotificationService::class)->buildPendingPayload('trial_passed', $student, ['date' => $request->date])) {
+                session()->flash('pending_notification', $pending);
+            }
+        }
         return redirect()->back()->with('success', 'Trial results marked successfully.');
     }
 
@@ -164,8 +258,8 @@ class ExamTrialController extends Controller
                 if (!$student) {
                     continue;
                 }
-                if ($student->balance > 0) {
-                    $errors[] = "{$student->full_name} has outstanding balance of LKR " . number_format($student->balance, 2);
+                if ($student->exam_status !== 'Passed') {
+                    $errors[] = "{$student->full_name} has not passed the Written Exam";
                     continue;
                 }
                 $this->trialAction->execute($student, $result['category_results'], $request->date);

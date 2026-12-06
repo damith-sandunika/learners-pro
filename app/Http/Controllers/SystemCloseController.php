@@ -2,19 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Student;
-use App\Models\Payment;
-use App\Models\Expense;
-use App\Models\ExamAttempt;
-use App\Models\PracticalSession;
-use App\Models\User;
 use App\Models\Branch;
+use App\Models\BranchLog;
+use App\Models\BranchShift;
+use App\Models\CashBookSession;
+use App\Models\ExamAttempt;
+use App\Models\Expense;
+use App\Models\Payment;
+use App\Models\PracticalSession;
+use App\Models\Student;
+use App\Models\User;
 use App\Mail\DailySummaryReportMail;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
-use Inertia\Inertia;
 
 class SystemCloseController extends Controller
 {
@@ -24,54 +27,98 @@ class SystemCloseController extends Controller
     public function preview(Request $request)
     {
         $user = auth()->user();
-        if (!$user->isManager()) {
+        if (!$user || (!$user->isManager() && !$user->isOwner())) {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
-        $data = $this->getDailySummaryData($user);
+        $branchId = $this->resolveBranchId($user, $request);
+        $data = $this->getDailySummaryData($branchId);
         return response()->json($data);
     }
 
     /**
-     * Process daily close and send report to Super Admin.
+     * Process daily close, close open cash books & branch shift, and notify Owner/Admin.
      */
     public function closeToday(Request $request)
     {
         $user = auth()->user();
-        
-        if (!$user->isManager()) {
-            return back()->with('error', 'Only Branch Managers can close the system.');
+        if (!$user || (!$user->isManager() && !$user->isOwner())) {
+            return back()->with('error', 'Only Branch Managers or Owners can close the branch.');
         }
 
-        $data = $this->getDailySummaryData($user);
-
-        // Ensure Super Admin is found
-        $superAdmins = User::where('role', \App\UserRole::SAAS_ADMIN->value)
-            ->orWhereNull('branch_id')
-            ->get();
-
-        if ($superAdmins->isEmpty()) {
-            return back()->with('error', 'Super Admin not found. Cannot send email.');
+        $branchId = $this->resolveBranchId($user, $request);
+        if (!$branchId) {
+            return back()->with('error', 'No branch selected to close.');
         }
 
-        foreach ($superAdmins as $admin) {
-            Mail::to($admin->email)->send(new DailySummaryReportMail($data));
+        $data = $this->getDailySummaryData($branchId);
+
+        DB::transaction(function () use ($branchId, $user) {
+            $openCashBooks = CashBookSession::where('branch_id', $branchId)->where('status', 'open')->lockForUpdate()->get();
+            foreach ($openCashBooks as $cb) {
+                $closing = $cb->currentCashBalance();
+                $cb->update([
+                    'closing_cash' => $closing,
+                    'deposited_to_bank' => 0,
+                    'carried_forward_cash' => max(0, $closing),
+                    'status' => 'closed',
+                    'closed_at' => now(),
+                    'closed_by' => $user->id,
+                ]);
+            }
+
+            $closedShifts = BranchShift::where('branch_id', $branchId)->where('status', 'open')->update([
+                'status' => 'closed',
+                'closed_at' => now(),
+                'closed_by' => $user->id,
+            ]);
+
+            if ($closedShifts === 0) {
+                BranchShift::updateOrCreate(
+                    ['branch_id' => $branchId, 'shift_date' => now()->toDateString()],
+                    [
+                        'opened_by' => $user->id,
+                        'opened_at' => now(),
+                        'status' => 'closed',
+                        'closed_at' => now(),
+                        'closed_by' => $user->id,
+                    ]
+                );
+            }
+
+            BranchLog::record($branchId, 'branch_closed', "{$user->name} closed the branch for today.");
+        });
+
+        try {
+            $recipients = User::whereIn('role', [\App\UserRole::OWNER->value, \App\UserRole::SAAS_ADMIN->value])->get();
+            foreach ($recipients as $recipient) {
+                if (!empty($recipient->email)) {
+                    Mail::to($recipient->email)->send(new DailySummaryReportMail($data));
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Daily summary email skipped during branch close: ' . $e->getMessage());
         }
 
-        // Log the user out since they are closing the branch
-        Auth::guard('web')->logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        return redirect()->route('dashboard')->with('success', 'Branch closed successfully. Cash carried forward to next shift.');
+    }
 
-        return redirect('/')->with('success', 'System closed successfully. Daily summary emailed to Super Admin.');
+    private function resolveBranchId(User $user, Request $request): ?int
+    {
+        if ($user->isOwner()) {
+            return $request->filled('branch_id')
+                ? (int) $request->input('branch_id')
+                : Branch::orderBy('id')->value('id');
+        }
+
+        return $user->branch_id ? (int) $user->branch_id : null;
     }
 
     /**
      * Collect summary data for today
      */
-    private function getDailySummaryData(User $user)
+    private function getDailySummaryData(?int $branchId)
     {
-        $branchId = $user->branch_id;
         $branch = Branch::find($branchId);
         $today = Carbon::today()->format('Y-m-d');
 
@@ -132,7 +179,7 @@ class SystemCloseController extends Controller
         $data = [
             'branch_name' => $branch->name ?? 'Unknown Branch',
             'date' => $today,
-            'closed_by' => $user->name,
+            'closed_by' => auth()->user()?->name ?? 'System',
             'registrations_count' => $registrationsCount,
             'total_income' => $totalIncome,
             'trials_count' => $trialsCount,
@@ -147,7 +194,7 @@ class SystemCloseController extends Controller
         return [
             'branch_name' => $branch->name ?? 'Unknown Branch',
             'date' => $today,
-            'closed_by' => $user->name,
+            'closed_by' => auth()->user()?->name ?? 'System',
             'registrations_count' => $registrationsCount,
             'total_income' => $totalIncome,
             'trials_count' => $trialsCount,

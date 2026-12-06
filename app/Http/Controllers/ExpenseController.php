@@ -3,9 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreExpenseRequest;
+use App\Models\CashBookEntry;
+use App\Models\CashBookSession;
 use App\Services\ExpenseService;
+use App\Services\PettyCashService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -94,6 +98,12 @@ class ExpenseController extends Controller
         
         $staff = $staffQuery->orderBy('name')->get(['id', 'name', 'email', 'branch_id']);
 
+        $branchId = $user?->branch_id;
+        $pettyCashBalance = $branchId ? app(PettyCashService::class)->getBalance((int) $branchId) : 0;
+        $hasOpenCashBook = $branchId
+            ? CashBookSession::where('branch_id', $branchId)->where('status', 'open')->exists()
+            : false;
+
         return Inertia::render('Expenses/Index', [
             'expenses' => $expenses,
             'filters' => $filters,
@@ -101,6 +111,8 @@ class ExpenseController extends Controller
             'branches' => $branches,
             'vehicles' => $vehicles,
             'staff' => $staff,
+            'pettyCashBalance' => $pettyCashBalance,
+            'hasOpenCashBook' => $hasOpenCashBook,
         ]);
     }
 
@@ -139,8 +151,46 @@ class ExpenseController extends Controller
      */
     public function store(StoreExpenseRequest $request): RedirectResponse
     {
+        $paymentSource = $request->input('payment_source', 'cash_book');
+        if (!in_array($paymentSource, ['cash_book', 'petty_cash'], true)) {
+            $paymentSource = 'cash_book';
+        }
+
         try {
-            $expense = $this->expenseService->createExpense($request->validated());
+            DB::transaction(function () use ($request, $paymentSource) {
+                $expense = $this->expenseService->createExpense($request->validated());
+                $branchId = (int) $expense->branch_id;
+                $amount = (float) $expense->amount;
+                $refNo = 'EXP-' . str_pad((string) $expense->id, 5, '0', STR_PAD_LEFT);
+                $desc = $expense->category . ($expense->description ? ': ' . $expense->description : '');
+
+                if ($paymentSource === 'petty_cash') {
+                    app(PettyCashService::class)->deduct($branchId, $amount, $refNo, $desc);
+                } else {
+                    $session = CashBookSession::where('branch_id', $branchId)
+                        ->where('status', 'open')
+                        ->lockForUpdate()
+                        ->latest('opened_at')
+                        ->first();
+
+                    if ($session) {
+                        $newBalance = round($session->currentCashBalance() - $amount, 2);
+                        CashBookEntry::create([
+                            'cash_book_session_id' => $session->id,
+                            'branch_id' => $branchId,
+                            'user_id' => auth()->id(),
+                            'type' => 'expense',
+                            'direction' => 'out',
+                            'payment_method' => 'cash',
+                            'amount' => $amount,
+                            'running_balance' => $newBalance,
+                            'reference_no' => $refNo,
+                            'description' => $desc,
+                        ]);
+                        $session->increment('total_cash_out', $amount);
+                    }
+                }
+            });
 
             return redirect()
                 ->route('expenses.index')

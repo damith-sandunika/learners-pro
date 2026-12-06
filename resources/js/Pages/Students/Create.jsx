@@ -60,8 +60,8 @@ export default function Create({ branches, licenseCategories = [] }) {
             <Head title="Register Student" />
 
             <div className="max-w-5xl mx-auto">
-                <div className="rounded-xl bg-white border border-slate-200 shadow-xs overflow-hidden">
-                    <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden">
+                    <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-6">
                         <CreatePersonalSection data={data} setData={setData} errors={errors} />
                         <CreateCourseAndPaymentSection
                             data={data}
@@ -77,13 +77,17 @@ export default function Create({ branches, licenseCategories = [] }) {
                         <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
                             <a
                                 href={getRoute('students.index')}
-                                className="px-4 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition-all"
+                                className="px-4 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-all"
                             >
                                 Cancel
                             </a>
-                            <GlassButton type="submit" variant="primary" disabled={processing}>
+                            <button
+                                type="submit"
+                                disabled={processing}
+                                className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs transition-all disabled:opacity-60"
+                            >
                                 {processing ? 'Registering...' : 'Register Student'}
-                            </GlassButton>
+                            </button>
                         </div>
                     </form>
                 </div>

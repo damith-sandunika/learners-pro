@@ -1,4 +1,4 @@
-export default function VehicleFormFields({ data, setData, errors, isSaasAdmin = false, branches = [] }) {
+export default function VehicleFormFields({ data, setData, errors, isSaasAdmin = false, branches = [], showComplianceFields = true }) {
     const fieldCls = 'w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none shadow-sm transition-all';
     const today = new Date().toISOString().split('T')[0];
 
@@ -47,35 +47,39 @@ export default function VehicleFormFields({ data, setData, errors, isSaasAdmin =
                 {errors.type && <p className="mt-1 text-sm text-red-600">{errors.type}</p>}
             </div>
 
-            <div>
-                <label htmlFor="last_service_date" className="block text-sm font-bold text-slate-900 mb-2">Last Service Date</label>
-                <input id="last_service_date" type="date" value={data.last_service_date} onChange={(e) => setData('last_service_date', e.target.value)} max={today} className={fieldCls} />
-                {errors.last_service_date && <p className="mt-1 text-sm text-red-600">{errors.last_service_date}</p>}
-            </div>
+            {showComplianceFields && (
+                <>
+                    <div>
+                        <label htmlFor="last_service_date" className="block text-sm font-bold text-slate-900 mb-2">Last Service Date</label>
+                        <input id="last_service_date" type="date" value={data.last_service_date} onChange={(e) => setData('last_service_date', e.target.value)} max={today} className={fieldCls} />
+                        {errors.last_service_date && <p className="mt-1 text-sm text-red-600">{errors.last_service_date}</p>}
+                    </div>
 
-            <div>
-                <label htmlFor="license_issued_date" className="block text-sm font-bold text-slate-900 mb-2">License Issued Date</label>
-                <input id="license_issued_date" type="date" value={data.license_issued_date} onChange={(e) => setData('license_issued_date', e.target.value)} max={today} className={fieldCls} />
-                {errors.license_issued_date && <p className="mt-1 text-sm text-red-600">{errors.license_issued_date}</p>}
-            </div>
+                    <div>
+                        <label htmlFor="license_issued_date" className="block text-sm font-bold text-slate-900 mb-2">License Issued Date</label>
+                        <input id="license_issued_date" type="date" value={data.license_issued_date} onChange={(e) => setData('license_issued_date', e.target.value)} max={today} className={fieldCls} />
+                        {errors.license_issued_date && <p className="mt-1 text-sm text-red-600">{errors.license_issued_date}</p>}
+                    </div>
 
-            <div>
-                <label htmlFor="license_expiry" className="block text-sm font-bold text-slate-900 mb-2">License Expiry Date</label>
-                <input id="license_expiry" type="date" value={data.license_expiry} onChange={(e) => setData('license_expiry', e.target.value)} className={fieldCls} />
-                {errors.license_expiry && <p className="mt-1 text-sm text-red-600">{errors.license_expiry}</p>}
-            </div>
+                    <div>
+                        <label htmlFor="license_expiry" className="block text-sm font-bold text-slate-900 mb-2">License Expiry Date</label>
+                        <input id="license_expiry" type="date" value={data.license_expiry} onChange={(e) => setData('license_expiry', e.target.value)} className={fieldCls} />
+                        {errors.license_expiry && <p className="mt-1 text-sm text-red-600">{errors.license_expiry}</p>}
+                    </div>
 
-            <div>
-                <label htmlFor="insurance_expiry" className="block text-sm font-bold text-slate-900 mb-2">Insurance Expiry Date</label>
-                <input id="insurance_expiry" type="date" value={data.insurance_expiry} onChange={(e) => setData('insurance_expiry', e.target.value)} className={fieldCls} />
-                {errors.insurance_expiry && <p className="mt-1 text-sm text-red-600">{errors.insurance_expiry}</p>}
-            </div>
+                    <div>
+                        <label htmlFor="insurance_expiry" className="block text-sm font-bold text-slate-900 mb-2">Insurance Expiry Date</label>
+                        <input id="insurance_expiry" type="date" value={data.insurance_expiry} onChange={(e) => setData('insurance_expiry', e.target.value)} className={fieldCls} />
+                        {errors.insurance_expiry && <p className="mt-1 text-sm text-red-600">{errors.insurance_expiry}</p>}
+                    </div>
 
-            <div>
-                <label htmlFor="emission_test_expiry" className="block text-sm font-bold text-slate-900 mb-2">Emission Test Expiry Date</label>
-                <input id="emission_test_expiry" type="date" value={data.emission_test_expiry} onChange={(e) => setData('emission_test_expiry', e.target.value)} className={fieldCls} />
-                {errors.emission_test_expiry && <p className="mt-1 text-sm text-red-600">{errors.emission_test_expiry}</p>}
-            </div>
+                    <div>
+                        <label htmlFor="emission_test_expiry" className="block text-sm font-bold text-slate-900 mb-2">Emission Test Expiry Date</label>
+                        <input id="emission_test_expiry" type="date" value={data.emission_test_expiry} onChange={(e) => setData('emission_test_expiry', e.target.value)} className={fieldCls} />
+                        {errors.emission_test_expiry && <p className="mt-1 text-sm text-red-600">{errors.emission_test_expiry}</p>}
+                    </div>
+                </>
+            )}
 
             <div className="md:col-span-2">
                 <div className="flex items-center">

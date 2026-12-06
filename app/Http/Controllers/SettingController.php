@@ -24,6 +24,7 @@ class SettingController extends Controller
             'address' => '',
             'branch_name' => '',
             'branch_logo' => '',
+            'branch_auto_close_time' => Setting::getValue('branch_auto_close_time', ''),
         ];
 
         // Merge defaults with existing settings
@@ -41,21 +42,27 @@ class SettingController extends Controller
             'email' => 'nullable|string',
             'address' => 'nullable|string',
             'branch_name' => 'nullable|string',
+            'branch_auto_close_time' => 'nullable|date_format:H:i',
             'branch_logo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
         $user = auth()->user();
         $branchId = $user->branch_id;
 
-        // Handle logo upload
-        if ($request->hasFile('branch_logo')) {
+        // Handle logo upload (SaaS Admin only)
+        if ($user && $user->isSaasAdmin() && $request->hasFile('branch_logo')) {
             $file = $request->file('branch_logo');
             $filename = time() . '_logo_' . $branchId . '.' . $file->getClientOriginalExtension();
             $path = $file->storeAs('branch_logos', $filename, 'public');
             $validated['branch_logo'] = '/storage/' . $path;
         } else {
-            // Keep existing logo if not uploaded
+            // Keep existing logo; Owner/Manager/Staff cannot upload logos
             unset($validated['branch_logo']);
+        }
+
+        if (array_key_exists('branch_auto_close_time', $validated)) {
+            Setting::setValue('branch_auto_close_time', (string) ($validated['branch_auto_close_time'] ?? ''));
+            unset($validated['branch_auto_close_time']);
         }
 
         foreach ($validated as $key => $value) {

@@ -28,6 +28,11 @@ class BankAccountController extends Controller
         ]);
     }
 
+    public function create(): Response
+    {
+        return Inertia::render('Finance/BankAccounts/Create');
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -65,7 +70,14 @@ class BankAccountController extends Controller
             }
         });
 
-        return back()->with('success', 'Bank account created successfully.');
+        return redirect()->route('bank-accounts.index')->with('success', 'Bank account created successfully.');
+    }
+
+    public function edit(CompanyBankAccount $bankAccount): Response
+    {
+        return Inertia::render('Finance/BankAccounts/Edit', [
+            'bankAccount' => $bankAccount,
+        ]);
     }
 
     public function transact(Request $request, CompanyBankAccount $bankAccount): RedirectResponse
@@ -147,7 +159,7 @@ class BankAccountController extends Controller
             'swift_code' => ['nullable', 'string', 'max:50'],
         ]);
         $bankAccount->update($validated);
-        return back()->with('success', "{$bankAccount->bank_name} updated successfully.");
+        return redirect()->route('bank-accounts.index')->with('success', "{$bankAccount->bank_name} updated successfully.");
     }
 
     public function toggleStatus(CompanyBankAccount $bankAccount): RedirectResponse

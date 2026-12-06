@@ -1,11 +1,56 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { useState } from 'react';
 import {
-    Building2, Plus, Database, Globe, Bell, MessageSquare, Power, Trash2, CheckCircle2, Ban, ExternalLink,
+    Building2, Plus, Database, Globe, Bell, MessageSquare, Power, Trash2, CheckCircle2, Ban, ExternalLink, Pencil, X, Upload,
 } from 'lucide-react';
 
 export default function Index({ companies, dbPrefix, centralDomain = 'localhost', appScheme = 'http', appPortSuffix = '' }) {
     const items = companies?.data || [];
+    const [editingCompany, setEditingCompany] = useState(null);
+
+    const editForm = useForm({
+        company: '',
+        phone: '',
+        address: '',
+        owner_name: '',
+        owner_email: '',
+        plan: 'standard',
+        status: 'active',
+        notification_enabled: true,
+        sms_enabled: false,
+        sms_balance: 0,
+        sms_rate: 2.5,
+        logo: null,
+    });
+
+    const openEditModal = (company) => {
+        setEditingCompany(company);
+        editForm.setData({
+            company: company.company || '',
+            phone: company.phone || '',
+            address: company.address || '',
+            owner_name: company.owner_name || '',
+            owner_email: company.owner_email || '',
+            plan: company.plan || 'standard',
+            status: company.status || 'active',
+            notification_enabled: Boolean(company.notification_enabled),
+            sms_enabled: Boolean(company.sms_enabled),
+            sms_balance: company.sms_balance ?? 0,
+            sms_rate: company.sms_rate ?? 2.5,
+            logo: null,
+        });
+    };
+
+    const submitEdit = (e) => {
+        e.preventDefault();
+        if (!editingCompany) return;
+        editForm.post(route('saas-admin.companies.update', editingCompany.id), {
+            preserveScroll: true,
+            forceFormData: true,
+            onSuccess: () => setEditingCompany(null),
+        });
+    };
 
     const buildLiveUrl = (company) => {
         const domain = company.domains?.[0]?.domain || `${company.subdomain}.${centralDomain}`;
@@ -179,6 +224,15 @@ export default function Index({ companies, dbPrefix, centralDomain = 'localhost'
                                             </td>
                                             <td className="px-6 py-4 text-right">
                                                 <div className="inline-flex items-center gap-1.5">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => openEditModal(company)}
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors"
+                                                        title="Edit Company & Logo"
+                                                    >
+                                                        <Pencil className="w-3.5 h-3.5" />
+                                                        <span>Edit</span>
+                                                    </button>
                                                     <a
                                                         href={buildLiveUrl(company)}
                                                         target="_blank"
@@ -215,6 +269,83 @@ export default function Index({ companies, dbPrefix, centralDomain = 'localhost'
                     </div>
                 </div>
             </div>
+
+            {editingCompany && (
+                <div className="fixed inset-0 z-50 overflow-y-auto">
+                    <div className="flex items-center justify-center min-h-screen px-4 py-6">
+                        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" onClick={() => setEditingCompany(null)} />
+                        <div className="relative bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden">
+                            <div className="px-6 py-4 bg-gradient-to-r from-indigo-600 to-blue-600 text-white flex items-center justify-between">
+                                <div>
+                                    <h3 className="text-base font-extrabold">Edit Company: {editingCompany.company}</h3>
+                                    <p className="text-xs text-indigo-100">Update company profile, owner info, SMS credits &amp; logo</p>
+                                </div>
+                                <button type="button" onClick={() => setEditingCompany(null)} className="p-1.5 rounded-lg hover:bg-white/15">
+                                    <X className="w-5 h-5" />
+                                </button>
+                            </div>
+                            <form onSubmit={submitEdit} className="p-6 space-y-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 mb-1">Company Name *</label>
+                                        <input required value={editForm.data.company} onChange={(e) => editForm.setData('company', e.target.value)} className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 mb-1">Phone</label>
+                                        <input value={editForm.data.phone} onChange={(e) => editForm.setData('phone', e.target.value)} className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 mb-1">Owner Name</label>
+                                        <input value={editForm.data.owner_name} onChange={(e) => editForm.setData('owner_name', e.target.value)} className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 mb-1">Owner Email</label>
+                                        <input type="email" value={editForm.data.owner_email} onChange={(e) => editForm.setData('owner_email', e.target.value)} className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 mb-1">Status</label>
+                                        <select value={editForm.data.status} onChange={(e) => editForm.setData('status', e.target.value)} className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold">
+                                            <option value="active">Active</option>
+                                            <option value="suspended">Suspended</option>
+                                            <option value="inactive">Inactive</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 mb-1">SMS Balance</label>
+                                        <input type="number" min="0" value={editForm.data.sms_balance} onChange={(e) => editForm.setData('sms_balance', e.target.value)} className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-700 mb-1">Address</label>
+                                    <input value={editForm.data.address} onChange={(e) => editForm.setData('address', e.target.value)} className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+                                </div>
+                                <div className="flex flex-wrap gap-4">
+                                    <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700">
+                                        <input type="checkbox" checked={editForm.data.sms_enabled} onChange={(e) => editForm.setData('sms_enabled', e.target.checked)} className="rounded text-indigo-600" />
+                                        SMS Enabled
+                                    </label>
+                                    <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700">
+                                        <input type="checkbox" checked={editForm.data.notification_enabled} onChange={(e) => editForm.setData('notification_enabled', e.target.checked)} className="rounded text-indigo-600" />
+                                        Notifications Enabled
+                                    </label>
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                                        <span className="inline-flex items-center gap-1"><Upload className="w-3.5 h-3.5" /> Company Logo (SaaS Admin Only)</span>
+                                    </label>
+                                    <input type="file" accept="image/*" onChange={(e) => editForm.setData('logo', e.target.files?.[0] ?? null)} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+                                </div>
+                                <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                                    <button type="button" onClick={() => setEditingCompany(null)} className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700">Cancel</button>
+                                    <button type="submit" disabled={editForm.processing} className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold disabled:opacity-50">
+                                        {editForm.processing ? 'Saving...' : 'Update Company'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            )}
         </AuthenticatedLayout>
     );
 }

@@ -70,7 +70,7 @@ class VehicleController extends Controller
         
         // Get branches for selection (only for super admins)
         $branches = null;
-        if ($user && $user->isSaasAdmin()) {
+        if ($user && ($user->isSaasAdmin() || $user->isOwner())) {
             $branches = \App\Models\Branch::orderBy('name')->get(['id', 'name']);
         }
 
@@ -148,10 +148,11 @@ class VehicleController extends Controller
     public function update(Request $request, int $id): RedirectResponse
     {
         $request->validate([
-            'vehicle_number' => ['required', 'string', 'max:50', 'unique:vehicles,vehicle_number,' . $id],
-            'model' => ['required', 'string', 'max:100'],
-            'type' => ['required', 'string', 'in:Manual,Auto'],
+            'vehicle_number' => ['sometimes', 'required', 'string', 'max:50', 'unique:vehicles,vehicle_number,' . $id],
+            'model' => ['sometimes', 'required', 'string', 'max:100'],
+            'type' => ['sometimes', 'required', 'string', 'in:Manual,Auto'],
             'last_service_date' => ['nullable', 'date', 'before_or_equal:today'],
+            'license_issued_date' => ['nullable', 'date'],
             'license_expiry' => ['nullable', 'date'],
             'insurance_expiry' => ['nullable', 'date'],
             'emission_test_expiry' => ['nullable', 'date'],

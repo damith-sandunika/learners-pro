@@ -1,10 +1,26 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link } from '@inertiajs/react';
-import { Car, ArrowLeft, Edit, CheckCircle2 } from 'lucide-react';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { useState } from 'react';
+import { Car, ArrowLeft, Edit, CheckCircle2, CalendarCheck, X } from 'lucide-react';
 import VehicleExpiryCards from '@/Components/Vehicles/VehicleExpiryCards';
 import VehicleHistoryTable from '@/Components/Vehicles/VehicleHistoryTable';
 
+const toDateInput = (val) => (val ? String(val).slice(0, 10) : '');
+
 export default function Show({ vehicle, expenses }) {
+    const [showComplianceModal, setShowComplianceModal] = useState(false);
+
+    const { data, setData, patch, processing, errors } = useForm({
+        vehicle_number: vehicle?.vehicle_number || '',
+        model: vehicle?.model || '',
+        type: vehicle?.type || 'Manual',
+        last_service_date: toDateInput(vehicle?.last_service_date),
+        license_issued_date: toDateInput(vehicle?.license_issued_date),
+        license_expiry: toDateInput(vehicle?.license_expiry),
+        insurance_expiry: toDateInput(vehicle?.insurance_expiry),
+        emission_test_expiry: toDateInput(vehicle?.emission_test_expiry),
+    });
+
     if (!vehicle) {
         return (
             <AuthenticatedLayout pageTitle="Vehicle Not Found" pageSubtitle="Requested vehicle record could not be located">
@@ -14,8 +30,41 @@ export default function Show({ vehicle, expenses }) {
         );
     }
 
+    const openComplianceModal = () => {
+        setData({
+            vehicle_number: vehicle.vehicle_number || '',
+            model: vehicle.model || '',
+            type: vehicle.type || 'Manual',
+            last_service_date: toDateInput(vehicle.last_service_date),
+            license_issued_date: toDateInput(vehicle.license_issued_date),
+            license_expiry: toDateInput(vehicle.license_expiry),
+            insurance_expiry: toDateInput(vehicle.insurance_expiry),
+            emission_test_expiry: toDateInput(vehicle.emission_test_expiry),
+        });
+        setShowComplianceModal(true);
+    };
+
+    const handleComplianceSubmit = (e) => {
+        e.preventDefault();
+        patch(route('vehicles.update', vehicle.id), {
+            preserveScroll: true,
+            onSuccess: () => setShowComplianceModal(false),
+        });
+    };
+
+    const today = new Date().toISOString().split('T')[0];
+    const inputCls = 'w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500';
+
     const headerActions = (
         <>
+            <button
+                type="button"
+                onClick={openComplianceModal}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-xs transition-all"
+            >
+                <CalendarCheck className="w-3.5 h-3.5" />
+                <span>Update Service &amp; Compliance</span>
+            </button>
             <Link href={route('vehicles.edit', vehicle.id)} className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-xs transition-all">
                 <Edit className="w-3.5 h-3.5" />
                 <span>Edit Vehicle</span>
@@ -82,6 +131,62 @@ export default function Show({ vehicle, expenses }) {
                     </div>
                 )}
             </div>
+
+            {showComplianceModal && (
+                <div className="fixed inset-0 z-50 overflow-y-auto">
+                    <div className="flex items-center justify-center min-h-screen px-4 py-6">
+                        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" onClick={() => setShowComplianceModal(false)} />
+                        <div className="relative bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+                            <div className="px-6 py-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-between">
+                                <div>
+                                    <h3 className="text-base font-extrabold">Update Service &amp; Compliance Dates</h3>
+                                    <p className="text-xs text-emerald-100">{vehicle.vehicle_number} — Regular renewal records</p>
+                                </div>
+                                <button type="button" onClick={() => setShowComplianceModal(false)} className="p-1.5 rounded-lg hover:bg-white/15">
+                                    <X className="w-5 h-5" />
+                                </button>
+                            </div>
+                            <form onSubmit={handleComplianceSubmit} className="p-6 space-y-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 mb-1">Last Service Date</label>
+                                        <input type="date" max={today} value={data.last_service_date} onChange={(e) => setData('last_service_date', e.target.value)} className={inputCls} />
+                                        {errors.last_service_date && <p className="text-xs text-rose-600 mt-1">{errors.last_service_date}</p>}
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 mb-1">License Issued Date</label>
+                                        <input type="date" max={today} value={data.license_issued_date} onChange={(e) => setData('license_issued_date', e.target.value)} className={inputCls} />
+                                        {errors.license_issued_date && <p className="text-xs text-rose-600 mt-1">{errors.license_issued_date}</p>}
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 mb-1">License Expiry Date</label>
+                                        <input type="date" value={data.license_expiry} onChange={(e) => setData('license_expiry', e.target.value)} className={inputCls} />
+                                        {errors.license_expiry && <p className="text-xs text-rose-600 mt-1">{errors.license_expiry}</p>}
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 mb-1">Insurance Expiry Date</label>
+                                        <input type="date" value={data.insurance_expiry} onChange={(e) => setData('insurance_expiry', e.target.value)} className={inputCls} />
+                                        {errors.insurance_expiry && <p className="text-xs text-rose-600 mt-1">{errors.insurance_expiry}</p>}
+                                    </div>
+                                    <div className="sm:col-span-2">
+                                        <label className="block text-xs font-bold text-slate-700 mb-1">Emission Test Expiry Date</label>
+                                        <input type="date" value={data.emission_test_expiry} onChange={(e) => setData('emission_test_expiry', e.target.value)} className={inputCls} />
+                                        {errors.emission_test_expiry && <p className="text-xs text-rose-600 mt-1">{errors.emission_test_expiry}</p>}
+                                    </div>
+                                </div>
+                                <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                                    <button type="button" onClick={() => setShowComplianceModal(false)} className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                                        Cancel
+                                    </button>
+                                    <button type="submit" disabled={processing} className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs disabled:opacity-50">
+                                        {processing ? 'Saving...' : 'Save Dates'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            )}
         </AuthenticatedLayout>
     );
 }

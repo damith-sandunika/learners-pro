@@ -42,20 +42,20 @@ export default function Create({ branches }) {
         >
             <Head title="Add Vehicle" />
 
-            <div className="max-w-4xl mx-auto">
-                <div className="rounded-xl bg-white border border-slate-200 shadow-xs p-4 sm:p-6">
+            <div className="w-full">
+                <div className="rounded-2xl bg-white border border-slate-200 shadow-xs p-5 sm:p-6">
                     <div className="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
                         <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-xs shrink-0">
                             <Car className="w-4 h-4 text-white" />
                         </div>
                         <div>
                             <h3 className="text-sm font-extrabold text-slate-900">Vehicle Information</h3>
-                            <p className="text-xs text-slate-500">Enter vehicle details &amp; expiry dates</p>
+                            <p className="text-xs text-slate-500">Enter core vehicle details (service &amp; compliance dates can be updated anytime in Vehicle View)</p>
                         </div>
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-5" encType="multipart/form-data">
-                        <VehicleFormFields data={data} setData={setData} errors={errors} isSaasAdmin={isSaasAdmin || user?.is_owner} branches={branches} />
+                        <VehicleFormFields data={data} setData={setData} errors={errors} isSaasAdmin={isSaasAdmin || user?.is_owner} branches={branches} showComplianceFields={false} />
 
                         <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
                             <Link href={route('vehicles.index')} className="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-bold border border-slate-200 transition-all">

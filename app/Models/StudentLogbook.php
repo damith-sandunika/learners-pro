@@ -19,11 +19,6 @@ class StudentLogbook extends Model
 {
     use SoftDeletes;
 
-    protected static function booted(): void
-    {
-        static::addGlobalScope(new BranchScope);
-    }
-
     /**
      * The attributes that are mass assignable.
      *

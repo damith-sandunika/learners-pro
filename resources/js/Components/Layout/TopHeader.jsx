@@ -49,19 +49,6 @@ export default function TopHeader({
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-                <div className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/80 border border-slate-200/80 text-[11px] font-bold text-slate-600">
-                    <Globe className="w-3.5 h-3.5 text-slate-400" />
-                    <span>{hostname}</span>
-                </div>
-
-                <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-[11px] font-bold text-emerald-700 shadow-sm">
-                    <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                    </span>
-                    <span className="tracking-wide">Multi-Tenant Live</span>
-                </div>
-
                 <NotificationDropdown notifications={latestNotifications} user={user} />
 
                 <div className="relative">
