@@ -23,14 +23,25 @@ class AutoCloseBranchesCommand extends Command
         // Run in current context (useful in tests or central)
         $this->closeInCurrentConnection($nowTime);
 
-        // Also iterate all tenants when running from central
+        // Also iterate all tenants when running from central (chunked + fault-isolated per tenant)
         if (!function_exists('tenancy') || !tenancy()->initialized) {
             try {
-                foreach (Tenant::all() as $tenant) {
-                    $tenant->run(fn () => $this->closeInCurrentConnection($nowTime));
-                }
-            } catch (\Throwable) {
-                // Skip if tenants table is not available in isolated test runs
+                Tenant::chunk(50, function ($tenants) use ($nowTime) {
+                    foreach ($tenants as $tenant) {
+                        try {
+                            $tenant->run(fn () => $this->closeInCurrentConnection($nowTime));
+                        } catch (\Throwable $e) {
+                            \Illuminate\Support\Facades\Log::error('Auto-close failed for tenant', [
+                                'tenant_id' => $tenant->id,
+                                'error' => $e->getMessage(),
+                            ]);
+                        }
+                    }
+                });
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Tenant iteration skipped in AutoCloseBranchesCommand', [
+                    'error' => $e->getMessage(),
+                ]);
             }
         }
 

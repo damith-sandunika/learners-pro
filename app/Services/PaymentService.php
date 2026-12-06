@@ -152,6 +152,63 @@ class PaymentService extends BaseService
         return $payment->fresh(['student', 'branch']);
     }
 
+    public function adjustLedgerOnChange(
+        Payment $payment,
+        float $oldAmount,
+        string $oldMethod,
+        float $newAmount,
+        string $newMethod,
+        string $reasonLabel = 'Payment adjusted'
+    ): void {
+        $session = CashBookSession::where('branch_id', $payment->branch_id)
+            ->where('status', 'open')
+            ->lockForUpdate()
+            ->latest('opened_at')
+            ->first();
+
+        if (!$session) {
+            return;
+        }
+
+        $applyDelta = function (CashBookSession $s, string $m, float $delta): void {
+            if ($m === 'Credit' || $delta == 0.0) {
+                return;
+            }
+            if ($m === 'Cash') {
+                $s->total_cash_in = max(0, round((float) $s->total_cash_in + $delta, 2));
+            } elseif ($m === 'Card') {
+                $s->total_card_collected = max(0, round((float) $s->total_card_collected + $delta, 2));
+            } else {
+                $s->total_bank_collected = max(0, round((float) $s->total_bank_collected + $delta, 2));
+            }
+        };
+
+        if ($oldMethod === $newMethod) {
+            $delta = round($newAmount - $oldAmount, 2);
+            $applyDelta($session, $newMethod, $delta);
+        } else {
+            $applyDelta($session, $oldMethod, -$oldAmount);
+            $applyDelta($session, $newMethod, $newAmount);
+        }
+        $session->save();
+
+        $netCashDelta = ($newMethod === 'Cash' ? $newAmount : 0.0) - ($oldMethod === 'Cash' ? $oldAmount : 0.0);
+        if ($netCashDelta != 0.0) {
+            CashBookEntry::create([
+                'cash_book_session_id' => $session->id,
+                'branch_id' => $payment->branch_id,
+                'user_id' => auth()->id(),
+                'type' => $netCashDelta > 0 ? 'cash_in' : 'adjustment',
+                'direction' => $netCashDelta > 0 ? 'in' : 'out',
+                'payment_method' => 'cash',
+                'amount' => abs($netCashDelta),
+                'running_balance' => $session->currentCashBalance(),
+                'reference_no' => 'PMT-ADJ-' . $payment->id,
+                'description' => "{$reasonLabel} (Payment #{$payment->id})",
+            ]);
+        }
+    }
+
     private function syncLedgerAndBank(Payment $payment, Student $student, string $method, ?int $bankAccountId): void
     {
         if ($method === 'Credit') {
@@ -161,33 +218,36 @@ class PaymentService extends BaseService
         $amount = (float) $payment->amount;
         $userId = auth()->id();
 
-        if ($userId) {
-            $session = CashBookSession::where('user_id', $userId)->where('status', 'open')->lockForUpdate()->first();
-            if ($session) {
-                if ($method === 'Cash') {
-                    $session->total_cash_in = (float) $session->total_cash_in + $amount;
-                    $type = 'cash_in';
-                } elseif ($method === 'Card') {
-                    $session->total_card_collected = (float) $session->total_card_collected + $amount;
-                    $type = 'card';
-                } else {
-                    $session->total_bank_collected = (float) $session->total_bank_collected + $amount;
-                    $type = 'bank';
-                }
-                $session->save();
+        $session = CashBookSession::where('branch_id', $payment->branch_id)
+            ->where('status', 'open')
+            ->lockForUpdate()
+            ->latest('opened_at')
+            ->first();
 
-                CashBookEntry::create([
-                    'cash_book_session_id' => $session->id,
-                    'branch_id' => $session->branch_id,
-                    'user_id' => $userId,
-                    'type' => $type,
-                    'direction' => 'in',
-                    'amount' => $amount,
-                    'running_balance' => $session->currentCashBalance(),
-                    'reference_no' => 'PAY-' . $payment->id,
-                    'description' => "Student payment ({$method}) - {$student->full_name}",
-                ]);
+        if ($session) {
+            if ($method === 'Cash') {
+                $session->total_cash_in = (float) $session->total_cash_in + $amount;
+                $type = 'cash_in';
+            } elseif ($method === 'Card') {
+                $session->total_card_collected = (float) $session->total_card_collected + $amount;
+                $type = 'card';
+            } else {
+                $session->total_bank_collected = (float) $session->total_bank_collected + $amount;
+                $type = 'bank';
             }
+            $session->save();
+
+            CashBookEntry::create([
+                'cash_book_session_id' => $session->id,
+                'branch_id' => $session->branch_id,
+                'user_id' => $userId,
+                'type' => $type,
+                'direction' => 'in',
+                'amount' => $amount,
+                'running_balance' => $session->currentCashBalance(),
+                'reference_no' => 'PAY-' . $payment->id,
+                'description' => "Student payment ({$method}) - {$student->full_name}",
+            ]);
         }
 
         if (in_array($method, ['Card', 'Bank', 'Bank Transfer'], true)) {

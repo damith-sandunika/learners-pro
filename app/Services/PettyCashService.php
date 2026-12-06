@@ -72,27 +72,32 @@ class PettyCashService
 
     public function deduct(int $branchId, float $amount, string $referenceNo, ?string $description = null): float
     {
-        $oldBalance = $this->getBalance($branchId);
-        if ($amount > $oldBalance) {
-            throw new \RuntimeException(
-                'Insufficient Petty Cash balance. Available: LKR ' . number_format($oldBalance, 2)
+        return DB::transaction(function () use ($branchId, $amount, $referenceNo, $description) {
+            $key = "petty_cash_balance_{$branchId}";
+            $row = Setting::withoutGlobalScopes()->where('key', $key)->lockForUpdate()->first();
+            $oldBalance = (float) ($row?->value ?? 0);
+
+            if ($amount > $oldBalance) {
+                throw new \RuntimeException(
+                    'Insufficient Petty Cash balance. Available: LKR ' . number_format($oldBalance, 2)
+                );
+            }
+
+            $newBalance = round($oldBalance - $amount, 2);
+            Setting::setValue($key, (string) $newBalance);
+
+            ChangeLog::record(
+                $branchId,
+                'petty_cash',
+                $branchId,
+                $referenceNo,
+                'expense',
+                $description ?: 'Expense paid from Petty Cash',
+                ['balance' => $oldBalance],
+                ['balance' => $newBalance, 'amount' => $amount]
             );
-        }
 
-        $newBalance = round($oldBalance - $amount, 2);
-        Setting::setValue("petty_cash_balance_{$branchId}", (string) $newBalance);
-
-        ChangeLog::record(
-            $branchId,
-            'petty_cash',
-            $branchId,
-            $referenceNo,
-            'expense',
-            $description ?: 'Expense paid from Petty Cash',
-            ['balance' => $oldBalance],
-            ['balance' => $newBalance, 'amount' => $amount]
-        );
-
-        return $newBalance;
+            return $newBalance;
+        });
     }
 }

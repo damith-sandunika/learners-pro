@@ -21,10 +21,11 @@ class DashboardService extends BaseService
     public function getDashboardStats(?string $timeRange = null): array
     {
         $user = $this->getUser();
+        $tenantKey = function_exists('tenant') && tenant() ? tenant('id') : 'central';
         $branchKey = $user?->branch_id ?? 'global';
         $rangeKey = $timeRange ?? 'month';
 
-        return Cache::remember("dashboard_stats_{$branchKey}_{$rangeKey}", now()->addMinutes(3), function () use ($timeRange) {
+        return Cache::remember("t_{$tenantKey}_dashboard_stats_{$branchKey}_{$rangeKey}", now()->addMinutes(3), function () use ($timeRange) {
             [$startDate, $endDate] = $this->resolveDateRange($timeRange);
 
             $revenue = Payment::whereBetween('payment_date', [$startDate->toDateString(), $endDate->toDateString()])->sum('amount') ?? 0;

@@ -17,7 +17,8 @@ class SuperAdminService extends BaseService
 
     public function getGlobalStats(?int $branchId = null): array
     {
-        $key = 'super_admin_stats_' . ($branchId ?? 'all');
+        $tenantKey = function_exists('tenant') && tenant() ? tenant('id') : 'central';
+        $key = "t_{$tenantKey}_super_admin_stats_" . ($branchId ?? 'all');
 
         return Cache::remember($key, now()->addMinutes(3), function () use ($branchId) {
             $branchesQuery = Branch::withoutGlobalScopes();

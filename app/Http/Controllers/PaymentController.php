@@ -57,9 +57,9 @@ class PaymentController extends Controller
 
         $payments = $this->paymentService->getAllPayments($filters, 15);
 
-        $students = \App\Models\Student::with(['payments' => function ($query) {
-            $query->orderBy('payment_date', 'desc')->orderBy('created_at', 'desc');
-        }])->orderBy('full_name')->get(['id', 'full_name', 'index_number', 'nic', 'package_price', 'paid_amount', 'balance']);
+        $students = \App\Models\Student::orderBy('full_name')
+            ->limit(250)
+            ->get(['id', 'full_name', 'index_number', 'nic', 'package_price', 'paid_amount', 'balance']);
 
         return Inertia::render('Payments/Index', [
             'payments' => $payments,
@@ -125,6 +125,15 @@ class PaymentController extends Controller
                     'payment_date' => $validated['payment_date'],
                     'remarks' => $validated['remarks'] ?? null,
                 ]);
+
+                $this->paymentService->adjustLedgerOnChange(
+                    $payment,
+                    (float) $oldValues['amount'],
+                    (string) $oldValues['payment_method'],
+                    (float) $payment->amount,
+                    (string) $payment->payment_method,
+                    'Payment edited'
+                );
 
                 $totalPaid = round($student->payments()->sum('amount'), 2);
                 $student->paid_amount = $totalPaid;
@@ -198,11 +207,22 @@ class PaymentController extends Controller
                         ->with('success', 'Payment deleted successfully.');
                 }
 
-                // Store student ID before deletion
+                // Store student ID and payment snapshot before deletion
                 $studentId = $student->id;
+                $oldAmount = (float) $payment->amount;
+                $oldMethod = (string) ($payment->payment_method ?? 'Cash');
 
                 // Delete payment
                 $this->paymentService->deletePayment($id);
+
+                $this->paymentService->adjustLedgerOnChange(
+                    $payment,
+                    $oldAmount,
+                    $oldMethod,
+                    0.0,
+                    $oldMethod,
+                    'Payment deleted'
+                );
 
                 // Reload student to get fresh data
                 $student = \App\Models\Student::find($studentId);
