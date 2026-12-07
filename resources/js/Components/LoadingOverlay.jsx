@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
  * 
  * @package Resources\JS\Components
  */
-export default function LoadingOverlay({ isVisible = false, message = 'Loading...' }) {
+export default function LoadingOverlay({ isVisible = false, message = 'Loading...', branding = null }) {
     const [render, setRender] = useState(isVisible);
 
     useEffect(() => {
@@ -17,7 +17,9 @@ export default function LoadingOverlay({ isVisible = false, message = 'Loading..
 
     if (!render) return null;
 
-    const defaultLogo = "/images/Learners%20pro.png";
+    const defaultLogo = branding?.default_logo_url || '/images/Learners%20pro.png';
+    const logoUrl = branding?.logo_url || defaultLogo;
+    const brandName = branding?.name || (typeof window !== 'undefined' && window.__BRAND_NAME__) || 'Learners Pro';
 
     return (
         <div 
@@ -35,11 +37,14 @@ export default function LoadingOverlay({ isVisible = false, message = 'Loading..
                 <div className="relative w-32 h-32 flex items-center justify-center">
                     <div className="absolute inset-0 bg-white/10 rounded-[2rem] backdrop-blur-md shadow-2xl border border-white/20 animate-pulse"></div>
                     <img 
-                        src={defaultLogo} 
-                        alt="Logo" 
+                        src={logoUrl} 
+                        alt={brandName} 
                         className="w-24 h-24 object-contain relative z-10 drop-shadow-xl animate-bounce" 
                         style={{ animationDuration: '2s' }}
-                        onError={(e) => { e.target.style.display = 'none'; }}
+                        onError={(e) => {
+                            if (!e.target.src.endsWith('/images/Learners%20pro.png')) e.target.src = defaultLogo;
+                            else e.target.style.display = 'none';
+                        }}
                     />
                     {/* Pulsing Rings */}
                     <div className="absolute w-36 h-36 rounded-full border-4 border-indigo-400/30 animate-ping" style={{ animationDuration: '2s' }}></div>
@@ -49,7 +54,7 @@ export default function LoadingOverlay({ isVisible = false, message = 'Loading..
                 {/* Loading Text */}
                 <div className="text-center">
                     <h2 className="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-200 to-white tracking-tight drop-shadow-sm mb-2">
-                        Sisila Driving Training School
+                        {brandName}
                     </h2>
                     <p className="text-sm font-medium tracking-widest text-indigo-300 uppercase animate-pulse">{message}</p>
                 </div>

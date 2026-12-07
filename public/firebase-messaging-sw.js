@@ -23,12 +23,12 @@ const messaging = firebase.messaging();
 messaging.onBackgroundMessage((payload) => {
     console.log('[firebase-messaging-sw.js] Received background message ', payload);
 
-    const notificationTitle = payload.notification?.title || 'Sisira Driving Training School';
+    const notificationTitle = payload.notification?.title || 'Learners Pro';
     const notificationOptions = {
         body: payload.notification?.body || payload.data?.body || 'You have a new notification',
-        icon: payload.notification?.icon || '/images/logo.png',
-        badge: '/images/logo.png',
-        tag: 'sisira-notification',
+        icon: payload.notification?.icon || '/images/Learners%20pro.png',
+        badge: '/images/Learners%20pro.png',
+        tag: 'learners-notification',
         requireInteraction: false,
         data: payload.data || {},
     };

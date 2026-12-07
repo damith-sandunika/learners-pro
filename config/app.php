@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Sisira Driving Training School'),
+    'name' => env('APP_NAME', 'Learners Pro'),
 
     /*
     |--------------------------------------------------------------------------

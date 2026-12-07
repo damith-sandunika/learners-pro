@@ -1,6 +1,6 @@
 export const translations = {
     en: {
-        schoolName: "Sisira Driving Training School",
+        schoolName: "Learners Pro",
         tagline: "Your Journey to Safe Driving Starts Here",
         selectLang: "Select Your Language",
         heroTitle: "Master the Road with Confidence",
@@ -14,11 +14,11 @@ export const translations = {
             { title: "License Issued", desc: "Get your official license" }
         ],
         contactTitle: "Contact Us",
-        address: "No. 123, Main Road, Monaragala",
+        address: "",
         phone: "+94 76 699 4965"
     },
     si: {
-        schoolName: "සිසිර රියදුරු පුහුණු පාසල",
+        schoolName: "රියදුරු පුහුණු පාසල",
         tagline: "සුරක්ෂිත රියදුරු ගමනක ඇරඹුම මෙතැනයි",
         selectLang: "ඔබේ භාෂාව තෝරන්න",
         heroTitle: "විශ්වාසවන්තව රිය ධාවනය ඉගෙන ගන්න",

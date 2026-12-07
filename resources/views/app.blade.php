@@ -5,37 +5,39 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title inertia>{{ config('app.name', 'Sisira Driving Training School') }}</title>
-
-        <!-- SEO Meta Tags -->
-        <meta name="description" content="Sisira Driving Training School (Sisira Learners) provides professional driving lessons in Monaragala, Sri Lanka. Experienced instructors, modern vehicles, and government-approved courses to get your driving license safely.">
-        <meta name="keywords" content="sisiradrivingtraining school, sisira learners, driving school, monaragala learners, driving school monaragala, driving school sri lanka, get driving license monaragala, best driving school in moneragala, driving instructors monaragala">
-        <meta name="author" content="Sisira Driving Training School">
-        
         @php
+            $brandName = \App\Support\BrandHelper::name();
+            $brandLogo = \App\Support\BrandHelper::logoUrl();
             $googleVerification = \App\Models\Setting::where('key', 'google_site_verification')->value('value');
         @endphp
+        <title inertia>{{ $brandName }}</title>
+
+        <!-- SEO Meta Tags -->
+        <meta name="description" content="{{ $brandName }} Management System - Driving school student, fleet, exam, and branch finance management.">
+        <meta name="author" content="{{ $brandName }}">
+        
         @if($googleVerification)
             <meta name="google-site-verification" content="{{ $googleVerification }}" />
         @endif
 
-        <link rel="canonical" href="https://sisiradrivingtrainingschool.lk" />
+        <link rel="canonical" href="{{ url()->current() }}" />
         
         <!-- Open Graph / Social Media Meta Tags -->
         <meta property="og:type" content="website">
-        <meta property="og:url" content="https://sisiradrivingtrainingschool.lk/">
-        <meta property="og:title" content="Sisira Driving Training School | Professional Driving Education">
-        <meta property="og:description" content="Join Sisira Driving Training School for government-approved driving lessons, professional instructors, and modern vehicles. Get your license safely.">
-        <meta property="og:image" content="/images/Learners%20pro.png">
+        <meta property="og:url" content="{{ url('/') }}">
+        <meta property="og:title" content="{{ $brandName }} | Driving School Management">
+        <meta property="og:description" content="{{ $brandName }} Management System for driving lessons, practical sessions, exams, and branch operations.">
+        <meta property="og:image" content="{{ $brandLogo }}">
 
         <!-- PWA Meta Tags -->
         <meta name="theme-color" content="#4F46E5">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
-        <meta name="apple-mobile-web-app-title" content="Learners Pro">
+        <meta name="apple-mobile-web-app-title" content="{{ $brandName }}">
         <link rel="manifest" href="/manifest.json">
-        <link rel="icon" type="image/png" href="/images/Learners%20pro.png">
-        <link rel="apple-touch-icon" href="/images/Learners%20pro.png">
+        <link rel="icon" type="image/png" href="{{ $brandLogo }}">
+        <link rel="apple-touch-icon" href="{{ $brandLogo }}">
+        <script>window.__BRAND_NAME__ = @json($brandName);</script>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

@@ -16,6 +16,48 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
+Route::get('/manifest.json', function () {
+    $brandName = \App\Support\BrandHelper::name();
+    $logoUrl = \App\Support\BrandHelper::logoUrl();
+
+    return response()->json([
+        'name' => $brandName,
+        'short_name' => $brandName,
+        'description' => "{$brandName} Management System",
+        'start_url' => '/login',
+        'display' => 'standalone',
+        'background_color' => '#ffffff',
+        'theme_color' => '#1933C6',
+        'orientation' => 'portrait-primary',
+        'icons' => [
+            [
+                'src' => $logoUrl,
+                'sizes' => '192x192',
+                'type' => 'image/png',
+                'purpose' => 'any maskable',
+            ],
+            [
+                'src' => $logoUrl,
+                'sizes' => '512x512',
+                'type' => 'image/png',
+                'purpose' => 'any maskable',
+            ],
+        ],
+        'categories' => ['education', 'productivity'],
+        'screenshots' => [],
+        'shortcuts' => [
+            [
+                'name' => 'Dashboard',
+                'short_name' => 'Dashboard',
+                'description' => 'View your dashboard',
+                'url' => '/dashboard',
+                'icons' => [['src' => $logoUrl, 'sizes' => '192x192', 'type' => 'image/png']],
+            ],
+        ],
+        'prefer_related_applications' => false,
+    ])->header('Content-Type', 'application/manifest+json');
+})->name('pwa.manifest');
+
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');

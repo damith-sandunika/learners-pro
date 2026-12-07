@@ -12,7 +12,7 @@ import { initializePWA } from './pwa';
 import { initializeFirebaseMessaging, getAndSaveFcmToken } from './firebase-messaging';
 import Swal from 'sweetalert2';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Sisira Driving Training School';
+const appName = (typeof window !== 'undefined' && window.__BRAND_NAME__) || import.meta.env.VITE_APP_NAME || 'Learners Pro';
 
 // Global Loading State
 let loadingState = { isLoading: false };
@@ -99,17 +99,21 @@ function AppWithLoading({ App, props }) {
     }, []);
 
     const isHome = props.initialPage?.component === 'Frontend/Home';
+    const branding = props.initialPage?.props?.branding;
 
     return (
         <>
             <App {...props} />
-            {!isHome && <LoadingOverlay isVisible={isLoading} message="Loading..." />}
+            {!isHome && <LoadingOverlay isVisible={isLoading} message="Loading..." branding={branding} />}
         </>
     );
 }
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    title: (title) => {
+        const brand = (typeof window !== 'undefined' && window.__BRAND_NAME__) || appName;
+        return title ? `${title} - ${brand}` : brand;
+    },
     resolve: (name) =>
         resolvePageComponent(
             `./Pages/${name}.jsx`,

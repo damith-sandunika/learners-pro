@@ -1,7 +1,9 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { Car, X, User } from 'lucide-react';
 
 export default function GlassSidebar({ sidebarOpen, setSidebarOpen, navigationItems, user }) {
+    const branding = usePage()?.props?.branding;
+    const brandName = branding?.name || 'Learners Pro';
     return (
         <>
             {sidebarOpen && (
@@ -21,7 +23,7 @@ export default function GlassSidebar({ sidebarOpen, setSidebarOpen, navigationIt
                             </div>
                             <div>
                                 <h1 className="text-sm md:text-base lg:text-lg font-bold text-gray-900 dark:text-white leading-tight truncate">
-                                    Sisila Driving School
+                                    {brandName}
                                 </h1>
                                 <p className="text-xs text-gray-600 dark:text-gray-400">Super Admin</p>
                             </div>

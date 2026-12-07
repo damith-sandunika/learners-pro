@@ -95,7 +95,7 @@
         <img src="/images/reciptlogo.png" alt="Logo" style="width: 45mm; max-width: 80%; height: auto; margin: 0 auto 2mm auto; display: block;" onerror="this.style.display='none'">
         
         <div class="header-title font-bold uppercase">
-            SISIRA DRIVING TRAINING SCHOOL
+            {{ strtoupper(\App\Support\BrandHelper::name()) }}
         </div>
         <div class="font-bold uppercase" style="color: #000; font-size: 10pt; margin-bottom: 1mm;">
             {{ $student->branch->name ?? 'MAIN BRANCH' }}

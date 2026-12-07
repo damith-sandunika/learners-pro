@@ -1,7 +1,7 @@
 # Firebase Cloud Messaging (FCM) Setup Instructions
 
 ## Overview
-This guide will help you set up Firebase Cloud Messaging for push notifications in the Sisira Driving Training School system.
+This guide will help you set up Firebase Cloud Messaging for push notifications in the Learners Pro system.
 
 ## Prerequisites
 1. Google account
@@ -12,13 +12,13 @@ This guide will help you set up Firebase Cloud Messaging for push notifications 
 
 1. Go to [Firebase Console](https://console.firebase.google.com/)
 2. Click "Add project" or select existing project
-3. Enter project name: "Sisira Driving Training School"
+3. Enter project name: "Learners Pro"
 4. Follow setup wizard and create project
 
 ## Step 2: Add Web App to Firebase
 
 1. In Firebase Console, click the **Web icon** (`</>`)
-2. Register app with nickname: "Sisira DTS Web"
+2. Register app with nickname: "Learners Pro Web"
 3. Copy the Firebase configuration object (you'll need these values)
 
 ## Step 3: Enable Cloud Messaging & Get VAPID Key

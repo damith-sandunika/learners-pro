@@ -1,4 +1,4 @@
-// Service Worker for Sisira Driving Training School PWA
+// Service Worker for Learners Pro PWA
 const CACHE_NAME = 'learners-pro-v6';
 const RUNTIME_CACHE = 'learners-pro-runtime-v6';
 
@@ -75,11 +75,11 @@ self.addEventListener('fetch', (event) => {
 // Push notification event
 self.addEventListener('push', (event) => {
   let notificationData = {
-    title: 'Sisila Driving School',
+    title: 'Learners Pro',
     body: 'You have a new notification',
-    icon: '/images/app%20logo.jpeg',
-    badge: '/images/app%20logo.jpeg',
-    tag: 'sisira-notification',
+    icon: '/images/Learners%20pro.png',
+    badge: '/images/Learners%20pro.png',
+    tag: 'learners-notification',
     requireInteraction: false,
     data: {
       url: '/'

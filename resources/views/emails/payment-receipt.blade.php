@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>Payment Receipt – {{ $appName }}</title>
+    <title>Payment Receipt – {{ \App\Support\BrandHelper::name() }}</title>
 </head>
 <body style="margin:0;padding:0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background-color:#f1f5f9;line-height:1.6;-webkit-font-smoothing:antialiased;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#f1f5f9;">
@@ -13,7 +13,7 @@
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgba(15,23,42,0.08);">
                     <tr>
                         <td style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);padding:36px 40px;text-align:center;">
-                            <span style="display:inline-block;font-size:26px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;">SISIRA DRIVING</span><br>
+                            <span style="display:inline-block;font-size:26px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;">{{ strtoupper(\App\Support\BrandHelper::name()) }}</span><br>
                             <span style="display:inline-block;font-size:11px;font-weight:700;color:#f97316;letter-spacing:0.2em;margin-top:4px;">ACADEMY</span>
                         </td>
                     </tr>
@@ -67,12 +67,12 @@
                             @endif
 
                             <p style="margin:0;font-size:15px;color:#475569;">If you have any questions about this payment, please contact us.</p>
-                            <p style="margin:28px 0 0;font-size:15px;color:#475569;">Best regards,<br><strong style="color:#0f172a;">The {{ $appName }} Team</strong></p>
+                            <p style="margin:28px 0 0;font-size:15px;color:#475569;">Best regards,<br><strong style="color:#0f172a;">The {{ \App\Support\BrandHelper::name() }} Team</strong></p>
                         </td>
                     </tr>
                     <tr>
                         <td style="padding:24px 40px;text-align:center;background:#f8fafc;border-top:1px solid #e2e8f0;">
-                            <p style="margin:0;font-size:12px;color:#94a3b8;">Automated message from {{ $appName }}. Monaragala District, Sri Lanka.</p>
+                            <p style="margin:0;font-size:12px;color:#94a3b8;">Automated message from {{ \App\Support\BrandHelper::name() }}.</p>
                         </td>
                     </tr>
                 </table>
